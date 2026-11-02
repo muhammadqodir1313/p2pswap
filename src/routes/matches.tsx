@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
-import { RotateCcw } from "lucide-react";
+import { Languages, RotateCcw } from "lucide-react";
 
 import { AiMatchFinder } from "@/components/AiMatchFinder";
 import { AppShell } from "@/components/AppHeader";
@@ -14,12 +14,14 @@ import {
 } from "@/components/SkillSearchFilter";
 import { Button } from "@/components/ui/button";
 import { useAuth, useRequireAuth } from "@/lib/auth";
+import { useTranslation } from "@/lib/i18n";
 import {
   fetchMySessions,
   fetchProfiles,
   fetchWeeklyPoints,
   fullName,
   matchScore,
+  type MatchResult,
 } from "@/lib/peerswap";
 
 export const Route = createFileRoute("/matches")({
@@ -45,10 +47,12 @@ export const Route = createFileRoute("/matches")({
 function MatchesPage() {
   const { user } = useRequireAuth();
   const { loading } = useAuth();
+  const { t } = useTranslation();
   const userId = user?.uid ?? "";
 
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("all");
+  const [selectedLanguage, setSelectedLanguage] = useState("all");
   const [filterMode, setFilterMode] = useState<FilterMode>("all");
   const [sortBy, setSortBy] = useState<SortOption>("match");
 
@@ -78,7 +82,7 @@ function MatchesPage() {
 
   const filteredMatches = useMemo(() => {
     if (!user) return [];
-    const otherProfiles = profiles.filter((p) => p.id !== user.id && p.is_active);
+    const otherProfiles = profiles.filter((p) => p.id !== userId && p.is_active);
 
     const norm = (s: string) => s.trim().toLowerCase();
     const query = searchQuery.trim().toLowerCase();
@@ -86,13 +90,16 @@ function MatchesPage() {
 
     return otherProfiles
       .map((p) => {
-        const match = me
+        const match: MatchResult = me
           ? matchScore(me, p)
           : {
               score: 0,
               label: "Moslik yo‘q",
               iTeach: [],
               theyTeach: [],
+              sharedLanguages: [],
+              languageScore: 0,
+              hasSharedLanguage: false,
             };
         return { profile: p, match };
       })
@@ -144,6 +151,16 @@ function MatchesPage() {
           if (filterMode === "learn" && p.learn.length === 0) return false;
         }
 
+        // Language filter
+        if (selectedLanguage !== "all") {
+          const userSpoken = (
+            p.spokenLanguages && p.spokenLanguages.length > 0 ? p.spokenLanguages : ["O'zbekcha"]
+          ).map(norm);
+          if (!userSpoken.some((l) => l.includes(norm(selectedLanguage)))) {
+            return false;
+          }
+        }
+
         return true;
       })
       .sort((a, b) => {
@@ -165,11 +182,12 @@ function MatchesPage() {
         }
         return 0;
       });
-  }, [profiles, user, searchQuery, selectedCategory, filterMode, sortBy, me]);
+  }, [profiles, user, searchQuery, selectedCategory, selectedLanguage, filterMode, sortBy, me]);
 
   const handleResetFilters = () => {
     setSearchQuery("");
     setSelectedCategory("all");
+    setSelectedLanguage("all");
     setFilterMode("all");
     setSortBy("match");
   };
@@ -177,16 +195,23 @@ function MatchesPage() {
   if (loading || !user) return null;
 
   const hasActiveFilters =
-    searchQuery.trim().length > 0 || selectedCategory !== "all" || filterMode !== "all";
+    searchQuery.trim().length > 0 ||
+    selectedCategory !== "all" ||
+    selectedLanguage !== "all" ||
+    filterMode !== "all";
 
   return (
     <AppShell>
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Hamkor topish</h1>
+          <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
+            {t("matching.title", "Hamkor topish")}
+          </h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Ko‘nikmalaringiz bo‘yicha mos hamkorlarni qidiring, toifalarga ajrating va bilim
-            almashishni boshlang.
+            {t(
+              "matching.subtitle",
+              "Ko‘nikmalaringiz va qulay muloqot tillaringiz bo‘yicha mos hamkorlarni kashf eting.",
+            )}
           </p>
         </div>
       </div>
@@ -216,6 +241,36 @@ function MatchesPage() {
           totalResults={filteredMatches.length}
           onResetFilters={handleResetFilters}
         />
+
+        {/* Language Filter Chips */}
+        <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
+          <span className="flex items-center gap-1 font-medium text-muted-foreground mr-1">
+            <Languages className="size-3.5 text-teal-600" />
+            {t("matching.languageFilter", "Muloqot tili")}:
+          </span>
+          {[
+            { id: "all", label: t("matching.allLanguages", "Barcha tillar") },
+            { id: "o'zbek", label: "O'zbekcha 🇺🇿" },
+            { id: "english", label: "English 🇬🇧" },
+            { id: "rus", label: "Русский 🇷🇺" },
+          ].map((lang) => {
+            const isSelected = selectedLanguage === lang.id;
+            return (
+              <button
+                key={lang.id}
+                type="button"
+                onClick={() => setSelectedLanguage(lang.id)}
+                className={`px-3 py-1 rounded-md transition-colors font-medium border text-xs ${
+                  isSelected
+                    ? "bg-teal-600 text-white border-teal-600 shadow-xs"
+                    : "bg-secondary text-muted-foreground border-border hover:bg-secondary/80 hover:text-foreground"
+                }`}
+              >
+                {lang.label}
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       {profilesQuery.isLoading ? (

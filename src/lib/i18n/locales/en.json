@@ -1,0 +1,169 @@
+{
+  "nav": {
+    "dashboard": "Dashboard",
+    "matches": "Find Partners",
+    "calendar": "Calendar",
+    "sessions": "My Sessions",
+    "profile": "Profile",
+    "subscription": "Plans",
+    "admin": "Admin",
+    "logout": "Log Out"
+  },
+  "common": {
+    "save": "Save",
+    "saving": "Saving…",
+    "cancel": "Cancel",
+    "add": "Add",
+    "delete": "Delete",
+    "edit": "Edit",
+    "loading": "Loading…",
+    "match": "Match",
+    "language": "Language"
+  },
+  "landing": {
+    "howItWorks": "How It Works",
+    "faq": "FAQ",
+    "login": "Log In",
+    "signup": "Sign Up",
+    "startFree": "Start for Free",
+    "readyToLearn": "Ready to Learn and Teach?",
+    "readySubtitle": "Sign up now and receive 10 PeerPoints welcome bonus immediately.",
+    "processBadge": "Simple & Transparent Process",
+    "howItWorksTitle": "How Does PeerSwap Work?",
+    "howItWorksSubtitle": "No money required. A 3-step system built entirely on reciprocal skill and knowledge sharing.",
+    "step1Title": "1. List Your Skills & Goals",
+    "step1Desc": "Specify what you can teach and what you want to learn in your profile.",
+    "step2Title": "2. Connect with Matched Peers",
+    "step2Desc": "Our AI finds matching peers and allows you to schedule live sessions on your calendar.",
+    "step3Title": "3. Live Sessions & Knowledge Exchange",
+    "step3Desc": "Teach via video sessions, earn PeerPoints, and spend them to master new skills.",
+    "tagline": "The freedom of peer-to-peer knowledge sharing.",
+    "heroBadge": "Peer-to-Peer (P2P) Skill Sharing Ecosystem",
+    "heroTitle1": "Teach what you",
+    "heroTitleTeach": "know",
+    "heroTitle2": "learn what you",
+    "heroTitleLearn": "need",
+    "heroDesc": "Acquire new skills without tuition fees: teach what you excel at, earn PeerPoints, and learn in 1-on-1 live video sessions.",
+    "flowTeach": "Teach skills",
+    "flowEarn": "Earn PeerPoints",
+    "flowLearn": "Master new subjects",
+    "startLearn": "Start Learning",
+    "startTeach": "Start Teaching"
+  },
+  "profile": {
+    "title": "My Profile",
+    "subtitle": "Your skills and languages are crucial for finding the right swap partner — keep them up to date.",
+    "personalInfo": "Personal Information",
+    "firstName": "First Name",
+    "lastName": "Last Name",
+    "bio": "About You",
+    "bioPlaceholder": "Share a brief summary of your background, goals, and interests…",
+    "saveChanges": "Save Changes",
+    "teachSkills": "I Can Teach",
+    "teachSubtitle": "Skills, technologies, or subjects you are ready to teach others.",
+    "learnSkills": "I Want to Learn",
+    "learnSubtitle": "What areas or tools are you eager to learn?",
+    "spokenLanguages": "Spoken Languages",
+    "spokenSubtitle": "Which languages are you fluent in for teaching and communication?",
+    "learningLanguages": "Learning / Practice Languages",
+    "learningSubtitle": "Which languages do you want to learn or practice speaking with native peers?",
+    "skillPlaceholder": "e.g. Python, Figma, English, React…",
+    "langPlaceholder": "Select or type a language…"
+  },
+  "matching": {
+    "title": "Find Swap Partners",
+    "subtitle": "Discover peers who match both your skills and preferred communication languages.",
+    "searchPlaceholder": "Search by skill or language…",
+    "filters": "Filters",
+    "languageFilter": "Filter by Language",
+    "allLanguages": "All Languages",
+    "sharedLanguage": "Shared Language",
+    "noCommonLanguage": "No Shared Language",
+    "requestSent": "Request Sent",
+    "sendRequest": "Send Swap Request",
+    "teaches": "Can Teach",
+    "learns": "Wants to Learn",
+    "languages": "Languages",
+    "speaks": "Speaks",
+    "practicing": "Learning",
+    "perfectReciprocal": "Mutual skill match with shared language",
+    "oneWayMatch": "One-way match",
+    "languageBonus": "Excellent language alignment",
+    "englishFallback": "Shared English fallback",
+    "languageBarrierWarning": "Notice: No common communication language identified"
+  },
+  "aiFinder": {
+    "title": "AI Match Finder",
+    "needPlaceholder": "e.g. Looking for a peer to teach me React in Russian or English…",
+    "findButton": "AI Find Matches"
+  },
+  "validation": {
+    "required": "This field is required",
+    "minChars": "Enter at least 3 characters",
+    "outOfPoints": "Weekly points limit reached. Upgrade plan to get more lessons."
+  },
+  "modals": {
+    "limitTitle": "Weekly Session Limit Reached",
+    "limitUnderstood": "Understood",
+    "upgradePlan": "Upgrade Plan"
+  },
+  "faq": {
+    "badge": "Frequently Asked Questions",
+    "title": "How Does Skill Swapping Work?",
+    "subtitle": "Everything you need to know about PeerSwap, the PeerPoint system, live video lessons, and safety guarantees.",
+    "unansweredTitle": "Didn't find what you were looking for?",
+    "unansweredDesc": "Sign up to directly chat with peers and explore learning possibilities.",
+    "signupButton": "Sign Up Now",
+    "items": [
+      {
+        "id": "item-1",
+        "question": "How does the skill exchange mechanism work on PeerSwap?",
+        "badge": "Core Mechanism",
+        "answer": "PeerSwap is based on a mutual peer-to-peer (P2P) skill sharing model. You list the subjects you excel at (e.g. React, Python, English, or Figma) in your profile under 'I Can Teach', and add subjects you wish to learn under 'I Want to Learn'. The system automatically recommends peers with complementary needs, or you can search the catalog directly."
+      },
+      {
+        "id": "item-2",
+        "question": "What is a PeerPoint and how is it calculated?",
+        "badge": "Economic Model",
+        "answer": "PeerPoint is the platform's fair unit of exchange. Each member receives a weekly allocation of free PeerPoints. When you conduct a lesson and teach another peer, you earn fresh PeerPoints. You can then spend your earned points to learn any new subject from experienced peers completely free."
+      },
+      {
+        "id": "item-3",
+        "question": "Do we have to teach each other simultaneously?",
+        "badge": "Flexibility",
+        "answer": "Not at all! PeerSwap supports asynchronous skill exchange. For example, you can teach Python basics to User A to earn PeerPoints, and then spend those points to learn Chinese from User B. If you and your partner share reciprocal interests, you can also schedule direct mutual lessons."
+      },
+      {
+        "id": "item-4",
+        "question": "Where do lessons take place and is recording supported?",
+        "badge": "Live Sessions",
+        "answer": "All lessons take place directly inside PeerSwap's dedicated in-app video room — no external software or downloads required. The video call supports screen sharing, audio/video controls, and session recording. Recorded sessions can be replayed later or downloaded to your device."
+      },
+      {
+        "id": "item-5",
+        "question": "What happens to my points if my partner doesn't show up?",
+        "badge": "Security & Guarantee",
+        "answer": "Your PeerPoints are 100% protected. If a partner fails to attend or cancels the session, you simply click 'Did Not Attend / Partner No-Show', and no points are deducted from your balance. Points are transferred only after both participants attend and confirm completion."
+      },
+      {
+        "id": "item-6",
+        "question": "How do we coordinate lesson times?",
+        "badge": "Calendar & Chat",
+        "answer": "Once a swap request is accepted or a calendar slot is booked, a private chat opens automatically between both peers. You can discuss lesson topics, reschedule anytime, and join the video room with one click at the scheduled time."
+      },
+      {
+        "id": "item-7",
+        "question": "How do ratings and reviews work after a lesson?",
+        "badge": "Transparent Rating",
+        "answer": "Once a video session concludes, a 5-star rating and feedback prompt appears immediately on screen. Both peers provide impartial feedback on teaching clarity, punctuality, and subject mastery. This maintains a trustworthy and accountable community."
+      }
+    ]
+  },
+  "testimonials": {
+    "badge": "Real Stories",
+    "title": "What Do Our Users Say?",
+    "subtitle": "Genuine stories from members who exchanged knowledge, unlocked new career skills, and mentored others on PeerSwap.",
+    "taught": "Taught",
+    "learned": "Learned"
+  }
+}

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { toast } from "sonner";
 import { Link } from "@tanstack/react-router";
-import { AlertCircle, Sparkles } from "lucide-react";
+import { AlertCircle, AlertTriangle, CheckCircle2, Languages, Sparkles } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -15,6 +15,7 @@ import {
 import { SkillTags } from "@/components/SkillTags";
 import { fullName, initials, type MatchResult, type ProfileWithSkills } from "@/lib/peerswap";
 import { callCreateSwapRequest } from "@/lib/functions";
+import { useTranslation } from "@/lib/i18n";
 
 export function MatchCard({
   profile,
@@ -32,6 +33,7 @@ export function MatchCard({
   pointsLeft?: number | null;
   onRequested?: () => void;
 }) {
+  const { t } = useTranslation();
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState(false);
   const [limitModalOpen, setLimitModalOpen] = useState(false);
@@ -104,23 +106,66 @@ export function MatchCard({
           </div>
           <div className="text-right">
             <p className="text-lg font-bold text-accent">{match.score}%</p>
-            <p className="text-[11px] text-muted-foreground">Moslik</p>
+            <p className="text-[11px] text-muted-foreground">{t("common.match", "Moslik")}</p>
           </div>
         </div>
 
         <div className="space-y-3">
           <div>
             <p className="mb-1.5 text-xs uppercase tracking-wide text-muted-foreground">
-              O‘rgata oladi
+              {t("matching.teaches", "O‘rgata oladi")}
             </p>
             <SkillTags skills={profile.teach} tone="teach" />
           </div>
           <div>
             <p className="mb-1.5 text-xs uppercase tracking-wide text-muted-foreground">
-              O‘rganmoqchi
+              {t("matching.learns", "O‘rganmoqchi")}
             </p>
             <SkillTags skills={profile.learn} tone="learn" />
           </div>
+        </div>
+
+        {/* Language information */}
+        <div className="pt-2 border-t border-border/70 flex flex-col gap-1.5 text-xs">
+          <div className="flex items-center justify-between">
+            <span className="flex items-center gap-1 text-[11px] font-medium text-muted-foreground">
+              <Languages className="size-3.5" />
+              {t("matching.speaks", "Muloqot tillari")}:
+            </span>
+            <div className="flex flex-wrap gap-1 justify-end">
+              {(profile.spokenLanguages || ["O'zbekcha"]).map((lang) => (
+                <span
+                  key={lang}
+                  className={`px-1.5 py-0.5 rounded text-[10px] font-medium ${
+                    match.sharedLanguages?.includes(lang)
+                      ? "bg-teal-500/15 text-teal-700 dark:text-teal-300 border border-teal-500/30"
+                      : "bg-secondary text-muted-foreground"
+                  }`}
+                >
+                  {lang}
+                </span>
+              ))}
+            </div>
+          </div>
+
+          {/* Shared Language Compatibility Status */}
+          {match.hasSharedLanguage ? (
+            match.sharedLanguages && match.sharedLanguages.length > 0 ? (
+              <div className="flex items-center gap-1 text-[11px] text-teal-600 dark:text-teal-400">
+                <CheckCircle2 className="size-3 flex-shrink-0" />
+                <span>
+                  {t("matching.sharedLanguage", "Umumiy til")}: {match.sharedLanguages.join(", ")}
+                </span>
+              </div>
+            ) : null
+          ) : (
+            <div className="flex items-center gap-1 text-[11px] text-amber-600 dark:text-amber-400 font-medium bg-amber-500/10 px-2 py-1 rounded border border-amber-500/20">
+              <AlertTriangle className="size-3 flex-shrink-0" />
+              <span>
+                {t("matching.languageBarrierWarning", "Diqqat: Umumiy muloqot tili yo‘q")}
+              </span>
+            </div>
+          )}
         </div>
 
         <p className="text-xs text-accent">{match.label}</p>
@@ -128,7 +173,7 @@ export function MatchCard({
         <div className="mt-auto pt-2">
           {requested ? (
             <Button disabled variant="secondary" className="w-full">
-              So‘rov yuborilgan
+              {t("matching.requestSent", "So‘rov yuborilgan")}
             </Button>
           ) : (
             <Button
@@ -142,10 +187,10 @@ export function MatchCard({
               }
             >
               {busy
-                ? "Yuborilmoqda…"
+                ? t("common.saving", "Yuborilmoqda…")
                 : outOfPoints
                   ? "Haftalik limit tugagan (Tarifni yangilang)"
-                  : "Almashinuv so‘rovini yuborish (1 dars)"}
+                  : `${t("matching.sendRequest", "Almashinuv so‘rovini yuborish")} (1 dars)`}
             </Button>
           )}
         </div>

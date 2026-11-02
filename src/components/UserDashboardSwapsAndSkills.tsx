@@ -37,8 +37,8 @@ import { SessionReviewModal } from "@/components/SessionReviewModal";
 import { RealtimeSessionChat } from "@/components/RealtimeSessionChat";
 
 type UserDashboardSwapsAndSkillsProps = {
-  user: { id: string; email?: string };
-  myProfile?: ProfileWithSkills;
+  user: { id: string; email?: string | undefined };
+  myProfile?: ProfileWithSkills | undefined;
   allProfiles: ProfileWithSkills[];
   sessions: SwapSession[];
   onRefresh: () => void;
@@ -813,7 +813,7 @@ export function UserDashboardSwapsAndSkills({
                   </span>
                   {activeSwaps.map((s) => {
                     const partner = getPartner(s);
-                    const isSelected = (selectedChatSessionId ?? activeSwaps[0].id) === s.id;
+                    const isSelected = (selectedChatSessionId ?? activeSwaps[0]?.id) === s.id;
                     return (
                       <button
                         key={s.id}

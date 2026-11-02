@@ -13,11 +13,11 @@ import { db, auth } from "@/lib/firebase";
 import { supabase } from "@/integrations/supabase/client";
 
 export type LogisticsProposal = {
-  proposedDate?: string; // e.g. "2026-10-10"
-  proposedTime?: string; // e.g. "19:00"
-  platform?: "peerswap" | "google_meet" | "zoom" | "telegram" | "offline";
-  agenda?: string;
-  status?: "pending" | "accepted" | "declined";
+  proposedDate?: string | undefined; // e.g. "2026-10-10"
+  proposedTime?: string | undefined; // e.g. "19:00"
+  platform?: ("peerswap" | "google_meet" | "zoom" | "telegram" | "offline") | undefined;
+  agenda?: string | undefined;
+  status?: ("pending" | "accepted" | "declined") | undefined;
 };
 
 export type ChatMessage = {
@@ -27,8 +27,8 @@ export type ChatMessage = {
   senderName: string;
   text: string;
   createdAt: string;
-  type?: "message" | "system" | "logistics_proposal" | "logistics_accepted";
-  logistics?: LogisticsProposal;
+  type?: ("message" | "system" | "logistics_proposal" | "logistics_accepted") | undefined;
+  logistics?: LogisticsProposal | undefined;
 };
 
 export type SessionRecording = {
@@ -87,26 +87,30 @@ export function subscribeSessionMessages(
         seenIds.add(d.id);
         const data = d.data({ serverTimestamps: "estimate" });
 
+        const rawCreatedAt = data["createdAt"];
         let createdAtIso: string;
-        if (data.createdAt instanceof Timestamp) {
-          createdAtIso = data.createdAt.toDate().toISOString();
-        } else if (typeof data.createdAt === "string") {
-          createdAtIso = data.createdAt;
-        } else if (data.createdAt && typeof data.createdAt.toDate === "function") {
-          createdAtIso = data.createdAt.toDate().toISOString();
+        if (rawCreatedAt instanceof Timestamp) {
+          createdAtIso = rawCreatedAt.toDate().toISOString();
+        } else if (typeof rawCreatedAt === "string") {
+          createdAtIso = rawCreatedAt;
+        } else if (
+          rawCreatedAt &&
+          typeof (rawCreatedAt as { toDate?: () => Date }).toDate === "function"
+        ) {
+          createdAtIso = (rawCreatedAt as { toDate: () => Date }).toDate().toISOString();
         } else {
           createdAtIso = new Date().toISOString();
         }
 
         msgs.push({
           id: d.id,
-          sessionId: data.sessionId || sessionId,
-          senderId: data.senderId || "",
-          senderName: data.senderName || "PeerSwap a’zosi",
-          text: data.text || "",
+          sessionId: (data["sessionId"] as string) || sessionId,
+          senderId: (data["senderId"] as string) || "",
+          senderName: (data["senderName"] as string) || "PeerSwap a’zosi",
+          text: (data["text"] as string) || "",
           createdAt: createdAtIso,
-          type: data.type || "message",
-          ...(data.logistics ? { logistics: data.logistics } : {}),
+          type: (data["type"] as ChatMessage["type"]) || "message",
+          ...(data["logistics"] ? { logistics: data["logistics"] as LogisticsProposal } : {}),
         });
       });
       onUpdate(msgs);
@@ -129,8 +133,8 @@ export async function sendSessionChatMessage(
     senderId: string;
     senderName: string;
     text: string;
-    type?: "message" | "system" | "logistics_proposal" | "logistics_accepted";
-    logistics?: LogisticsProposal;
+    type?: ("message" | "system" | "logistics_proposal" | "logistics_accepted") | undefined;
+    logistics?: LogisticsProposal | undefined;
   },
 ): Promise<string> {
   const currentUid = auth.currentUser?.uid;
@@ -160,7 +164,7 @@ export async function sendSessionChatMessage(
   };
 
   if (message.logistics) {
-    payload.logistics = message.logistics;
+    payload["logistics"] = message.logistics;
   }
 
   await setDoc(docRef, payload);
@@ -185,7 +189,7 @@ export async function updateSessionChatMessage(
   const docRef = getSessionMessageDoc(sessionId, messageId);
   const updatePayload: Record<string, unknown> = {};
   if (updates.logistics) {
-    updatePayload.logistics = updates.logistics;
+    updatePayload["logistics"] = updates.logistics;
   }
 
   await updateDoc(docRef, updatePayload);
@@ -248,8 +252,11 @@ export function updateLocalChatMessage(
     const current = getLocalChatHistory(sessionId);
     const index = current.findIndex((m) => m.id === messageId);
     if (index !== -1) {
-      current[index] = { ...current[index], ...updates };
-      localStorage.setItem(`${CHAT_STORAGE_KEY}_${sessionId}`, JSON.stringify(current));
+      const existing = current[index];
+      if (existing) {
+        current[index] = { ...existing, ...updates };
+        localStorage.setItem(`${CHAT_STORAGE_KEY}_${sessionId}`, JSON.stringify(current));
+      }
     }
   } catch (err) {
     console.error("Failed to update chat message in localStorage", err);

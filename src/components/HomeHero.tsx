@@ -11,8 +11,11 @@ import {
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { useTranslation } from "@/lib/i18n";
 
 export function HomeHero() {
+  const { t } = useTranslation();
+
   return (
     <section className="relative overflow-hidden hero-glow border-b border-border/40">
       {/* Subtle ambient gradient orbs using theme tokens */}
@@ -45,32 +48,41 @@ export function HomeHero() {
             <span className="flex size-5 items-center justify-center rounded-full bg-accent/20 text-accent">
               <Sparkles className="size-3" />
             </span>
-            <span>Tengdoshlararo (P2P) bilim almashish ekotizimi</span>
+            <span>{t("landing.heroBadge", "Tengdoshlararo (P2P) bilim almashish ekotizimi")}</span>
           </div>
         </div>
 
         {/* Main Headline */}
         <div className="mt-6 text-center">
           <h1 className="mx-auto max-w-4xl text-4xl font-extrabold tracking-tight sm:text-6xl sm:leading-[1.15]">
-            Bilganingizni <span className="text-brand-gradient">o‘rgating</span>,
+            {t("landing.heroTitle1", "Bilganingizni")}{" "}
+            <span className="text-brand-gradient">{t("landing.heroTitleTeach", "o‘rgating")}</span>,
             <br />
-            keraklisini <span className="text-brand-gradient">o‘rganing</span>.
+            {t("landing.heroTitle2", "keraklisini")}{" "}
+            <span className="text-brand-gradient">{t("landing.heroTitleLearn", "o‘rganing")}</span>.
           </h1>
 
           {/* Clear Value Proposition */}
           <p className="mx-auto mt-6 max-w-2xl text-base sm:text-lg text-muted-foreground leading-relaxed">
-            Pul to‘lamasdan yangi bilim oling: o‘zingiz yaxshi biladigan sohani boshqaga o‘rgating,
-            PeerPoint ballarini to‘plang va kerakli yangi ko‘nikmani jonli video darslarda bepul
-            o‘rganing.
+            {t(
+              "landing.heroDesc",
+              "Pul to‘lamasdan yangi bilim oling: o‘zingiz yaxshi biladigan sohani boshqaga o‘rgating, PeerPoint ballarini to‘plang va kerakli yangi ko‘nikmani jonli video darslarda bepul o‘rganing.",
+            )}
           </p>
 
           {/* Value Flow Pill */}
           <div className="mx-auto mt-6 inline-flex flex-wrap items-center justify-center gap-2 rounded-xl border border-border/60 bg-secondary/50 px-4 py-2 text-xs sm:text-sm text-foreground/90 backdrop-blur">
-            <span className="font-medium text-emerald-400">Ko‘nikma o‘rgatasiz</span>
+            <span className="font-medium text-emerald-400">
+              {t("landing.flowTeach", "Ko‘nikma o‘rgatasiz")}
+            </span>
             <span className="text-muted-foreground">→</span>
-            <span className="font-semibold text-accent">PeerPoint ishlaysiz</span>
+            <span className="font-semibold text-accent">
+              {t("landing.flowEarn", "PeerPoint ishlaysiz")}
+            </span>
             <span className="text-muted-foreground">→</span>
-            <span className="font-medium text-sky-400">Yangi bilim o‘rganasiz</span>
+            <span className="font-medium text-sky-400">
+              {t("landing.flowLearn", "Yangi bilim o‘rganasiz")}
+            </span>
           </div>
 
           {/* Dedicated 'Learn and Teach' Call-to-Action Buttons */}
@@ -83,7 +95,7 @@ export function HomeHero() {
             >
               <Link to="/signup">
                 <BookOpen className="size-4" />
-                O‘rganishni boshlash
+                {t("landing.startLearn", "O‘rganishni boshlash")}
                 <ArrowRight className="size-4" />
               </Link>
             </Button>
@@ -97,7 +109,7 @@ export function HomeHero() {
             >
               <Link to="/signup">
                 <GraduationCap className="size-4 text-accent" />
-                O‘rgatishni boshlash
+                {t("landing.startTeach", "O‘rgatishni boshlash")}
               </Link>
             </Button>
           </div>

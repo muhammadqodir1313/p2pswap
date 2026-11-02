@@ -25,7 +25,7 @@ export type ConfirmAttendanceResult = {
 
 export type ReportUserPayload = {
   reportedUserId: string;
-  sessionId?: string;
+  sessionId?: string | undefined;
   reason: "no_show" | "inappropriate_behavior" | "cheating" | "spam" | "other";
   details: string;
 };
@@ -230,5 +230,34 @@ export async function callAdminSetUserPlan(
     { success: boolean; userId: string; plan: "free" | "premium" | "pro"; message: string }
   >(functions, "adminSetUserPlan");
   const res = await fn({ targetUserId, plan });
+  return res.data;
+}
+
+/**
+ * 7. Admin Resolve Session Dispute or Review
+ * Handles administrative settlement or cancellation with atomic PeerPoint transfer and audit trail.
+ */
+export async function callAdminResolveSession(data: {
+  sessionId: string;
+  resolution: "completed" | "cancelled";
+  reason?: string;
+}): Promise<{
+  success: boolean;
+  alreadyCompleted?: boolean;
+  settled?: boolean;
+  status: string;
+  message: string;
+}> {
+  const fn = httpsCallable<
+    typeof data,
+    {
+      success: boolean;
+      alreadyCompleted?: boolean;
+      settled?: boolean;
+      status: string;
+      message: string;
+    }
+  >(functions, "adminResolveSession");
+  const res = await fn(data);
   return res.data;
 }

@@ -22,14 +22,14 @@ export interface FirestoreErrorInfo {
   operationType: OperationType;
   path: string | null;
   authInfo: {
-    userId?: string | null;
-    email?: string | null;
-    emailVerified?: boolean | null;
-    isAnonymous?: boolean | null;
-    tenantId?: string | null;
+    userId?: string | null | undefined;
+    email?: string | null | undefined;
+    emailVerified?: boolean | null | undefined;
+    isAnonymous?: boolean | null | undefined;
+    tenantId?: string | null | undefined;
     providerInfo?: {
-      providerId?: string | null;
-      email?: string | null;
+      providerId?: string | null | undefined;
+      email?: string | null | undefined;
     }[];
   };
 }

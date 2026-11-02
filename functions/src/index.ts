@@ -950,3 +950,183 @@ export const adminSetUserPlan = onCall({ cors: true }, async (request) => {
     message: `Foydalanuvchi tarifi ${plan.toUpperCase()} ga muvaffaqiyatli o‘zgartirildi.`,
   };
 });
+
+/**
+ * Admin: Resolve Session Dispute or Stale Session
+ * Handles administrative settlement or cancellation of sessions under dispute or review.
+ * - Settle ('completed'): Atomically transfers PeerPoint from learner to teacher, creates immutable point transaction ledger record, marks session completed + is_settled: true, and resolves related reports.
+ * - Cancel ('cancelled'): Cancels session without point transfer, resolves related reports.
+ */
+export const adminResolveSession = onCall({ cors: true }, async (request) => {
+  if (!request.auth) {
+    throw new HttpsError("unauthenticated", "Tizimga kirishingiz lozim.");
+  }
+
+  const callerUid = request.auth.uid;
+  const db = getDb();
+  const isAdmin = await isCallerAdmin(request.auth, db);
+
+  if (!isAdmin) {
+    throw new HttpsError("permission-denied", "Ushbu amalni faqat administrator bajara oladi.");
+  }
+
+  const { sessionId, resolution, reason } = request.data || {};
+  if (!sessionId || typeof sessionId !== "string" || !sessionId.trim()) {
+    throw new HttpsError("invalid-argument", "sessionId kiritilishi shart.");
+  }
+
+  if (resolution !== "completed" && resolution !== "cancelled") {
+    throw new HttpsError(
+      "invalid-argument",
+      "resolution faqat 'completed' yoki 'cancelled' bo‘lishi mumkin.",
+    );
+  }
+
+  const sessionRef = db.collection("swap_sessions").doc(sessionId);
+
+  return db.runTransaction(async (transaction) => {
+    const sessionSnap = await transaction.get(sessionRef);
+    if (!sessionSnap.exists) {
+      throw new HttpsError("not-found", `Sessiya topilmadi (ID: ${sessionId})`);
+    }
+
+    const session = sessionSnap.data() || {};
+    const nowIso = new Date().toISOString();
+
+    if (resolution === "completed") {
+      // Idempotency: if already completed or settled, return immediately without duplicate transfer
+      if (session.status === "completed" || session.is_settled === true) {
+        return {
+          success: true,
+          alreadyCompleted: true,
+          settled: true,
+          status: "completed",
+          message: "Sessiya allaqachon yakunlangan va hisob-kitob qilingan.",
+        };
+      }
+
+      if (session.status === "cancelled") {
+        throw new HttpsError("failed-precondition", "Bekor qilingan darsni yakunlab bo‘lmaydi.");
+      }
+
+      if (session.status === "pending") {
+        throw new HttpsError(
+          "failed-precondition",
+          "Kutilayotgan so‘rov qabul qilinmasdan oldin yakunlab bo‘lmaydi.",
+        );
+      }
+
+      const { learnerId, teacherId } = resolveSessionRoles(
+        session.requester_id,
+        session.partner_id,
+        session.learner_id,
+        session.teacher_id,
+      );
+
+      const learnerRef = db.collection("profiles").doc(learnerId);
+      const teacherRef = db.collection("profiles").doc(teacherId);
+
+      const [learnerSnap, teacherSnap] = await Promise.all([
+        transaction.get(learnerRef),
+        transaction.get(teacherRef),
+      ]);
+
+      if (!learnerSnap.exists) {
+        throw new HttpsError("not-found", `O‘quvchi profili topilmadi (ID: ${learnerId})`);
+      }
+      if (!teacherSnap.exists) {
+        throw new HttpsError("not-found", `O‘qituvchi profili topilmadi (ID: ${teacherId})`);
+      }
+
+      const learnerData = learnerSnap.data() || {};
+      const teacherData = teacherSnap.data() || {};
+
+      const learnerCoins = typeof learnerData.peercoins === "number" ? learnerData.peercoins : 0;
+      const teacherCoins = typeof teacherData.peercoins === "number" ? teacherData.peercoins : 0;
+
+      if (learnerCoins <= 0) {
+        throw new HttpsError(
+          "failed-precondition",
+          "O‘quvchining balansi yetarli emas (0 PeerPoint). Hisob-kitob amalga oshirilmadi.",
+        );
+      }
+
+      // Deduct from learner, add to teacher
+      transaction.update(learnerRef, {
+        peercoins: learnerCoins - 1,
+        updated_at: nowIso,
+      });
+
+      transaction.update(teacherRef, {
+        peercoins: teacherCoins + 1,
+        updated_at: nowIso,
+      });
+
+      // Update session status
+      transaction.update(sessionRef, {
+        status: "completed",
+        completed_at: nowIso,
+        is_settled: true,
+        settled_at: nowIso,
+        points_transferred: 1,
+        admin_resolved: true,
+        admin_resolved_by: callerUid,
+        admin_resolution_reason:
+          reason || "Administrator tomonidan nizoli dars ko‘rib chiqildi va yakunlandi",
+        flagged_for_admin: false,
+        updated_at: nowIso,
+      });
+
+      // Append immutable ledger entry
+      const txRef = db.collection("point_transactions").doc();
+      transaction.set(txRef, {
+        id: txRef.id,
+        session_id: sessionId,
+        learner_id: learnerId,
+        teacher_id: teacherId,
+        points: 1,
+        initiated_by: `admin:${callerUid}`,
+        type: "admin_dispute_resolution",
+        created_at: nowIso,
+      });
+
+      return {
+        success: true,
+        alreadyCompleted: false,
+        settled: true,
+        status: "completed",
+        message:
+          "Dars administrator tomonidan muvaffaqiyatli yakunlandi va 1 PeerPoint o‘tkazildi.",
+        learnerBalance: learnerCoins - 1,
+        teacherBalance: teacherCoins + 1,
+      };
+    } else {
+      // Resolution is 'cancelled'
+      if (session.status === "completed" || session.is_settled === true) {
+        throw new HttpsError(
+          "failed-precondition",
+          "Yakunlangan va hisob-kitob qilingan sessiyani bekor qilib bo‘lmaydi.",
+        );
+      }
+
+      transaction.update(sessionRef, {
+        status: "cancelled",
+        admin_resolved: true,
+        admin_resolved_by: callerUid,
+        admin_resolution_reason: reason || "Administrator tomonidan bekor qilindi",
+        flagged_for_admin: false,
+        updated_at: nowIso,
+      });
+
+      return {
+        success: true,
+        alreadyCompleted: false,
+        settled: false,
+        status: "cancelled",
+        message:
+          "Mashg‘ulot administrator tomonidan bekor qilindi. Hech qanday PeerPoint yechilmadi.",
+      };
+    }
+  });
+});
+

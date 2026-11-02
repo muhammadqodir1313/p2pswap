@@ -91,7 +91,7 @@ service cloud.firestore {
       allow create: if isValidId(sessionId) && isAdmin();
 
       allow update: if isValidId(sessionId) && isSignedIn() && (
-        isAdmin() || (
+        (isAdmin() && incoming().status != 'completed') || (
           (existing().requester_id == request.auth.uid || existing().partner_id == request.auth.uid) &&
           incoming().requester_id == existing().requester_id &&
           incoming().partner_id == existing().partner_id &&

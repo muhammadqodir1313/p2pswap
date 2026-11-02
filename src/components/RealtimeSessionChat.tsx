@@ -36,13 +36,13 @@ export type RealtimeSessionChatProps = {
   userName: string;
   partnerId: string;
   partnerName: string;
-  partnerAvatar?: string | null;
+  partnerAvatar?: string | null | undefined;
   skillName: string;
-  scheduledTime?: string;
-  onOpenVideoCall?: () => void;
-  onLogisticsConfirmed?: (details: { date: string; time: string; platform: string }) => void;
-  className?: string;
-  showHeader?: boolean;
+  scheduledTime?: string | undefined;
+  onOpenVideoCall?: (() => void) | undefined;
+  onLogisticsConfirmed?: ((details: { date: string; time: string; platform: string }) => void) | undefined;
+  className?: string | undefined;
+  showHeader?: boolean | undefined;
 };
 
 const LOGISTICS_QUICK_CHIPS = [
@@ -199,7 +199,8 @@ export function RealtimeSessionChat({
   // Send structured logistics proposal to Firestore
   const handleSendLogisticsProposal = async () => {
     if (sending) return;
-    const dateStr = proposalDate.trim() || new Date().toISOString().split("T")[0];
+    const today = new Date().toISOString().split("T")[0] || "2026-11-01";
+    const dateStr = proposalDate.trim() || today;
     const timeStr = proposalTime.trim() || "19:00";
     const platformLabel = PLATFORM_LABELS[proposalPlatform] || proposalPlatform;
 
@@ -295,7 +296,7 @@ export function RealtimeSessionChat({
   const setQuickDate = (daysAhead: number) => {
     const d = new Date();
     d.setDate(d.getDate() + daysAhead);
-    setProposalDate(d.toISOString().split("T")[0]);
+    setProposalDate(d.toISOString().split("T")[0] || "");
   };
 
   return (

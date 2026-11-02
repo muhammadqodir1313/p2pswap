@@ -140,11 +140,18 @@ export function VideoSessionModal({
           onAttendance: () => {
             setPartnerConnected(true);
           },
-          onSignal: async (signal) => {
+          onSignal: async (rawSignal: unknown) => {
+            if (!rawSignal || typeof rawSignal !== "object") return;
+            const signal = rawSignal as {
+              type?: "offer" | "answer" | "candidate";
+              senderId?: string;
+              sdp?: RTCSessionDescriptionInit;
+              candidate?: RTCIceCandidateInit;
+            };
             if (signal.senderId === userId) return;
             setPartnerConnected(true);
 
-            if (signal.type === "offer") {
+            if (signal.type === "offer" && signal.sdp) {
               await pc.setRemoteDescription(new RTCSessionDescription(signal.sdp));
               const answer = await pc.createAnswer();
               await pc.setLocalDescription(answer);
@@ -153,7 +160,7 @@ export function VideoSessionModal({
                 senderId: userId,
                 sdp: answer,
               });
-            } else if (signal.type === "answer") {
+            } else if (signal.type === "answer" && signal.sdp) {
               await pc.setRemoteDescription(new RTCSessionDescription(signal.sdp));
             } else if (signal.type === "candidate" && signal.candidate) {
               try {

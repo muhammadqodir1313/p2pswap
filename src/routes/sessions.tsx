@@ -98,7 +98,7 @@ function SessionsPage() {
       const snap = await getDocs(q);
       const sessionIds: string[] = [];
       snap.forEach((d) => {
-        const sid = d.data().session_id;
+        const sid = d.data()["session_id"] as string | undefined;
         if (sid) sessionIds.push(sid);
       });
       return sessionIds;
@@ -181,7 +181,7 @@ function SessionsPage() {
                 <SessionCard
                   key={session.id}
                   session={session}
-                  meId={user.id}
+                  meId={userId}
                   profiles={profiles}
                   hasFeedback={(feedbackQuery.data ?? []).includes(session.id)}
                   onChanged={refresh}
@@ -204,7 +204,7 @@ function SessionsPage() {
                 <SessionCard
                   key={session.id}
                   session={session}
-                  meId={user.id}
+                  meId={userId}
                   profiles={profiles}
                   hasFeedback={(feedbackQuery.data ?? []).includes(session.id)}
                   onChanged={refresh}
@@ -225,16 +225,16 @@ function SessionsPage() {
           isOpen={!!chatSession}
           onClose={() => setChatSession(null)}
           sessionId={chatSession.id}
-          userId={user.id}
+          userId={userId}
           userName={myName}
           partnerId={
-            chatSession.requester_id === user.id ? chatSession.partner_id : chatSession.requester_id
+            chatSession.requester_id === userId ? chatSession.partner_id : chatSession.requester_id
           }
           partnerName={
             partnerOf(chatSession) ? fullName(partnerOf(chatSession)!) : "PeerSwap a’zosi"
           }
           skillName={
-            chatSession.requester_id === user.id
+            chatSession.requester_id === userId
               ? chatSession.partner_teaches
               : chatSession.requester_teaches
           }

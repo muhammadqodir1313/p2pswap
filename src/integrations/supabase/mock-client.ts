@@ -6,11 +6,13 @@ type User = {
   id: string;
   email: string;
   user_metadata: {
-    first_name?: string;
-    last_name?: string;
+    first_name?: string | undefined;
+    last_name?: string | undefined;
   };
   created_at: string;
 };
+
+type StoredUser = User & { password?: string | undefined };
 
 type Session = {
   access_token: string;
@@ -169,7 +171,7 @@ export function createMockSupabaseClient() {
       password?: string;
       options?: { data?: { first_name?: string; last_name?: string } };
     }) {
-      const users = getStorage<Array<User & { password?: string }>>("users", []);
+      const users = getStorage<StoredUser[]>("users", []);
       const existing = users.find((u) => u.email.toLowerCase() === params.email.toLowerCase());
       if (existing) {
         return {
@@ -179,10 +181,10 @@ export function createMockSupabaseClient() {
       }
 
       const userId = `usr_${Date.now()}`;
-      const newUser: User & { password?: string } = {
+      const newUser: StoredUser = {
         id: userId,
         email: params.email,
-        password: params.password,
+        password: params.password ?? "",
         user_metadata: {
           first_name: params.options?.data?.first_name || "Foydalanuvchi",
           last_name: params.options?.data?.last_name || "",
@@ -233,7 +235,7 @@ export function createMockSupabaseClient() {
         };
       }
 
-      const users = getStorage<Array<User & { password?: string }>>("users", []);
+      const users = getStorage<StoredUser[]>("users", []);
       let user = users.find((u) => u.email.toLowerCase() === params.email.toLowerCase());
 
       if (!user) {
@@ -261,7 +263,7 @@ export function createMockSupabaseClient() {
       return { data: { user, session }, error: null };
     },
     async signInWithPassword(params: { email: string; password?: string }) {
-      const users = getStorage<Array<User & { password?: string }>>("users", []);
+      const users = getStorage<StoredUser[]>("users", []);
       let user = users.find((u) => u.email.toLowerCase() === params.email.toLowerCase());
 
       if (!user) {

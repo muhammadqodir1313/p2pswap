@@ -5,6 +5,7 @@ import azizImg from "@/assets/images/testimonial_aziz_1791459706005.jpg";
 import dilnozaImg from "@/assets/images/testimonial_dilnoza_1791459730375.jpg";
 import jasurImg from "@/assets/images/testimonial_jasur_1791459767261.jpg";
 import { Button } from "@/components/ui/button";
+import { useTranslation } from "@/lib/i18n";
 
 const testimonials = [
   {
@@ -43,6 +44,8 @@ const testimonials = [
 ];
 
 export function TestimonialsSection() {
+  const { t } = useTranslation();
+
   return (
     <section className="relative mx-auto max-w-6xl px-4 py-20 border-t border-border/40">
       {/* Background soft glow */}
@@ -56,14 +59,16 @@ export function TestimonialsSection() {
       <div className="text-center">
         <div className="inline-flex items-center gap-2 rounded-full border border-border/80 bg-secondary/60 px-3.5 py-1 text-xs text-muted-foreground">
           <Quote className="size-3 text-accent" />
-          <span>Haqiqiy tajribalar</span>
+          <span>{t("testimonials.badge", "Haqiqiy tajribalar")}</span>
         </div>
         <h2 className="mt-3 text-2xl font-bold tracking-tight sm:text-3xl">
-          Foydalanuvchilarimiz nima deydi?
+          {t("testimonials.title", "Foydalanuvchilarimiz nima deydi?")}
         </h2>
         <p className="mx-auto mt-2 max-w-2xl text-sm sm:text-base text-muted-foreground leading-relaxed">
-          PeerSwap orqali muvaffaqiyatli bilim almashgan, yangi kasb sirlarini o‘rgangan va o‘z
-          tajribasini boshqalar bilan bo‘lishgan a’zolarimizning samimiy fikrlari.
+          {t(
+            "testimonials.subtitle",
+            "PeerSwap orqali muvaffaqiyatli bilim almashgan, yangi kasb sirlarini o‘rgangan va o‘z tajribasini boshqalar bilan bo‘lishgan a’zolarimizning samimiy fikrlari.",
+          )}
         </p>
       </div>
 
@@ -97,11 +102,15 @@ export function TestimonialsSection() {
               <div className="mb-4 rounded-lg bg-secondary/50 p-2 text-xs border border-border/40">
                 <div className="flex items-center gap-1.5 text-emerald-400 font-medium">
                   <span className="size-1.5 rounded-full bg-emerald-400" />
-                  <span>O‘rgatdi: {item.taught}</span>
+                  <span>
+                    {t("testimonials.taught", "O‘rgatdi")}: {item.taught}
+                  </span>
                 </div>
                 <div className="flex items-center gap-1.5 text-sky-400 font-medium mt-1">
                   <span className="size-1.5 rounded-full bg-sky-400" />
-                  <span>O‘rgandi: {item.learned}</span>
+                  <span>
+                    {t("testimonials.learned", "O‘rgandi")}: {item.learned}
+                  </span>
                 </div>
               </div>
 

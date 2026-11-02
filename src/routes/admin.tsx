@@ -10,6 +10,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { db } from "@/lib/firebase";
 import { useRequireAdmin } from "@/lib/auth";
 import { fetchProfiles, formatDate, fullName, type SwapSession } from "@/lib/peerswap";
+import { callAdminResolveSession } from "@/lib/functions";
 
 export const Route = createFileRoute("/admin")({
   head: () => ({
@@ -83,22 +84,22 @@ function AdminPage() {
         const data = d.data();
         list.push({
           id: d.id,
-          requester_id: data.requester_id || "",
-          partner_id: data.partner_id || "",
-          requester_teaches: data.requester_teaches || "",
-          partner_teaches: data.partner_teaches || "",
-          status: data.status || "pending",
-          created_at: data.created_at || new Date().toISOString(),
-          completed_at: data.completed_at || null,
-          requester_confirmed: data.requester_confirmed,
-          requester_confirmed_at: data.requester_confirmed_at,
-          partner_confirmed: data.partner_confirmed,
-          partner_confirmed_at: data.partner_confirmed_at,
-          no_show: data.no_show,
-          no_show_reported_by: data.no_show_reported_by,
-          no_show_reason: data.no_show_reason,
-          review_reason: data.review_reason,
-          flagged_for_admin: data.flagged_for_admin,
+          requester_id: (data["requester_id"] as string) || "",
+          partner_id: (data["partner_id"] as string) || "",
+          requester_teaches: (data["requester_teaches"] as string) || "",
+          partner_teaches: (data["partner_teaches"] as string) || "",
+          status: (data["status"] as SwapSession["status"]) || "pending",
+          created_at: (data["created_at"] as string) || new Date().toISOString(),
+          completed_at: (data["completed_at"] as string | null) || null,
+          requester_confirmed: (data["requester_confirmed"] as boolean | undefined),
+          requester_confirmed_at: (data["requester_confirmed_at"] as string | undefined),
+          partner_confirmed: (data["partner_confirmed"] as boolean | undefined),
+          partner_confirmed_at: (data["partner_confirmed_at"] as string | undefined),
+          no_show: (data["no_show"] as boolean | undefined),
+          no_show_reported_by: (data["no_show_reported_by"] as string | undefined),
+          no_show_reason: (data["no_show_reason"] as string | undefined),
+          review_reason: (data["review_reason"] as string | undefined),
+          flagged_for_admin: (data["flagged_for_admin"] as boolean | undefined),
         });
       });
       return list.sort(
@@ -117,13 +118,13 @@ function AdminPage() {
         const data = d.data();
         list.push({
           id: d.id,
-          reporter_id: data.reporter_id || "",
-          reported_user_id: data.reported_user_id || "",
-          session_id: data.session_id || null,
-          reason: data.reason || "",
-          details: data.details || "",
-          status: data.status || "pending",
-          created_at: data.created_at || new Date().toISOString(),
+          reporter_id: (data["reporter_id"] as string) || "",
+          reported_user_id: (data["reported_user_id"] as string) || "",
+          session_id: (data["session_id"] as string | null) || null,
+          reason: (data["reason"] as string) || "",
+          details: (data["details"] as string) || "",
+          status: (data["status"] as ReportRow["status"]) || "pending",
+          created_at: (data["created_at"] as string) || new Date().toISOString(),
         });
       });
       return list.sort(
@@ -142,12 +143,12 @@ function AdminPage() {
         const data = d.data();
         list.push({
           id: d.id,
-          user_id: data.user_id || "",
-          need: data.need || "",
-          quality: data.quality || "balanced",
-          note: data.note || "",
-          recommendations: data.recommendations || [],
-          created_at: data.created_at || new Date().toISOString(),
+          user_id: (data["user_id"] as string) || "",
+          need: (data["need"] as string) || "",
+          quality: (data["quality"] as string) || "balanced",
+          note: (data["note"] as string) || "",
+          recommendations: (data["recommendations"] as Array<{ id: string; score: number; reason: string }>) || [],
+          created_at: (data["created_at"] as string) || new Date().toISOString(),
         });
       });
       return list.sort(
@@ -166,11 +167,11 @@ function AdminPage() {
         const data = d.data();
         list.push({
           id: d.id,
-          session_id: data.session_id || "",
-          user_id: data.user_id || "",
-          rating: data.rating || 5,
-          comment: data.comment || "",
-          created_at: data.created_at || new Date().toISOString(),
+          session_id: (data["session_id"] as string) || "",
+          user_id: (data["user_id"] as string) || "",
+          rating: (data["rating"] as number) || 5,
+          comment: (data["comment"] as string) || "",
+          created_at: (data["created_at"] as string) || new Date().toISOString(),
         });
       });
       return list.sort(
@@ -243,15 +244,14 @@ function AdminPage() {
     }
   }
 
-  async function resolveSession(sessionId: string, newStatus: "completed" | "pending") {
+  async function resolveSession(sessionId: string, newStatus: "completed" | "cancelled") {
     try {
-      await updateDoc(doc(db, "swap_sessions", sessionId), {
-        status: newStatus,
-        review_reason: "Administrator tomonidan ko‘rib chiqildi va yakuniy qaror qabul qilindi",
-        flagged_for_admin: false,
-        updated_at: new Date().toISOString(),
+      const res = await callAdminResolveSession({
+        sessionId,
+        resolution: newStatus,
+        reason: "Administrator tomonidan ko‘rib chiqildi va yakuniy qaror qabul qilindi",
       });
-      toast.success(`Mashg‘ulot holati "${newStatus}" ga o‘zgartirildi.`);
+      toast.success(res.message || `Mashg‘ulot holati "${newStatus}" ga o‘zgartirildi.`);
       sessionsQuery.refetch();
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : String(err);
@@ -372,7 +372,7 @@ function AdminPage() {
                       size="sm"
                       variant="outline"
                       className="text-xs"
-                      onClick={() => resolveSession(s.id, "pending")}
+                      onClick={() => resolveSession(s.id, "cancelled")}
                     >
                       Bekor qilish (Qaytarish)
                     </Button>

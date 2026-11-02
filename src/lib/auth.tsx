@@ -41,7 +41,7 @@ const AuthContext = createContext<AuthContextValue>({
 async function checkIsAdmin(u: User): Promise<boolean> {
   try {
     const tokenResult = await u.getIdTokenResult();
-    if (tokenResult.claims.admin === true) {
+    if (tokenResult.claims["admin"] === true) {
       return true;
     }
     const adminRef = doc(db, "admins", u.uid);

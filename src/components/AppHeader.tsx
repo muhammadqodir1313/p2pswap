@@ -3,19 +3,22 @@ import { LogOut, Repeat2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/lib/auth";
-
-const links = [
-  { to: "/dashboard", label: "Bosh sahifa" },
-  { to: "/matches", label: "Hamkor topish" },
-  { to: "/calendar", label: "Kalendar" },
-  { to: "/sessions", label: "Mashg‘ulotlarim" },
-  { to: "/profile", label: "Profil" },
-  { to: "/subscription", label: "Tariflar" },
-] as const;
+import { useTranslation } from "@/lib/i18n";
+import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 
 export function AppHeader() {
   const { signOut, isAdmin } = useAuth();
+  const { t } = useTranslation();
   const navigate = useNavigate();
+
+  const links = [
+    { to: "/dashboard", label: t("nav.dashboard", "Bosh sahifa") },
+    { to: "/matches", label: t("nav.matches", "Hamkor topish") },
+    { to: "/calendar", label: t("nav.calendar", "Kalendar") },
+    { to: "/sessions", label: t("nav.sessions", "Mashg‘ulotlarim") },
+    { to: "/profile", label: t("nav.profile", "Profil") },
+    { to: "/subscription", label: t("nav.subscription", "Tariflar") },
+  ] as const;
 
   return (
     <header className="sticky top-0 z-30 border-b border-border bg-background/85 backdrop-blur">
@@ -44,12 +47,13 @@ export function AppHeader() {
               className="rounded-md px-3 py-1.5 text-accent font-medium transition-colors hover:bg-secondary hover:text-foreground"
               activeProps={{ className: "bg-secondary text-accent" }}
             >
-              Admin
+              {t("nav.admin", "Admin")}
             </Link>
           )}
         </nav>
 
         <div className="flex items-center gap-2">
+          <LanguageSwitcher />
           <Button
             variant="ghost"
             size="sm"
@@ -60,7 +64,7 @@ export function AppHeader() {
             }}
           >
             <LogOut className="size-3.5 mr-1" />
-            Chiqish
+            {t("nav.logout", "Chiqish")}
           </Button>
         </div>
       </div>

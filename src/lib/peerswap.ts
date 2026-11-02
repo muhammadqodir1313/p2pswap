@@ -24,7 +24,10 @@ export type ProfileWithSkills = {
   created_at: string;
   teach: string[];
   learn: string[];
-  plan?: Plan;
+  avatar_url?: string | undefined;
+  spokenLanguages?: string[] | undefined;
+  learningLanguages?: string[] | undefined;
+  plan?: Plan | undefined;
 };
 
 export type SwapSession = {
@@ -33,18 +36,18 @@ export type SwapSession = {
   partner_id: string;
   requester_teaches: string;
   partner_teaches: string;
-  status: "pending" | "accepted" | "completed" | "disputed" | "needs_review";
+  status: "pending" | "accepted" | "completed" | "disputed" | "needs_review" | "cancelled";
   created_at: string;
   completed_at: string | null;
-  requester_confirmed?: boolean;
-  requester_confirmed_at?: string;
-  partner_confirmed?: boolean;
-  partner_confirmed_at?: string;
-  no_show?: boolean;
-  no_show_reported_by?: string;
-  no_show_reason?: string;
-  review_reason?: string;
-  flagged_for_admin?: boolean;
+  requester_confirmed?: boolean | undefined;
+  requester_confirmed_at?: string | undefined;
+  partner_confirmed?: boolean | undefined;
+  partner_confirmed_at?: string | undefined;
+  no_show?: boolean | undefined;
+  no_show_reported_by?: string | undefined;
+  no_show_reason?: string | undefined;
+  review_reason?: string | undefined;
+  flagged_for_admin?: boolean | undefined;
 };
 
 export type Plan = "free" | "premium" | "pro";
@@ -59,7 +62,7 @@ export type WeeklyPoints = {
   daysUntilReset: number;
 };
 
-// Realistic Uzbek demo profiles for PeerSwap
+// Realistic Uzbek demo profiles for PeerSwap with multilingual capabilities
 const DEMO_PROFILES: ProfileWithSkills[] = [
   {
     id: "demo-user-1",
@@ -72,6 +75,8 @@ const DEMO_PROFILES: ProfileWithSkills[] = [
     created_at: new Date(Date.now() - 86400000 * 5).toISOString(),
     teach: ["Python", "Django", "PostgreSQL", "Docker", "API dizayn"],
     learn: ["Figma", "UI/UX Dizayn", "Frontend Asoslari"],
+    spokenLanguages: ["O'zbekcha", "English"],
+    learningLanguages: ["Русский"],
     plan: "premium",
   },
   {
@@ -85,6 +90,8 @@ const DEMO_PROFILES: ProfileWithSkills[] = [
     created_at: new Date(Date.now() - 86400000 * 4).toISOString(),
     teach: ["Figma", "UI/UX Dizayn", "Mobil Dizayn", "Wireframing"],
     learn: ["Ingliz tili", "Speaking Practice", "IELTS"],
+    spokenLanguages: ["O'zbekcha", "Русский"],
+    learningLanguages: ["English"],
     plan: "pro",
   },
   {
@@ -98,6 +105,8 @@ const DEMO_PROFILES: ProfileWithSkills[] = [
     created_at: new Date(Date.now() - 86400000 * 3).toISOString(),
     teach: ["Ingliz tili", "IELTS Speaking", "Academic Writing", "Grammatika"],
     learn: ["React", "TypeScript", "Next.js"],
+    spokenLanguages: ["O'zbekcha", "English", "Русский"],
+    learningLanguages: ["Türkçe"],
     plan: "free",
   },
   {
@@ -111,6 +120,8 @@ const DEMO_PROFILES: ProfileWithSkills[] = [
     created_at: new Date(Date.now() - 86400000 * 2).toISOString(),
     teach: ["SMM", "Targeting", "Kopirayting", "Instagram Strategiya"],
     learn: ["SQL", "Excel Analitika", "Python"],
+    spokenLanguages: ["O'zbekcha", "Русский"],
+    learningLanguages: ["English"],
     plan: "free",
   },
   {
@@ -124,6 +135,8 @@ const DEMO_PROFILES: ProfileWithSkills[] = [
     created_at: new Date(Date.now() - 86400000).toISOString(),
     teach: ["React", "Node.js", "TypeScript", "Tailwind CSS"],
     learn: ["Flutter", "Dart", "Mobil Dasturlash"],
+    spokenLanguages: ["O'zbekcha", "English"],
+    learningLanguages: ["Русский"],
     plan: "premium",
   },
 ];
@@ -228,16 +241,24 @@ export async function fetchProfiles(): Promise<ProfileWithSkills[]> {
       const data = d.data();
       list.push({
         id: d.id,
-        first_name: data.first_name || "",
-        last_name: data.last_name || "",
-        bio: data.bio || "",
-        peercoins: typeof data.peercoins === "number" ? data.peercoins : 10,
-        is_active: data.is_active ?? true,
-        is_demo: data.is_demo ?? false,
-        created_at: data.created_at || new Date().toISOString(),
-        teach: Array.isArray(data.teach) ? data.teach : [],
-        learn: Array.isArray(data.learn) ? data.learn : [],
-        plan: data.plan || "free",
+        first_name: (data["first_name"] as string) || "",
+        last_name: (data["last_name"] as string) || "",
+        bio: (data["bio"] as string) || "",
+        peercoins: typeof data["peercoins"] === "number" ? (data["peercoins"] as number) : 10,
+        is_active: typeof data["is_active"] === "boolean" ? (data["is_active"] as boolean) : true,
+        is_demo: typeof data["is_demo"] === "boolean" ? (data["is_demo"] as boolean) : false,
+        created_at: (data["created_at"] as string) || new Date().toISOString(),
+        teach: Array.isArray(data["teach"]) ? (data["teach"] as string[]) : [],
+        learn: Array.isArray(data["learn"]) ? (data["learn"] as string[]) : [],
+        spokenLanguages: Array.isArray(data["spokenLanguages"])
+          ? (data["spokenLanguages"] as string[])
+          : Array.isArray(data["languages"])
+            ? (data["languages"] as string[])
+            : ["O'zbekcha"],
+        learningLanguages: Array.isArray(data["learningLanguages"])
+          ? (data["learningLanguages"] as string[])
+          : [],
+        plan: (data["plan"] as Plan) || "free",
       });
     });
     return list.length > 0 ? list : DEMO_PROFILES;
@@ -255,16 +276,24 @@ export async function fetchProfile(id: string): Promise<ProfileWithSkills | null
       const data = snap.data();
       return {
         id: snap.id,
-        first_name: data.first_name || "",
-        last_name: data.last_name || "",
-        bio: data.bio || "",
-        peercoins: typeof data.peercoins === "number" ? data.peercoins : 10,
-        is_active: data.is_active ?? true,
-        is_demo: data.is_demo ?? false,
-        created_at: data.created_at || new Date().toISOString(),
-        teach: Array.isArray(data.teach) ? data.teach : [],
-        learn: Array.isArray(data.learn) ? data.learn : [],
-        plan: data.plan || "free",
+        first_name: (data["first_name"] as string) || "",
+        last_name: (data["last_name"] as string) || "",
+        bio: (data["bio"] as string) || "",
+        peercoins: typeof data["peercoins"] === "number" ? (data["peercoins"] as number) : 10,
+        is_active: typeof data["is_active"] === "boolean" ? (data["is_active"] as boolean) : true,
+        is_demo: typeof data["is_demo"] === "boolean" ? (data["is_demo"] as boolean) : false,
+        created_at: (data["created_at"] as string) || new Date().toISOString(),
+        teach: Array.isArray(data["teach"]) ? (data["teach"] as string[]) : [],
+        learn: Array.isArray(data["learn"]) ? (data["learn"] as string[]) : [],
+        spokenLanguages: Array.isArray(data["spokenLanguages"])
+          ? (data["spokenLanguages"] as string[])
+          : Array.isArray(data["languages"])
+            ? (data["languages"] as string[])
+            : ["O'zbekcha"],
+        learningLanguages: Array.isArray(data["learningLanguages"])
+          ? (data["learningLanguages"] as string[])
+          : [],
+        plan: (data["plan"] as Plan) || "free",
       };
     }
     const demo = DEMO_PROFILES.find((p) => p.id === id);
@@ -291,13 +320,13 @@ export async function fetchMySessions(userId: string): Promise<SwapSession[]> {
       const data = d.data();
       list.push({
         id: d.id,
-        requester_id: data.requester_id || "",
-        partner_id: data.partner_id || "",
-        requester_teaches: data.requester_teaches || "",
-        partner_teaches: data.partner_teaches || "",
-        status: data.status || "pending",
-        created_at: data.created_at || new Date().toISOString(),
-        completed_at: data.completed_at || null,
+        requester_id: (data["requester_id"] as string) || "",
+        partner_id: (data["partner_id"] as string) || "",
+        requester_teaches: (data["requester_teaches"] as string) || "",
+        partner_teaches: (data["partner_teaches"] as string) || "",
+        status: (data["status"] as SwapSession["status"]) || "pending",
+        created_at: (data["created_at"] as string) || new Date().toISOString(),
+        completed_at: (data["completed_at"] as string | null) || null,
       });
     };
 
@@ -370,27 +399,107 @@ export type MatchResult = {
   label: string;
   iTeach: string[];
   theyTeach: string[];
+  sharedLanguages: string[];
+  languageScore: number;
+  hasSharedLanguage: boolean;
+  languageNote?: string | undefined;
 };
 
 const norm = (s: string) => s.trim().toLowerCase();
 
 export function matchScore(
-  me: Pick<ProfileWithSkills, "teach" | "learn">,
-  other: Pick<ProfileWithSkills, "teach" | "learn">,
+  me: Pick<ProfileWithSkills, "teach" | "learn" | "spokenLanguages" | "learningLanguages">,
+  other: Pick<ProfileWithSkills, "teach" | "learn" | "spokenLanguages" | "learningLanguages">,
 ): MatchResult {
   const myLearn = me.learn.map(norm);
+  const otherLearn = other.learn.map(norm);
   const theyTeach = other.teach.filter((s) => myLearn.includes(norm(s)));
-  const iTeach = me.teach.filter((s) => other.learn.map(norm).includes(norm(s)));
+  const iTeach = me.teach.filter((s) => otherLearn.includes(norm(s)));
 
-  const both = theyTeach.length > 0 && iTeach.length > 0;
-  const one = theyTeach.length > 0 || iTeach.length > 0;
-  const score = both ? 95 : one ? 60 : 0;
+  const bothSkills = theyTeach.length > 0 && iTeach.length > 0;
+  const oneSkill = theyTeach.length > 0 || iTeach.length > 0;
+
+  // Language Compatibility Analysis
+  const mySpoken = (
+    me.spokenLanguages && me.spokenLanguages.length > 0 ? me.spokenLanguages : ["O'zbekcha"]
+  ).map(norm);
+  const otherSpoken = (
+    other.spokenLanguages && other.spokenLanguages.length > 0
+      ? other.spokenLanguages
+      : ["O'zbekcha"]
+  ).map(norm);
+
+  // Exact shared spoken languages (for direct lesson instruction)
+  const sharedSpoken = (other.spokenLanguages || ["O'zbekcha"]).filter((lang) =>
+    mySpoken.includes(norm(lang)),
+  );
+
+  // Cross language exchange: me speaks what other wants to learn, OR other speaks what me wants to learn
+  const otherLearning = (other.learningLanguages || []).map(norm);
+  const myLearning = (me.learningLanguages || []).map(norm);
+  const crossLangExchange =
+    otherLearning.some((l) => mySpoken.includes(l)) ||
+    myLearning.some((l) => otherSpoken.includes(l));
+
+  // Shared English fallback
+  const bothEnglish =
+    mySpoken.some((l) => l.includes("ingliz") || l.includes("english")) &&
+    otherSpoken.some((l) => l.includes("ingliz") || l.includes("english"));
+
+  let languageScore = 0;
+  let languageNote = "";
+
+  if (sharedSpoken.length > 0) {
+    // Direct fluent shared language
+    languageScore = 30 + Math.min(5, (sharedSpoken.length - 1) * 2);
+    languageNote = `Umumiy muloqot tili: ${sharedSpoken.join(", ")}`;
+  } else if (bothEnglish) {
+    languageScore = 20;
+    languageNote = "Xalqaro ingliz tili orqali umumiy muloqot";
+  } else if (crossLangExchange) {
+    languageScore = 15;
+    languageNote = "Til amaliyoti almashinuvi orqali moslik";
+  } else {
+    // Communication barrier penalty
+    languageScore = -25;
+    languageNote = "Diqqat: umumiy muloqot tili topilmadi";
+  }
+
+  // Base skill score:
+  // Reciprocal skill match: 60 pts
+  // One-way skill match: 40 pts
+  // None: 0 pts
+  const baseSkillScore = bothSkills ? 60 : oneSkill ? 40 : 0;
+
+  let totalScore = 0;
+  let label = "Moslik yo‘q";
+
+  if (baseSkillScore > 0) {
+    totalScore = Math.max(15, Math.min(99, baseSkillScore + languageScore));
+    if (bothSkills && sharedSpoken.length > 0) {
+      label = "Ajoyib o‘zaro moslik va umumiy til";
+    } else if (bothSkills) {
+      label =
+        sharedSpoken.length === 0
+          ? "O‘zaro ko‘nikma mosligi (til to‘sig‘i)"
+          : "O‘zaro ko‘nikma mosligi";
+    } else {
+      label = "Bir tomonlama moslik";
+    }
+  } else if (crossLangExchange && sharedSpoken.length > 0) {
+    totalScore = 65;
+    label = "Til o‘rganish bo‘yicha o‘zaro hamkorlik";
+  }
 
   return {
-    score,
-    label: both ? "Ajoyib o‘zaro moslik" : one ? "Bir tomonlama moslik" : "Moslik yo‘q",
+    score: totalScore,
+    label,
     iTeach,
     theyTeach,
+    sharedLanguages: sharedSpoken,
+    languageScore,
+    hasSharedLanguage: sharedSpoken.length > 0 || bothEnglish,
+    languageNote,
   };
 }
 

@@ -23,7 +23,7 @@ export type ReportUserModalProps = {
   reportedUserId: string;
   reportedUserName: string;
   reporterUserId: string;
-  sessionId?: string;
+  sessionId?: string | undefined;
 };
 
 const REPORT_REASONS = [
@@ -128,7 +128,11 @@ export function ReportUserModal({
         <div className="space-y-4 py-2">
           <div>
             <Label className="text-sm font-semibold">Qoidabuzarlik turi:</Label>
-            <RadioGroup value={reason} onValueChange={setReason} className="mt-2 space-y-2">
+            <RadioGroup
+              value={reason}
+              onValueChange={(val) => setReason(val as (typeof REPORT_REASONS)[number]["id"])}
+              className="mt-2 space-y-2"
+            >
               {REPORT_REASONS.map((r) => (
                 <label
                   key={r.id}

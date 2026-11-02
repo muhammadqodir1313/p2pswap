@@ -55,31 +55,35 @@ export function slotColor(slot: CalendarSlot) {
   return "border-sky-500/40 bg-sky-500/20 text-foreground";
 }
 
+function parseCalendarSlotDoc(d: { id: string; data: () => Record<string, unknown> }): CalendarSlot {
+  const data = d.data();
+  return {
+    id: d.id,
+    owner_id: (data["owner_id"] as string) || "",
+    partner_id: (data["partner_id"] as string | null) || null,
+    kind: (data["kind"] as SlotKind) || "teach",
+    skill: (data["skill"] as string) || "",
+    description: (data["description"] as string) || "",
+    is_online: (data["is_online"] as boolean | undefined) ?? true,
+    starts_at: (data["starts_at"] as string) || "",
+    ends_at: (data["ends_at"] as string) || "",
+    status: (data["status"] as SlotStatus) || "open",
+    peerpoint_cost: (data["peerpoint_cost"] as number | undefined) ?? 1,
+    created_at: (data["created_at"] as string) || new Date().toISOString(),
+    owner_done: (data["owner_done"] as boolean | undefined) ?? false,
+    partner_done: (data["partner_done"] as boolean | undefined) ?? false,
+  };
+}
+
 export async function fetchSlots(fromISO: string, toISO: string): Promise<CalendarSlot[]> {
   const colPath = "calendar_slots";
   try {
     const snap = await getDocs(collection(db, colPath));
     const list: CalendarSlot[] = [];
     snap.forEach((d) => {
-      const data = d.data();
-      const startsAt = data.starts_at || "";
-      if (startsAt >= fromISO && startsAt < toISO) {
-        list.push({
-          id: d.id,
-          owner_id: data.owner_id || "",
-          partner_id: data.partner_id || null,
-          kind: data.kind || "teach",
-          skill: data.skill || "",
-          description: data.description || "",
-          is_online: data.is_online ?? true,
-          starts_at: data.starts_at || "",
-          ends_at: data.ends_at || "",
-          status: data.status || "open",
-          peerpoint_cost: data.peerpoint_cost ?? 1,
-          created_at: data.created_at || new Date().toISOString(),
-          owner_done: data.owner_done ?? false,
-          partner_done: data.partner_done ?? false,
-        });
+      const slot = parseCalendarSlotDoc(d);
+      if (slot.starts_at >= fromISO && slot.starts_at < toISO) {
+        list.push(slot);
       }
     });
     return list.sort((a, b) => new Date(a.starts_at).getTime() - new Date(b.starts_at).getTime());
@@ -96,28 +100,13 @@ export async function fetchUpcomingSlots(userId: string): Promise<CalendarSlot[]
     const nowIso = new Date().toISOString();
     const list: CalendarSlot[] = [];
     snap.forEach((d) => {
-      const data = d.data();
+      const slot = parseCalendarSlotDoc(d);
       if (
-        (data.owner_id === userId || data.partner_id === userId) &&
-        data.ends_at >= nowIso &&
-        data.status !== "cancelled"
+        (slot.owner_id === userId || slot.partner_id === userId) &&
+        slot.ends_at >= nowIso &&
+        slot.status !== "cancelled"
       ) {
-        list.push({
-          id: d.id,
-          owner_id: data.owner_id || "",
-          partner_id: data.partner_id || null,
-          kind: data.kind || "teach",
-          skill: data.skill || "",
-          description: data.description || "",
-          is_online: data.is_online ?? true,
-          starts_at: data.starts_at || "",
-          ends_at: data.ends_at || "",
-          status: data.status || "open",
-          peerpoint_cost: data.peerpoint_cost ?? 1,
-          created_at: data.created_at || new Date().toISOString(),
-          owner_done: data.owner_done ?? false,
-          partner_done: data.partner_done ?? false,
-        });
+        list.push(slot);
       }
     });
     return list

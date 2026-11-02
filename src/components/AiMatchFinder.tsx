@@ -12,7 +12,7 @@ import {
   type PartnerRecommendation,
   type RecommendPartnersResult,
 } from "@/lib/ai-match.functions";
-import { matchScore, type ProfileWithSkills } from "@/lib/peerswap";
+import { matchScore, type MatchResult, type ProfileWithSkills } from "@/lib/peerswap";
 import { db } from "@/lib/firebase";
 
 const QUALITY_OPTIONS: Array<{ value: RecommendQuality; label: string; hint: string }> = [
@@ -59,6 +59,8 @@ export function AiMatchFinder({
           bio: p.bio,
           teach: p.teach,
           learn: p.learn,
+          spokenLanguages: p.spokenLanguages,
+          learningLanguages: p.learningLanguages,
         }));
 
       if (candidates.length === 0) {
@@ -71,7 +73,13 @@ export function AiMatchFinder({
       }
 
       const scored = candidates.map((cand) => {
-        const match = calculateMatch(value, me?.teach ?? [], me?.learn ?? [], cand);
+        const match = calculateMatch(
+          value,
+          me?.teach ?? [],
+          me?.learn ?? [],
+          cand,
+          me?.spokenLanguages,
+        );
         return {
           id: cand.id,
           score: match.score,
@@ -200,9 +208,17 @@ export function AiMatchFinder({
               {result.recommendations.map((rec) => {
                 const profile = byId.get(rec.id);
                 if (!profile) return null;
-                const skills = me
+                const skills: MatchResult = me
                   ? matchScore(me, profile)
-                  : { score: rec.score, label: "", iTeach: [], theyTeach: [] };
+                  : {
+                      score: rec.score,
+                      label: "",
+                      iTeach: [],
+                      theyTeach: [],
+                      sharedLanguages: [],
+                      languageScore: 0,
+                      hasSharedLanguage: false,
+                    };
                 return (
                   <div key={rec.id} className="space-y-2">
                     <MatchCard
