@@ -1,0 +1,426 @@
+/* Calm working surfaces. Public landing/auth retain their dark token set. */
+.peer-app {
+  padding-bottom: 32px;
+}
+.peer-app main {
+  overflow-wrap: anywhere;
+}
+.peer-profile-header > .flex-1 {
+  min-width: 0;
+}
+.peer-app-header {
+  --background: #0b0b0c;
+  --foreground: #ffffff;
+  --muted-foreground: #c1c1c5;
+  --secondary: #29292b;
+  --secondary-foreground: #ffffff;
+  --accent: #343437;
+  --accent-foreground: #ffffff;
+  --border: #3d3d40;
+  --ring: #c6f432;
+  --primary-ink: #c6f432;
+  color: var(--foreground);
+}
+.peer-app-header nav a {
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
+}
+.peer-app .surface-card {
+  border-radius: 16px;
+}
+.peer-app .motion-page {
+  animation-duration: 180ms;
+}
+.peer-app .text-brand-gradient {
+  color: var(--primary-ink);
+}
+.peer-app main a.text-primary-ink {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.peer-welcome {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  gap: 28px;
+  align-items: center;
+  margin-bottom: 28px;
+}
+.peer-welcome h1 {
+  font-size: clamp(28px, 3vw, 40px);
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+}
+.peer-welcome-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 24px;
+}
+.peer-skill-summary {
+  display: grid;
+  gap: 14px;
+}
+.peer-skill-summary > div {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 18px;
+}
+.peer-skill-summary h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  font-size: 13px;
+  margin-bottom: 10px;
+}
+.peer-completion-prompt {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  background: #f0f3e9;
+  border: 1px solid #ccd5b6;
+  border-radius: 12px;
+  padding: 16px 20px;
+  margin-bottom: 24px;
+  font-size: 14px;
+}
+.peer-profile-header {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  padding: 28px;
+  margin-bottom: 28px;
+}
+.peer-profile-avatar {
+  display: grid;
+  place-items: center;
+  height: 76px;
+  width: 76px;
+  flex-shrink: 0;
+  border-radius: 20px;
+  background: #eef3df;
+  color: #46570b;
+  font-size: 26px;
+  font-weight: 700;
+}
+.peer-profile-header h1 {
+  font-size: 28px;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+}
+.peer-profile-header p {
+  color: var(--muted-foreground);
+  font-size: 14px;
+  max-width: 60ch;
+  margin-top: 6px;
+}
+.peer-onboarding-progress {
+  display: flex;
+  gap: 24px;
+  margin: 24px 0;
+  list-style: none;
+  font-size: 13px;
+  color: var(--muted-foreground);
+}
+.peer-onboarding-progress li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.peer-onboarding-progress li > span {
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--input);
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+}
+.peer-onboarding-progress [aria-current="step"] {
+  color: var(--foreground);
+  font-weight: 600;
+}
+.peer-onboarding-progress [aria-current="step"] > span {
+  background: var(--primary);
+  border-color: var(--primary-ink);
+}
+.peer-question-icon {
+  background: #eef3df;
+  color: #46570b;
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+}
+.peer-skill-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+.peer-skill-option,
+.peer-selected-skill {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 8px 13px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  font-size: 13px;
+  background: var(--card);
+  cursor: pointer;
+  transition:
+    background-color 160ms,
+    border-color 160ms,
+    transform 160ms;
+}
+.peer-skill-option[aria-pressed="true"],
+.peer-selected-skill {
+  background: #eef3df;
+  border-color: #758f2d;
+  color: #354608;
+}
+.peer-skill-option:hover:not(:disabled),
+.peer-selected-skill:hover:not(:disabled) {
+  border-color: var(--primary-ink);
+  transform: translateY(-1px);
+}
+.peer-onboarding-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+}
+.peer-onboarding-actions button {
+  min-height: 44px;
+}
+.peer-onboarding-skip {
+  display: block;
+  width: 100%;
+  padding: 14px 10px;
+  min-height: 48px;
+  margin-top: 16px;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  color: var(--muted-foreground);
+  cursor: pointer;
+}
+.peer-onboarding-skip:hover {
+  color: var(--foreground);
+  background: var(--secondary);
+}
+.peer-questionnaire {
+  animation: peer-question-in 200ms ease-out;
+}
+@keyframes peer-question-in {
+  from {
+    opacity: 0.7;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@media (max-width: 760px) {
+  .peer-app-header nav {
+    order: 3;
+    flex-basis: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+    padding: 2px 1px 5px;
+  }
+  .peer-app-header nav a {
+    min-width: 0;
+    justify-content: center;
+    min-height: 44px;
+    padding-inline: 4px;
+    font-size: 12px;
+  }
+  .peer-app-header > div > div:last-child {
+    margin-left: auto;
+  }
+  .peer-welcome {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+  .peer-profile-header {
+    display: grid;
+    grid-template-columns: 76px minmax(0, 1fr);
+    align-items: start;
+    padding: 22px;
+    gap: 16px;
+  }
+  .peer-profile-header > a {
+    grid-column: 2;
+    justify-self: start;
+  }
+  .peer-profile-header h1 {
+    font-size: 24px;
+  }
+  .peer-onboarding-progress {
+    gap: 16px;
+    font-size: 12px;
+  }
+  .peer-onboarding-actions {
+    flex-wrap: wrap;
+  }
+  .peer-onboarding-actions button {
+    flex: 1;
+  }
+  .peer-onboarding {
+    margin-top: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .peer-questionnaire {
+    animation: none;
+  }
+  .peer-skill-option,
+  .peer-selected-skill {
+    transition: none;
+    transform: none !important;
+  }
+}
+
+/* Calm exchange geometry on working surfaces; no ambient application motion. */
+.peer-app .peer-page-heading,
+.peer-app .peer-profile-header,
+.peer-app .peer-welcome {
+  position: relative;
+  isolation: isolate;
+}
+.peer-app .peer-page-heading::before,
+.peer-app .peer-profile-header::before,
+.peer-app .peer-welcome::before {
+  content: "";
+  position: absolute;
+  right: 6px;
+  top: -10px;
+  width: 112px;
+  height: 64px;
+  border: 1px solid rgb(11 11 12 / 10%);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: -1;
+}
+.peer-app .peer-page-heading::after,
+.peer-app .peer-profile-header::after {
+  content: "";
+  position: absolute;
+  right: 20px;
+  top: 18px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--primary);
+  box-shadow: -78px 0 0 rgb(11 11 12 / 25%);
+  pointer-events: none;
+  z-index: -1;
+}
+.peer-app .peer-skill-summary {
+  position: relative;
+}
+.peer-app .peer-skill-summary::after {
+  content: "";
+  position: absolute;
+  height: 16px;
+  width: 1px;
+  background: var(--border);
+  left: 28px;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+.peer-app .peer-skill-tag {
+  border-color: color-mix(in srgb, var(--foreground) 18%, var(--card));
+  transition:
+    border-color 180ms,
+    background-color 180ms;
+}
+.peer-app .peer-skill-tag:has(button):hover {
+  border-color: var(--muted-foreground);
+}
+.peer-skill-empty {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.peer-skill-empty > span {
+  width: 32px;
+  height: 14px;
+  flex-shrink: 0;
+  position: relative;
+  border-block-start: 1px solid var(--border);
+  margin-top: 12px;
+}
+.peer-skill-empty > span::before,
+.peer-skill-empty > span::after {
+  content: "";
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border: 1px solid var(--muted-foreground);
+  border-radius: 50%;
+  background: var(--card);
+  top: -6px;
+  left: 0;
+}
+.peer-empty-mark {
+  position: relative;
+  width: 144px;
+  height: 64px;
+  pointer-events: none;
+}
+.peer-empty-mark > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  stroke: var(--muted-foreground);
+  stroke-width: 1;
+  opacity: 0.4;
+}
+.peer-empty-mark > span {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--secondary);
+  position: relative;
+}
+.peer-skill-empty > span::after {
+  left: auto;
+  right: 0;
+  border-style: dashed;
+}
+@media (max-width: 760px) {
+  .peer-app .peer-page-heading::before,
+  .peer-app .peer-page-heading::after {
+    display: none;
+  }
+}
+
+@media (max-width: 767px) {
+  .peer-app-header button,
+  .peer-app-header nav a {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+  }
+}
+
+@media (max-width: 767px) {
+  .peer-app main button,
+  .peer-app main .motion-button {
+    min-height: 44px;
+    min-width: 44px;
+  }
+}

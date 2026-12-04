@@ -1,0 +1,236 @@
+/* Shared motion language. Radix and Vaul retain ownership of their lifecycles. */
+
+.motion-button {
+  transition-property: transform, background-color, border-color, color, opacity, box-shadow;
+  transition-duration: var(--motion-feedback);
+  transition-timing-function: var(--motion-ease);
+}
+.motion-button:active:not(:disabled):not([aria-disabled="true"]) {
+  transition-duration: var(--motion-press);
+  transform: translateY(1px) scale(0.985);
+}
+.motion-button[aria-busy="true"] > svg:not(.motion-spinner) {
+  display: none;
+}
+.motion-button[aria-busy="true"] {
+  cursor: progress;
+}
+.motion-spinner {
+  animation: motion-spin 900ms linear infinite;
+}
+.motion-card {
+  transition:
+    transform var(--motion-standard) var(--motion-ease),
+    border-color var(--motion-feedback) ease;
+}
+.motion-card:focus-within {
+  border-color: var(--primary);
+}
+@media (hover: hover) and (pointer: fine) {
+  .motion-button:hover:not(:disabled):not([aria-disabled="true"]) {
+    transform: translateY(-3px);
+  }
+  .motion-button:hover:active:not(:disabled):not([aria-disabled="true"]) {
+    transform: translateY(1px) scale(0.985);
+  }
+  .motion-card:hover {
+    transform: translateY(-3px);
+  }
+}
+.motion-page {
+  animation: motion-page-in var(--motion-enter) var(--motion-ease);
+}
+.motion-status,
+[role="alert"] {
+  animation: motion-fade var(--motion-standard) var(--motion-ease);
+}
+.motion-nav {
+  transition:
+    color var(--motion-feedback),
+    background-color var(--motion-feedback);
+}
+.motion-tab {
+  transition:
+    color var(--motion-feedback),
+    background-color var(--motion-standard),
+    box-shadow var(--motion-standard);
+}
+.motion-panel-enter,
+.motion-tab-panel[data-state="active"] {
+  animation: motion-panel-in 180ms var(--motion-ease);
+}
+.motion-overlay,
+.motion-popover,
+.motion-dialog,
+.motion-sheet {
+  animation-duration: var(--motion-standard);
+  animation-timing-function: var(--motion-ease);
+}
+.motion-overlay[data-state="closed"],
+.motion-popover[data-state="closed"],
+.motion-dialog[data-state="closed"],
+.motion-sheet[data-state="closed"] {
+  animation-duration: 180ms;
+  pointer-events: none;
+}
+.motion-dialog {
+  animation-duration: 300ms;
+  --tw-enter-scale: 0.97;
+  --tw-exit-scale: 0.985;
+  max-height: calc(100dvh - 2rem);
+  overflow-y: auto;
+  width: min(100% - 2rem, 32rem);
+}
+.motion-sheet {
+  animation-duration: 360ms;
+}
+.motion-popover {
+  --tw-enter-scale: 0.97;
+  --tw-exit-scale: 0.985;
+}
+.motion-accordion[data-state="open"] {
+  animation: motion-accordion-down var(--motion-standard) var(--motion-ease);
+}
+.motion-accordion[data-state="closed"] {
+  animation: motion-accordion-up var(--motion-exit) var(--motion-ease);
+}
+.toaster [data-sonner-toast] {
+  transition-property: transform, opacity, height, box-shadow;
+  transition-duration: var(--motion-standard);
+  transition-timing-function: var(--motion-ease);
+}
+.toaster [data-sonner-toast][data-removed="true"] {
+  transition-duration: var(--motion-exit);
+}
+[data-sonner-toast][data-removed="true"] {
+  pointer-events: none;
+}
+
+@keyframes motion-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes motion-fade {
+  from {
+    opacity: 0.65;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes motion-page-in {
+  from {
+    opacity: 0.8;
+    translate: 0 8px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+@keyframes motion-panel-in {
+  from {
+    opacity: 0.65;
+    translate: 0 6px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+/* Height is intentionally limited to accordion content so adjacent text follows it. */
+@keyframes motion-accordion-down {
+  from {
+    height: 0;
+    opacity: 0.5;
+  }
+  to {
+    height: var(--radix-accordion-content-height);
+    opacity: 1;
+  }
+}
+@keyframes motion-accordion-up {
+  from {
+    height: var(--radix-accordion-content-height);
+    opacity: 1;
+  }
+  to {
+    height: 0;
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .motion-panel-enter,
+  .motion-page,
+  .motion-status,
+  .motion-tab-panel,
+  [role="alert"],
+  .motion-spinner {
+    animation: none !important;
+  }
+  .motion-button,
+  .motion-card {
+    transform: none !important;
+  }
+  [data-vaul-drawer],
+  [data-vaul-overlay],
+  [data-sonner-toast] {
+    transition-duration: 0.01ms !important;
+  }
+}
+
+.motion-disclosure {
+  overflow: hidden;
+}
+.motion-disclosure[data-state="open"] {
+  animation: motion-disclosure-in var(--motion-standard) var(--motion-ease);
+}
+.motion-disclosure[data-state="closed"] {
+  animation: motion-disclosure-out var(--motion-exit) var(--motion-ease);
+  pointer-events: none;
+}
+@keyframes motion-disclosure-in {
+  from {
+    height: 0;
+    opacity: 0.5;
+  }
+  to {
+    height: var(--radix-collapsible-content-height);
+    opacity: 1;
+  }
+}
+@keyframes motion-disclosure-out {
+  from {
+    height: var(--radix-collapsible-content-height);
+    opacity: 1;
+  }
+  to {
+    height: 0;
+    opacity: 0;
+  }
+}
+
+/* Workspace portal motion shares the same deceleration as the presentation hooks. */
+body:has(.peer-app[data-workspace]) .motion-sheet[data-state="closed"] {
+  animation-duration: 220ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  body:has(.peer-app[data-workspace]) :is(.motion-dialog, .motion-popover, .motion-sheet) {
+    --tw-enter-scale: 1;
+    --tw-exit-scale: 1;
+    --tw-enter-translate-x: 0;
+    --tw-enter-translate-y: 0;
+    --tw-exit-translate-x: 0;
+    --tw-exit-translate-y: 0;
+  }
+}

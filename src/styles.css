@@ -1,13 +1,12 @@
 @import "tailwindcss" source(none);
 @source "../src";
 @import "tw-animate-css";
+@import "./design-tokens.css";
+@import "./components/motion.css";
 
 @custom-variant dark (&:is(.dark *));
 
-/*
- * PeerSwap design system — dark startup aesthetic with blue + green accents.
- * All colors are oklch semantic tokens. Never hardcode colors in components.
- */
+/* Shared PeerSwap palette. Brand accents are reserved for actions and selection. */
 
 @theme inline {
   --radius-sm: calc(var(--radius) - 4px);
@@ -24,6 +23,7 @@
   --color-popover: var(--popover);
   --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
+  --color-primary-ink: var(--primary-ink);
   --color-primary-foreground: var(--primary-foreground);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
@@ -37,6 +37,8 @@
   --color-success-foreground: var(--success-foreground);
   --color-warning: var(--warning);
   --color-warning-foreground: var(--warning-foreground);
+  --color-info: var(--info);
+  --color-info-foreground: var(--info-foreground);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
@@ -56,61 +58,32 @@
   --color-sidebar-ring: var(--sidebar-ring);
 }
 
-:root {
-  --radius: 0.9rem;
-  --background: oklch(0.19 0.028 255);
-  --foreground: oklch(0.97 0.008 250);
-  --card: oklch(0.235 0.03 256);
-  --card-foreground: oklch(0.97 0.008 250);
-  --popover: oklch(0.235 0.03 256);
-  --popover-foreground: oklch(0.97 0.008 250);
-  --primary: oklch(0.68 0.16 245);
-  --primary-foreground: oklch(0.16 0.03 255);
-  --secondary: oklch(0.29 0.032 256);
-  --secondary-foreground: oklch(0.95 0.01 250);
-  --muted: oklch(0.28 0.028 256);
-  --muted-foreground: oklch(0.72 0.025 254);
-  --accent: oklch(0.76 0.16 168);
-  --accent-foreground: oklch(0.17 0.03 255);
-  --destructive: oklch(0.62 0.2 22);
-  --destructive-foreground: oklch(0.98 0.01 250);
-  --success: oklch(0.76 0.16 168);
-  --success-foreground: oklch(0.17 0.03 255);
-  --warning: oklch(0.8 0.15 85);
-  --warning-foreground: oklch(0.2 0.03 255);
-  --border: oklch(0.33 0.03 256);
-  --input: oklch(0.33 0.03 256);
-  --ring: oklch(0.68 0.16 245);
-  --chart-1: oklch(0.68 0.16 245);
-  --chart-2: oklch(0.76 0.16 168);
-  --chart-3: oklch(0.8 0.15 85);
-  --chart-4: oklch(0.7 0.14 300);
-  --chart-5: oklch(0.72 0.15 25);
-  --sidebar: oklch(0.22 0.03 256);
-  --sidebar-foreground: oklch(0.97 0.008 250);
-  --sidebar-primary: oklch(0.68 0.16 245);
-  --sidebar-primary-foreground: oklch(0.16 0.03 255);
-  --sidebar-accent: oklch(0.29 0.032 256);
-  --sidebar-accent-foreground: oklch(0.95 0.01 250);
-  --sidebar-border: oklch(0.33 0.03 256);
-  --sidebar-ring: oklch(0.68 0.16 245);
-
-  --gradient-hero:
-    radial-gradient(70% 60% at 20% 0%, oklch(0.68 0.16 245 / 0.28) 0%, transparent 70%),
-    radial-gradient(60% 60% at 90% 10%, oklch(0.76 0.16 168 / 0.22) 0%, transparent 70%);
-  --gradient-brand: linear-gradient(100deg, oklch(0.68 0.16 245), oklch(0.76 0.16 168));
-  --shadow-card: 0 12px 40px -20px oklch(0.1 0.03 255 / 0.9);
-}
-
-.dark {
-  color-scheme: dark;
-}
-
 @layer base {
   * {
     border-color: var(--color-border);
   }
 
+  ::selection {
+    background: var(--primary);
+    color: var(--primary-foreground);
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 3px;
+  }
+  input,
+  textarea {
+    caret-color: var(--primary);
+  }
+  input,
+  textarea,
+  select {
+    accent-color: var(--primary);
+  }
+  option {
+    background: var(--popover);
+    color: var(--foreground);
+  }
   body {
     background-color: var(--color-background);
     color: var(--color-foreground);
@@ -130,11 +103,56 @@
 }
 
 @utility text-brand-gradient {
-  background-image: var(--gradient-brand);
-  background-clip: text;
-  color: transparent;
+  color: var(--primary);
 }
 
 @utility bg-brand-gradient {
   background-image: var(--gradient-brand);
+}
+
+/* Browser-managed input surfaces must stay readable in the single supported dark theme. */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus {
+  -webkit-text-fill-color: var(--foreground);
+  -webkit-box-shadow: 0 0 0 1000px var(--card) inset;
+  caret-color: var(--primary);
+}
+[data-sonner-toaster] {
+  color-scheme: dark;
+}
+
+input:user-invalid,
+textarea:user-invalid,
+select:user-invalid {
+  border-color: var(--destructive);
+}
+
+/* Sonner's own stylesheet otherwise overrides utility classes on portal toasts. */
+[data-sonner-toaster] [data-sonner-toast][data-styled="true"] {
+  --normal-bg: var(--popover);
+  --normal-text: var(--foreground);
+  --normal-border: var(--border);
+}
+[data-sonner-toaster] [data-sonner-toast][data-styled="true"] [data-button] {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+[data-sonner-toaster][data-sonner-theme="dark"]
+  [data-sonner-toast][data-styled="true"]
+  [data-cancel] {
+  background: var(--secondary);
+  color: var(--secondary-foreground);
+}
+[data-sonner-toaster] [data-sonner-toast][data-type="success"] [data-icon] {
+  color: var(--success);
+}
+[data-sonner-toaster] [data-sonner-toast][data-type="warning"] [data-icon] {
+  color: var(--warning);
+}
+[data-sonner-toaster] [data-sonner-toast][data-type="error"] [data-icon] {
+  color: var(--destructive);
+}
+[data-sonner-toaster] [data-sonner-toast][data-type="info"] [data-icon] {
+  color: var(--info);
 }
