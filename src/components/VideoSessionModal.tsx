@@ -65,6 +65,7 @@ export function VideoSessionModal({
   const [isRecording, setIsRecording] = useState(false);
   const [recordSeconds, setRecordSeconds] = useState(0);
   const [callSeconds, setCallSeconds] = useState(0);
+  const [roomFailed, setRoomFailed] = useState(false);
   const [partnerConnected, setPartnerConnected] = useState(false);
   const [recordings, setRecordings] = useState<SessionRecording[]>([]);
   const [activePlaybackUrl, setActivePlaybackUrl] = useState<string | null>(null);
@@ -101,8 +102,27 @@ export function VideoSessionModal({
   useEffect(() => {
     if (!isOpen) return;
 
+    let closed = false;
+    setRoomFailed(false);
+    setPartnerConnected(false);
     let channelHandle: ReturnType<typeof createSessionChannel> | null = null;
     let localStream: MediaStream | null = null;
+
+    function closeRoom() {
+      if (closed) return;
+      closed = true;
+      channelHandle?.unsubscribe();
+      localStream?.getTracks().forEach((track) => track.stop());
+      localStreamRef.current = null;
+      peerConnectionRef.current?.close();
+      peerConnectionRef.current = null;
+    }
+    function unavailable() {
+      if (closed) return;
+      closeRoom();
+      setRoomFailed(true);
+      setPartnerConnected(false);
+    }
 
     async function setupMedia() {
       try {
@@ -110,6 +130,10 @@ export function VideoSessionModal({
           video: true,
           audio: true,
         });
+        if (closed) {
+          localStream.getTracks().forEach((track) => track.stop());
+          return;
+        }
         localStreamRef.current = localStream;
         if (localVideoRef.current) {
           localVideoRef.current.srcObject = localStream;
@@ -129,7 +153,7 @@ export function VideoSessionModal({
         });
 
         pc.ontrack = (event) => {
-          if (remoteVideoRef.current && event.streams[0]) {
+          if (!closed && remoteVideoRef.current && event.streams[0]) {
             remoteVideoRef.current.srcObject = event.streams[0];
             setPartnerConnected(true);
           }
@@ -137,43 +161,46 @@ export function VideoSessionModal({
 
         // Realtime signaling via Supabase Broadcast
         channelHandle = createSessionChannel(sessionId, {
-          onAttendance: () => {
-            setPartnerConnected(true);
-          },
+          onUnavailable: unavailable,
           onSignal: async (rawSignal: unknown) => {
-            if (!rawSignal || typeof rawSignal !== "object") return;
-            const signal = rawSignal as {
-              type?: "offer" | "answer" | "candidate";
-              senderId?: string;
-              sdp?: RTCSessionDescriptionInit;
-              candidate?: RTCIceCandidateInit;
-            };
-            if (signal.senderId === userId) return;
-            setPartnerConnected(true);
+            try {
+              if (!rawSignal || typeof rawSignal !== "object") return;
+              const signal = rawSignal as {
+                type?: "offer" | "answer" | "candidate";
+                senderId?: string;
+                sdp?: RTCSessionDescriptionInit;
+                candidate?: RTCIceCandidateInit;
+              };
+              if (closed || signal.senderId !== partnerId) return;
 
-            if (signal.type === "offer" && signal.sdp) {
-              await pc.setRemoteDescription(new RTCSessionDescription(signal.sdp));
-              const answer = await pc.createAnswer();
-              await pc.setLocalDescription(answer);
-              channelHandle?.sendSignal({
-                type: "answer",
-                senderId: userId,
-                sdp: answer,
-              });
-            } else if (signal.type === "answer" && signal.sdp) {
-              await pc.setRemoteDescription(new RTCSessionDescription(signal.sdp));
-            } else if (signal.type === "candidate" && signal.candidate) {
-              try {
-                await pc.addIceCandidate(new RTCIceCandidate(signal.candidate));
-              } catch (e) {
-                console.warn("ICE candidate error", e);
+              if (signal.type === "offer" && signal.sdp) {
+                await pc.setRemoteDescription(new RTCSessionDescription(signal.sdp));
+                const answer = await pc.createAnswer();
+                await pc.setLocalDescription(answer);
+                if (closed) return;
+                await channelHandle?.sendSignal({
+                  type: "answer",
+                  senderId: userId,
+                  sdp: answer,
+                });
+              } else if (signal.type === "answer" && signal.sdp) {
+                await pc.setRemoteDescription(new RTCSessionDescription(signal.sdp));
+              } else if (signal.type === "candidate" && signal.candidate) {
+                try {
+                  await pc.addIceCandidate(new RTCIceCandidate(signal.candidate));
+                } catch {
+                  // Legacy peers can send a candidate before the remote description.
+                  // A single unusable candidate does not end a working call.
+                }
               }
+            } catch {
+              unavailable();
             }
           },
         });
 
         pc.onicecandidate = (e) => {
-          if (e.candidate) {
+          if (!closed && e.candidate) {
             channelHandle?.sendSignal({
               type: "candidate",
               senderId: userId,
@@ -186,50 +213,24 @@ export function VideoSessionModal({
         if (isOwner) {
           const offer = await pc.createOffer();
           await pc.setLocalDescription(offer);
-          channelHandle?.sendSignal({
+          if (closed) return;
+          await channelHandle?.sendSignal({
             type: "offer",
             senderId: userId,
             sdp: offer,
           });
         }
 
-        channelHandle.broadcastAttendance({ userId, isOwner });
-      } catch (err) {
-        const msg = err instanceof Error ? err.message : String(err);
-        console.warn("Camera/mic access unavailable, using simulated stream mode:", msg);
-        // Fallback: create mock stream using HTML5 canvas
-        const canvas = document.createElement("canvas");
-        canvas.width = 640;
-        canvas.height = 480;
-        const ctx = canvas.getContext("2d");
-        if (ctx) {
-          ctx.fillStyle = "#1e293b";
-          ctx.fillRect(0, 0, 640, 480);
-          ctx.fillStyle = "#38bdf8";
-          ctx.font = "24px sans-serif";
-          ctx.fillText(userName, 50, 240);
-        }
-        const stream = canvas.captureStream(15);
-        localStreamRef.current = stream;
-        if (localVideoRef.current) {
-          localVideoRef.current.srcObject = stream;
-        }
+        if (closed) return;
+        await channelHandle.broadcastAttendance({ userId, isOwner });
+      } catch {
+        unavailable();
       }
     }
 
-    setupMedia();
-
-    return () => {
-      // Clean up media tracks & connections
-      if (localStreamRef.current) {
-        localStreamRef.current.getTracks().forEach((track) => track.stop());
-      }
-      if (peerConnectionRef.current) {
-        peerConnectionRef.current.close();
-      }
-      channelHandle?.unsubscribe();
-    };
-  }, [isOpen, sessionId, userId, isOwner, userName]);
+    void setupMedia();
+    return closeRoom;
+  }, [isOpen, sessionId, userId, isOwner, partnerId]);
 
   // Toggle Camera
   function toggleCamera() {
@@ -253,10 +254,16 @@ export function VideoSessionModal({
 
   // Toggle Screen Share
   async function toggleScreenShare() {
+    const originalStream = localStreamRef.current;
+    if (!originalStream) return;
     if (isScreenSharing) {
       // Revert to camera
       try {
         const camStream = await navigator.mediaDevices.getUserMedia({ video: true });
+        if (localStreamRef.current !== originalStream) {
+          camStream.getTracks().forEach((track) => track.stop());
+          return;
+        }
         const camTrack = camStream.getVideoTracks()[0];
         if (camTrack && localStreamRef.current) {
           const oldTrack = localStreamRef.current.getVideoTracks()[0];
@@ -274,6 +281,10 @@ export function VideoSessionModal({
     } else {
       try {
         const screenStream = await navigator.mediaDevices.getDisplayMedia({ video: true });
+        if (localStreamRef.current !== originalStream) {
+          screenStream.getTracks().forEach((track) => track.stop());
+          return;
+        }
         const screenTrack = screenStream.getVideoTracks()[0];
         if (screenTrack && localStreamRef.current) {
           const oldTrack = localStreamRef.current.getVideoTracks()[0];
@@ -382,7 +393,7 @@ export function VideoSessionModal({
         {/* Header */}
         <div className="flex items-center justify-between border-b border-border bg-card px-4 py-3">
           <div className="flex items-center gap-3">
-            <div className="flex size-9 items-center justify-center rounded-lg bg-primary/20 text-primary">
+            <div className="flex size-9 items-center justify-center rounded-lg bg-primary/20 text-primary-ink">
               <Film className="size-5" />
             </div>
             <div>
@@ -391,22 +402,24 @@ export function VideoSessionModal({
               </DialogTitle>
               <p className="text-xs text-muted-foreground">
                 Hamkor: <span className="text-foreground font-medium">{partnerName}</span> · Vaqt:{" "}
-                <span className="font-mono text-accent">{formatTime(callSeconds)}</span>
+                <span className="font-mono text-foreground">{formatTime(callSeconds)}</span>
               </p>
             </div>
           </div>
 
           <div className="flex items-center gap-2">
             {isRecording && (
-              <div className="flex items-center gap-1.5 rounded-full border border-red-500/40 bg-red-500/20 px-3 py-1 text-xs font-semibold text-red-400 animate-pulse">
-                <CircleDot className="size-3.5 fill-red-500 text-red-500" />
+              <div className="flex items-center gap-1.5 rounded-full border border-destructive/40 bg-destructive/20 px-3 py-1 text-xs font-semibold text-destructive">
+                <CircleDot className="size-3.5 fill-destructive text-destructive" />
                 Zapis: {formatTime(recordSeconds)}
               </div>
             )}
             <div className="flex items-center gap-1 rounded-full border border-border bg-secondary px-2.5 py-1 text-xs text-muted-foreground">
               <Users className="size-3.5" />
-              {partnerConnected ? (
-                <span className="text-emerald-400 font-medium">Ikkala tomon ulangan</span>
+              {roomFailed ? (
+                <span role="alert">Videoaloqa uzildi. Xonani qayta oching.</span>
+              ) : partnerConnected ? (
+                <span className="text-success font-medium">Ikkala tomon ulangan</span>
               ) : (
                 <span>Hamkor ulanishi kutilmoqda…</span>
               )}
@@ -418,7 +431,7 @@ export function VideoSessionModal({
         <div className="relative bg-black min-h-[360px] sm:min-h-[440px] flex items-center justify-center p-3">
           <div className="grid w-full h-full gap-3 sm:grid-cols-2">
             {/* Local Video */}
-            <div className="relative aspect-video w-full rounded-xl overflow-hidden bg-zinc-900 border border-zinc-800 flex items-center justify-center">
+            <div className="relative aspect-video w-full rounded-xl overflow-hidden bg-card border border-border flex items-center justify-center">
               <video
                 ref={localVideoRef}
                 autoPlay
@@ -427,14 +440,14 @@ export function VideoSessionModal({
                 className="w-full h-full object-cover"
               />
               <div className="absolute bottom-2 left-2 flex items-center gap-2 rounded-md bg-black/60 px-2 py-1 text-xs text-white backdrop-blur">
-                <span className="size-2 rounded-full bg-emerald-500" />
+                <span className="size-2 rounded-full bg-success" />
                 <span>{userName} (Siz)</span>
-                {!micActive && <MicOff className="size-3 text-red-400 ml-1" />}
+                {!micActive && <MicOff className="size-3 text-destructive ml-1" />}
               </div>
             </div>
 
             {/* Remote Video / Partner */}
-            <div className="relative aspect-video w-full rounded-xl overflow-hidden bg-zinc-900 border border-zinc-800 flex items-center justify-center">
+            <div className="relative aspect-video w-full rounded-xl overflow-hidden bg-card border border-border flex items-center justify-center">
               <video
                 ref={remoteVideoRef}
                 autoPlay
@@ -443,21 +456,21 @@ export function VideoSessionModal({
               />
               {!partnerConnected && (
                 <div className="absolute inset-0 flex flex-col items-center justify-center text-center p-4">
-                  <div className="size-16 rounded-full bg-secondary flex items-center justify-center text-xl font-bold text-accent">
+                  <div className="size-16 rounded-full bg-secondary flex items-center justify-center text-xl font-bold text-foreground">
                     {partnerName.slice(0, 2).toUpperCase()}
                   </div>
                   <p className="mt-3 text-sm font-medium text-foreground">{partnerName}</p>
                   <p className="mt-1 text-xs text-muted-foreground">
                     Hamkor video xonaga kirishi bilan ulanadi
                   </p>
-                  <span className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-2.5 py-0.5 text-xs text-primary">
+                  <span className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-2.5 py-0.5 text-xs text-primary-ink">
                     <Sparkles className="size-3" /> Jonli dars xonasi
                   </span>
                 </div>
               )}
               {partnerConnected && (
                 <div className="absolute bottom-2 left-2 flex items-center gap-2 rounded-md bg-black/60 px-2 py-1 text-xs text-white backdrop-blur">
-                  <span className="size-2 rounded-full bg-emerald-500" />
+                  <span className="size-2 rounded-full bg-success" />
                   <span>{partnerName}</span>
                 </div>
               )}
@@ -504,18 +517,13 @@ export function VideoSessionModal({
                 variant="outline"
                 size="sm"
                 onClick={startRecording}
-                className="gap-2 border-red-500/40 text-red-400 hover:bg-red-500/10"
+                className="gap-2 border-destructive/40 text-destructive hover:bg-destructive/10"
               >
-                <CircleDot className="size-4 fill-red-500 text-red-500" />
+                <CircleDot className="size-4 fill-destructive text-destructive" />
                 Videoni yozib olish (Record)
               </Button>
             ) : (
-              <Button
-                variant="destructive"
-                size="sm"
-                onClick={stopRecording}
-                className="gap-2 animate-pulse"
-              >
+              <Button variant="destructive" size="sm" onClick={stopRecording} className="gap-2">
                 <Square className="size-4 fill-white" />
                 Zapisni to‘xtatish va saqlash
               </Button>

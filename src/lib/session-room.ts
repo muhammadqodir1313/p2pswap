@@ -8,7 +8,9 @@ import {
   orderBy,
   serverTimestamp,
   Timestamp,
+  runTransaction,
 } from "firebase/firestore";
+import { withDeadline } from "./async-deadline";
 import { db, auth } from "@/lib/firebase";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -135,11 +137,17 @@ export async function sendSessionChatMessage(
     text: string;
     type?: ("message" | "system" | "logistics_proposal" | "logistics_accepted") | undefined;
     logistics?: LogisticsProposal | undefined;
+    messageId?: string;
   },
 ): Promise<string> {
   const currentUid = auth.currentUser?.uid;
   if (!currentUid) {
     throw new Error("Xabar yuborish uchun tizimga kirgan bo‘lishingiz lozim.");
+  }
+  if (typeof navigator !== "undefined" && !navigator.onLine) {
+    throw new Error(
+      "Internet aloqasi yo‘q. Xabaringiz saqlanib turibdi — aloqa qaytganda qayta yuboring.",
+    );
   }
 
   const trimmedText = message.text.trim();
@@ -151,7 +159,9 @@ export async function sendSessionChatMessage(
   }
 
   const colRef = getSessionMessagesCollection(sessionId);
-  const docRef = doc(colRef);
+  if (message.messageId && !/^[a-zA-Z0-9_-]{1,128}$/.test(message.messageId))
+    throw new Error("Xabar identifikatori noto‘g‘ri.");
+  const docRef = message.messageId ? doc(colRef, message.messageId) : doc(colRef);
 
   const payload: Record<string, unknown> = {
     id: docRef.id,
@@ -167,7 +177,20 @@ export async function sendSessionChatMessage(
     payload["logistics"] = message.logistics;
   }
 
-  await setDoc(docRef, payload);
+  // Transactions fail offline instead of leaving an unresolved queued send.
+  // A retry keeps its document ID and never rewrites a delivered message.
+  await withDeadline(
+    runTransaction(db, async (transaction) => {
+      const existing = await transaction.get(docRef);
+      if (existing.exists()) {
+        const saved = existing.data();
+        if (saved["senderId"] !== currentUid || saved["text"] !== trimmedText)
+          throw new Error("Bu xabar identifikatori avval ishlatilgan.");
+        return;
+      }
+      transaction.set(docRef, payload);
+    }),
+  );
   return docRef.id;
 }
 
@@ -196,7 +219,6 @@ export async function updateSessionChatMessage(
 }
 
 // --- LocalStorage & IndexedDB helpers for reliable media & chat storage ---
-const CHAT_STORAGE_KEY = "peerswap_chat_history_v1";
 const ATTENDANCE_STORAGE_KEY = "peerswap_attendance_v1";
 const DB_NAME = "peerswap_recordings_db";
 const STORE_NAME = "recordings";
@@ -216,51 +238,6 @@ function openRecordingsDB(): Promise<IDBDatabase> {
     req.onsuccess = () => resolve(req.result);
     req.onerror = () => reject(req.error);
   });
-}
-
-export function getLocalChatHistory(sessionId: string): ChatMessage[] {
-  if (typeof window === "undefined") return [];
-  try {
-    const raw = localStorage.getItem(`${CHAT_STORAGE_KEY}_${sessionId}`);
-    return raw ? (JSON.parse(raw) as ChatMessage[]) : [];
-  } catch {
-    return [];
-  }
-}
-
-export function saveLocalChatMessage(message: ChatMessage): void {
-  if (typeof window === "undefined") return;
-  try {
-    const current = getLocalChatHistory(message.sessionId);
-    // Avoid duplicate id
-    if (!current.some((m) => m.id === message.id)) {
-      current.push(message);
-      localStorage.setItem(`${CHAT_STORAGE_KEY}_${message.sessionId}`, JSON.stringify(current));
-    }
-  } catch (err) {
-    console.error("Failed to save chat message to localStorage", err);
-  }
-}
-
-export function updateLocalChatMessage(
-  sessionId: string,
-  messageId: string,
-  updates: Partial<ChatMessage>,
-): void {
-  if (typeof window === "undefined") return;
-  try {
-    const current = getLocalChatHistory(sessionId);
-    const index = current.findIndex((m) => m.id === messageId);
-    if (index !== -1) {
-      const existing = current[index];
-      if (existing) {
-        current[index] = { ...existing, ...updates };
-        localStorage.setItem(`${CHAT_STORAGE_KEY}_${sessionId}`, JSON.stringify(current));
-      }
-    }
-  } catch (err) {
-    console.error("Failed to update chat message in localStorage", err);
-  }
 }
 
 export async function saveSessionRecording(params: {
@@ -403,10 +380,9 @@ export function markUserAttended(sessionId: string, isOwner: boolean): SessionAt
 export function createSessionChannel(
   sessionId: string,
   callbacks: {
-    onMessage?: (msg: ChatMessage) => void;
-    onMessageUpdated?: (msg: ChatMessage) => void;
     onTyping?: (data: { userId: string; userName: string; isTyping: boolean }) => void;
     onAttendance?: (data: { userId: string; isOwner: boolean }) => void;
+    onUnavailable?: () => void;
     onSignal?: (data: unknown) => void;
   },
 ) {
@@ -414,77 +390,53 @@ export function createSessionChannel(
     config: { broadcast: { self: false } },
   });
 
+  const uid = auth.currentUser?.uid;
+  let closed = false;
+  const active = () => !closed && !!uid && auth.currentUser?.uid === uid;
+  const stopAuth = auth.onAuthStateChanged((user) => {
+    if (!uid || user?.uid !== uid) unavailable();
+  });
+  function unsubscribe() {
+    if (closed) return;
+    closed = true;
+    stopAuth();
+    void supabase.removeChannel(channel);
+  }
+  function unavailable() {
+    if (closed) return;
+    unsubscribe();
+    callbacks.onUnavailable?.();
+  }
+  async function send(event: string, payload: Record<string, unknown>) {
+    if (!active()) return;
+    try {
+      if ((await channel.send({ type: "broadcast", event, payload })) !== "ok") unavailable();
+    } catch {
+      unavailable();
+    }
+  }
   channel
-    .on("broadcast", { event: "chat-message" }, ({ payload }) => {
-      const msg = payload as ChatMessage;
-      callbacks.onMessage?.(msg);
-    })
-    .on("broadcast", { event: "chat-message-updated" }, ({ payload }) => {
-      const msg = payload as ChatMessage;
-      callbacks.onMessageUpdated?.(msg);
-    })
     .on("broadcast", { event: "typing" }, ({ payload }) => {
-      callbacks.onTyping?.(payload as { userId: string; userName: string; isTyping: boolean });
+      if (active() && typeof payload?.isTyping === "boolean" && typeof payload?.userId === "string")
+        callbacks.onTyping?.(payload);
     })
     .on("broadcast", { event: "attendance" }, ({ payload }) => {
-      callbacks.onAttendance?.(payload as { userId: string; isOwner: boolean });
+      if (active() && typeof payload?.isOwner === "boolean" && typeof payload?.userId === "string")
+        callbacks.onAttendance?.(payload);
     })
     .on("broadcast", { event: "webrtc-signal" }, ({ payload }) => {
-      callbacks.onSignal?.(payload);
+      if (active()) callbacks.onSignal?.(payload);
     })
-    .subscribe();
-
+    .subscribe((status) => {
+      if (["CHANNEL_ERROR", "TIMED_OUT", "CLOSED"].includes(status)) unavailable();
+    });
   return {
-    sendMessage: async (msg: ChatMessage) => {
-      await sendSessionChatMessage(sessionId, {
-        sessionId,
-        senderId: msg.senderId,
-        senderName: msg.senderName,
-        text: msg.text,
-        type: msg.type,
-        logistics: msg.logistics,
-      });
-      await channel.send({
-        type: "broadcast",
-        event: "chat-message",
-        payload: msg,
-      });
-    },
-    sendUpdatedMessage: async (msg: ChatMessage) => {
-      if (msg.logistics) {
-        await updateSessionChatMessage(sessionId, msg.id, {
-          logistics: msg.logistics,
-        });
-      }
-      await channel.send({
-        type: "broadcast",
-        event: "chat-message-updated",
-        payload: msg,
-      });
-    },
-    sendTyping: async (data: { userId: string; userName: string; isTyping: boolean }) => {
-      await channel.send({
-        type: "broadcast",
-        event: "typing",
-        payload: data,
-      });
-    },
-    broadcastAttendance: async (data: { userId: string; isOwner: boolean }) => {
-      await channel.send({
-        type: "broadcast",
-        event: "attendance",
-        payload: data,
-      });
-    },
-    sendSignal: async (signal: unknown) => {
-      await channel.send({
-        type: "broadcast",
-        event: "webrtc-signal",
-        payload: signal as { [key: string]: unknown },
-      });
-    },
-    unsubscribe: () => {
-      supabase.removeChannel(channel);
-    },
+    sendTyping: (data: { userId: string; userName: string; isTyping: boolean }) =>
+      send("typing", { ...data, userId: uid }),
+    broadcastAttendance: (data: { userId: string; isOwner: boolean }) =>
+      send("attendance", { ...data, userId: uid }),
+    sendSignal: (signal: Record<string, unknown>) =>
+      send("webrtc-signal", { ...signal, senderId: uid }),
+    unsubscribe,
   };
 }

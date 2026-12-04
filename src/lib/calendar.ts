@@ -7,8 +7,14 @@ import {
   deleteDoc,
   query,
   where,
+  or,
+  Timestamp,
+  serverTimestamp,
 } from "firebase/firestore";
 import { db, auth, handleFirestoreError, OperationType } from "./firebase";
+
+/** Separate namespace has no booking path; legacy history is never promoted. */
+export const AVAILABILITY_COLLECTION = "calendar_mvp_availability";
 
 export type SlotKind = "teach" | "learn" | "personal";
 export type SlotStatus =
@@ -46,16 +52,19 @@ export const STATUS_LABEL: Record<SlotStatus, string> = {
   cancelled: "Bekor qilingan",
 };
 
-/** Green = teach, blue = learn, purple = booked, gray = personal/cancelled. */
+/** Labeled slot kinds use neutral fills/patterns; booked sessions get lime emphasis. */
 export function slotColor(slot: CalendarSlot) {
   if (slot.status === "cancelled") return "border-muted bg-muted/40 text-muted-foreground";
   if (slot.kind === "personal") return "border-muted-foreground/30 bg-muted/60 text-foreground";
-  if (slot.partner_id) return "border-purple-500/40 bg-purple-500/20 text-foreground";
-  if (slot.kind === "teach") return "border-emerald-500/40 bg-emerald-500/20 text-foreground";
-  return "border-sky-500/40 bg-sky-500/20 text-foreground";
+  if (slot.partner_id) return "border-primary/50 bg-primary/10 text-foreground";
+  if (slot.kind === "teach") return "border-border bg-secondary text-foreground";
+  return "border-input border-dashed bg-card text-foreground";
 }
 
-function parseCalendarSlotDoc(d: { id: string; data: () => Record<string, unknown> }): CalendarSlot {
+function parseCalendarSlotDoc(d: {
+  id: string;
+  data: () => Record<string, unknown>;
+}): CalendarSlot {
   const data = d.data();
   return {
     id: d.id,
@@ -77,8 +86,19 @@ function parseCalendarSlotDoc(d: { id: string; data: () => Record<string, unknow
 
 export async function fetchSlots(fromISO: string, toISO: string): Promise<CalendarSlot[]> {
   const colPath = "calendar_slots";
+  const uid = auth.currentUser?.uid;
+  if (!uid) throw new Error("Jadvalni ko‘rish uchun tizimga kiring.");
   try {
-    const snap = await getDocs(collection(db, colPath));
+    const snap = await getDocs(
+      query(
+        collection(db, colPath),
+        or(
+          where("kind", "in", ["teach", "learn"]),
+          where("owner_id", "==", uid),
+          where("partner_id", "==", uid),
+        ),
+      ),
+    );
     const list: CalendarSlot[] = [];
     snap.forEach((d) => {
       const slot = parseCalendarSlotDoc(d);
@@ -88,15 +108,20 @@ export async function fetchSlots(fromISO: string, toISO: string): Promise<Calend
     });
     return list.sort((a, b) => new Date(a.starts_at).getTime() - new Date(b.starts_at).getTime());
   } catch (err) {
-    console.warn("Error fetching slots from firestore, returning empty list:", err);
-    return [];
+    console.warn("Error fetching authorized calendar slots:", err);
+    throw err;
   }
 }
 
 export async function fetchUpcomingSlots(userId: string): Promise<CalendarSlot[]> {
   const colPath = "calendar_slots";
   try {
-    const snap = await getDocs(collection(db, colPath));
+    const snap = await getDocs(
+      query(
+        collection(db, colPath),
+        or(where("owner_id", "==", userId), where("partner_id", "==", userId)),
+      ),
+    );
     const nowIso = new Date().toISOString();
     const list: CalendarSlot[] = [];
     snap.forEach((d) => {
@@ -131,14 +156,16 @@ export type NewSlot = {
 
 export async function createSlot(slot: NewSlot): Promise<void> {
   const id = `slot_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
-  const docPath = `calendar_slots/${id}`;
+  const docPath = `${AVAILABILITY_COLLECTION}/${id}`;
   try {
-    await setDoc(doc(db, "calendar_slots", id), {
+    await setDoc(doc(db, AVAILABILITY_COLLECTION, id), {
       ...slot,
       id,
       partner_id: null,
       status: "open",
-      created_at: new Date().toISOString(),
+      starts_at: Timestamp.fromDate(new Date(slot.starts_at)),
+      ends_at: Timestamp.fromDate(new Date(slot.ends_at)),
+      created_at: serverTimestamp(),
       owner_done: false,
       partner_done: false,
     });
@@ -148,18 +175,37 @@ export async function createSlot(slot: NewSlot): Promise<void> {
 }
 
 export async function updateSlot(id: string, patch: Partial<NewSlot>): Promise<void> {
-  const docPath = `calendar_slots/${id}`;
+  const docPath = `${AVAILABILITY_COLLECTION}/${id}`;
   try {
-    await updateDoc(doc(db, "calendar_slots", id), patch);
+    if (
+      Object.keys(patch).some(
+        (key) => !["skill", "description", "is_online", "starts_at", "ends_at"].includes(key),
+      )
+    ) {
+      throw new Error("Only unbooked availability metadata can be edited.");
+    }
+    // Build only the explicit metadata allowlist; preserve identity/kind/cost.
+    const metadata = {
+      ...(patch.skill !== undefined ? { skill: patch.skill } : {}),
+      ...(patch.description !== undefined ? { description: patch.description } : {}),
+      ...(patch.is_online !== undefined ? { is_online: patch.is_online } : {}),
+      ...(patch.starts_at !== undefined
+        ? { starts_at: Timestamp.fromDate(new Date(patch.starts_at)) }
+        : {}),
+      ...(patch.ends_at !== undefined
+        ? { ends_at: Timestamp.fromDate(new Date(patch.ends_at)) }
+        : {}),
+    };
+    await updateDoc(doc(db, AVAILABILITY_COLLECTION, id), metadata);
   } catch (err) {
     handleFirestoreError(err, OperationType.UPDATE, docPath);
   }
 }
 
 export async function deleteSlot(id: string): Promise<void> {
-  const docPath = `calendar_slots/${id}`;
+  const docPath = `${AVAILABILITY_COLLECTION}/${id}`;
   try {
-    await deleteDoc(doc(db, "calendar_slots", id));
+    await deleteDoc(doc(db, AVAILABILITY_COLLECTION, id));
   } catch (err) {
     handleFirestoreError(err, OperationType.DELETE, docPath);
   }
@@ -233,7 +279,22 @@ export function durationMinutes(slot: CalendarSlot) {
 }
 
 export function formatDayLabel(d: Date) {
-  return d.toLocaleDateString("uz-UZ", { day: "numeric", month: "long" });
+  // Some Chromium builds lack Uzbek month names and return "M11" through Intl.
+  const months = [
+    "yanvar",
+    "fevral",
+    "mart",
+    "aprel",
+    "may",
+    "iyun",
+    "iyul",
+    "avgust",
+    "sentabr",
+    "oktabr",
+    "noyabr",
+    "dekabr",
+  ];
+  return `${d.getDate()} ${months[d.getMonth()]}`;
 }
 
 export function isSameDay(a: Date, b: Date) {

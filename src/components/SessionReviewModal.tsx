@@ -16,7 +16,10 @@ import { Label } from "@/components/ui/label";
 import { db } from "@/lib/firebase";
 import { doc, setDoc, updateDoc } from "firebase/firestore";
 import { markUserAttended } from "@/lib/session-room";
-import { callConfirmSessionAttendance } from "@/lib/functions";
+import {
+  callConfirmSessionAttendance,
+  callConfirmCalendarSessionAttendance,
+} from "@/lib/functions";
 import { ReportUserModal } from "@/components/ReportUserModal";
 
 type SessionReviewModalProps = {
@@ -76,26 +79,21 @@ export function SessionReviewModal({
       }
 
       // Handle server-side confirmation & settlement FIRST
-      if (isCalendarSlot) {
-        await updateDoc(doc(db, "calendar_slots", sessionId), {
-          status: "completed",
-          [isOwner ? "owner_done" : "partner_done"]: true,
-        });
-      } else {
-        const res = await callConfirmSessionAttendance({
-          sessionId,
-          didAttend: true,
-        });
+      const res = isCalendarSlot
+        ? await callConfirmCalendarSessionAttendance(sessionId)
+        : await callConfirmSessionAttendance({
+            sessionId,
+            didAttend: true,
+          });
 
-        if (res.bothConfirmed || res.settled) {
-          toast.success(
-            "Ikkala tomon ham darsni tasdiqladi! Server tranzaksiyasi orqali 1 PeerPoint adolatli o‘tkazildi.",
-          );
-        } else {
-          toast.info(
-            "Ishtirokingiz tasdiqlandi. Hamkor ham tasdiqlagan zahoti 1 PeerPoint server tomonidan hisob-kitob qilinadi.",
-          );
-        }
+      if (res.bothConfirmed || res.settled) {
+        toast.success(
+          "Ikkala tomon ham darsni tasdiqladi! Server tranzaksiyasi orqali 1 PeerPoint adolatli o‘tkazildi.",
+        );
+      } else {
+        toast.info(
+          "Ishtirokingiz tasdiqlandi. Hamkor ham tasdiqlagan zahoti 1 PeerPoint server tomonidan hisob-kitob qilinadi.",
+        );
       }
 
       // Record local attended state & submit feedback ONLY after confirmation succeeds
@@ -132,7 +130,7 @@ export function SessionReviewModal({
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
-              <CheckCircle2 className="size-5 text-accent" />
+              <CheckCircle2 className="size-5 text-foreground" />
               Sessiya yakuni va Baholash
             </DialogTitle>
             <DialogDescription>
@@ -159,24 +157,24 @@ export function SessionReviewModal({
                   />
                   <span>Ha, men mashg‘ulotda qatnashdim va bilim almashdik</span>
                 </label>
-                <label className="flex items-center gap-2 text-sm text-amber-400 cursor-pointer">
+                <label className="flex items-center gap-2 text-sm text-warning cursor-pointer">
                   <input
                     type="radio"
                     name="attendance"
                     value="not_attended"
                     checked={didAttend === "not_attended"}
                     onChange={() => setDidAttend("not_attended")}
-                    className="size-4 accent-amber-500"
+                    className="size-4 accent-primary"
                   />
-                  <span>Yo‘q, men qatnashmadim / Hamkor kelmadi (No-Show)</span>
+                  <span>Yo‘q, men qatnashmadim / Hamkor kelmadi</span>
                 </label>
               </div>
             </div>
 
             {didAttend === "not_attended" ? (
               <div className="space-y-3">
-                <div className="flex items-start gap-2 rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-200">
-                  <ShieldAlert className="size-4 shrink-0 text-amber-400 mt-0.5" />
+                <div className="flex items-start gap-2 rounded-lg border border-warning/30 bg-warning/10 p-3 text-xs text-warning">
+                  <ShieldAlert className="size-4 shrink-0 text-warning mt-0.5" />
                   <p>
                     Siz qatnashmagan bo‘lsangiz yoki dars bo‘lmagan bo‘lsa, balansingizdan Coin
                     yechilmaydi. Sessiya «E’tiroz / No-show» deb belgilanadi.
@@ -185,7 +183,7 @@ export function SessionReviewModal({
 
                 <div>
                   <Label htmlFor="no-show-reason" className="text-xs font-medium">
-                    No-Show sababi (ixtiyoriy):
+                    Qatnashilmaganlik sababi (ixtiyoriy):
                   </Label>
                   <Textarea
                     id="no-show-reason"
@@ -213,12 +211,14 @@ export function SessionReviewModal({
                         <Star
                           className={
                             "size-7 " +
-                            (val <= rating ? "fill-accent text-accent" : "text-muted-foreground/40")
+                            (val <= rating
+                              ? "fill-primary text-primary-ink"
+                              : "text-muted-foreground/40")
                           }
                         />
                       </button>
                     ))}
-                    <span className="ml-2 text-sm font-semibold text-accent">{rating} / 5</span>
+                    <span className="ml-2 text-sm font-semibold text-foreground">{rating} / 5</span>
                   </div>
                 </div>
 
@@ -266,7 +266,7 @@ export function SessionReviewModal({
               {busy
                 ? "Saqlanmoqda…"
                 : didAttend === "not_attended"
-                  ? "No-Show qayd etish"
+                  ? "Qatnashilmaganini qayd etish"
                   : "Baholashni yuborish"}
             </Button>
           </DialogFooter>

@@ -1,3 +1,6 @@
+import { parseCalendarTarget } from "@/components/calendar-v2/calendar-deep-links";
+import { CalendarMockPage } from "@/components/calendar-v2/CalendarMockPage";
+import { productMode } from "@/lib/product-mode";
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
@@ -19,7 +22,7 @@ import {
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 
-import { AppShell } from "@/components/AppHeader";
+import { AppShell, AppLoading } from "@/components/AppHeader";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -71,6 +74,7 @@ import { SessionReviewModal } from "@/components/SessionReviewModal";
 import { fetchSessionRecordings, type SessionRecording } from "@/lib/session-room";
 
 export const Route = createFileRoute("/calendar")({
+  validateSearch: parseCalendarTarget,
   head: () => ({
     meta: [
       { title: "Kalendar — PeerSwap" },
@@ -87,9 +91,13 @@ export const Route = createFileRoute("/calendar")({
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
-  component: CalendarPage,
+  component: CalendarRoute,
 });
 
+function CalendarRoute() {
+  const target = Route.useSearch();
+  return productMode.chatFirst ? <CalendarMockPage target={target} /> : <CalendarPage />;
+}
 const HOUR_START = 7;
 const HOUR_END = 22;
 const ROW_H = 56;
@@ -124,7 +132,7 @@ function CalendarPage() {
 
   const weekEnd = addDays(weekStart, 7);
   const slotsQuery = useQuery({
-    queryKey: ["calendar-slots", weekStart.toISOString()],
+    queryKey: ["calendar-slots", userId, weekStart.toISOString()],
     queryFn: () => fetchSlots(weekStart.toISOString(), weekEnd.toISOString()),
     enabled: !!user,
   });
@@ -149,7 +157,8 @@ function CalendarPage() {
   const myProfile = useMemo(() => profiles.find((p) => p.id === userId), [profiles, userId]);
   const myName = myProfile ? fullName(myProfile) : "Siz";
 
-  if (loading || !user) return null;
+  if (loading) return <AppLoading />;
+  if (!user) return null;
 
   const slots = slotsQuery.data ?? [];
   const days = Array.from({ length: 7 }, (_, i) => addDays(weekStart, i));
@@ -256,7 +265,15 @@ function CalendarPage() {
 
   return (
     <AppShell>
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      {slotsQuery.isError && (
+        <div role="alert" className="surface-card mb-5 p-4 text-destructive">
+          Jadvalni yuklab bo‘lmadi. Aloqani tekshirib, qayta urinib ko‘ring.{" "}
+          <Button variant="outline" className="ml-2" onClick={() => void slotsQuery.refetch()}>
+            Qayta urinish
+          </Button>
+        </div>
+      )}
+      <div className="peer-page-heading flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Kalendar</h1>
           <p className="mt-1 text-sm text-muted-foreground">
@@ -291,11 +308,11 @@ function CalendarPage() {
       </div>
 
       <div className="mt-4 flex flex-wrap gap-4 text-xs text-muted-foreground">
-        <Legend className="bg-emerald-500/30" label="O‘rgatish sloti" />
-        <Legend className="bg-sky-500/30" label="O‘rganish sloti" />
+        <Legend className="bg-secondary border border-border" label="O‘rgatish sloti" />
+        <Legend className="bg-card border border-input border-dashed" label="O‘rganish sloti" />
         <Legend
-          className="bg-purple-500/30"
-          label="Band qilingan mashg‘ulot (Chat & Video ochiq)"
+          className="bg-primary/20 border border-primary/50"
+          label="Band qilingan mashg‘ulot (suhbat va video ochiq)"
         />
         <Legend className="bg-muted" label="Shaxsiy voqea" />
       </div>
@@ -309,7 +326,7 @@ function CalendarPage() {
                 <p className="text-xs uppercase text-muted-foreground">{DAY_NAMES[i]}</p>
                 <p
                   className={
-                    "text-sm font-semibold " + (isSameDay(d, new Date()) ? "text-accent" : "")
+                    "text-sm font-semibold " + (isSameDay(d, new Date()) ? "text-foreground" : "")
                   }
                 >
                   {d.getDate()}
@@ -368,7 +385,7 @@ function CalendarPage() {
                             {s.kind === "personal" ? s.skill : `${KIND_LABEL[s.kind]}: ${s.skill}`}
                           </span>
                           {isBooked && (
-                            <span className="flex items-center gap-0.5 text-[10px] text-accent shrink-0">
+                            <span className="flex items-center gap-0.5 text-[10px] text-foreground shrink-0">
                               <MessageSquare className="size-2.5" />
                               <Video className="size-2.5" />
                             </span>
@@ -515,11 +532,11 @@ function CalendarPage() {
               <div className="space-y-3 text-sm">
                 <p className="flex items-center gap-2 text-muted-foreground">
                   {selected.is_online ? (
-                    <Globe className="size-4 text-accent" />
+                    <Globe className="size-4 text-foreground" />
                   ) : (
                     <MapPin className="size-4" />
                   )}
-                  {selected.is_online ? "Onlayn (Video & Chat)" : "Oflayn"} ·{" "}
+                  {selected.is_online ? "Onlayn (video va suhbat)" : "Oflayn"} ·{" "}
                   {STATUS_LABEL[selected.status]}
                 </p>
                 <p>
@@ -647,7 +664,7 @@ function CalendarPage() {
                             }}
                             className="gap-1.5 flex-1"
                           >
-                            <MessageSquare className="size-4 text-primary" />
+                            <MessageSquare className="size-4 text-primary-ink" />
                             Chatni ochish
                           </Button>
 
@@ -658,7 +675,7 @@ function CalendarPage() {
                               setVideoSlot(selected);
                               setSelected(null);
                             }}
-                            className="gap-1.5 flex-1 bg-emerald-600 hover:bg-emerald-700 text-white"
+                            className="gap-1.5 flex-1 bg-primary hover:bg-primary/90 text-primary-foreground"
                           >
                             <Video className="size-4" />
                             Video darsga kirish
@@ -700,7 +717,7 @@ function CalendarPage() {
                                   "Mashg‘ulot bekor qilindi. Sizdan hech qanday Coin yechilmadi.",
                                 )
                               }
-                              className="text-amber-400 border-amber-500/30 hover:bg-amber-500/10 text-xs flex-1"
+                              className="text-warning border-warning/30 hover:bg-warning/10 text-xs flex-1"
                             >
                               Qatnashmadim / Bekor qilish
                             </Button>
