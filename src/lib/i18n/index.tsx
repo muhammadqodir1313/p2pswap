@@ -12,6 +12,12 @@ export type { SupportedLanguage, LanguageOption };
 
 export function LanguageProvider({ children }: { children: React.ReactNode }) {
   React.useEffect(() => {
+    try {
+      const stored = localStorage.getItem("i18nextLng");
+      if (stored === "en" || stored === "uz") void i18n.changeLanguage(stored);
+    } catch {
+      /* Optional UI preference. */
+    }
     if (typeof document !== "undefined") {
       const activeLang = i18n.language?.slice(0, 2) || "uz";
       document.documentElement.lang = activeLang;
@@ -19,6 +25,11 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
     const handleLangChange = (lng: string) => {
       if (typeof document !== "undefined") {
         document.documentElement.lang = lng.slice(0, 2);
+        try {
+          localStorage.setItem("i18nextLng", lng.slice(0, 2));
+        } catch {
+          /* Optional UI preference. */
+        }
       }
     };
     i18n.on("languageChanged", handleLangChange);
@@ -33,11 +44,11 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
 export function useTranslation() {
   const { t, i18n: i18nInstance } = useReactI18nextTranslation();
 
-  const rawLang = i18nInstance.language?.slice(0, 2);
-  const language: SupportedLanguage =
-    rawLang === "en" || rawLang === "ru" || rawLang === "uz" ? rawLang : "uz";
+  // Public/auth copy keeps its existing Uzbek-only type contract.
+  const language: SupportedLanguage = "uz";
+  const interfaceLanguage: "uz" | "en" = i18nInstance.resolvedLanguage === "en" ? "en" : "uz";
 
-  const setLanguage = (lang: SupportedLanguage) => {
+  const setLanguage = (lang: SupportedLanguage | "en") => {
     void i18nInstance.changeLanguage(lang);
   };
 
@@ -69,7 +80,28 @@ export function useTranslation() {
     tRaw,
     language,
     setLanguage,
+    interfaceLanguage,
     currentLanguageMeta,
     i18n: i18nInstance,
   };
+}
+
+/** UI labels only; persisted communication-language values remain unchanged. */
+export function spokenLanguageLabel(value: string): string {
+  if (i18n.resolvedLanguage === "en") return value;
+  const names: Record<string, string> = {
+    English: "Inglizcha",
+    Русский: "Ruscha",
+    Türkçe: "Turkcha",
+    Deutsch: "Nemischa",
+    Français: "Fransuzcha",
+    Español: "Ispancha",
+    العربية: "Arabcha",
+    한국어: "Koreyscha",
+    日本語: "Yaponcha",
+    中文: "Xitoycha",
+    Qazaqsha: "Qozoqcha",
+    Qaraqalpaqsha: "Qoraqalpoqcha",
+  };
+  return names[value] ?? value;
 }
