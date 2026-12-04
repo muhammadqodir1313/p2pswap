@@ -1,0 +1,57 @@
+{
+  "project": "demo-peerswap-d4-qa",
+  "database": "(default)",
+  "status": "DECLARATIVE_ONLY_NOT_SEEDED",
+  "viewports": [375, 390, 768, 1023, 1024, 1440],
+  "scenarios": [
+    {
+      "id": "complete",
+      "email": "complete@d4-qa.example.test",
+      "route": "/dashboard",
+      "state": "completed profile"
+    },
+    {
+      "id": "onboarding",
+      "email": "onboarding@d4-qa.example.test",
+      "route": "/onboarding",
+      "state": "pending onboarding"
+    },
+    {
+      "id": "empty-profile",
+      "email": "empty@d4-qa.example.test",
+      "route": "/profile",
+      "state": "completed onboarding with no skills"
+    },
+    {
+      "id": "discover-results",
+      "route": "/matches",
+      "state": "eligible complementary synthetic profiles"
+    },
+    {
+      "id": "discover-empty",
+      "route": "/matches",
+      "state": "nonmatching filter within scenario-owned records"
+    },
+    {
+      "id": "chat-list",
+      "route": "/chats",
+      "state": "accepted introduction using local callables"
+    },
+    {
+      "id": "conversation",
+      "route": "/chats",
+      "state": "validated conversation deep link from local callable result"
+    },
+    { "id": "blocked", "route": "/matches", "state": "contact blocked using local callable" },
+    {
+      "id": "chat-unavailable",
+      "route": "/chats",
+      "state": "separate approved frontend with chat flag disabled; requires contract extension"
+    },
+    {
+      "id": "calendar-preview",
+      "route": "/calendar",
+      "state": "existing frontend preview only; no backend writes"
+    }
+  ]
+}

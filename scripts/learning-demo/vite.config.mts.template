@@ -1,0 +1,40 @@
+import { mergeConfig } from "vite";
+import config from "./vite.config.ts";
+
+const include = [
+  "@radix-ui/react-accordion", "@radix-ui/react-collapsible", "@radix-ui/react-dialog",
+  "@radix-ui/react-label", "@radix-ui/react-progress", "@radix-ui/react-radio-group",
+  "@radix-ui/react-slot", "@radix-ui/react-tabs", "@supabase/supabase-js",
+  "@tanstack/react-query", "class-variance-authority", "clsx", "firebase/app", "firebase/auth",
+  "firebase/firestore", "firebase/functions", "i18next", "lucide-react", "react-i18next",
+  "sonner", "tailwind-merge", "zod",
+  ...(process.env.VITE_LEARNING_WORKSPACE === "true" ? [
+    "sql.js/dist/sql-wasm-inline.js",
+    "react-resizable-panels",
+    "monaco-editor/editor/editor.api.js",
+    "monaco-editor/editor/editor.worker.js",
+    "monaco-editor/editor/contrib/find/browser/findController.js",
+    "monaco-editor/editor/contrib/bracketMatching/browser/bracketMatching.js",
+    "monaco-editor/editor/contrib/clipboard/browser/clipboard.js",
+    "monaco-editor/editor/contrib/format/browser/formatActions.js",
+    "monaco-editor/language/html/monaco.contribution.js",
+    "monaco-editor/language/html/html.worker.js",
+    "monaco-editor/language/css/monaco.contribution.js",
+    "monaco-editor/language/css/css.worker.js",
+    ...["cpp", "python", "html", "css", "sql"].map(
+      (language) => "monaco-editor/languages/definitions/" + language + "/register.js",
+    ),
+  ] : []),
+  ...(process.env.VITE_LEARNING_JOURNEY === "true" ? [
+    "@radix-ui/react-popover",
+    "@react-three/fiber",
+    "three",
+    "three/addons/utils/BufferGeometryUtils.js",
+  ] : []),
+];
+
+export default async (env) =>
+  mergeConfig(typeof config === "function" ? await config(env) : await config, {
+    cacheDir: ".learning-vite-cache",
+    optimizeDeps: { include },
+  });
