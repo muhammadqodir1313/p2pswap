@@ -1,0 +1,156 @@
+import { curriculum } from "./inventory.ts";
+import { bilingual, type ExpandedLanguage, type Words } from "./types.ts";
+import type { CourseRelease, PathRelease } from "../schema.ts";
+
+type Discipline = keyof typeof curriculum;
+
+const definitions = {
+  cpp: [
+    "cpp-fundamentals",
+    "cpp-foundations",
+    2,
+    "programming",
+    "cpp",
+    "cpp",
+    ["C++ asoslari", "C++ Fundamentals"],
+    [
+      "Natijalar, shartlar, takrorlash va funksiyalar orqali kichik ombor dasturini tuzing.",
+      "Build a small workshop inventory program with output, decisions, loops and functions.",
+    ],
+    [
+      "Qiymatlarni hisoblang, chegara holatlarini sinang va yechimni kichik funksiyalarga ajrating.",
+      "Calculate values, test boundary cases and divide a solution into small functions.",
+    ],
+  ],
+  python: [
+    "python-fundamentals",
+    "python-foundations",
+    1,
+    "programming",
+    "python",
+    "python",
+    ["Python asoslari", "Python Fundamentals"],
+    [
+      "Python 3 da kichik amaliy dasturlar yozish uchun asos yarating.",
+      "Learn Python 3 through small, practical programs.",
+    ],
+    [
+      "Satr va sonlarni qayta ishlang, ma’lumotlarni to‘plang va mantiqni funksiyalarga ajrating.",
+      "Process text and numbers, organize collections and extract reusable functions.",
+    ],
+  ],
+  web: [
+    "web-fundamentals",
+    "web-foundations",
+    1,
+    "web-development",
+    "html-css",
+    "html",
+    ["HTML va CSS asoslari", "HTML & CSS Fundamentals"],
+    [
+      "Mazmunli HTML va moslashuvchan CSS yordamida kirish sahifasini loyihalang.",
+      "Design a landing page with semantic HTML and responsive CSS.",
+    ],
+    [
+      "Formalarni tartiblang, sahifa maketini tuzing va uni kichik ekranlarga moslang.",
+      "Structure forms, build layouts and adapt a page to small screens.",
+    ],
+  ],
+  design: [
+    "interface-fundamentals",
+    "design-foundations",
+    2,
+    "design",
+    "interface-design",
+    undefined,
+    ["Interfeys dizayni asoslari", "Interface Design Fundamentals"],
+    [
+      "Kutubxona bronlash oqimini foydalanuvchi maqsadidan qayta chizishgacha o‘rganing.",
+      "Take a library booking flow from user needs to a tested redesign.",
+    ],
+    [
+      "Vizual tartib va holatlarni tuzing, so‘ng eskizni vazifa bo‘yicha tekshiring.",
+      "Design visual hierarchy and interaction states, then evaluate the sketch against a task.",
+    ],
+  ],
+  sql: [
+    "sql-fundamentals",
+    "sql-foundations",
+    1,
+    "ai-data",
+    "sql",
+    "sql",
+    ["SQL asoslari", "SQL Fundamentals"],
+    [
+      "Kichik sun’iy jadvallardan foydali hisobotlar oling.",
+      "Turn small fictional tables into useful reports.",
+    ],
+    [
+      "Qatorlarni tanlang, guruhlang va birlashtiring. Yetishmayotgan ma’lumotni tushuntiring.",
+      "Select, group and join rows, then explain what missing data means.",
+    ],
+  ],
+  marketing: [
+    "marketing-fundamentals",
+    "marketing-foundations",
+    1,
+    "marketing",
+    "digital-marketing",
+    undefined,
+    ["Raqamli marketing asoslari", "Digital Marketing Fundamentals"],
+    [
+      "O‘quv kampaniyasi misolida auditoriya, kanal va o‘lchovlarni bog‘lang.",
+      "Connect audience, channels and measurement through a fictional campaign.",
+    ],
+    [
+      "Kampaniya maqsadini yozing, mos metrikani hisoblang va natijani ehtiyotkorlik bilan talqin qiling.",
+      "Write a campaign objective, calculate a relevant metric and interpret the result with care.",
+    ],
+  ],
+} satisfies Record<
+  Discipline,
+  [string, string, number, string, string, ExpandedLanguage | undefined, Words, Words, Words]
+>;
+
+export const expandedTracks = (Object.keys(definitions) as Discipline[]).map((discipline) => {
+  const [courseId, pathId, version, category, skill, language, title, summary, outcome] =
+    definitions[discipline];
+  const modules = curriculum[discipline];
+  const course: CourseRelease = {
+    courseId,
+    releaseId: courseId + "-v" + version,
+    version,
+    status: "published",
+    title: bilingual(title),
+    summary: bilingual(summary),
+    outcome: bilingual(outcome),
+    categoryIds: [category],
+    skillIds: [skill],
+    difficulty: "beginner",
+    estimatedMinutes: modules
+      .flatMap((module) => module.lessons)
+      .reduce((total, lesson) => total + lesson.minutes, 0),
+    prerequisites: [],
+    outline: modules.map((module) => ({
+      type: "section",
+      id: module.id,
+      title: bilingual(module.title),
+      children: module.lessons.map((lesson) => ({
+        type: "lesson",
+        id: lesson.id,
+        title: bilingual(lesson.title),
+        revisionId: lesson.id + "-v1",
+      })),
+    })),
+  };
+  const path: PathRelease = {
+    pathId,
+    releaseId: pathId + "-v" + version,
+    version,
+    status: "published",
+    title: course.title,
+    summary: course.summary,
+    courseReleaseIds: [course.releaseId],
+  };
+  return { discipline, language, course, path };
+});

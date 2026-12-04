@@ -1,0 +1,122 @@
+.learning-activity {
+  display: grid;
+  gap: 12px;
+  padding: clamp(14px, 3vw, 24px);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  min-width: 0;
+  background: var(--background);
+}
+
+.learning-activity-header {
+  display: flex;
+  align-items: start;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.learning-activity-header .learning-topic {
+  font-size: 0.875rem;
+}
+
+.learning-activity-note {
+  font-size: 0.875rem;
+  color: var(--muted-foreground);
+}
+
+.learning-answer-group,
+.learning-activity form {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.learning-answer-group legend,
+.learning-answer-group > label:not(.learning-answer-option) {
+  font-weight: 600;
+}
+
+.learning-answer-group legend {
+  padding-bottom: 4px;
+}
+
+.learning-answer-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 6px 12px;
+  border: 1px solid var(--input);
+  border-radius: 8px;
+  cursor: pointer;
+  background: var(--card);
+}
+
+.learning-answer-option:has(input:checked):not([data-answer-outcome]) {
+  border-color: var(--primary-ink);
+  background: color-mix(in srgb, var(--primary) 12%, var(--card));
+}
+
+.learning-answer-option input {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  accent-color: var(--primary-ink);
+}
+
+.learning-answer-group select,
+.learning-answer-group input[data-ui="input"] {
+  width: 100%;
+  min-height: 44px;
+  border: 1px solid var(--input);
+  border-radius: 8px;
+  padding-inline: 10px;
+  background: var(--card);
+  color: var(--foreground);
+}
+
+.learning-answer-group select {
+  appearance: auto;
+}
+
+.learning-activity-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.learning-activity-feedback:not(:empty) {
+  padding: 10px 12px;
+  border-inline-start: 3px solid var(--primary-ink);
+  background: var(--card);
+  border-radius: 4px;
+}
+
+.learning-activity-criteria,
+.learning-activity-hints {
+  padding-inline-start: 1.4em;
+}
+
+.learning-activity-criteria {
+  list-style: disc;
+}
+
+.learning-activity-hints {
+  list-style: decimal;
+}
+
+.learning-activity-hints li + li {
+  margin-top: 5px;
+}
+.learning-review-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  min-height: 44px;
+  padding-block: 0.45rem;
+}
+.learning-review-step input {
+  margin-top: 0.25em;
+  accent-color: var(--primary-ink);
+}

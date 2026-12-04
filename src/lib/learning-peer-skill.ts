@@ -1,0 +1,50 @@
+export const learningPeerSkills = {
+  cpp: "C++",
+  python: "Python",
+  "html-css": "HTML & CSS",
+  "interface-design": "UI/UX Design",
+  sql: "SQL",
+  "digital-marketing": "Digital Marketing",
+} as const;
+
+export type LearningPeerSkill = keyof typeof learningPeerSkills;
+
+const aliases: Record<LearningPeerSkill, readonly string[]> = {
+  cpp: ["cpp", "c plus plus"],
+  python: ["python 3"],
+  "html-css": ["html/css", "html and css", "html va css"],
+  "interface-design": ["ui/ux dizayn", "interfeys dizayni", "ui design"],
+  sql: ["sqlite", "postgresql"],
+  "digital-marketing": ["marketing", "raqamli marketing"],
+};
+
+export const learningOrigins = [
+  "cpp-foundations",
+  "python-foundations",
+  "web-foundations",
+  "design-foundations",
+  "sql-foundations",
+  "marketing-foundations",
+  "expense-calculator",
+] as const;
+export type LearningOrigin = (typeof learningOrigins)[number];
+
+export function isLearningPeerSkill(value: unknown): value is LearningPeerSkill {
+  return typeof value === "string" && Object.hasOwn(learningPeerSkills, value);
+}
+export function isLearningOrigin(value: unknown): value is LearningOrigin {
+  return learningOrigins.some((path) => path === value);
+}
+
+export function readLearningPeerSearch(search: Record<string, unknown>): {
+  skill?: LearningPeerSkill;
+  from?: LearningOrigin;
+} {
+  const skill = search["skill"];
+  const from = search["from"];
+  return isLearningPeerSkill(skill) ? (isLearningOrigin(from) ? { skill, from } : { skill }) : {};
+}
+
+export function learningSkillAliases(skill: LearningPeerSkill | undefined) {
+  return skill ? aliases[skill] : [];
+}

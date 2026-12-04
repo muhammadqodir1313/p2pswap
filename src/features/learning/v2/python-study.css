@@ -1,0 +1,109 @@
+.lv2-python {
+  display: grid;
+  gap: 1.25rem;
+}
+.lv2-python-nav,
+.lv2-python-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.25rem;
+}
+.lv2-python-nav a,
+.lv2-python-modules a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 44px;
+}
+.lv2-python-nav a:not(.lv2-button),
+.lv2-python-modules a {
+  text-decoration: underline;
+}
+.lv2-python-intro,
+.lv2-python-panel,
+.lv2-python-modules,
+.lv2-python-panel form {
+  min-width: 0;
+  display: grid;
+  gap: 0.75rem;
+  align-content: start;
+}
+.lv2-python-intro .lv2-button {
+  justify-self: start;
+}
+.lv2-python-muted {
+  color: var(--lv2-muted);
+}
+.lv2-python-workbench {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.lv2-python-panel,
+.lv2-python-modules details {
+  padding: 1rem;
+  background: var(--lv2-surface);
+  border: 1px solid var(--lv2-line);
+  border-radius: 0.65rem;
+}
+.lv2-python summary {
+  cursor: pointer;
+  min-height: 44px;
+  align-content: center;
+  font-weight: 650;
+}
+.lv2-python ol {
+  padding-inline-start: 1.35rem;
+  list-style-type: decimal;
+}
+.lv2-python li + li {
+  margin-block-start: 0.25rem;
+}
+.lv2-python-modules li small {
+  margin-inline-start: 0.6rem;
+  color: var(--lv2-positive);
+}
+.lv2-python-snippet,
+.lv2-python textarea,
+.lv2-python input:not([type="radio"]) {
+  font-family: ui-monospace, monospace;
+  min-width: 0;
+}
+.lv2-python input:not([type="radio"]) {
+  min-height: 44px;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--lv2-line);
+  border-radius: 0.4rem;
+  color: var(--lv2-ink);
+  background: var(--lv2-paper);
+}
+.lv2-python-choice {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 44px;
+}
+.lv2-python-choice input {
+  accent-color: var(--lv2-focus);
+}
+.lv2-python-panel fieldset {
+  min-inline-size: 0;
+}
+.lv2-python-snippet {
+  margin: 0;
+  overflow: auto;
+  padding: 0.75rem;
+  background: var(--lv2-paper);
+  border: 1px solid var(--lv2-line);
+  border-radius: 0.4rem;
+}
+.lv2-python-result:not(:empty) {
+  border-inline-start: 3px solid var(--lv2-focus);
+  padding: 0.6rem 0.75rem;
+}
+@media (max-width: 850px) {
+  .lv2-python-workbench {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

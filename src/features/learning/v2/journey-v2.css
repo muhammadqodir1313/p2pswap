@@ -1,0 +1,200 @@
+.lv2-map-section {
+  margin-top: 1.25rem;
+  border: 1px solid var(--lv2-line);
+  border-radius: 0.75rem;
+  background: var(--lv2-surface);
+}
+.lv2-journey-scene {
+  position: fixed;
+  z-index: 12;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  visibility: hidden;
+}
+.lv2-journey-scene[data-active] { visibility: visible; }
+.lv2-map-token[data-webgl] .journey-medallion { visibility: hidden; }
+.lv2-map-bar,
+.lv2-map-tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem;
+  flex-wrap: wrap;
+}
+.lv2-map-bar {
+  border-bottom: 1px solid var(--lv2-line);
+  padding: 1rem;
+}
+.lv2-map-bar p,
+.lv2-map-effort {
+  color: var(--lv2-muted);
+  font-size: 0.875rem;
+}
+.lv2-map-view {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 44px;
+  padding-inline: 0.65rem;
+  border: 1px solid var(--lv2-line);
+  border-radius: 0.4rem;
+  font-size: 0.875rem;
+}
+.lv2-map-view[aria-pressed="true"] {
+  border-color: var(--lv2-focus);
+}
+.lv2-map-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(12rem, 1fr);
+}
+.lv2-map {
+  position: relative;
+  min-width: 0;
+  background: var(--lv2-paper);
+  border-radius: 0 0 0 0.75rem;
+}
+.lv2-map-path {
+  list-style: none;
+  padding: 0.45rem 0.85rem 0.85rem;
+}
+.lv2-map-path li {
+  position: relative;
+}
+.lv2-map-path li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  inset: 70% auto -25% 2.5rem;
+  border-left: 2px dashed var(--lv2-line);
+  pointer-events: none;
+}
+.lv2-map-step {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr);
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 78px;
+  padding: 0.35rem 0.45rem;
+  position: relative;
+  z-index: 1;
+  border: 1px solid transparent;
+  border-radius: 0.48rem;
+  text-align: start;
+}
+.lv2-map-step small {
+  display: block;
+  color: var(--lv2-muted);
+}
+.lv2-map-step[aria-pressed="true"] {
+  border-color: var(--lv2-line);
+  background: var(--lv2-surface);
+}
+.lv2-map-step[aria-pressed="true"] strong {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.lv2-map-token {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 76px;
+  height: 64px;
+}
+.lv2-map-token .journey-medallion {
+  position: static;
+  width: 52px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  transform: none;
+  clip-path: polygon(14% 0, 86% 0, 100% 16%, 100% 82%, 85% 100%, 14% 100%, 0 84%, 0 16%);
+  background: var(--lv2-surface);
+  border: 1px solid var(--lv2-line);
+}
+.lv2-map-token[data-symbol="layout"] .journey-medallion,
+.lv2-map-token[data-symbol="edit"] .journey-medallion {
+  clip-path: polygon(20% 0, 80% 0, 100% 32%, 100% 67%, 80% 100%, 20% 100%, 0 67%, 0 32%);
+}
+.lv2-map-token[data-symbol="project"] .journey-medallion {
+  clip-path: polygon(14% 0, 86% 0, 100% 39%, 80% 83%, 50% 100%, 20% 83%, 0 39%);
+}
+.lv2-map-token[data-surface="recommended"] .journey-medallion {
+  background: var(--lv2-lime);
+  color: #222d07;
+}
+.lv2-map-token:is([data-surface="verified"], [data-surface="complete"]) .journey-medallion {
+  color: var(--lv2-positive);
+  background: var(--lv2-positive-bg);
+}
+.lv2-map-token:is([data-surface="unavailable"], [data-surface="unknown"]) .journey-medallion {
+  color: var(--lv2-muted);
+  background: var(--lv2-paper);
+}
+.lv2-map-details {
+  position: sticky;
+  top: 1rem;
+  align-self: start;
+  display: grid;
+  gap: 0.6rem;
+  padding: 1.15rem;
+  min-width: 0;
+  border-inline-start: 1px solid var(--lv2-line);
+}
+.lv2-map-status {
+  color: var(--lv2-muted);
+  font-size: 0.875rem;
+  font-weight: 650;
+}
+.lv2-map-layout[data-presentation="outline"] .lv2-map-path li::after {
+  display: none;
+}
+.lv2-course-readout {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.9rem 0 0;
+  border-top: 1px solid var(--lv2-line);
+}
+.lv2-course-readout small,
+.lv2-course-status {
+  color: var(--lv2-muted);
+}
+.lv2[data-learning-page] .lv2-topline {
+  margin-bottom: clamp(0.85rem, 2vw, 1.45rem);
+}
+.lv2[data-learning-page="catalog"] .lv2-feature {
+  align-items: start;
+  grid-template-columns: 1fr;
+}
+.lv2[data-learning-page="catalog"] .lv2-feature > div {
+  max-width: 72ch;
+}
+.lv2[data-learning-page="catalog"] .lv2-feature :is(h2, p) {
+  margin-block: 0.4rem;
+}
+@media (max-width: 58rem) {
+  .lv2-map-layout {
+    grid-template-columns: 1fr;
+  }
+  .lv2-map-details {
+    position: static;
+    border-inline-start: 0;
+    border-top: 1px solid var(--lv2-line);
+  }
+  .lv2-map {
+    border-bottom-left-radius: 0;
+  }
+}
+@media (max-width: 27rem) {
+  .lv2-map-step {
+    grid-template-columns: 56px minmax(0, 1fr);
+    gap: 0.55rem;
+  }
+  .lv2-map-token {
+    width: 56px;
+  }
+  .lv2-map-path li:not(:last-child)::after {
+    inset-inline-start: 2rem;
+  }
+}
