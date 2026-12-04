@@ -2,8 +2,11 @@
   "name": "functions",
   "scripts": {
     "lint": "eslint --ext .js,.ts .",
-    "test": "node --test test/security_hardening.test.mjs",
+    "pretest": "npm run build",
+    "test": "node --test test/*.test.mjs",
     "build": "tsc",
+    "typecheck": "tsc --noEmit",
+    "prepare:deploy": "node scripts/prepare-deploy.cjs",
     "build:watch": "tsc --watch",
     "serve": "npm run build && firebase emulators:start --only functions",
     "shell": "npm run build && firebase functions:shell",

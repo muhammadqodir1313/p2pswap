@@ -1,27 +1,74 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.adminSetUserPlan = exports.cancelSubscription = exports.requestSubscriptionUpgrade = exports.autoResolveStaleSessions = exports.weeklyReset = exports.reportUser = exports.confirmSessionAttendance = exports.createSwapRequest = exports.completeSession = exports.PLAN_LIMITS = void 0;
+exports.adminResolveSession = exports.adminSetUserPlan = exports.cancelSubscription = exports.requestSubscriptionUpgrade = exports.autoResolveStaleSessions = exports.weeklyReset = exports.reportUser = exports.confirmSessionAttendance = exports.createSwapRequest = exports.completeSession = exports.PLAN_LIMITS = exports.confirmCalendarSessionAttendance = exports.reportChatRequest = exports.acknowledgeChatNotification = exports.unblockChatUser = exports.blockChatUser = exports.cancelChatRequest = exports.rejectChatRequest = exports.acceptChatRequest = exports.createChatRequest = exports.sendPrivateMessage = exports.initializeConversationReads = exports.markConversationRead = exports.exchangeSessionSignal = void 0;
+exports.getChatDb = getChatDb;
 exports.getDb = getDb;
 exports.isCallerAdmin = isCallerAdmin;
 exports.resolveSessionRoles = resolveSessionRoles;
 exports.validateSessionForSettlement = validateSessionForSettlement;
 exports.executeSessionSettlementTransaction = executeSessionSettlementTransaction;
+exports.resolveAdminSession = resolveAdminSession;
+const room_exchange_1 = require("./room-exchange");
 const app_1 = require("firebase-admin/app");
 const firestore_1 = require("firebase-admin/firestore");
 const https_1 = require("firebase-functions/v2/https");
 const scheduler_1 = require("firebase-functions/v2/scheduler");
 const firebase_functions_1 = require("firebase-functions");
+const node_crypto_1 = require("node:crypto");
+const calendar_1 = require("./calendar");
+const chat_1 = require("./chat");
 const app = (0, app_1.initializeApp)();
 // Target project database id
 const databaseId = process.env.FIRESTORE_DATABASE_ID || "ai-studio-p2pswap-dd0d3ce1-74df-4783-ac3d-28766ee593b1";
+/** Both chat and legacy callables share one fail-closed database selector. */
+function getChatDb() {
+    return getDb();
+}
+function chatCallable(operation) {
+    return (0, https_1.onCall)({ cors: true }, (request) => {
+        if (!request.auth)
+            throw new https_1.HttpsError("unauthenticated", "Avval hisobingizga kiring.");
+        // Fail before obtaining a database handle. No production enable switch in Phase 2.
+        if (!(0, chat_1.chatEmulatorWritesEnabled)()) {
+            throw new https_1.HttpsError("failed-precondition", "Chat so‘rovlari hozircha yoqilmagan.");
+        }
+        return (0, chat_1.createChatService)(getChatDb(), { enabled: true })(operation, request);
+    });
+}
+exports.exchangeSessionSignal = (0, https_1.onCall)({ cors: true }, (request) => {
+    if (!request.auth)
+        throw new https_1.HttpsError("unauthenticated", "Avval hisobingizga kiring.");
+    if (!(0, chat_1.chatEmulatorWritesEnabled)())
+        throw new https_1.HttpsError("failed-precondition", "Sinov xonasi yopiq.");
+    (0, room_exchange_1.assertRoomIdentity)(request.auth.uid, request.auth.token, process.env.GCLOUD_PROJECT);
+    return (0, room_exchange_1.roomExchange)(getChatDb(), request.auth.uid, request.data, Date.now, request.auth.token.exp * 1000);
+});
+exports.markConversationRead = chatCallable("read");
+exports.initializeConversationReads = chatCallable("initialize");
+exports.sendPrivateMessage = chatCallable("send");
+exports.createChatRequest = chatCallable("create");
+exports.acceptChatRequest = chatCallable("accept");
+exports.rejectChatRequest = chatCallable("reject");
+exports.cancelChatRequest = chatCallable("cancel");
+exports.blockChatUser = chatCallable("block");
+exports.unblockChatUser = chatCallable("unblock");
+exports.acknowledgeChatNotification = chatCallable("acknowledge");
+exports.reportChatRequest = chatCallable("report");
 function getDb() {
-    try {
-        return (0, firestore_1.getFirestore)(app, databaseId);
-    }
-    catch {
+    // Emulator fixtures deliberately use the default demo database, never the production named DB.
+    if (process.env.FIRESTORE_EMULATOR_HOST) {
+        if (!process.env.GCLOUD_PROJECT?.startsWith("demo-") ||
+            !/^(127\.0\.0\.1|localhost):\d+$/.test(process.env.FIRESTORE_EMULATOR_HOST)) {
+            throw new Error("Firestore emulator access requires a loopback host and a demo project.");
+        }
         return (0, firestore_1.getFirestore)(app);
     }
+    if (databaseId !== "ai-studio-p2pswap-dd0d3ce1-74df-4783-ac3d-28766ee593b1") {
+        throw new https_1.HttpsError("failed-precondition", "Ma’lumotlar bazasi sozlamasi noto‘g‘ri.");
+    }
+    return (0, firestore_1.getFirestore)(app, databaseId);
 }
+exports.confirmCalendarSessionAttendance = (0, https_1.onCall)({ cors: true }, (request) => (0, calendar_1.confirmCalendarAttendance)(request, getDb()));
 // Plan weekly limits
 exports.PLAN_LIMITS = {
     free: 3,
@@ -335,7 +382,11 @@ exports.createSwapRequest = (0, https_1.onCall)({ cors: true }, async (request) 
         throw new https_1.HttpsError("unauthenticated", "Tizimga kirishingiz lozim.");
     }
     const callerUid = request.auth.uid;
-    const { partnerId, requesterTeaches, partnerTeaches, learnerId, teacherId } = request.data || {};
+    const { partnerId, requesterTeaches, partnerTeaches, learnerId, teacherId, requestId } = request.data || {};
+    if (requestId !== undefined &&
+        (typeof requestId !== "string" || !/^[a-zA-Z0-9_-]{16,80}$/.test(requestId))) {
+        throw new https_1.HttpsError("invalid-argument", "So‘rov identifikatori noto‘g‘ri.");
+    }
     if (!partnerId || typeof partnerId !== "string" || !partnerId.trim()) {
         throw new https_1.HttpsError("invalid-argument", "Hamkor (partnerId) tanlanishi shart.");
     }
@@ -345,7 +396,14 @@ exports.createSwapRequest = (0, https_1.onCall)({ cors: true }, async (request) 
     const db = getDb();
     const callerRef = db.collection("profiles").doc(callerUid);
     const partnerRef = db.collection("profiles").doc(partnerId);
+    // Optional for old clients; retries of the same action share a transaction key.
+    const retryRef = requestId
+        ? db
+            .collection("swap_sessions")
+            .doc(`sess_${(0, node_crypto_1.createHash)("sha256").update(`${callerUid}:${requestId}`).digest("hex")}`)
+        : null;
     return db.runTransaction(async (transaction) => {
+        const previous = retryRef ? await transaction.get(retryRef) : null;
         const [callerSnap, partnerSnap] = await Promise.all([
             transaction.get(callerRef),
             transaction.get(partnerRef),
@@ -364,6 +422,20 @@ exports.createSwapRequest = (0, https_1.onCall)({ cors: true }, async (request) 
             : typeof profile.weekly_points_used === "number"
                 ? profile.weekly_points_used
                 : 0;
+        if (previous?.exists) {
+            const original = previous.data();
+            if (original.requester_id !== callerUid || original.partner_id !== partnerId) {
+                throw new https_1.HttpsError("invalid-argument", "Bu identifikator boshqa so‘rov uchun ishlatilgan.");
+            }
+            return {
+                success: true,
+                sessionId: previous.id,
+                plan,
+                weeklyLessonsUsed: currentUsed,
+                remaining: limit === Infinity ? null : Math.max(0, limit - currentUsed),
+                message: "Almashinuv so‘rovi avval saqlangan.",
+            };
+        }
         // Check weekly quota
         if (currentUsed >= limit) {
             let msg = "";
@@ -380,7 +452,7 @@ exports.createSwapRequest = (0, https_1.onCall)({ cors: true }, async (request) 
         }
         // Role mapping: strictly enforce that learner and teacher can ONLY be callerUid and partnerId
         const { learnerId: finalLearnerId, teacherId: finalTeacherId } = resolveSessionRoles(callerUid, partnerId, learnerId, teacherId);
-        const sessionId = `sess_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
+        const sessionId = retryRef?.id ?? `sess_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
         const sessionRef = db.collection("swap_sessions").doc(sessionId);
         const nowIso = new Date().toISOString();
         // Increment weekly quota
@@ -744,4 +816,140 @@ exports.adminSetUserPlan = (0, https_1.onCall)({ cors: true }, async (request) =
         message: `Foydalanuvchi tarifi ${plan.toUpperCase()} ga muvaffaqiyatli o‘zgartirildi.`,
     };
 });
+/**
+ * Admin: Resolve Session Dispute or Stale Session
+ * Handles administrative settlement or cancellation of sessions under dispute or review.
+ * - Settle ('completed'): Atomically transfers PeerPoint from learner to teacher, creates immutable point transaction ledger record, marks session completed + is_settled: true, and resolves related reports.
+ * - Cancel ('cancelled'): Cancels session without point transfer, resolves related reports.
+ */
+exports.adminResolveSession = (0, https_1.onCall)({ cors: true }, (request) => resolveAdminSession(request, getDb()));
+// Keep the callable's actual authorization and transaction path injectable for offline tests.
+async function resolveAdminSession(request, db) {
+    if (!request.auth) {
+        throw new https_1.HttpsError("unauthenticated", "Tizimga kirishingiz lozim.");
+    }
+    const callerUid = request.auth.uid;
+    const isAdmin = await isCallerAdmin(request.auth, db);
+    if (!isAdmin) {
+        throw new https_1.HttpsError("permission-denied", "Ushbu amalni faqat administrator bajara oladi.");
+    }
+    const { sessionId, resolution, reason } = request.data || {};
+    if (!sessionId || typeof sessionId !== "string" || !sessionId.trim()) {
+        throw new https_1.HttpsError("invalid-argument", "sessionId kiritilishi shart.");
+    }
+    if (resolution !== "completed" && resolution !== "cancelled") {
+        throw new https_1.HttpsError("invalid-argument", "resolution faqat 'completed' yoki 'cancelled' bo‘lishi mumkin.");
+    }
+    const sessionRef = db.collection("swap_sessions").doc(sessionId);
+    return db.runTransaction(async (transaction) => {
+        const sessionSnap = await transaction.get(sessionRef);
+        if (!sessionSnap.exists) {
+            throw new https_1.HttpsError("not-found", `Sessiya topilmadi (ID: ${sessionId})`);
+        }
+        const session = sessionSnap.data() || {};
+        const nowIso = new Date().toISOString();
+        if (resolution === "completed") {
+            // Idempotency: if already completed or settled, return immediately without duplicate transfer
+            if (session.status === "completed" || session.is_settled === true) {
+                return {
+                    success: true,
+                    alreadyCompleted: true,
+                    settled: true,
+                    status: "completed",
+                    message: "Sessiya allaqachon yakunlangan va hisob-kitob qilingan.",
+                };
+            }
+            if (session.status === "cancelled") {
+                throw new https_1.HttpsError("failed-precondition", "Bekor qilingan darsni yakunlab bo‘lmaydi.");
+            }
+            if (session.status === "pending") {
+                throw new https_1.HttpsError("failed-precondition", "Kutilayotgan so‘rov qabul qilinmasdan oldin yakunlab bo‘lmaydi.");
+            }
+            const { learnerId, teacherId } = resolveSessionRoles(session.requester_id, session.partner_id, session.learner_id, session.teacher_id);
+            const learnerRef = db.collection("profiles").doc(learnerId);
+            const teacherRef = db.collection("profiles").doc(teacherId);
+            const [learnerSnap, teacherSnap] = await Promise.all([
+                transaction.get(learnerRef),
+                transaction.get(teacherRef),
+            ]);
+            if (!learnerSnap.exists) {
+                throw new https_1.HttpsError("not-found", `O‘quvchi profili topilmadi (ID: ${learnerId})`);
+            }
+            if (!teacherSnap.exists) {
+                throw new https_1.HttpsError("not-found", `O‘qituvchi profili topilmadi (ID: ${teacherId})`);
+            }
+            const learnerData = learnerSnap.data() || {};
+            const teacherData = teacherSnap.data() || {};
+            const learnerCoins = typeof learnerData.peercoins === "number" ? learnerData.peercoins : 0;
+            const teacherCoins = typeof teacherData.peercoins === "number" ? teacherData.peercoins : 0;
+            if (learnerCoins <= 0) {
+                throw new https_1.HttpsError("failed-precondition", "O‘quvchining balansi yetarli emas (0 PeerPoint). Hisob-kitob amalga oshirilmadi.");
+            }
+            // Deduct from learner, add to teacher
+            transaction.update(learnerRef, {
+                peercoins: learnerCoins - 1,
+                updated_at: nowIso,
+            });
+            transaction.update(teacherRef, {
+                peercoins: teacherCoins + 1,
+                updated_at: nowIso,
+            });
+            // Update session status
+            transaction.update(sessionRef, {
+                status: "completed",
+                completed_at: nowIso,
+                is_settled: true,
+                settled_at: nowIso,
+                points_transferred: 1,
+                admin_resolved: true,
+                admin_resolved_by: callerUid,
+                admin_resolution_reason: reason || "Administrator tomonidan nizoli dars ko‘rib chiqildi va yakunlandi",
+                flagged_for_admin: false,
+                updated_at: nowIso,
+            });
+            // Append immutable ledger entry
+            const txRef = db.collection("point_transactions").doc();
+            transaction.set(txRef, {
+                id: txRef.id,
+                session_id: sessionId,
+                learner_id: learnerId,
+                teacher_id: teacherId,
+                points: 1,
+                initiated_by: `admin:${callerUid}`,
+                type: "admin_dispute_resolution",
+                created_at: nowIso,
+            });
+            return {
+                success: true,
+                alreadyCompleted: false,
+                settled: true,
+                status: "completed",
+                message: "Dars administrator tomonidan muvaffaqiyatli yakunlandi va 1 PeerPoint o‘tkazildi.",
+                learnerBalance: learnerCoins - 1,
+                teacherBalance: teacherCoins + 1,
+            };
+        }
+        else {
+            // Resolution is 'cancelled'
+            if (session.status === "completed" || session.is_settled === true) {
+                throw new https_1.HttpsError("failed-precondition", "Yakunlangan va hisob-kitob qilingan sessiyani bekor qilib bo‘lmaydi.");
+            }
+            transaction.update(sessionRef, {
+                status: "cancelled",
+                admin_resolved: true,
+                admin_resolved_by: callerUid,
+                admin_resolution_reason: reason || "Administrator tomonidan bekor qilindi",
+                flagged_for_admin: false,
+                updated_at: nowIso,
+            });
+            return {
+                success: true,
+                alreadyCompleted: false,
+                settled: false,
+                status: "cancelled",
+                message: "Mashg‘ulot administrator tomonidan bekor qilindi. Hech qanday PeerPoint yechilmadi.",
+            };
+        }
+    });
+}
 //# sourceMappingURL=index.js.map

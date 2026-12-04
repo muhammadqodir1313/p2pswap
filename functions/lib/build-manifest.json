@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "compilerVersion": "5.9.3",
+  "inputs": {
+    "package-lock.json": "fc6f54da0b8ff80467add65fe17d8839de3b8adb0374418fff8081146c8c81fa",
+    "package.json": "a0226b5d5e9f2115132611ac96f3f8002f20c76444f7d0ee164fa8fc3ad0d281",
+    "scripts/prepare-deploy.cjs": "da764598746743011bf34117653ff803aacae6ded7ceab3047d44d07c4013cd4",
+    "src/calendar.ts": "59aa9be62ab09cc8d0b10623a78475b6dced8f0d687cfddf175ed301d65a35a8",
+    "src/chat-access.ts": "9f26af0d68827194e0c7f302a276eb193be538155d5b3a9ccf9a7975d612efae",
+    "src/chat-keys.ts": "d4747620212493e4a1601a7b1f9eafce1df26e5c2a6137aeb0038c7ef3e4e77f",
+    "src/chat-read.ts": "ff1580bf1cf05535294d9587992061e359583c4060e7bad6fa1418f19c84aa38",
+    "src/chat-text.ts": "98c625c8bdfe698f57e7b88a9d99cd22161625f597c3d30ba5daf515b4802823",
+    "src/chat.ts": "b5dc8647edc05de8dade8549d3befc6b97bdc9349a74cb64b0c9091ed7399006",
+    "src/index.ts": "c3389c879916ea8712089b01b3ff58baf6fd9f14c85643d9680c111c48508c93",
+    "src/private-message.ts": "881f54b67567fc6a46e1414c95e6aeb7a6c2aed983a989ff1c8286fffd414a93",
+    "src/room-exchange.ts": "abfdcedcd32df08dba9a19be2148aee7d435fcff238a023de432508890ab95f2",
+    "tsconfig.json": "6cccf8cd45da2881588a7d5e9d67334a802163e8c7a02e5ac4c3be9f018860de"
+  },
+  "outputs": {
+    "calendar.js": "cdb8d1d8381bb557f73f9615a34585a310e9306346b86140ed607c6dad5d1255",
+    "calendar.js.map": "356c589c607d7ba5c901ed3c22fe5ad1d2747fbb41667e042c0e54118306022e",
+    "chat-access.js": "87f75a3254337afac55f00ee28c84799cbcc0fb1e7e5a982494d8b4e985b3d15",
+    "chat-access.js.map": "a08c20b8f915a81ca5d2be24af3cabb6f4dd74bf51fd14111d9f18276a83f860",
+    "chat-keys.js": "648217fed5ecd509d9b182dc651729a19e7b670c6b6a2f19f01f49167843dc92",
+    "chat-keys.js.map": "136f2f9df3706c7772377270f9d8a3e69381756793e987c07e1cbafd6834146d",
+    "chat-read.js": "a50f595a6a1d16a183541698bba7ba10b277464ef177a7123312eb751d959e17",
+    "chat-read.js.map": "f6027aa05ddfbd9a748faeeba56c28ace41c906521f8a51d2678989379e966c7",
+    "chat-text.js": "abb51d8a336b3c53a5fda07c042112b032eb336c868ac1323bdfa94b06ca00ff",
+    "chat-text.js.map": "053c133096225f292611404dad6210ad3ae768abbebc5d3f95a4f39f37b101e5",
+    "chat.js": "32dbcf282cc15c64472ca84133b67c4824f453e6b74fbd7d2331e46094edc8b5",
+    "chat.js.map": "67598ca7955abd7fc0b2c82788407c78f33033dd816eaf35e09a1af3fff42a75",
+    "index.js": "36586dc137f37c00d7de56416e164ce100cb1c39c5d63d8f213e19f240f636d2",
+    "index.js.map": "39cd62d94ed1fed8c84fef8e358ab9a1cdb9b481ac5096bfcd67253305baa2fc",
+    "private-message.js": "a3901fe8a69b41affe7644c9e19c3bf50f1c07f3e312ddd6dc37202d42ed3880",
+    "private-message.js.map": "6c5ee1642cf1a454700e987ce98a3552ec7660d560ad87b88847adaa3e50ee91",
+    "room-exchange.js": "aadde48c51e0e522827e54b6757e4ec8c1f02d9198e0b5942a14cc148342c251",
+    "room-exchange.js.map": "c9dd795005416ce972534c3b6dd3a584a98afe28b0f720d782daa9cfabc85118"
+  }
+}

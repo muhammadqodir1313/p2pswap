@@ -1,22 +1,156 @@
+import {
+  requireSessionMutationAvailability,
+  sessionScheduledWritesEnabled,
+} from "./session-availability";
+import { assertRoomIdentity, roomExchange } from "./room-exchange";
 import { initializeApp } from "firebase-admin/app";
 import { getFirestore, FieldValue } from "firebase-admin/firestore";
-import { onCall, HttpsError } from "firebase-functions/v2/https";
+import { onCall, HttpsError, type CallableRequest } from "firebase-functions/v2/https";
 import { onSchedule } from "firebase-functions/v2/scheduler";
 import { logger } from "firebase-functions";
+import { createHash } from "node:crypto";
+import { createChatService, chatEmulatorWritesEnabled, type ChatOperation } from "./chat";
+import { d4QaEnvironment, assertD4QaIdentity } from "./d4-qa";
+import {
+  activityEnvironment,
+  activityProject,
+  activityRegion,
+  admitActivityRead,
+  readActivityCounts,
+  validateActivityInput,
+} from "./activity-counts";
 
-const app = initializeApp();
+export {
+  getLearningSession,
+  enrollLearningCourse,
+  beginVerifiedLearningAttempt,
+  submitVerifiedLearningAttempt,
+  requestLearningErase,
+  getLearningXpSummary,
+  reconcileLearningXp,
+  repairLearningXpSummary,
+} from "./learning/callables";
+
+export {
+  getLearningV2,
+  enrollLearningV2,
+  beginLearningV2,
+  submitLearningV2,
+  cancelLearningV2,
+  markLearningV2,
+} from "./learning/v2-callables";
+
+const d4Qa = d4QaEnvironment(process.env);
+const app = d4Qa
+  ? initializeApp({
+      projectId: "demo-peerswap-d4-qa",
+      // Emulator-only owner token, never an ADC/service-account credential.
+      credential: { getAccessToken: async () => ({ access_token: "owner", expires_in: 3600 }) },
+    })
+  : initializeApp();
+if (d4Qa) assertD4QaIdentity(app.options.projectId);
 
 // Target project database id
 const databaseId =
   process.env.FIRESTORE_DATABASE_ID || "ai-studio-p2pswap-dd0d3ce1-74df-4783-ac3d-28766ee593b1";
 
+/** Both chat and legacy callables share one fail-closed database selector. */
+export function getChatDb() {
+  return getDb();
+}
+
+function chatCallable(operation: ChatOperation) {
+  return onCall({ cors: true }, (request) => {
+    if (!request.auth) throw new HttpsError("unauthenticated", "Avval hisobingizga kiring.");
+    // Fail before obtaining a database handle. No production enable switch in Phase 2.
+    if (!chatEmulatorWritesEnabled()) {
+      throw new HttpsError("failed-precondition", "Chat so‘rovlari hozircha yoqilmagan.");
+    }
+    return createChatService(getChatDb(), { enabled: true })(operation, request);
+  });
+}
+
+export const exchangeSessionSignal = onCall({ cors: true }, (request) => {
+  if (!request.auth) throw new HttpsError("unauthenticated", "Avval hisobingizga kiring.");
+  if (!chatEmulatorWritesEnabled())
+    throw new HttpsError("failed-precondition", "Sinov xonasi yopiq.");
+  assertRoomIdentity(request.auth.uid, request.auth.token, process.env.GCLOUD_PROJECT);
+  return roomExchange(
+    getChatDb(),
+    request.auth.uid,
+    request.data,
+    Date.now,
+    request.auth.token.exp * 1000,
+  );
+});
+
+export const markConversationRead = chatCallable("read");
+export const initializeConversationReads = chatCallable("initialize");
+export const sendPrivateMessage = chatCallable("send");
+export const createChatRequest = chatCallable("create");
+export const acceptChatRequest = chatCallable("accept");
+export const rejectChatRequest = chatCallable("reject");
+export const cancelChatRequest = chatCallable("cancel");
+export const blockChatUser = chatCallable("block");
+export const unblockChatUser = chatCallable("unblock");
+export const acknowledgeChatNotification = chatCallable("acknowledge");
+export const reportChatRequest = chatCallable("report");
+
+export const getMyActivityCounts = onCall(
+  {
+    region: activityRegion,
+    cors: ["http://127.0.0.1:3000"],
+    timeoutSeconds: 8,
+    maxInstances: 2,
+    concurrency: 4,
+  },
+  async (request) => {
+    if (!request.auth) throw new HttpsError("unauthenticated", "Avval hisobingizga kiring.");
+    validateActivityInput(request.data);
+    if (
+      !chatEmulatorWritesEnabled() ||
+      !activityEnvironment(process.env, app.options.projectId, request.rawRequest.headers.host)
+    ) {
+      throw new HttpsError("failed-precondition", "Activity counters are disabled.");
+    }
+    assertRoomIdentity(request.auth.uid, request.auth.token, activityProject);
+    return admitActivityRead(request.auth.uid, async () => {
+      const db = getChatDb();
+      if (db.databaseId !== "(default)") {
+        throw new HttpsError("failed-precondition", "Unexpected activity database.");
+      }
+      return readActivityCounts(db, request.auth!.uid);
+    });
+  },
+);
+
 export function getDb() {
-  try {
-    return getFirestore(app, databaseId);
-  } catch {
+  if (d4Qa) {
+    d4QaEnvironment(process.env);
+    const db = getFirestore(app);
+    assertD4QaIdentity(app.options.projectId, db.databaseId);
+    return db;
+  }
+  // Emulator fixtures deliberately use the default demo database, never the production named DB.
+  if (process.env.FIRESTORE_EMULATOR_HOST) {
+    if (
+      !process.env.GCLOUD_PROJECT?.startsWith("demo-") ||
+      !/^(127\.0\.0\.1|localhost):\d+$/.test(process.env.FIRESTORE_EMULATOR_HOST)
+    ) {
+      throw new Error("Firestore emulator access requires a loopback host and a demo project.");
+    }
     return getFirestore(app);
   }
+  if (databaseId !== "ai-studio-p2pswap-dd0d3ce1-74df-4783-ac3d-28766ee593b1") {
+    throw new HttpsError("failed-precondition", "Ma’lumotlar bazasi sozlamasi noto‘g‘ri.");
+  }
+  return getFirestore(app, databaseId);
 }
+
+// Keep the callable name so older clients receive the MVP-1 rejection.
+export const confirmCalendarSessionAttendance = onCall({ cors: true }, (request) => {
+  requireSessionMutationAvailability(request.auth);
+});
 
 // Plan weekly limits
 export const PLAN_LIMITS: Record<"free" | "premium" | "pro", number> = {
@@ -223,6 +357,7 @@ export async function executeSessionSettlementTransaction(
     confirmCallerAttendance?: boolean;
   },
 ) {
+  requireSessionMutationAvailability(callerUid ? { uid: callerUid } : undefined);
   const sessionRef = db.collection("swap_sessions").doc(sessionId);
 
   return db.runTransaction(async (transaction) => {
@@ -396,6 +531,7 @@ export async function executeSessionSettlementTransaction(
  * Idempotent (never pays twice), rejects if learner has 0 points.
  */
 export const completeSession = onCall({ cors: true }, async (request) => {
+  requireSessionMutationAvailability(request.auth);
   if (!request.auth) {
     throw new HttpsError("unauthenticated", "Foydalanuvchi tizimga kirmagan.");
   }
@@ -430,12 +566,20 @@ export const completeSession = onCall({ cors: true }, async (request) => {
  * Enforces atomic quota increment and strict participant role validation.
  */
 export const createSwapRequest = onCall({ cors: true }, async (request) => {
+  requireSessionMutationAvailability(request.auth);
   if (!request.auth) {
     throw new HttpsError("unauthenticated", "Tizimga kirishingiz lozim.");
   }
 
   const callerUid = request.auth.uid;
-  const { partnerId, requesterTeaches, partnerTeaches, learnerId, teacherId } = request.data || {};
+  const { partnerId, requesterTeaches, partnerTeaches, learnerId, teacherId, requestId } =
+    request.data || {};
+  if (
+    requestId !== undefined &&
+    (typeof requestId !== "string" || !/^[a-zA-Z0-9_-]{16,80}$/.test(requestId))
+  ) {
+    throw new HttpsError("invalid-argument", "So‘rov identifikatori noto‘g‘ri.");
+  }
 
   if (!partnerId || typeof partnerId !== "string" || !partnerId.trim()) {
     throw new HttpsError("invalid-argument", "Hamkor (partnerId) tanlanishi shart.");
@@ -448,8 +592,15 @@ export const createSwapRequest = onCall({ cors: true }, async (request) => {
   const db = getDb();
   const callerRef = db.collection("profiles").doc(callerUid);
   const partnerRef = db.collection("profiles").doc(partnerId);
+  // Optional for old clients; retries of the same action share a transaction key.
+  const retryRef = requestId
+    ? db
+        .collection("swap_sessions")
+        .doc(`sess_${createHash("sha256").update(`${callerUid}:${requestId}`).digest("hex")}`)
+    : null;
 
   return db.runTransaction(async (transaction) => {
+    const previous = retryRef ? await transaction.get(retryRef) : null;
     const [callerSnap, partnerSnap] = await Promise.all([
       transaction.get(callerRef),
       transaction.get(partnerRef),
@@ -472,6 +623,24 @@ export const createSwapRequest = onCall({ cors: true }, async (request) => {
           ? profile.weekly_points_used
           : 0;
 
+    if (previous?.exists) {
+      const original = previous.data()!;
+      if (original.requester_id !== callerUid || original.partner_id !== partnerId) {
+        throw new HttpsError(
+          "invalid-argument",
+          "Bu identifikator boshqa so‘rov uchun ishlatilgan.",
+        );
+      }
+      return {
+        success: true,
+        sessionId: previous.id,
+        plan,
+        weeklyLessonsUsed: currentUsed,
+        remaining: limit === Infinity ? null : Math.max(0, limit - currentUsed),
+        message: "Almashinuv so‘rovi avval saqlangan.",
+      };
+    }
+
     // Check weekly quota
     if (currentUsed >= limit) {
       let msg = "";
@@ -493,7 +662,8 @@ export const createSwapRequest = onCall({ cors: true }, async (request) => {
       teacherId,
     );
 
-    const sessionId = `sess_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
+    const sessionId =
+      retryRef?.id ?? `sess_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
     const sessionRef = db.collection("swap_sessions").doc(sessionId);
     const nowIso = new Date().toISOString();
 
@@ -539,6 +709,7 @@ export const createSwapRequest = onCall({ cors: true }, async (request) => {
  * Concurrency-safe: atomically executes confirmation and settlement.
  */
 export const confirmSessionAttendance = onCall({ cors: true }, async (request) => {
+  requireSessionMutationAvailability(request.auth);
   if (!request.auth) {
     throw new HttpsError("unauthenticated", "Tizimga kirishingiz lozim.");
   }
@@ -711,6 +882,10 @@ export const weeklyReset = onSchedule(
     timeZone: "Asia/Tashkent",
   },
   async () => {
+    if (!sessionScheduledWritesEnabled()) {
+      logger.info("disabled_by_policy", { reason: "MVP1_FINANCIAL_SESSION_DISABLED" });
+      return;
+    }
     logger.info("Executing scheduled weeklyReset for Asia/Tashkent (Monday 00:00)...");
     const db = getDb();
     const profilesSnap = await db.collection("profiles").get();
@@ -760,6 +935,10 @@ export const autoResolveStaleSessions = onSchedule(
     timeZone: "Asia/Tashkent",
   },
   async () => {
+    if (!sessionScheduledWritesEnabled()) {
+      logger.info("disabled_by_policy", { reason: "MVP1_FINANCIAL_SESSION_DISABLED" });
+      return;
+    }
     logger.info("Checking for single-sided confirmations older than 48 hours...");
     const db = getDb();
 
@@ -834,6 +1013,7 @@ export const autoResolveStaleSessions = onSchedule(
  * Paid plans require verified payment gateway processing (Click / Payme) or admin authorization.
  */
 export const requestSubscriptionUpgrade = onCall({ cors: true }, async (request) => {
+  requireSessionMutationAvailability(request.auth);
   if (!request.auth) {
     throw new HttpsError("unauthenticated", "Tizimga kirishingiz lozim.");
   }
@@ -878,6 +1058,7 @@ export const requestSubscriptionUpgrade = onCall({ cors: true }, async (request)
  * Cannot be used by clients to upgrade to paid tiers.
  */
 export const cancelSubscription = onCall({ cors: true }, async (request) => {
+  requireSessionMutationAvailability(request.auth);
   if (!request.auth) {
     throw new HttpsError("unauthenticated", "Tizimga kirishingiz lozim.");
   }
@@ -909,6 +1090,7 @@ export const cancelSubscription = onCall({ cors: true }, async (request) => {
  * Strictly requires admin authorization.
  */
 export const adminSetUserPlan = onCall({ cors: true }, async (request) => {
+  requireSessionMutationAvailability(request.auth);
   if (!request.auth) {
     throw new HttpsError("unauthenticated", "Tizimga kirishingiz lozim.");
   }
@@ -957,13 +1139,22 @@ export const adminSetUserPlan = onCall({ cors: true }, async (request) => {
  * - Settle ('completed'): Atomically transfers PeerPoint from learner to teacher, creates immutable point transaction ledger record, marks session completed + is_settled: true, and resolves related reports.
  * - Cancel ('cancelled'): Cancels session without point transfer, resolves related reports.
  */
-export const adminResolveSession = onCall({ cors: true }, async (request) => {
+export const adminResolveSession = onCall({ cors: true }, (request) => {
+  requireSessionMutationAvailability(request.auth);
+  return resolveAdminSession(request, getDb());
+});
+
+// Keep the callable's actual authorization and transaction path injectable for offline tests.
+export async function resolveAdminSession(
+  request: Pick<CallableRequest, "auth" | "data">,
+  db: ReturnType<typeof getDb>,
+) {
+  requireSessionMutationAvailability(request.auth);
   if (!request.auth) {
     throw new HttpsError("unauthenticated", "Tizimga kirishingiz lozim.");
   }
 
   const callerUid = request.auth.uid;
-  const db = getDb();
   const isAdmin = await isCallerAdmin(request.auth, db);
 
   if (!isAdmin) {
@@ -1128,5 +1319,4 @@ export const adminResolveSession = onCall({ cors: true }, async (request) => {
       };
     }
   });
-});
-
+}
