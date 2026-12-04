@@ -1,0 +1,153 @@
+.peer-auth {
+  background: var(--peer-bg);
+  color: var(--peer-white);
+  min-height: 100svh;
+}
+.peer-auth .peer-auth-panel {
+  background: rgb(11 11 12 / 86%);
+  border-color: rgb(255 255 255 / 20%);
+  backdrop-filter: blur(12px);
+}
+.peer-auth-panel input,
+.peer-auth-panel textarea {
+  background-color: var(--card);
+}
+.peer-auth-panel form {
+  position: relative;
+}
+.peer-auth {
+  padding: 56px 32px;
+}
+.peer-auth-frame {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: 1fr 460px;
+  align-items: center;
+  gap: 96px;
+  width: min(100%, 1120px);
+}
+.peer-auth-story {
+  padding-block: 32px;
+}
+.peer-auth-story .ui-eyebrow {
+  margin-bottom: 32px;
+}
+.peer-auth-story h2 {
+  font-size: clamp(44px, 5.2vw, 72px);
+  line-height: 1.06;
+  letter-spacing: -0.055em;
+  font-weight: 700;
+}
+.peer-auth-story h2 em {
+  font-family: Georgia, serif;
+  color: var(--peer-lime);
+  font-weight: 400;
+  letter-spacing: -0.045em;
+}
+.peer-auth-intro {
+  max-width: 37ch;
+  margin-top: 28px;
+  font-size: 17px;
+  line-height: 1.7;
+  color: var(--muted-foreground);
+}
+.peer-auth-steps {
+  list-style: none;
+  max-width: 380px;
+  margin-top: 40px;
+}
+.peer-auth-steps li {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  border-top: 1px solid var(--border);
+  padding: 16px 0;
+  font-size: 14px;
+}
+.peer-auth-steps li > span {
+  color: var(--peer-lime);
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+.peer-auth-steps li b {
+  font-weight: 500;
+}
+.peer-auth-steps li small {
+  margin-left: auto;
+  font:
+    12px ui-monospace,
+    monospace;
+  color: var(--muted-foreground);
+}
+.peer-auth-form {
+  min-width: 0;
+}
+.peer-auth .peer-auth-panel {
+  max-width: none;
+  border-radius: var(--ui-card-radius);
+  padding: 36px;
+  background: color-mix(in srgb, var(--peer-bg) 96%, transparent);
+  border-color: rgb(255 255 255 / 19%);
+  box-shadow: 0 24px 60px -32px rgb(0 0 0 / 50%);
+}
+.peer-auth-panel h1 {
+  font-size: 32px;
+  line-height: 1.2;
+  margin-top: 28px;
+  letter-spacing: -0.04em;
+}
+.peer-auth-panel h1 + p {
+  margin-top: 12px;
+  line-height: 1.6;
+  font-size: 14px;
+}
+.peer-auth-panel [data-ui="input"] {
+  background: color-mix(in srgb, var(--peer-white) 5%, var(--peer-bg));
+  border-color: rgb(255 255 255 / 38%);
+}
+.peer-auth-panel form > div {
+  margin-bottom: 20px;
+}
+.peer-auth-panel [type="submit"] {
+  min-height: 48px;
+}
+.peer-auth-panel label {
+  font-size: 13px;
+  font-weight: 500;
+}
+.peer-auth .peer-demo-notice {
+  justify-content: center;
+  margin-top: 20px;
+  margin-bottom: 0;
+  font-size: 11px;
+}
+@media (max-width: 1023px) {
+  .peer-auth-frame {
+    display: block;
+    max-width: 460px;
+  }
+  .peer-auth-story {
+    display: none;
+  }
+}
+@media (max-width: 599px) {
+  .peer-auth {
+    padding: 40px 16px 80px;
+  }
+  .peer-auth .peer-auth-panel {
+    padding: 28px 24px;
+  }
+  .peer-auth-panel h1 {
+    font-size: 28px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .peer-auth .motion-page {
+    animation: none;
+  }
+}
