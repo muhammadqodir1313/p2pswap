@@ -1,0 +1,313 @@
+/* Scoped component feedback. Page/list/navigation and Radix keep their existing owners. */
+:root:has(.peer-app[data-workspace]) {
+  --workspace-spring: cubic-bezier(0.16, 1, 0.3, 1);
+  --workspace-feedback: 180ms;
+  --workspace-state: 240ms;
+}
+body:has(.peer-app[data-workspace]) .toaster [data-sonner-toast] {
+  background: var(--popover);
+  color: var(--popover-foreground);
+  border-color: var(--border);
+}
+.peer-app[data-workspace] .workspace-number {
+  display: inline-block;
+  font-variant-numeric: tabular-nums;
+}
+.peer-app[data-workspace]
+  :is(
+    .peer-nav-link > svg,
+    .workspace-theme > svg,
+    .chat-composer button > svg,
+    .peer-skill-tag button > svg
+  ) {
+  transform-origin: center;
+  transform-box: fill-box;
+}
+.peer-app[data-workspace] [data-counter-value] {
+  display: inline-block;
+  text-align: end;
+}
+.dashboard-exchange-trace {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  stroke: var(--dashboard-ink);
+  stroke-width: 1.2;
+  opacity: 0.45;
+  pointer-events: none;
+}
+.peer-app[data-workspace] [data-motion-stroke] {
+  stroke-dasharray: 1;
+}
+.peer-app[data-workspace] .ui-search-field {
+  border-radius: 12px;
+  transition: background-color var(--workspace-feedback);
+}
+.peer-app[data-workspace] .ui-search-field > svg {
+  transition:
+    color var(--workspace-feedback),
+    scale var(--workspace-feedback) ease-out,
+    translate var(--workspace-feedback) ease-out;
+}
+.peer-app[data-workspace] .ui-search-field:focus-within {
+  background: color-mix(in srgb, var(--primary) 8%, var(--card));
+}
+.peer-app[data-workspace] .ui-search-field:focus-within > svg {
+  color: var(--primary-ink);
+  scale: 1.1;
+  translate: 0 -1px;
+}
+.peer-app[data-workspace] .ui-filter-panel select {
+  transition:
+    border-color var(--workspace-feedback),
+    background-color var(--workspace-feedback),
+    color var(--workspace-feedback);
+}
+.peer-app[data-workspace] .ui-filter-panel select[data-selected] {
+  border-color: var(--primary-ink);
+  background: color-mix(in srgb, var(--primary) 8%, var(--card));
+}
+.peer-app[data-workspace] .workspace-filter-clear {
+  transition:
+    background-color var(--workspace-feedback),
+    border-color var(--workspace-feedback),
+    color var(--workspace-feedback),
+    transform 100ms ease-out;
+}
+.peer-app[data-workspace] [data-filter-active] .workspace-filter-clear {
+  border-color: var(--primary-ink);
+  color: var(--primary-ink);
+  background: color-mix(in srgb, var(--primary) 7%, var(--card));
+}
+.peer-app[data-workspace] .workspace-partner-card .ui-partner-top > div {
+  transition:
+    scale 220ms var(--workspace-spring),
+    background-color var(--workspace-feedback);
+}
+.peer-app[data-workspace] .workspace-partner-card [data-ui="button"] > svg,
+.peer-app[data-workspace] .workspace-text-link > svg {
+  transition: translate var(--workspace-feedback) ease-out;
+  transform: none;
+}
+.peer-app[data-workspace]
+  .workspace-partner-card
+  [data-ui="button"]:is(:hover, :focus-visible)
+  > svg,
+.peer-app[data-workspace] .workspace-text-link:is(:hover, :focus-visible) > svg {
+  translate: 2px -2px;
+}
+.peer-app[data-workspace] .workspace-partner-card:focus-within {
+  border-color: var(--primary-ink);
+}
+.peer-app[data-workspace] .workspace-conversation-rows {
+  display: grid;
+}
+.peer-app[data-workspace] .chat-row {
+  position: relative;
+  transition:
+    background-color var(--workspace-feedback),
+    border-color var(--workspace-feedback);
+}
+.peer-app[data-workspace] .chat-row::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 15px;
+  bottom: 15px;
+  width: 3px;
+  border-radius: 4px;
+  background: var(--primary-ink);
+  transform: scaleY(0);
+  transition: transform var(--workspace-state) var(--workspace-spring);
+}
+.peer-app[data-workspace] .chat-row.selected::before {
+  transform: scaleY(1);
+}
+
+.peer-app[data-workspace] .chat-count {
+  transition:
+    color var(--workspace-feedback),
+    background-color var(--workspace-feedback);
+}
+.peer-app[data-workspace] .chat-tabs > button {
+  position: relative;
+  transition:
+    background-color var(--workspace-feedback),
+    color var(--workspace-feedback);
+}
+.peer-app[data-workspace] .chat-tabs > button::after {
+  content: "";
+  position: absolute;
+  inset: auto 12px 2px;
+  height: 2px;
+  background: var(--primary-ink);
+  border-radius: 4px;
+  transform: scaleX(0);
+  transition: transform var(--workspace-state) var(--workspace-spring);
+}
+.peer-app[data-workspace] .chat-tabs > button[aria-current]::after {
+  transform: scaleX(1);
+}
+.peer-app[data-workspace] .chat-composer > div {
+  border-radius: 14px;
+  transition: background-color var(--workspace-feedback);
+}
+.peer-app[data-workspace] .chat-composer > div:focus-within {
+  background: color-mix(in srgb, var(--primary) 6%, var(--card));
+}
+.peer-app[data-workspace] .chat-composer button {
+  transition:
+    opacity var(--workspace-feedback),
+    background-color var(--workspace-feedback),
+    transform 100ms ease-out;
+}
+.peer-app[data-workspace] .chat-composer button > svg {
+  transition:
+    translate var(--workspace-feedback),
+    rotate var(--workspace-feedback);
+}
+.peer-app[data-workspace] .chat-composer button:not(:disabled):is(:hover, :focus-visible) > svg {
+  translate: 2px -2px;
+  rotate: -6deg;
+}
+.peer-app[data-workspace] .workspace-notifications > .chat-item {
+  border-left-width: 3px;
+  transition:
+    background-color var(--workspace-state),
+    border-color var(--workspace-state);
+}
+.peer-app[data-workspace] .workspace-notifications > .chat-item:not([data-unread]) {
+  border-left-color: var(--border);
+}
+.peer-app[data-workspace] .workspace-notifications .ui-notice-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition:
+    background-color var(--workspace-state),
+    color var(--workspace-state);
+}
+.peer-app[data-workspace] .workspace-notifications .ui-notice-state::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--primary-ink);
+  opacity: 0;
+  scale: 0.5;
+  transition:
+    opacity var(--workspace-feedback),
+    scale var(--workspace-feedback);
+}
+.peer-app[data-workspace] .workspace-notifications [data-unread] .ui-notice-state::before {
+  opacity: 1;
+  scale: 1;
+}
+.peer-app[data-workspace] .workspace-notifications > .chat-item:focus-within {
+  border-color: var(--primary-ink);
+}
+.peer-app[data-workspace] .peer-profile-avatar {
+  transition:
+    background-color var(--workspace-feedback),
+    border-color var(--workspace-feedback);
+}
+.peer-app[data-workspace] .peer-skill-tag:has(button) {
+  transition:
+    border-color var(--workspace-feedback),
+    background-color var(--workspace-feedback);
+}
+.peer-app[data-workspace] .peer-skill-tag:focus-within {
+  border-color: var(--primary-ink);
+}
+.peer-app[data-workspace] .peer-skill-tag button > svg {
+  transition:
+    rotate var(--workspace-feedback),
+    scale var(--workspace-feedback);
+}
+.peer-app[data-workspace] .peer-skill-tag button:is(:hover, :focus-visible) > svg {
+  rotate: 90deg;
+  scale: 1.1;
+}
+.peer-app[data-workspace] .workspace-profile :is(input, textarea, select) {
+  transition:
+    border-color var(--workspace-feedback),
+    background-color var(--workspace-feedback);
+}
+.peer-app[data-workspace] .peer-nav-link > svg {
+  transition:
+    rotate var(--workspace-feedback),
+    scale var(--workspace-feedback),
+    color var(--workspace-feedback);
+}
+.peer-app[data-workspace] .peer-nav-link:is(:hover, :focus-visible) > svg {
+  rotate: -6deg;
+  scale: 1.06;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .peer-app[data-workspace] .workspace-theme > svg {
+    animation: workspace-control-settle 200ms ease-out;
+  }
+  body:has(.peer-app[data-workspace]) .motion-dialog[data-state="open"] {
+    animation-duration: 320ms;
+    animation-timing-function: var(--workspace-spring);
+  }
+  body:has(.peer-app[data-workspace]) .motion-popover[data-state="open"] {
+    animation-duration: 220ms;
+    animation-timing-function: var(--workspace-spring);
+  }
+  body:has(.peer-app[data-workspace]) [data-sonner-toast] {
+    transition-duration: 240ms;
+    transition-timing-function: var(--workspace-spring);
+  }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .peer-app[data-workspace]
+    .workspace-partner-card:is(:hover, :focus-within)
+    .ui-partner-top
+    > div {
+    scale: 1.05;
+    background-color: color-mix(in srgb, var(--primary) 15%, var(--card));
+  }
+}
+@keyframes workspace-control-settle {
+  from {
+    opacity: 0.3;
+    rotate: -15deg;
+    scale: 0.85;
+  }
+  to {
+    opacity: 1;
+    rotate: 0deg;
+    scale: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .peer-app[data-workspace]
+    :is(
+      .ui-search-field > svg,
+      .workspace-partner-card .ui-partner-top > div,
+      .peer-nav-link > svg,
+      .chat-composer button > svg,
+      .peer-skill-tag button > svg,
+      .workspace-text-link > svg,
+      .workspace-partner-card [data-ui="button"] > svg
+    ) {
+    translate: none !important;
+    scale: none !important;
+    rotate: none !important;
+  }
+  .peer-app[data-workspace] .chat-row::before,
+  .peer-app[data-workspace] .chat-tabs > button::after {
+    transition: none;
+  }
+  .peer-app[data-workspace] .ui-notice-state::before {
+    scale: 1 !important;
+    transition: opacity 100ms ease-out;
+  }
+}
+
+.peer-app[data-workspace] .chat-row.selected .chat-count {
+  background: var(--card);
+  color: var(--primary-ink);
+}

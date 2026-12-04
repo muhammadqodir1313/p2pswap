@@ -165,8 +165,8 @@ export function ReportUserModal({
             </p>
           </div>
 
-          <div className="flex items-start gap-2 rounded-lg border border-amber-500/20 bg-amber-500/5 p-2.5 text-[11px] text-amber-300">
-            <AlertTriangle className="size-4 shrink-0 mt-0.5 text-amber-400" />
+          <div className="flex items-start gap-2 rounded-lg border border-warning/20 bg-warning/5 p-2.5 text-[11px] text-warning">
+            <AlertTriangle className="size-4 shrink-0 mt-0.5 text-warning" />
             <p>
               Yolg‘on yoki asossiz shikoyat yuborish akkauntingiz reytingiga salbiy ta’sir
               ko‘rsatishi mumkin.

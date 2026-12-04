@@ -1,0 +1,354 @@
+/* Dashboard presentation only; other routes keep their existing component system. */
+.peer-app:has(.dashboard-cinematic) {
+  background:
+    radial-gradient(
+      ellipse at 85% 0%,
+      color-mix(in srgb, #8e91ed 9%, transparent),
+      transparent 52%
+    ),
+    var(--background);
+}
+.dashboard-cinematic {
+  --dashboard-ink: #4841a0;
+  --dashboard-line: color-mix(in srgb, #8e91ed 18%, var(--border));
+  --dashboard-tint: color-mix(in srgb, #9193ef 8%, var(--card));
+  gap: 28px;
+}
+[data-peer-theme="app-dark"] .dashboard-cinematic {
+  --dashboard-ink: #c2bdff;
+  --dashboard-tint: color-mix(in srgb, #9193ef 12%, var(--card));
+}
+.dashboard-cinematic .workspace-dashboard-intro {
+  grid-template-columns: minmax(0, 1.65fr) minmax(290px, 1fr);
+  gap: 24px;
+}
+.dashboard-cinematic .workspace-welcome {
+  min-height: 386px;
+  padding: 32px;
+  border: 1px solid var(--dashboard-line);
+  border-radius: 30px;
+  color: var(--foreground);
+  background:
+    radial-gradient(
+      ellipse at 95% 15%,
+      color-mix(in srgb, #9396f0 19%, transparent),
+      transparent 65%
+    ),
+    radial-gradient(
+      ellipse at 95% 100%,
+      color-mix(in srgb, var(--primary) 16%, transparent),
+      transparent 65%
+    ),
+    var(--card);
+}
+.dashboard-cinematic .workspace-welcome::after {
+  content: none;
+}
+.dashboard-cinematic .workspace-welcome-top {
+  position: relative;
+  z-index: 1;
+  color: var(--dashboard-ink);
+}
+.dashboard-cinematic .workspace-welcome-top .workspace-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+}
+.dashboard-cinematic .workspace-kicker::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--primary-ink);
+}
+.dashboard-cinematic .workspace-welcome h1 {
+  position: relative;
+  z-index: 1;
+  min-height: 100px;
+  max-width: 100%;
+  margin: 32px 0 18px;
+  line-height: 1.08;
+  font-size: clamp(36px, 3.8vw, 54px);
+  letter-spacing: -0.055em;
+}
+.dashboard-cinematic .workspace-welcome h1 > span {
+  display: block;
+}
+.dashboard-cinematic .workspace-welcome h1 > span:first-child {
+  font-size: 0.64em;
+  font-weight: 400;
+  margin-bottom: 7px;
+  color: var(--muted-foreground);
+}
+.dashboard-cinematic .dashboard-name i {
+  color: var(--primary-ink);
+  font-style: normal;
+}
+.dashboard-cinematic .workspace-welcome > p {
+  position: relative;
+  z-index: 1;
+  color: var(--muted-foreground);
+  max-width: min(40ch, 70%);
+  font-size: 14px;
+  line-height: 1.7;
+  margin-bottom: 26px;
+}
+.dashboard-cinematic .workspace-welcome [data-ui="button"] {
+  min-height: 46px;
+  padding-inline: 20px;
+  border-radius: 14px;
+  background: var(--primary);
+  border-color: transparent;
+  color: var(--primary-foreground);
+}
+.dashboard-exchange-art {
+  position: absolute;
+  width: 174px;
+  height: 174px;
+  right: 22px;
+  bottom: 40px;
+  pointer-events: none;
+}
+.dashboard-art-orbit {
+  position: absolute;
+  inset: 0;
+  border: 1px solid color-mix(in srgb, var(--dashboard-ink) 28%, transparent);
+  border-radius: 50%;
+}
+.dashboard-art-orbit--inner {
+  inset: 25px;
+  border-style: dashed;
+  opacity: 0.6;
+}
+.dashboard-art-node {
+  position: absolute;
+  width: 62px;
+  height: 62px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--dashboard-line);
+  border-radius: 20px;
+  background: var(--card);
+  box-shadow: 0 12px 30px -18px rgb(30 30 80 / 35%);
+}
+.dashboard-art-node--teach {
+  left: -4px;
+  top: 22px;
+  color: var(--dashboard-ink);
+  transform: rotate(-10deg);
+}
+.dashboard-art-node--learn {
+  right: -2px;
+  bottom: 16px;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  transform: rotate(10deg);
+}
+.dashboard-art-center {
+  position: absolute;
+  inset: 64px;
+  color: var(--dashboard-ink);
+  display: grid;
+  place-items: center;
+}
+.dashboard-art-center > svg:last-child {
+  transform: rotate(180deg);
+}
+.dashboard-art-dot {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  background: var(--dashboard-ink);
+  right: 21px;
+  top: 17px;
+  border: 3px solid var(--card);
+  border-radius: 50%;
+}
+.dashboard-cinematic .workspace-skill-panel {
+  border-color: var(--dashboard-line);
+  border-radius: 30px;
+  padding: 26px;
+  background: var(--card);
+  box-shadow: 0 10px 36px -28px rgb(35 35 80 / 25%);
+}
+.dashboard-cinematic .workspace-skill-panel .workspace-section-head {
+  margin-bottom: 20px;
+}
+.dashboard-cinematic .workspace-section-head > svg {
+  color: var(--dashboard-ink);
+}
+.dashboard-cinematic .workspace-skill-line {
+  position: relative;
+  padding: 16px;
+  border-radius: 18px;
+  background: var(--dashboard-tint);
+  animation: none;
+  min-height: 95px;
+  margin-bottom: 12px;
+}
+.dashboard-cinematic .workspace-skill-line + .workspace-skill-line {
+  border: 0;
+  background: color-mix(in srgb, var(--primary) 9%, var(--card));
+}
+.dashboard-cinematic .workspace-skill-line > span {
+  padding-right: 32px;
+}
+.dashboard-skill-count {
+  position: absolute;
+  right: 16px;
+  top: 12px;
+  font-size: 24px;
+  line-height: 1;
+  color: var(--foreground);
+  font-variant-numeric: tabular-nums;
+}
+.dashboard-cinematic .workspace-skill {
+  font-size: 12px;
+  padding: 4px 9px;
+  border: 1px solid var(--dashboard-line);
+  border-radius: 7px;
+  background: var(--card);
+}
+.dashboard-cinematic .workspace-skill-panel > .workspace-text-link {
+  padding-top: 8px;
+}
+.dashboard-cinematic .workspace-people-section {
+  min-width: 0;
+  padding: 28px;
+  background: var(--card);
+  border: 1px solid var(--dashboard-line);
+  border-radius: 30px;
+}
+.dashboard-cinematic .workspace-section-head h2 {
+  font-size: 22px;
+  letter-spacing: -0.04em;
+}
+.dashboard-cinematic .workspace-section-head .workspace-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  margin-bottom: 9px;
+}
+.dashboard-cinematic .workspace-section-note {
+  margin-bottom: 24px;
+}
+.peer-app[data-workspace] .dashboard-cinematic .workspace-partner-card {
+  border-radius: 22px;
+  border-color: var(--dashboard-line);
+  padding: 22px;
+  background: color-mix(in srgb, var(--background) 55%, var(--card));
+  transition:
+    transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 180ms ease;
+}
+.dashboard-cinematic .workspace-partner-card::after {
+  box-shadow: 0 16px 30px -20px rgb(70 60 120 / 40%);
+}
+.dashboard-cinematic .ui-partner-top > div {
+  border-radius: 16px;
+  color: var(--dashboard-ink);
+  background: var(--dashboard-tint);
+}
+.peer-app[data-workspace] .dashboard-cinematic .workspace-partner-card h2 {
+  font-size: 18px;
+}
+.peer-app[data-workspace] .dashboard-cinematic .workspace-partner-card .ui-skill-chip {
+  background: var(--card);
+  border: 1px solid var(--dashboard-line);
+}
+.dashboard-cinematic .workspace-dashboard-bottom {
+  grid-template-columns: 1.2fr 1fr;
+  gap: 24px;
+}
+.dashboard-cinematic :is(.workspace-chat-summary, .workspace-profile-nudge) {
+  border-color: var(--dashboard-line);
+  border-radius: 28px;
+  padding: 28px;
+}
+.dashboard-cinematic .workspace-profile-nudge {
+  background: linear-gradient(135deg, var(--dashboard-tint), var(--card));
+}
+.dashboard-cinematic .workspace-activity-row {
+  padding: 14px;
+  border-radius: 16px;
+  background: var(--dashboard-tint);
+}
+.dashboard-cinematic .workspace-activity-row strong {
+  font-size: 28px;
+}
+.dashboard-cinematic .workspace-icon-tile {
+  border: 0;
+  background: var(--dashboard-tint);
+  color: var(--dashboard-ink);
+}
+.dashboard-cinematic [data-ui="button"] {
+  border-radius: 12px;
+  min-height: 44px;
+}
+.dashboard-cinematic [data-ui="button"]:active {
+  transition-duration: 100ms;
+}
+.peer-app:has(.dashboard-cinematic) .peer-sidebar {
+  border-color: color-mix(in srgb, #8e91ed 18%, var(--border));
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .peer-app[data-workspace] .dashboard-cinematic .workspace-partner-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--dashboard-ink);
+  }
+}
+@media (max-width: 1199px) {
+  .dashboard-cinematic .workspace-dashboard-intro {
+    grid-template-columns: minmax(0, 1.2fr) minmax(260px, 1fr);
+  }
+  .dashboard-exchange-art {
+    display: none;
+  }
+  .dashboard-cinematic .workspace-welcome > p {
+    max-width: 42ch;
+  }
+  .dashboard-cinematic .workspace-partner-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 767px) {
+  .dashboard-cinematic {
+    gap: 20px;
+  }
+  .dashboard-cinematic .workspace-dashboard-intro,
+  .dashboard-cinematic .workspace-dashboard-bottom,
+  .dashboard-cinematic .workspace-partner-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+  .dashboard-cinematic .workspace-welcome {
+    padding: 26px;
+    min-height: 370px;
+  }
+  .dashboard-cinematic .workspace-welcome h1 {
+    margin-top: 28px;
+  }
+  .dashboard-cinematic .workspace-people-section {
+    padding: 20px;
+    border-radius: 26px;
+  }
+  .dashboard-cinematic .workspace-skill-panel {
+    padding: 24px;
+  }
+  .dashboard-cinematic .workspace-section-head h2 {
+    font-size: 21px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dashboard-cinematic [data-dashboard-enter] {
+    translate: none !important;
+    scale: none !important;
+  }
+  .peer-app[data-workspace] .dashboard-cinematic .workspace-partner-card:hover {
+    transform: none !important;
+  }
+}

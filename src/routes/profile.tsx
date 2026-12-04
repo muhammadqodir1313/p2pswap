@@ -1,11 +1,17 @@
+import { PageHeading } from "@/components/workspace/PageHeading";
+import { OfferedLevels } from "@/components/OfferedLevels";
+import type { Proficiency } from "@/lib/discovery";
+import { spokenLanguageLabel } from "@/lib/i18n";
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { doc, updateDoc, arrayUnion, arrayRemove } from "firebase/firestore";
-import { Languages, Plus, X } from "lucide-react";
+import { Languages, Plus, X, UserRound, ArrowDown } from "lucide-react";
 
-import { AppShell } from "@/components/AppHeader";
+import { AppShell, AppLoading } from "@/components/AppHeader";
+import { normalizeSkills } from "@/lib/skills";
+import { withDeadline } from "@/lib/async-deadline";
 import { SkillTags } from "@/components/SkillTags";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -15,6 +21,22 @@ import { db, handleFirestoreError, OperationType } from "@/lib/firebase";
 import { useAuth, useRequireAuth } from "@/lib/auth";
 import { useTranslation, POPULAR_SPOKEN_LANGUAGES } from "@/lib/i18n";
 import { fetchProfile, type SkillKind } from "@/lib/peerswap";
+import { learningV2Enabled, learningXpEnabled } from "@/features/learning/preview";
+
+const ProfileLearningXp =
+  import.meta.env.DEV && learningV2Enabled
+    ? lazy(() =>
+        import("@/features/learning/v2/ProfileXpV2").then(({ ProfileXpV2 }) => ({
+          default: ProfileXpV2,
+        })),
+      )
+    : import.meta.env.DEV && learningXpEnabled
+      ? lazy(() =>
+          import("@/features/learning/xp/LearningXp").then(({ ProfileLearningXp }) => ({
+            default: ProfileLearningXp,
+          })),
+        )
+      : null;
 
 export const Route = createFileRoute("/profile")({
   head: () => ({
@@ -44,9 +66,9 @@ function ProfilePage() {
     enabled: !!user,
   });
 
-  const [firstName, setFirstName] = useState("");
-  const [lastName, setLastName] = useState("");
-  const [bio, setBio] = useState("");
+  const [firstNameDraft, setFirstName] = useState<string>();
+  const [lastNameDraft, setLastName] = useState<string>();
+  const [bioDraft, setBio] = useState<string>();
   const [teachInput, setTeachInput] = useState("");
   const [learnInput, setLearnInput] = useState("");
   const [spokenLangInput, setSpokenLangInput] = useState("");
@@ -54,16 +76,21 @@ function ProfilePage() {
   const [saving, setSaving] = useState(false);
 
   const profile = profileQuery.data;
+  const [levelsDraft, setLevels] = useState<Record<string, Proficiency>>();
+  const levels = levelsDraft ?? profile?.offeredLevels ?? {};
+  const firstName = firstNameDraft ?? profile?.first_name ?? "";
+  const lastName = lastNameDraft ?? profile?.last_name ?? "";
+  const bio = bioDraft ?? profile?.bio ?? "";
 
   useEffect(() => {
-    if (profile) {
-      setFirstName(profile.first_name);
-      setLastName(profile.last_name);
-      setBio(profile.bio);
-    }
-  }, [profile]);
+    setFirstName(undefined);
+    setLastName(undefined);
+    setBio(undefined);
+    setLevels(undefined);
+  }, [user?.uid]);
 
-  if (loading || !user) return null;
+  if (loading) return <AppLoading />;
+  if (!user) return null;
 
   async function addSkill(kind: SkillKind, value: string) {
     const skill = value.trim();
@@ -72,14 +99,17 @@ function ProfilePage() {
     try {
       const field = kind === "teach" ? "teach" : "learn";
       await updateDoc(doc(db, "profiles", user!.uid), {
-        [field]: arrayUnion(skill),
+        [field]: normalizeSkills([
+          ...(field === "teach" ? (profile?.teach ?? []) : (profile?.learn ?? [])),
+          skill,
+        ]),
       });
       if (kind === "teach") setTeachInput("");
       else setLearnInput("");
       profileQuery.refetch();
-      toast.success("Ko‘nikma qo‘shildi");
+      toast.success(t("redesign.copy.c0"));
     } catch (err) {
-      handleFirestoreError(err, OperationType.UPDATE, docPath);
+      toast.error(t("redesign.copy.c2"));
     }
   }
 
@@ -89,9 +119,16 @@ function ProfilePage() {
       const field = kind === "teach" ? "teach" : "learn";
       await updateDoc(doc(db, "profiles", user!.uid), {
         [field]: arrayRemove(skill),
+        ...(kind === "teach"
+          ? {
+              offeredLevels: Object.fromEntries(
+                Object.entries(profile?.offeredLevels ?? {}).filter(([key]) => key !== skill),
+              ),
+            }
+          : {}),
       });
       profileQuery.refetch();
-      toast.success("Ko‘nikma o‘chirildi");
+      toast.success(t("redesign.copy.c1"));
     } catch (err) {
       handleFirestoreError(err, OperationType.UPDATE, docPath);
     }
@@ -142,19 +179,29 @@ function ProfilePage() {
   }
 
   async function save() {
+    if (saving || !profile) return;
     setSaving(true);
-    const docPath = `profiles/${user!.uid}`;
     try {
-      await updateDoc(doc(db, "profiles", user!.uid), {
-        first_name: firstName.trim(),
-        last_name: lastName.trim(),
-        bio: bio.trim(),
-        updated_at: new Date().toISOString(),
-      });
-      toast.success("Profil saqlandi");
+      if (!navigator.onLine) throw new Error("offline");
+      await withDeadline(
+        updateDoc(doc(db, "profiles", user!.uid), {
+          first_name: firstName.trim(),
+          last_name: lastName.trim(),
+          bio: bio.trim(),
+          offeredLevels: Object.fromEntries(
+            Object.entries(levels).filter(([skill]) => profile.teach.includes(skill)),
+          ),
+          updated_at: new Date().toISOString(),
+        }),
+      );
+      toast.success(t("redesign.copy.c3"));
       profileQuery.refetch();
-    } catch (err) {
-      handleFirestoreError(err, OperationType.UPDATE, docPath);
+    } catch (error) {
+      console.warn(
+        "Profilni saqlab bo‘lmadi:",
+        error instanceof Error ? error.message : "noma’lum xato",
+      );
+      toast.error(t("redesign.copy.c4"));
     } finally {
       setSaving(false);
     }
@@ -168,277 +215,331 @@ function ProfilePage() {
 
   return (
     <AppShell>
-      <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
-        {t("profile.title", "Mening profilim")}
-      </h1>
-      <p className="mt-1 text-sm text-muted-foreground">
-        {t(
-          "profile.subtitle",
-          "Mos hamkor topishda ko‘nikmalaringiz va muloqot tillaringiz muhim — ularni yangilab turing.",
+      <div className="workspace-profile">
+        <PageHeading eyebrow={t("redesign.profileEyebrow")} title={t("redesign.nav.profile")} />
+        {ProfileLearningXp && (
+          <Suspense fallback={null}>
+            <ProfileLearningXp />
+          </Suspense>
         )}
-      </p>
+        <section className="surface-card peer-profile-header ui-profile-header">
+          <div className="peer-profile-avatar" aria-hidden="true">
+            {(
+              (profile?.first_name?.[0] ?? user.displayName?.[0] ?? "P") +
+              (profile?.last_name?.[0] ?? "")
+            ).toLocaleUpperCase("uz")}
+          </div>
+          <div className="flex-1">
+            <p className="text-xs font-medium text-muted-foreground mb-1">
+              {t("redesign.profileEyebrow")}
+            </p>
+            <h1>
+              {[profile?.first_name, profile?.last_name].filter(Boolean).join(" ") ||
+                user.displayName ||
+                t("redesign.profileEmpty")}
+            </h1>
+            <p>{profile?.bio || t("redesign.profileNudgeBody")}</p>
+          </div>
+          <Button asChild variant="outline">
+            <a href="#profile-details">
+              {t("redesign.edit")}
+              <ArrowDown size={16} />
+            </a>
+          </Button>
+        </section>
+        <section className="surface-card mt-6 space-y-4 p-6">
+          <OfferedLevels
+            skills={profile?.teach ?? []}
+            value={levels}
+            onChange={setLevels}
+            disabled={saving}
+          />
+          <Button loading={saving} onClick={save}>
+            {t("mvp.saveLevels")}
+          </Button>
+        </section>
+        <div className="mt-6 grid gap-6 lg:grid-cols-2">
+          {/* Left Column: Personal Info & Spoken Languages */}
+          <div className="space-y-6">
+            <section
+              id="profile-details"
+              className="surface-card p-6 rounded-xl border border-border"
+            >
+              <h2 className="font-semibold text-lg">
+                {t("profile.personalInfo", "Shaxsiy ma’lumotlar")}
+              </h2>
+              <div className="mt-4 space-y-4">
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <div className="space-y-2">
+                    <Label htmlFor="first">{t("profile.firstName", "Ism")}</Label>
+                    <Input
+                      id="first"
+                      disabled={saving}
+                      value={firstName}
+                      onChange={(e) => setFirstName(e.target.value)}
+                      placeholder={t("profile.firstNamePlaceholder")}
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="last">{t("profile.lastName", "Familiya")}</Label>
+                    <Input
+                      id="last"
+                      disabled={saving}
+                      value={lastName}
+                      onChange={(e) => setLastName(e.target.value)}
+                      placeholder={t("profile.lastNamePlaceholder")}
+                    />
+                  </div>
+                </div>
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-2">
-        {/* Left Column: Personal Info & Spoken Languages */}
-        <div className="space-y-6">
-          <section className="surface-card p-6 rounded-xl border border-border">
-            <h2 className="font-semibold text-lg">
-              {t("profile.personalInfo", "Shaxsiy ma’lumotlar")}
-            </h2>
-            <div className="mt-4 space-y-4">
-              <div className="grid gap-4 sm:grid-cols-2">
                 <div className="space-y-2">
-                  <Label htmlFor="first">{t("profile.firstName", "Ism")}</Label>
-                  <Input
-                    id="first"
-                    value={firstName}
-                    onChange={(e) => setFirstName(e.target.value)}
-                    placeholder="Ali"
+                  <Label htmlFor="bio">{t("profile.bio", "O‘zingiz haqingizda")}</Label>
+                  <Textarea
+                    id="bio"
+                    disabled={saving}
+                    rows={4}
+                    value={bio}
+                    onChange={(e) => setBio(e.target.value)}
+                    placeholder={t(
+                      "profile.bioPlaceholder",
+                      "Tajribangiz, maqsadlaringiz va qiziqishlaringiz haqida qisqacha…",
+                    )}
                   />
                 </div>
-                <div className="space-y-2">
-                  <Label htmlFor="last">{t("profile.lastName", "Familiya")}</Label>
-                  <Input
-                    id="last"
-                    value={lastName}
-                    onChange={(e) => setLastName(e.target.value)}
-                    placeholder="Valiyev"
-                  />
+
+                <Button
+                  onClick={save}
+                  loading={saving}
+                  disabled={saving || !profile}
+                  className="w-full sm:w-auto"
+                >
+                  {saving
+                    ? t("common.saving", "Saqlanmoqda…")
+                    : t("profile.saveChanges", "O‘zgarishlarni saqlash")}
+                </Button>
+              </div>
+            </section>
+
+            {/* Languages Section */}
+            <section className="surface-card p-6 rounded-xl border border-border space-y-5">
+              <div className="flex items-center gap-2 border-b border-border pb-3">
+                <Languages className="size-5 text-muted-foreground" />
+                <div>
+                  <h2 className="font-semibold text-lg">
+                    {t("profile.spokenLanguages", "Muloqot tillari")}
+                  </h2>
+                  <p className="text-xs text-muted-foreground">
+                    {t(
+                      "profile.spokenSubtitle",
+                      "Dars o‘tish va muloqot uchun qaysi tillarni yaxshi bilasiz?",
+                    )}
+                  </p>
                 </div>
               </div>
 
-              <div className="space-y-2">
-                <Label htmlFor="bio">{t("profile.bio", "O‘zingiz haqingizda")}</Label>
-                <Textarea
-                  id="bio"
-                  rows={4}
-                  value={bio}
-                  onChange={(e) => setBio(e.target.value)}
-                  placeholder={t(
-                    "profile.bioPlaceholder",
-                    "Tajribangiz, maqsadlaringiz va qiziqishlaringiz haqida qisqacha…",
+              {/* Current Spoken Languages Tags */}
+              <div>
+                <div className="flex flex-wrap gap-2">
+                  {spokenLangs.map((lang) => (
+                    <span
+                      key={spokenLanguageLabel(lang)}
+                      className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-medium bg-secondary/10 text-muted-foreground border border-border/20"
+                    >
+                      <span>🗣️ {spokenLanguageLabel(lang)}</span>
+                      <button
+                        type="button"
+                        onClick={() => removeLanguage("spoken", lang)}
+                        className="inline-flex size-8 shrink-0 items-center justify-center rounded hover:text-destructive transition-colors"
+                        aria-label={`${spokenLanguageLabel(lang)} — ${t("redesign.removeLanguage")}`}
+                      >
+                        <X className="size-3" />
+                      </button>
+                    </span>
+                  ))}
+                </div>
+
+                {/* Popular quick-select */}
+                <div className="mt-3">
+                  <p className="text-[11px] text-muted-foreground mb-1.5 font-medium">
+                    {t("redesign.copy.c5")}
+                  </p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {POPULAR_SPOKEN_LANGUAGES.slice(0, 8).map((lang) => {
+                      const isSelected = spokenLangs.includes(lang);
+                      return (
+                        <button
+                          key={spokenLanguageLabel(lang)}
+                          type="button"
+                          onClick={() => togglePopularLanguage("spoken", lang)}
+                          aria-pressed={isSelected}
+                          className={`min-h-10 text-xs px-3 py-2 rounded border transition-colors ${
+                            isSelected
+                              ? "bg-primary text-primary-foreground border-primary"
+                              : "bg-secondary text-muted-foreground border-border hover:border-border/50"
+                          }`}
+                        >
+                          {isSelected ? "✓ " : "+ "}
+                          {spokenLanguageLabel(lang)}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    addLanguage("spoken", spokenLangInput);
+                  }}
+                  className="mt-3 flex gap-2"
+                >
+                  <Input
+                    aria-label={t("redesign.copy.c7")}
+                    placeholder={t("profile.langPlaceholder", "Boshqa til yozing…")}
+                    value={spokenLangInput}
+                    onChange={(e) => setSpokenLangInput(e.target.value)}
+                    className="text-xs h-9"
+                  />
+                  <Button type="submit" variant="secondary" size="sm" className="h-9">
+                    <Plus className="size-3.5 mr-1" />
+                    {t("common.add", "Qo‘shish")}
+                  </Button>
+                </form>
+              </div>
+
+              {/* Learning / Practicing Languages */}
+              <div className="pt-3 border-t border-border">
+                <h3 className="font-medium text-sm text-foreground">
+                  {t("profile.learningLanguages", "O‘rganilayotgan tillar")}
+                </h3>
+                <p className="text-xs text-muted-foreground mt-0.5 mb-2.5">
+                  {t(
+                    "profile.learningSubtitle",
+                    "Qaysi tillarni native sohiblar bilan mashq qilmoqchisiz?",
                   )}
+                </p>
+
+                <div className="flex flex-wrap gap-2">
+                  {learningLangs.length === 0 ? (
+                    <p className="text-xs text-muted-foreground italic">{t("redesign.copy.c6")}</p>
+                  ) : (
+                    learningLangs.map((lang) => (
+                      <span
+                        key={spokenLanguageLabel(lang)}
+                        className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-medium bg-secondary text-foreground border border-border"
+                      >
+                        <span>🎯 {spokenLanguageLabel(lang)}</span>
+                        <button
+                          type="button"
+                          onClick={() => removeLanguage("learning", lang)}
+                          aria-label={`${spokenLanguageLabel(lang)} — ${t("redesign.removeLearning")}`}
+                          className="inline-flex size-8 shrink-0 items-center justify-center rounded hover:text-destructive transition-colors"
+                        >
+                          <X className="size-3" />
+                        </button>
+                      </span>
+                    ))
+                  )}
+                </div>
+
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    addLanguage("learning", learningLangInput);
+                  }}
+                  className="mt-3 flex gap-2"
+                >
+                  <Input
+                    aria-label="O‘rganilayotgan tilni qo‘shish"
+                    placeholder={t("profile.langPlaceholder", "O‘rganilayotgan tilni kiriting…")}
+                    value={learningLangInput}
+                    onChange={(e) => setLearningLangInput(e.target.value)}
+                    className="text-xs h-9"
+                  />
+                  <Button type="submit" variant="secondary" size="sm" className="h-9">
+                    <Plus className="size-3.5 mr-1" />
+                    {t("common.add", "Qo‘shish")}
+                  </Button>
+                </form>
+              </div>
+            </section>
+          </div>
+
+          {/* Right Column: Skills (Teach & Learn) */}
+          <section className="space-y-6">
+            <div className="surface-card p-6 rounded-xl border border-border">
+              <h2 className="font-semibold text-lg">
+                {t("profile.teachSkills", "O‘rgata olaman")}
+              </h2>
+              <p className="text-xs text-muted-foreground mt-1">
+                {t(
+                  "profile.teachSubtitle",
+                  "Boshqalarga o‘rgatishga tayyor bo‘lgan bilim va tajribalaringiz.",
+                )}
+              </p>
+              <div className="mt-3">
+                <SkillTags
+                  skills={profile?.teach ?? []}
+                  ready={!profileQuery.isPending}
+                  tone="teach"
+                  onRemove={(s) => removeSkill("teach", s)}
                 />
               </div>
-
-              <Button onClick={save} disabled={saving} className="w-full sm:w-auto">
-                {saving
-                  ? t("common.saving", "Saqlanmoqda…")
-                  : t("profile.saveChanges", "O‘zgarishlarni saqlash")}
-              </Button>
-            </div>
-          </section>
-
-          {/* Languages Section */}
-          <section className="surface-card p-6 rounded-xl border border-border space-y-5">
-            <div className="flex items-center gap-2 border-b border-border pb-3">
-              <Languages className="size-5 text-teal-600" />
-              <div>
-                <h2 className="font-semibold text-lg">
-                  {t("profile.spokenLanguages", "Muloqot tillari")}
-                </h2>
-                <p className="text-xs text-muted-foreground">
-                  {t(
-                    "profile.spokenSubtitle",
-                    "Dars o‘tish va muloqot uchun qaysi tillarni yaxshi bilasiz?",
-                  )}
-                </p>
-              </div>
-            </div>
-
-            {/* Current Spoken Languages Tags */}
-            <div>
-              <div className="flex flex-wrap gap-2">
-                {spokenLangs.map((lang) => (
-                  <span
-                    key={lang}
-                    className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-medium bg-teal-500/10 text-teal-700 dark:text-teal-300 border border-teal-500/20"
-                  >
-                    <span>🗣️ {lang}</span>
-                    <button
-                      type="button"
-                      onClick={() => removeLanguage("spoken", lang)}
-                      className="hover:text-red-500 transition-colors"
-                      title={t("common.delete", "O‘chirish")}
-                    >
-                      <X className="size-3" />
-                    </button>
-                  </span>
-                ))}
-              </div>
-
-              {/* Popular quick-select */}
-              <div className="mt-3">
-                <p className="text-[11px] text-muted-foreground mb-1.5 font-medium">
-                  Tezkor tanlash:
-                </p>
-                <div className="flex flex-wrap gap-1.5">
-                  {POPULAR_SPOKEN_LANGUAGES.slice(0, 8).map((lang) => {
-                    const isSelected = spokenLangs.includes(lang);
-                    return (
-                      <button
-                        key={lang}
-                        type="button"
-                        onClick={() => togglePopularLanguage("spoken", lang)}
-                        className={`text-[11px] px-2 py-0.5 rounded border transition-colors ${
-                          isSelected
-                            ? "bg-teal-600 text-white border-teal-600"
-                            : "bg-secondary text-muted-foreground border-border hover:border-teal-500/50"
-                        }`}
-                      >
-                        {isSelected ? "✓ " : "+ "}
-                        {lang}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
               <form
                 onSubmit={(e) => {
                   e.preventDefault();
-                  addLanguage("spoken", spokenLangInput);
+                  addSkill("teach", teachInput);
                 }}
-                className="mt-3 flex gap-2"
+                className="mt-4 flex gap-2"
               >
                 <Input
-                  placeholder={t("profile.langPlaceholder", "Boshqa til yozing…")}
-                  value={spokenLangInput}
-                  onChange={(e) => setSpokenLangInput(e.target.value)}
-                  className="text-xs h-9"
+                  placeholder={t(
+                    "profile.skillPlaceholder",
+                    "Masalan: Python, Figma, Ingliz tili…",
+                  )}
+                  value={teachInput}
+                  onChange={(e) => setTeachInput(e.target.value)}
                 />
-                <Button type="submit" variant="secondary" size="sm" className="h-9">
-                  <Plus className="size-3.5 mr-1" />
+                <Button type="submit" variant="secondary">
                   {t("common.add", "Qo‘shish")}
                 </Button>
               </form>
             </div>
 
-            {/* Learning / Practicing Languages */}
-            <div className="pt-3 border-t border-border">
-              <h3 className="font-medium text-sm text-foreground">
-                {t("profile.learningLanguages", "O‘rganilayotgan tillar")}
-              </h3>
-              <p className="text-xs text-muted-foreground mt-0.5 mb-2.5">
-                {t(
-                  "profile.learningSubtitle",
-                  "Qaysi tillarni native sohiblar bilan mashq qilmoqchisiz?",
-                )}
+            <div className="surface-card p-6 rounded-xl border border-border">
+              <h2 className="font-semibold text-lg">
+                {t("profile.learnSkills", "O‘rganmoqchiman")}
+              </h2>
+              <p className="text-xs text-muted-foreground mt-1">
+                {t("profile.learnSubtitle", "Qaysi soha yoki vositalarni o‘rganishni istaysiz?")}
               </p>
-
-              <div className="flex flex-wrap gap-2">
-                {learningLangs.length === 0 ? (
-                  <p className="text-xs text-muted-foreground italic">Tillar tanlanmagan</p>
-                ) : (
-                  learningLangs.map((lang) => (
-                    <span
-                      key={lang}
-                      className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-medium bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/20"
-                    >
-                      <span>🎯 {lang}</span>
-                      <button
-                        type="button"
-                        onClick={() => removeLanguage("learning", lang)}
-                        className="hover:text-red-500 transition-colors"
-                      >
-                        <X className="size-3" />
-                      </button>
-                    </span>
-                  ))
-                )}
+              <div className="mt-3">
+                <SkillTags
+                  skills={profile?.learn ?? []}
+                  ready={!profileQuery.isPending}
+                  tone="learn"
+                  onRemove={(s) => removeSkill("learn", s)}
+                />
               </div>
-
               <form
                 onSubmit={(e) => {
                   e.preventDefault();
-                  addLanguage("learning", learningLangInput);
+                  addSkill("learn", learnInput);
                 }}
-                className="mt-3 flex gap-2"
+                className="mt-4 flex gap-2"
               >
                 <Input
-                  placeholder={t("profile.langPlaceholder", "O‘rganilayotgan tilni kiriting…")}
-                  value={learningLangInput}
-                  onChange={(e) => setLearningLangInput(e.target.value)}
-                  className="text-xs h-9"
+                  placeholder={t("redesign.copy.c9")}
+                  value={learnInput}
+                  onChange={(e) => setLearnInput(e.target.value)}
                 />
-                <Button type="submit" variant="secondary" size="sm" className="h-9">
-                  <Plus className="size-3.5 mr-1" />
+                <Button type="submit" variant="secondary">
                   {t("common.add", "Qo‘shish")}
                 </Button>
               </form>
             </div>
           </section>
         </div>
-
-        {/* Right Column: Skills (Teach & Learn) */}
-        <section className="space-y-6">
-          <div className="surface-card p-6 rounded-xl border border-border">
-            <h2 className="font-semibold text-lg">
-              {t("profile.teachSkills", "O‘rgata olaman (Teach)")}
-            </h2>
-            <p className="text-xs text-muted-foreground mt-1">
-              {t(
-                "profile.teachSubtitle",
-                "Boshqalarga o‘rgatishga tayyor bo‘lgan bilim va tajribalaringiz.",
-              )}
-            </p>
-            <div className="mt-3">
-              <SkillTags
-                skills={profile?.teach ?? []}
-                tone="teach"
-                onRemove={(s) => removeSkill("teach", s)}
-              />
-            </div>
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                addSkill("teach", teachInput);
-              }}
-              className="mt-4 flex gap-2"
-            >
-              <Input
-                placeholder={t("profile.skillPlaceholder", "Masalan: Python, Figma, Ingliz tili…")}
-                value={teachInput}
-                onChange={(e) => setTeachInput(e.target.value)}
-              />
-              <Button type="submit" variant="secondary">
-                {t("common.add", "Qo‘shish")}
-              </Button>
-            </form>
-          </div>
-
-          <div className="surface-card p-6 rounded-xl border border-border">
-            <h2 className="font-semibold text-lg">
-              {t("profile.learnSkills", "O‘rganmoqchiman (Learn)")}
-            </h2>
-            <p className="text-xs text-muted-foreground mt-1">
-              {t("profile.learnSubtitle", "Qaysi soha yoki vositalarni o‘rganishni istaysiz?")}
-            </p>
-            <div className="mt-3">
-              <SkillTags
-                skills={profile?.learn ?? []}
-                tone="learn"
-                onRemove={(s) => removeSkill("learn", s)}
-              />
-            </div>
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                addSkill("learn", learnInput);
-              }}
-              className="mt-4 flex gap-2"
-            >
-              <Input
-                placeholder="Masalan: Docker, Prompt Engineering…"
-                value={learnInput}
-                onChange={(e) => setLearnInput(e.target.value)}
-              />
-              <Button type="submit" variant="secondary">
-                {t("common.add", "Qo‘shish")}
-              </Button>
-            </form>
-          </div>
-        </section>
       </div>
     </AppShell>
   );

@@ -505,7 +505,7 @@ export function createMockSupabaseClient() {
   function channel(name: string) {
     let bc: BroadcastChannel | null = null;
     if (typeof window !== "undefined" && window.BroadcastChannel) {
-      bc = new BroadcastChannel("supabase_channel_" + name);
+      bc = new window.BroadcastChannel("supabase_channel_" + name);
     }
 
     const listeners: Array<{ event: string; callback: (payload: unknown) => void }> = [];
@@ -523,6 +523,14 @@ export function createMockSupabaseClient() {
         return ch;
       },
       subscribe: () => ch,
+      unsubscribe: () => {
+        listeners.length = 0;
+        if (bc) {
+          bc.onmessage = null;
+          bc.close();
+          bc = null;
+        }
+      },
       send: async (msg: { type: string; event: string; payload: unknown }) => {
         if (bc) {
           bc.postMessage({ event: msg.event, payload: msg.payload });
@@ -534,7 +542,9 @@ export function createMockSupabaseClient() {
     return ch;
   }
 
-  function removeChannel(_ch: unknown) {}
+  function removeChannel(ch: ReturnType<typeof channel>) {
+    ch.unsubscribe();
+  }
 
   return {
     auth,

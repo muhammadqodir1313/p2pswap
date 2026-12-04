@@ -128,7 +128,7 @@ export function AiMatchFinder({
   return (
     <section className="surface-card mt-6 p-6 rounded-2xl border border-border">
       <div className="flex items-center gap-2">
-        <Sparkles className="size-4 text-accent" aria-hidden />
+        <Sparkles className="size-4 text-foreground" aria-hidden />
         <h2 className="font-semibold text-lg">AI yordamida hamkor tanlash</h2>
       </div>
       <p className="mt-1 text-sm text-muted-foreground">

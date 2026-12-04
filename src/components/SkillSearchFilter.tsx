@@ -30,7 +30,7 @@ export const SKILL_CATEGORIES = [
   { id: "all", label: "Barchasi", icon: Sparkles, keywords: [] },
   {
     id: "frontend",
-    label: "Frontend & Web",
+    label: "Frontend va veb",
     icon: Code2,
     keywords: [
       "react",
@@ -46,7 +46,7 @@ export const SKILL_CATEGORIES = [
   },
   {
     id: "backend",
-    label: "Backend & API",
+    label: "Backend va API",
     icon: Server,
     keywords: [
       "node.js",
@@ -68,7 +68,7 @@ export const SKILL_CATEGORIES = [
   },
   {
     id: "design",
-    label: "UI/UX & Dizayn",
+    label: "UI/UX va dizayn",
     icon: Palette,
     keywords: ["figma", "dizayn", "ui", "ux", "design", "illustrator"],
   },
@@ -80,18 +80,8 @@ export const SKILL_CATEGORIES = [
   },
 ] as const;
 
-export const POPULAR_TAGS = [
-  "React",
-  "Python",
-  "SQL JOIN",
-  "Node.js",
-  "TypeScript",
-  "Figma",
-  "Ingliz tili",
-  "Tailwind CSS",
-  "Docker",
-  "PostgreSQL",
-];
+export { POPULAR_TAGS } from "@/lib/skills";
+import { POPULAR_TAGS } from "@/lib/skills";
 
 type SkillSearchFilterProps = {
   searchQuery: string;
@@ -150,7 +140,10 @@ export function SkillSearchFilter({
         <div className="flex items-center gap-2 shrink-0">
           <div className="w-[180px] sm:w-[200px]">
             <Select value={sortBy} onValueChange={(v) => onSortByChange(v as SortOption)}>
-              <SelectTrigger className="h-11 rounded-xl bg-background text-xs sm:text-sm">
+              <SelectTrigger
+                aria-label="Hamkorlarni tartiblash"
+                className="h-11 rounded-xl bg-background text-xs sm:text-sm"
+              >
                 <div className="flex items-center gap-2 truncate">
                   <ArrowUpDown className="size-3.5 text-muted-foreground shrink-0" />
                   <SelectValue placeholder="Tartiblash" />
@@ -169,7 +162,7 @@ export function SkillSearchFilter({
       {/* Category Filter Chips */}
       <div>
         <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2 flex items-center gap-1.5">
-          <SlidersHorizontal className="size-3 text-accent" />
+          <SlidersHorizontal className="size-3 text-foreground" />
           Kategoriyalar bo‘yicha filtrlash:
         </p>
         <div className="flex flex-wrap gap-2">
@@ -181,7 +174,7 @@ export function SkillSearchFilter({
                 key={cat.id}
                 type="button"
                 onClick={() => onCategoryChange(cat.id)}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
                   isSelected
                     ? "bg-primary text-primary-foreground shadow-sm ring-1 ring-primary"
                     : "bg-secondary/60 hover:bg-secondary text-muted-foreground hover:text-foreground border border-border/50"
@@ -216,8 +209,8 @@ export function SkillSearchFilter({
             onClick={() => onFilterModeChange("teach")}
             className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium transition-colors ${
               filterMode === "teach"
-                ? "bg-emerald-600 text-white"
-                : "bg-secondary text-muted-foreground hover:text-emerald-400"
+                ? "bg-primary text-primary-foreground"
+                : "bg-secondary text-muted-foreground hover:text-foreground"
             }`}
           >
             <GraduationCap className="size-3" />
@@ -228,8 +221,8 @@ export function SkillSearchFilter({
             onClick={() => onFilterModeChange("learn")}
             className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium transition-colors ${
               filterMode === "learn"
-                ? "bg-sky-600 text-white"
-                : "bg-secondary text-muted-foreground hover:text-sky-400"
+                ? "bg-primary text-primary-foreground"
+                : "bg-secondary text-muted-foreground hover:text-muted-foreground"
             }`}
           >
             <BookOpen className="size-3" />
@@ -240,8 +233,8 @@ export function SkillSearchFilter({
             onClick={() => onFilterModeChange("mutual")}
             className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium transition-colors ${
               filterMode === "mutual"
-                ? "bg-accent text-accent-foreground font-semibold"
-                : "bg-secondary text-muted-foreground hover:text-accent"
+                ? "bg-primary/15 text-primary-ink font-semibold"
+                : "bg-secondary text-muted-foreground hover:text-foreground"
             }`}
           >
             <Sparkles className="size-3" />
@@ -259,7 +252,7 @@ export function SkillSearchFilter({
               variant="ghost"
               size="sm"
               onClick={onResetFilters}
-              className="h-7 px-2 text-xs text-accent hover:text-accent/80 hover:bg-accent/10"
+              className="h-7 px-2 text-xs text-foreground hover:text-foreground/80 hover:bg-accent"
             >
               Filtrlarni tozalash
             </Button>
@@ -278,7 +271,7 @@ export function SkillSearchFilter({
               onClick={() => onSearchChange(searchQuery === tag ? "" : tag)}
               className={`px-2 py-0.5 rounded text-[11px] transition-colors ${
                 searchQuery.toLowerCase() === tag.toLowerCase()
-                  ? "bg-accent/30 text-accent font-semibold border border-accent/40"
+                  ? "bg-primary/15 text-primary-ink font-semibold border border-primary/40"
                   : "bg-secondary/40 text-muted-foreground hover:text-foreground hover:bg-secondary border border-border/30"
               }`}
             >

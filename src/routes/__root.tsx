@@ -14,6 +14,7 @@ import appCss from "../styles.css?url";
 import { AuthProvider } from "@/lib/auth";
 import { LanguageProvider } from "@/lib/i18n";
 import { Toaster } from "@/components/ui/sonner";
+import { ActivityCountsProvider } from "@/components/ActivityCountsProvider";
 
 function NotFoundComponent() {
   return (
@@ -88,7 +89,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:site", content: "@PeerSwap" },
-      { name: "theme-color", content: "#0f172a" },
+      { name: "theme-color", content: "#0B0B0C" },
     ],
     links: [
       {
@@ -129,7 +130,9 @@ function RootComponent() {
       <LanguageProvider>
         <AuthProvider>
           {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-          <Outlet />
+          <ActivityCountsProvider>
+            <Outlet />
+          </ActivityCountsProvider>
           <Toaster position="top-center" />
         </AuthProvider>
       </LanguageProvider>

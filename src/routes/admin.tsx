@@ -1,10 +1,12 @@
+import { MvpUnavailable } from "@/components/MvpUnavailable";
+import { productMode } from "@/lib/product-mode";
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { collection, doc, getDocs, updateDoc } from "firebase/firestore";
 import { ShieldAlert, AlertTriangle, CheckCircle2, Flag } from "lucide-react";
 
-import { AppShell } from "@/components/AppHeader";
+import { AppShell, AppLoading } from "@/components/AppHeader";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { db } from "@/lib/firebase";
@@ -27,7 +29,7 @@ export const Route = createFileRoute("/admin")({
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
-  component: AdminPage,
+  component: () => (productMode.chatFirst ? <MvpUnavailable /> : <AdminPage />),
 });
 
 type FeedbackRow = {
@@ -91,15 +93,15 @@ function AdminPage() {
           status: (data["status"] as SwapSession["status"]) || "pending",
           created_at: (data["created_at"] as string) || new Date().toISOString(),
           completed_at: (data["completed_at"] as string | null) || null,
-          requester_confirmed: (data["requester_confirmed"] as boolean | undefined),
-          requester_confirmed_at: (data["requester_confirmed_at"] as string | undefined),
-          partner_confirmed: (data["partner_confirmed"] as boolean | undefined),
-          partner_confirmed_at: (data["partner_confirmed_at"] as string | undefined),
-          no_show: (data["no_show"] as boolean | undefined),
-          no_show_reported_by: (data["no_show_reported_by"] as string | undefined),
-          no_show_reason: (data["no_show_reason"] as string | undefined),
-          review_reason: (data["review_reason"] as string | undefined),
-          flagged_for_admin: (data["flagged_for_admin"] as boolean | undefined),
+          requester_confirmed: data["requester_confirmed"] as boolean | undefined,
+          requester_confirmed_at: data["requester_confirmed_at"] as string | undefined,
+          partner_confirmed: data["partner_confirmed"] as boolean | undefined,
+          partner_confirmed_at: data["partner_confirmed_at"] as string | undefined,
+          no_show: data["no_show"] as boolean | undefined,
+          no_show_reported_by: data["no_show_reported_by"] as string | undefined,
+          no_show_reason: data["no_show_reason"] as string | undefined,
+          review_reason: data["review_reason"] as string | undefined,
+          flagged_for_admin: data["flagged_for_admin"] as boolean | undefined,
         });
       });
       return list.sort(
@@ -147,7 +149,8 @@ function AdminPage() {
           need: (data["need"] as string) || "",
           quality: (data["quality"] as string) || "balanced",
           note: (data["note"] as string) || "",
-          recommendations: (data["recommendations"] as Array<{ id: string; score: number; reason: string }>) || [],
+          recommendations:
+            (data["recommendations"] as Array<{ id: string; score: number; reason: string }>) || [],
           created_at: (data["created_at"] as string) || new Date().toISOString(),
         });
       });
@@ -181,7 +184,8 @@ function AdminPage() {
     enabled: !!user && isAdmin,
   });
 
-  if (loading || !user) return null;
+  if (loading) return <AppLoading />;
+  if (!user) return null;
 
   if (!isAdmin) {
     return (
@@ -190,7 +194,7 @@ function AdminPage() {
           <h2 className="text-xl font-bold">Admin ruxsati talab qilinadi</h2>
           <p className="mt-2 text-sm text-muted-foreground">
             Siz admin sifatida ro‘yxatdan o‘tmagansiz. Iltimos,{" "}
-            <Link to="/dashboard" className="text-primary font-medium hover:underline">
+            <Link to="/dashboard" className="text-primary-ink font-medium hover:underline">
               bosh sahifangizga
             </Link>{" "}
             qayting.
@@ -275,13 +279,13 @@ function AdminPage() {
       </div>
 
       <Tabs defaultValue="users" className="mt-8">
-        <TabsList>
+        <TabsList className="h-auto max-w-full flex-wrap justify-start gap-1">
           <TabsTrigger value="users">Foydalanuvchilar ({profiles.length})</TabsTrigger>
           <TabsTrigger value="sessions">Mashg‘ulotlar ({sessions.length})</TabsTrigger>
           <TabsTrigger
             value="reports"
             className={
-              reports.length + flaggedSessions.length > 0 ? "text-amber-400 font-semibold" : ""
+              reports.length + flaggedSessions.length > 0 ? "text-warning font-semibold" : ""
             }
           >
             Shikoyat va Nizolar ({reports.length + flaggedSessions.length})
@@ -316,7 +320,8 @@ function AdminPage() {
             sessions.map((s) => (
               <div key={s.id} className="surface-card p-4">
                 <p className="font-medium">
-                  {s.requester_teaches} <span className="text-accent">↔</span> {s.partner_teaches}
+                  {s.requester_teaches} <span className="text-foreground">↔</span>{" "}
+                  {s.partner_teaches}
                 </p>
                 <p className="mt-1 text-xs text-muted-foreground">
                   {nameOf(s.requester_id)} · {nameOf(s.partner_id)} · {s.status} ·{" "}
@@ -331,7 +336,7 @@ function AdminPage() {
           {/* Flagged and Disputed Sessions Section */}
           <div className="space-y-3">
             <h3 className="text-sm font-semibold flex items-center gap-2">
-              <ShieldAlert className="size-4 text-amber-400" />
+              <ShieldAlert className="size-4 text-warning" />
               Nizoli va 48s avtomatik bayroqlangan mashg‘ulotlar ({flaggedSessions.length})
             </h3>
             {flaggedSessions.length === 0 ? (
@@ -340,7 +345,12 @@ function AdminPage() {
               </p>
             ) : (
               flaggedSessions.map((s) => (
-                <div key={s.id} className="surface-card p-4 border border-amber-500/30">
+                <div
+                  key={s.id}
+                  role="group"
+                  aria-label={`Nizoli mashg‘ulot: ${s.requester_teaches} va ${s.partner_teaches}`}
+                  className="surface-card p-4 border border-warning/30"
+                >
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div>
                       <p className="font-semibold text-sm">
@@ -350,12 +360,14 @@ function AdminPage() {
                         Ishtirokchilar: {nameOf(s.requester_id)} va {nameOf(s.partner_id)}
                       </p>
                     </div>
-                    <span className="rounded bg-amber-500/20 text-amber-300 text-xs px-2.5 py-0.5 font-medium">
-                      {s.status === "needs_review" ? "48s Kutish (Needs Review)" : "No-Show Nizo"}
+                    <span className="rounded bg-warning/20 text-warning text-xs px-2.5 py-0.5 font-medium">
+                      {s.status === "needs_review"
+                        ? "48 soatlik ko‘rib chiqish"
+                        : "Qatnashilmaganlik bo‘yicha nizo"}
                     </span>
                   </div>
                   <div className="mt-3 rounded bg-secondary/60 p-2.5 text-xs">
-                    <p className="font-medium text-amber-300">Sabab:</p>
+                    <p className="font-medium text-warning">Sabab:</p>
                     <p className="mt-0.5 text-muted-foreground">
                       {s.review_reason || s.no_show_reason || "Avtomatik tekshiruvga yuborilgan"}
                     </p>
@@ -366,7 +378,7 @@ function AdminPage() {
                       className="text-xs"
                       onClick={() => resolveSession(s.id, "completed")}
                     >
-                      Tasdiqlash & Yakunlash
+                      Yakunlashni tasdiqlash
                     </Button>
                     <Button
                       size="sm"
@@ -385,7 +397,7 @@ function AdminPage() {
           {/* User Submitted Reports Section */}
           <div className="space-y-3 pt-2">
             <h3 className="text-sm font-semibold flex items-center gap-2">
-              <Flag className="size-4 text-rose-400" />
+              <Flag className="size-4 text-destructive" />
               Foydalanuvchilar shikoyatlari ({reports.length})
             </h3>
             {reports.length === 0 ? (
@@ -398,9 +410,10 @@ function AdminPage() {
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div>
                       <p className="font-medium text-sm">
-                        Shikoyatchi: <span className="text-accent">{nameOf(r.reporter_id)}</span> →
-                        Shikoyat qilingan:{" "}
-                        <span className="text-rose-400 font-semibold">
+                        Shikoyatchi:{" "}
+                        <span className="text-foreground">{nameOf(r.reporter_id)}</span> → Shikoyat
+                        qilingan:{" "}
+                        <span className="text-destructive font-semibold">
                           {nameOf(r.reported_user_id)}
                         </span>
                       </p>
@@ -413,10 +426,10 @@ function AdminPage() {
                     <span
                       className={`rounded text-xs px-2.5 py-0.5 font-medium ${
                         r.status === "resolved"
-                          ? "bg-emerald-500/20 text-emerald-300"
+                          ? "bg-success/20 text-success"
                           : r.status === "dismissed"
                             ? "bg-secondary text-muted-foreground"
-                            : "bg-rose-500/20 text-rose-300"
+                            : "bg-destructive/20 text-destructive"
                       }`}
                     >
                       {r.status === "resolved"
@@ -433,7 +446,7 @@ function AdminPage() {
                     <div className="mt-3 flex gap-2">
                       <Button
                         size="sm"
-                        className="text-xs bg-emerald-600 hover:bg-emerald-700 text-white"
+                        className="text-xs bg-primary hover:bg-primary/90 text-primary-foreground"
                         onClick={() => updateReportStatus(r.id, "resolved")}
                       >
                         Hal etildi deb belgilash
@@ -491,7 +504,7 @@ function AdminPage() {
                   {(r.recommendations ?? []).map((rec, i) => (
                     <li key={`${r.id}-${rec.id}-${i}`}>
                       <span className="font-medium">{nameOf(rec.id)}</span>{" "}
-                      <span className="text-accent">{rec.score}%</span>{" "}
+                      <span className="text-foreground">{rec.score}%</span>{" "}
                       <span className="text-muted-foreground">— {rec.reason}</span>
                     </li>
                   ))}

@@ -1,10 +1,13 @@
+import { PartnerDiscovery } from "@/components/PartnerDiscovery";
+import { learningPeerSkills, readLearningPeerSearch } from "@/lib/learning-peer-skill";
+import { productMode } from "@/lib/product-mode";
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { Languages, RotateCcw } from "lucide-react";
 
 import { AiMatchFinder } from "@/components/AiMatchFinder";
-import { AppShell } from "@/components/AppHeader";
+import { AppShell, AppLoading } from "@/components/AppHeader";
 import { MatchCard } from "@/components/MatchCard";
 import {
   SkillSearchFilter,
@@ -41,8 +44,19 @@ export const Route = createFileRoute("/matches")({
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
-  component: MatchesPage,
+  validateSearch: readLearningPeerSearch,
+  component: DiscoverRoute,
 });
+
+function DiscoverRoute() {
+  const { skill, from } = Route.useSearch();
+  const starter = skill ? learningPeerSkills[skill] : "";
+  return productMode.chatFirst ? (
+    <PartnerDiscovery initialSkill={starter} learningSkill={skill} fromLearning={from} />
+  ) : (
+    <MatchesPage />
+  );
+}
 
 function MatchesPage() {
   const { user } = useRequireAuth();
@@ -121,7 +135,8 @@ function MatchesPage() {
 
           if (filterMode === "teach" && !hasTeachCat) return false;
           if (filterMode === "learn" && !hasLearnCat) return false;
-          if (filterMode === "all" && !hasTeachCat && !hasLearnCat) return false;
+          if ((filterMode === "all" || filterMode === "mutual") && !hasTeachCat && !hasLearnCat)
+            return false;
         }
 
         // Search Query filter
@@ -137,7 +152,7 @@ function MatchesPage() {
           if (filterMode === "teach" && !teachMatches) return false;
           if (filterMode === "learn" && !learnMatches) return false;
           if (
-            filterMode === "all" &&
+            (filterMode === "all" || filterMode === "mutual") &&
             !teachMatches &&
             !learnMatches &&
             !nameMatches &&
@@ -182,7 +197,17 @@ function MatchesPage() {
         }
         return 0;
       });
-  }, [profiles, user, searchQuery, selectedCategory, selectedLanguage, filterMode, sortBy, me]);
+  }, [
+    profiles,
+    user,
+    userId,
+    searchQuery,
+    selectedCategory,
+    selectedLanguage,
+    filterMode,
+    sortBy,
+    me,
+  ]);
 
   const handleResetFilters = () => {
     setSearchQuery("");
@@ -192,7 +217,8 @@ function MatchesPage() {
     setSortBy("match");
   };
 
-  if (loading || !user) return null;
+  if (loading) return <AppLoading />;
+  if (!user) return null;
 
   const hasActiveFilters =
     searchQuery.trim().length > 0 ||
@@ -202,7 +228,7 @@ function MatchesPage() {
 
   return (
     <AppShell>
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div className="peer-page-heading flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
             {t("matching.title", "Hamkor topish")}
@@ -245,14 +271,14 @@ function MatchesPage() {
         {/* Language Filter Chips */}
         <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
           <span className="flex items-center gap-1 font-medium text-muted-foreground mr-1">
-            <Languages className="size-3.5 text-teal-600" />
+            <Languages className="size-3.5 text-muted-foreground" />
             {t("matching.languageFilter", "Muloqot tili")}:
           </span>
           {[
             { id: "all", label: t("matching.allLanguages", "Barcha tillar") },
             { id: "o'zbek", label: "O'zbekcha 🇺🇿" },
-            { id: "english", label: "English 🇬🇧" },
-            { id: "rus", label: "Русский 🇷🇺" },
+            { id: "english", label: "Inglizcha" },
+            { id: "rus", label: "Ruscha" },
           ].map((lang) => {
             const isSelected = selectedLanguage === lang.id;
             return (
@@ -262,7 +288,7 @@ function MatchesPage() {
                 onClick={() => setSelectedLanguage(lang.id)}
                 className={`px-3 py-1 rounded-md transition-colors font-medium border text-xs ${
                   isSelected
-                    ? "bg-teal-600 text-white border-teal-600 shadow-xs"
+                    ? "bg-primary text-primary-foreground border-primary shadow-xs"
                     : "bg-secondary text-muted-foreground border-border hover:bg-secondary/80 hover:text-foreground"
                 }`}
               >

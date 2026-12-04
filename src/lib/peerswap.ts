@@ -1,3 +1,4 @@
+import { parseDirectoryProfile, type Proficiency } from "./discovery";
 import {
   collection,
   doc,
@@ -10,6 +11,7 @@ import {
 } from "firebase/firestore";
 import { db, handleFirestoreError, OperationType } from "./firebase";
 import { callCancelSubscription, callRequestPlanUpgrade } from "./functions";
+import { weeklyPointsFromProfile } from "./weekly-points";
 
 export type SkillKind = "teach" | "learn";
 
@@ -22,8 +24,11 @@ export type ProfileWithSkills = {
   is_active: boolean;
   is_demo: boolean;
   created_at: string;
+  offeredLevels?: Record<string, Proficiency>;
   teach: string[];
   learn: string[];
+  onboarding_status?: "pending" | "completed" | "skipped" | undefined;
+  onboarding_prompt_dismissed?: boolean | undefined;
   avatar_url?: string | undefined;
   spokenLanguages?: string[] | undefined;
   learningLanguages?: string[] | undefined;
@@ -233,39 +238,36 @@ export async function seedDemoDataIfEmpty() {
 
 export async function fetchProfiles(): Promise<ProfileWithSkills[]> {
   const colPath = "profiles";
-  try {
-    await seedDemoDataIfEmpty();
-    const snap = await getDocs(collection(db, colPath));
-    const list: ProfileWithSkills[] = [];
-    snap.forEach((d) => {
-      const data = d.data();
-      list.push({
-        id: d.id,
-        first_name: (data["first_name"] as string) || "",
-        last_name: (data["last_name"] as string) || "",
-        bio: (data["bio"] as string) || "",
-        peercoins: typeof data["peercoins"] === "number" ? (data["peercoins"] as number) : 10,
-        is_active: typeof data["is_active"] === "boolean" ? (data["is_active"] as boolean) : true,
-        is_demo: typeof data["is_demo"] === "boolean" ? (data["is_demo"] as boolean) : false,
-        created_at: (data["created_at"] as string) || new Date().toISOString(),
-        teach: Array.isArray(data["teach"]) ? (data["teach"] as string[]) : [],
-        learn: Array.isArray(data["learn"]) ? (data["learn"] as string[]) : [],
-        spokenLanguages: Array.isArray(data["spokenLanguages"])
-          ? (data["spokenLanguages"] as string[])
-          : Array.isArray(data["languages"])
-            ? (data["languages"] as string[])
-            : ["O'zbekcha"],
-        learningLanguages: Array.isArray(data["learningLanguages"])
-          ? (data["learningLanguages"] as string[])
-          : [],
-        plan: (data["plan"] as Plan) || "free",
-      });
+  const snap = await getDocs(collection(db, colPath));
+  const list: ProfileWithSkills[] = [];
+  snap.forEach((d) => {
+    const data = d.data();
+    list.push({
+      id: d.id,
+      first_name: (data["first_name"] as string) || "",
+      last_name: (data["last_name"] as string) || "",
+      bio: (data["bio"] as string) || "",
+      peercoins: typeof data["peercoins"] === "number" ? (data["peercoins"] as number) : 10,
+      is_active: typeof data["is_active"] === "boolean" ? (data["is_active"] as boolean) : true,
+      is_demo: typeof data["is_demo"] === "boolean" ? (data["is_demo"] as boolean) : false,
+      created_at: (data["created_at"] as string) || new Date().toISOString(),
+      onboarding_status: data["onboarding_status"] as ProfileWithSkills["onboarding_status"],
+      onboarding_prompt_dismissed: data["onboarding_prompt_dismissed"] === true,
+      teach: Array.isArray(data["teach"]) ? (data["teach"] as string[]) : [],
+      offeredLevels: parseDirectoryProfile(d.id, data).offeredLevels,
+      learn: Array.isArray(data["learn"]) ? (data["learn"] as string[]) : [],
+      spokenLanguages: Array.isArray(data["spokenLanguages"])
+        ? (data["spokenLanguages"] as string[])
+        : Array.isArray(data["languages"])
+          ? (data["languages"] as string[])
+          : ["O'zbekcha"],
+      learningLanguages: Array.isArray(data["learningLanguages"])
+        ? (data["learningLanguages"] as string[])
+        : [],
+      plan: (data["plan"] as Plan) || "free",
     });
-    return list.length > 0 ? list : DEMO_PROFILES;
-  } catch (err) {
-    console.warn("Could not fetch profiles from firestore, using demo dataset:", err);
-    return DEMO_PROFILES;
-  }
+  });
+  return list;
 }
 
 export async function fetchProfile(id: string): Promise<ProfileWithSkills | null> {
@@ -283,7 +285,10 @@ export async function fetchProfile(id: string): Promise<ProfileWithSkills | null
         is_active: typeof data["is_active"] === "boolean" ? (data["is_active"] as boolean) : true,
         is_demo: typeof data["is_demo"] === "boolean" ? (data["is_demo"] as boolean) : false,
         created_at: (data["created_at"] as string) || new Date().toISOString(),
+        onboarding_status: data["onboarding_status"] as ProfileWithSkills["onboarding_status"],
+        onboarding_prompt_dismissed: data["onboarding_prompt_dismissed"] === true,
         teach: Array.isArray(data["teach"]) ? (data["teach"] as string[]) : [],
+        offeredLevels: parseDirectoryProfile(snap.id, data).offeredLevels,
         learn: Array.isArray(data["learn"]) ? (data["learn"] as string[]) : [],
         spokenLanguages: Array.isArray(data["spokenLanguages"])
           ? (data["spokenLanguages"] as string[])
@@ -296,8 +301,7 @@ export async function fetchProfile(id: string): Promise<ProfileWithSkills | null
         plan: (data["plan"] as Plan) || "free",
       };
     }
-    const demo = DEMO_PROFILES.find((p) => p.id === id);
-    return demo || null;
+    return null;
   } catch (err) {
     handleFirestoreError(err, OperationType.GET, docPath);
   }
@@ -341,38 +345,10 @@ export async function fetchMySessions(userId: string): Promise<SwapSession[]> {
 }
 
 export async function fetchWeeklyPoints(userId: string): Promise<WeeklyPoints> {
-  try {
-    const p = await fetchProfile(userId);
-    const plan: Plan = p?.plan ?? "free";
-    const allowance = plan === "pro" ? null : PLAN_ALLOWANCE[plan];
-
-    const weekStart = new Date();
-    weekStart.setHours(0, 0, 0, 0);
-    const day = weekStart.getDay();
-    const diff = weekStart.getDate() - day + (day === 0 ? -6 : 1);
-    weekStart.setDate(diff);
-
-    const weekStartStr = weekStart.toISOString().slice(0, 10);
-    const elapsed = Math.floor((Date.now() - weekStart.getTime()) / 86_400_000);
-
-    return {
-      weekStart: weekStartStr,
-      used: 0,
-      allowance,
-      remaining: allowance,
-      plan,
-      daysUntilReset: Math.max(0, 7 - Math.min(7, Math.max(0, elapsed))),
-    };
-  } catch {
-    return {
-      weekStart: new Date().toISOString().slice(0, 10),
-      used: 0,
-      allowance: PLAN_ALLOWANCE.free,
-      remaining: PLAN_ALLOWANCE.free,
-      plan: "free",
-      daysUntilReset: 7,
-    };
-  }
+  // Read the counters from Firestore rather than the public profile projection,
+  // which intentionally omits economy usage. Read failures must not invent quota.
+  const snapshot = await getDoc(doc(db, "profiles", userId));
+  return weeklyPointsFromProfile(snapshot.data() ?? {});
 }
 
 /**
@@ -391,7 +367,10 @@ export async function updateMyPlan(_userId: string, plan: Plan): Promise<void> {
 }
 
 export async function spendPeerPoint(): Promise<number> {
-  return 1;
+  throw Object.assign(new Error("Session and financial operations are unavailable in MVP-1."), {
+    code: "functions/failed-precondition",
+    details: { reason: "MVP1_FINANCIAL_SESSION_DISABLED" },
+  });
 }
 
 export type MatchResult = {

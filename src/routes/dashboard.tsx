@@ -1,8 +1,15 @@
+import { PersonalDashboard } from "@/components/PersonalDashboard";
+import { productMode } from "@/lib/product-mode";
+import { useState } from "react";
+import { doc, updateDoc } from "firebase/firestore";
+import { db } from "@/lib/firebase";
+import { SkillTags } from "@/components/SkillTags";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Coins, GraduationCap, Lightbulb, CheckCircle2 } from "lucide-react";
+import { Coins, GraduationCap, Lightbulb, CheckCircle2, ArrowUpRight, X } from "lucide-react";
 
-import { AppShell } from "@/components/AppHeader";
+import { AppShell, AppLoading } from "@/components/AppHeader";
 import { DashboardAgenda } from "@/components/DashboardAgenda";
 import { MatchCard } from "@/components/MatchCard";
 import { UserDashboardSwapsAndSkills } from "@/components/UserDashboardSwapsAndSkills";
@@ -16,22 +23,23 @@ export const Route = createFileRoute("/dashboard")({
       { title: "Bosh sahifa — PeerSwap" },
       {
         name: "description",
-        content: "Haftalik PeerPointlar, ko‘nikmalar va tavsiya etilgan hamkorlar.",
+        content: "Ko‘nikmalaringiz, hamkorlar va bilim almashish uchun keyingi qadamlar.",
       },
       { property: "og:title", content: "Bosh sahifa — PeerSwap" },
       {
         property: "og:description",
-        content: "Haftalik PeerPointlar, ko‘nikmalar va tavsiya etilgan hamkorlar.",
+        content: "Ko‘nikmalaringiz, hamkorlar va bilim almashish uchun keyingi qadamlar.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
-  component: DashboardPage,
+  component: () => (productMode.chatFirst ? <PersonalDashboard /> : <DashboardPage />),
 });
 
 function DashboardPage() {
   const { user } = useRequireAuth();
+  const [promptDismissed, setPromptDismissed] = useState(false);
   const { loading } = useAuth();
 
   const userId = user?.uid ?? "";
@@ -52,7 +60,8 @@ function DashboardPage() {
     enabled: !!user,
   });
 
-  if (loading || !user) return null;
+  if (loading) return <AppLoading />;
+  if (!user) return null;
 
   const profiles = profilesQuery.data ?? [];
   const me = profiles.find((p) => p.id === userId);
@@ -76,44 +85,115 @@ function DashboardPage() {
 
   return (
     <AppShell>
-      <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
-        Salom, {me?.first_name || "do‘stim"} 👋
-      </h1>
-      <p className="mt-1 text-sm text-muted-foreground">Bugungi almashinuv faolligingiz.</p>
-
-      <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="surface-card bg-brand-gradient p-5 text-primary-foreground">
-          <Coins className="size-5" />
-          <p className="mt-3 text-sm font-medium opacity-90">
-            PeerPointlar · {plan === "pro" ? "Pro" : plan === "premium" ? "Premium" : "Bepul"} tarif
-          </p>
-          <p className="mt-1 text-2xl font-bold">
-            {isUnlimited ? "Cheksiz PeerPoint" : `${remaining} / ${allowance} PeerPoint shu hafta`}
-          </p>
-          {!isUnlimited ? (
-            <p className="text-sm opacity-80">{days} kundan keyin yangilanadi</p>
-          ) : null}
-          {!isUnlimited && remaining === 0 ? (
-            <p className="mt-2 text-xs opacity-90">
-              Bu haftadagi barcha {allowance} PeerPoint ishlatildi. Ular keyingi hafta tiklanadi.
+      {me?.onboarding_status === "skipped" &&
+        !me.onboarding_prompt_dismissed &&
+        !promptDismissed && (
+          <div className="peer-completion-prompt">
+            <p>
+              Ko‘nikmalaringizni qo‘shsangiz, mos hamkorni topish osonlashadi.{" "}
+              <Link to="/profile" className="font-semibold underline">
+                Profilni to‘ldirish
+              </Link>
             </p>
-          ) : null}
-          {!isUnlimited ? (
-            <Link
-              to="/subscription"
-              className="mt-3 inline-block text-xs font-medium underline opacity-90"
+            <button
+              aria-label="Profil eslatmasini yopish"
+              type="button"
+              className="p-2"
+              onClick={async () => {
+                try {
+                  await updateDoc(doc(db, "profiles", userId), {
+                    onboarding_prompt_dismissed: true,
+                  });
+                  setPromptDismissed(true);
+                } catch {
+                  /* Keep the prompt available for retry. */
+                }
+              }}
             >
-              Tarifni yangilash
-            </Link>
-          ) : null}
+              <X size={18} />
+            </button>
+          </div>
+        )}
+      <section className="peer-welcome">
+        <div>
+          <p className="mb-3 text-sm font-medium text-muted-foreground">
+            Birgalikda o‘rganish uchun yangi imkoniyat
+          </p>
+          <h1 className="font-semibold">
+            Salom, {me?.first_name || user.displayName?.split(" ")[0] || "do‘stim"}!
+          </h1>
+          <p className="mt-4 max-w-lg text-muted-foreground leading-relaxed">
+            Bilganingizni ulashing, yangi ko‘nikma o‘rganing. Bugun sizga mos hamkor bilan
+            tanishing.
+          </p>
+          <div className="peer-welcome-actions">
+            <Button asChild>
+              <Link to="/matches">
+                Hamkor topish
+                <ArrowUpRight size={16} />
+              </Link>
+            </Button>
+            <Button asChild variant="outline">
+              <Link to="/profile">Ko‘nikmalarimni tahrirlash</Link>
+            </Button>
+          </div>
         </div>
-        <Stat
-          icon={GraduationCap}
-          label="O‘rgatadigan ko‘nikmalarim"
-          value={me?.teach.length ?? 0}
-        />
-        <Stat icon={Lightbulb} label="O‘rganmoqchi bo‘lganlarim" value={me?.learn.length ?? 0} />
-        <Stat icon={CheckCircle2} label="Yakunlangan mashg‘ulotlar" value={completed} />
+        <div className="peer-skill-summary">
+          <div>
+            <h2>
+              <GraduationCap size={18} />
+              O‘rgata olaman
+            </h2>
+            {profilesQuery.isPending ? (
+              <Skeleton className="h-8 w-full" />
+            ) : (
+              <SkillTags skills={me?.teach ?? []} tone="teach" />
+            )}
+          </div>
+          <div>
+            <h2>
+              <Lightbulb size={18} />
+              O‘rganmoqchiman
+            </h2>
+            {profilesQuery.isPending ? (
+              <Skeleton className="h-8 w-full" />
+            ) : (
+              <SkillTags skills={me?.learn ?? []} tone="learn" />
+            )}
+          </div>
+        </div>
+      </section>
+      <div className="surface-card p-5 flex flex-wrap items-center justify-between gap-4">
+        <div className="flex items-center gap-3">
+          <Coins size={22} />
+          <div>
+            <p className="text-sm font-semibold">
+              Haftalik PeerPointlar ·{" "}
+              {plan === "pro" ? "Pro" : plan === "premium" ? "Premium" : "Bepul"} tarif
+            </p>
+            {pointsQuery.isPending ? (
+              <Skeleton className="h-5 w-40 mt-2" />
+            ) : (
+              <p className="text-sm text-muted-foreground">
+                {pointsQuery.isError
+                  ? "Ma’lumot yuklanmadi"
+                  : isUnlimited
+                    ? "Cheksiz PeerPoint"
+                    : remaining === null
+                      ? "Ma’lumot mavjud emas"
+                      : remaining +
+                        " / " +
+                        allowance +
+                        " PeerPoint · " +
+                        days +
+                        " kundan keyin yangilanadi"}
+              </p>
+            )}
+          </div>
+        </div>
+        <Button asChild variant="outline" size="sm">
+          <Link to="/subscription">Tariflarni ko‘rish</Link>
+        </Button>
       </div>
 
       <div className="mt-8">
@@ -143,11 +223,24 @@ function DashboardPage() {
         <p className="mt-4 text-sm text-muted-foreground">Mos hamkorlar yuklanmoqda…</p>
       ) : matches.length === 0 ? (
         <div className="surface-card mt-4 p-6 text-sm text-muted-foreground">
-          Mos hamkorlarni ko‘rish uchun o‘rgata oladigan va o‘rganmoqchi bo‘lgan ko‘nikmalaringizni{" "}
-          <Link to="/profile" className="text-primary hover:underline">
-            profilingizga
-          </Link>{" "}
-          qo‘shing.
+          {me?.teach.length && me?.learn.length ? (
+            <>
+              Hozircha ko‘nikmalaringizga mos hamkor topilmadi.{" "}
+              <Link to="/matches" className="text-primary-ink hover:underline">
+                Barcha hamkorlarni ko‘ring
+              </Link>{" "}
+              yoki keyinroq qaytib tekshiring.
+            </>
+          ) : (
+            <>
+              Mos hamkorlarni ko‘rish uchun o‘rgata oladigan va o‘rganmoqchi bo‘lgan
+              ko‘nikmalaringizni{" "}
+              <Link to="/profile" className="text-primary-ink hover:underline">
+                profilingizga
+              </Link>{" "}
+              qo‘shing.
+            </>
+          )}
         </div>
       ) : (
         <div className="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
@@ -179,7 +272,7 @@ function Stat({
 }) {
   return (
     <div className="surface-card p-5">
-      <Icon className="size-5 text-accent" />
+      <Icon className="size-5 text-foreground" />
       <p className="mt-3 text-3xl font-bold">{value}</p>
       <p className="text-sm text-muted-foreground">{label}</p>
     </div>
