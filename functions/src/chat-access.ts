@@ -1,0 +1,85 @@
+import type {
+  Firestore,
+  DocumentData,
+  DocumentReference,
+  DocumentSnapshot,
+} from "firebase-admin/firestore";
+import { HttpsError } from "firebase-functions/v2/https";
+import { chatPairKey } from "./chat-keys";
+export const unavailable = () =>
+  new HttpsError("failed-precondition", "Bu amal hozir mumkin emas.");
+export interface ChatReader {
+  get(ref: DocumentReference): Promise<DocumentSnapshot>;
+  getAll(...refs: DocumentReference[]): Promise<DocumentSnapshot[]>;
+}
+
+export const isChatUid = (value: unknown): value is string =>
+  typeof value === "string" && /^[a-zA-Z0-9_-]{1,128}$/.test(value);
+
+export const eligibleChatProfile = (profile: DocumentData | undefined, uid: string) =>
+  profile?.id === uid && profile.is_active === true && profile.is_demo !== true;
+
+export async function authorizeConversation(
+  db: Firestore,
+  tx: ChatReader,
+  conversation: DocumentReference,
+  actor: string,
+) {
+  const conversationId = conversation.id;
+  const messages = conversation.collection("messages");
+  const owner = db.doc(`profiles/${actor}`);
+  const c = (await tx.get(conversation)).data();
+  const members: unknown = c?.participantIds;
+  if (
+    !c ||
+    c.consent !== "accepted" ||
+    !Array.isArray(members) ||
+    members.length !== 2 ||
+    !members.includes(actor) ||
+    members[0] === members[1] ||
+    !members.every(isChatUid) ||
+    !Number.isSafeInteger(c.lastSequence) ||
+    c.lastSequence < 1 ||
+    typeof c.originRequestId !== "string" ||
+    !/^req_[a-f0-9]{64}$/.test(c.originRequestId)
+  )
+    throw unavailable();
+  const peer = members.find((uid) => uid !== actor) as string;
+  const key = chatPairKey(actor, peer);
+  if (conversationId !== `dm_${key}` || c.pairKey !== key) throw unavailable();
+  const [pairDoc, grantDoc, self, other, introDoc] = await tx.getAll(
+    db.doc(`chat_pairs/${key}`),
+    db.doc(`chat_requests/${c.originRequestId}`),
+    owner,
+    db.doc(`profiles/${peer}`),
+    messages.doc(`intro_${c.originRequestId}`),
+  );
+  const pair = pairDoc.data(),
+    grant = grantDoc.data(),
+    intro = introDoc.data();
+  if (
+    !pair ||
+    !grant ||
+    pair.conversationId !== conversationId ||
+    pair.pendingRequestId !== null ||
+    JSON.stringify(pair.participantIds) !== JSON.stringify([actor, peer].sort()) ||
+    JSON.stringify(members) !== JSON.stringify(pair.participantIds) ||
+    !Array.isArray(pair.blockedBy) ||
+    pair.blockedBy.length !== 0 ||
+    grant.status !== "accepted" ||
+    grant.pairKey !== key ||
+    grant.conversationId !== conversationId ||
+    grant.generation !== pair.generation ||
+    grant.senderId === grant.recipientId ||
+    !members.includes(grant.senderId) ||
+    !members.includes(grant.recipientId) ||
+    intro?.sequence !== 1 ||
+    intro.originRequestId !== c.originRequestId ||
+    intro.senderId !== grant.senderId ||
+    intro.text !== grant.introduction ||
+    [self, other].some((p) => !eligibleChatProfile(p.data(), p.id))
+  )
+    throw unavailable();
+
+  return { c, members: members as string[], peer };
+}
