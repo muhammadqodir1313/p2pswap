@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.adminResolveSession = exports.adminSetUserPlan = exports.cancelSubscription = exports.requestSubscriptionUpgrade = exports.autoResolveStaleSessions = exports.weeklyReset = exports.reportUser = exports.confirmSessionAttendance = exports.createSwapRequest = exports.completeSession = exports.PLAN_LIMITS = exports.confirmCalendarSessionAttendance = exports.reportChatRequest = exports.acknowledgeChatNotification = exports.unblockChatUser = exports.blockChatUser = exports.cancelChatRequest = exports.rejectChatRequest = exports.acceptChatRequest = exports.createChatRequest = exports.sendPrivateMessage = exports.initializeConversationReads = exports.markConversationRead = exports.exchangeSessionSignal = void 0;
+exports.adminResolveSession = exports.adminSetUserPlan = exports.cancelSubscription = exports.requestSubscriptionUpgrade = exports.autoResolveStaleSessions = exports.weeklyReset = exports.reportUser = exports.confirmSessionAttendance = exports.createSwapRequest = exports.completeSession = exports.PLAN_LIMITS = exports.confirmCalendarSessionAttendance = exports.getMyActivityCounts = exports.reportChatRequest = exports.acknowledgeChatNotification = exports.unblockChatUser = exports.blockChatUser = exports.cancelChatRequest = exports.rejectChatRequest = exports.acceptChatRequest = exports.createChatRequest = exports.sendPrivateMessage = exports.initializeConversationReads = exports.markConversationRead = exports.exchangeSessionSignal = exports.markLearningV2 = exports.cancelLearningV2 = exports.submitLearningV2 = exports.beginLearningV2 = exports.enrollLearningV2 = exports.getLearningV2 = exports.repairLearningXpSummary = exports.reconcileLearningXp = exports.getLearningXpSummary = exports.requestLearningErase = exports.submitVerifiedLearningAttempt = exports.beginVerifiedLearningAttempt = exports.enrollLearningCourse = exports.getLearningSession = void 0;
 exports.getChatDb = getChatDb;
 exports.getDb = getDb;
 exports.isCallerAdmin = isCallerAdmin;
@@ -8,6 +8,7 @@ exports.resolveSessionRoles = resolveSessionRoles;
 exports.validateSessionForSettlement = validateSessionForSettlement;
 exports.executeSessionSettlementTransaction = executeSessionSettlementTransaction;
 exports.resolveAdminSession = resolveAdminSession;
+const session_availability_1 = require("./session-availability");
 const room_exchange_1 = require("./room-exchange");
 const app_1 = require("firebase-admin/app");
 const firestore_1 = require("firebase-admin/firestore");
@@ -15,9 +16,35 @@ const https_1 = require("firebase-functions/v2/https");
 const scheduler_1 = require("firebase-functions/v2/scheduler");
 const firebase_functions_1 = require("firebase-functions");
 const node_crypto_1 = require("node:crypto");
-const calendar_1 = require("./calendar");
 const chat_1 = require("./chat");
-const app = (0, app_1.initializeApp)();
+const d4_qa_1 = require("./d4-qa");
+const activity_counts_1 = require("./activity-counts");
+var callables_1 = require("./learning/callables");
+Object.defineProperty(exports, "getLearningSession", { enumerable: true, get: function () { return callables_1.getLearningSession; } });
+Object.defineProperty(exports, "enrollLearningCourse", { enumerable: true, get: function () { return callables_1.enrollLearningCourse; } });
+Object.defineProperty(exports, "beginVerifiedLearningAttempt", { enumerable: true, get: function () { return callables_1.beginVerifiedLearningAttempt; } });
+Object.defineProperty(exports, "submitVerifiedLearningAttempt", { enumerable: true, get: function () { return callables_1.submitVerifiedLearningAttempt; } });
+Object.defineProperty(exports, "requestLearningErase", { enumerable: true, get: function () { return callables_1.requestLearningErase; } });
+Object.defineProperty(exports, "getLearningXpSummary", { enumerable: true, get: function () { return callables_1.getLearningXpSummary; } });
+Object.defineProperty(exports, "reconcileLearningXp", { enumerable: true, get: function () { return callables_1.reconcileLearningXp; } });
+Object.defineProperty(exports, "repairLearningXpSummary", { enumerable: true, get: function () { return callables_1.repairLearningXpSummary; } });
+var v2_callables_1 = require("./learning/v2-callables");
+Object.defineProperty(exports, "getLearningV2", { enumerable: true, get: function () { return v2_callables_1.getLearningV2; } });
+Object.defineProperty(exports, "enrollLearningV2", { enumerable: true, get: function () { return v2_callables_1.enrollLearningV2; } });
+Object.defineProperty(exports, "beginLearningV2", { enumerable: true, get: function () { return v2_callables_1.beginLearningV2; } });
+Object.defineProperty(exports, "submitLearningV2", { enumerable: true, get: function () { return v2_callables_1.submitLearningV2; } });
+Object.defineProperty(exports, "cancelLearningV2", { enumerable: true, get: function () { return v2_callables_1.cancelLearningV2; } });
+Object.defineProperty(exports, "markLearningV2", { enumerable: true, get: function () { return v2_callables_1.markLearningV2; } });
+const d4Qa = (0, d4_qa_1.d4QaEnvironment)(process.env);
+const app = d4Qa
+    ? (0, app_1.initializeApp)({
+        projectId: "demo-peerswap-d4-qa",
+        // Emulator-only owner token, never an ADC/service-account credential.
+        credential: { getAccessToken: async () => ({ access_token: "owner", expires_in: 3600 }) },
+    })
+    : (0, app_1.initializeApp)();
+if (d4Qa)
+    (0, d4_qa_1.assertD4QaIdentity)(app.options.projectId);
 // Target project database id
 const databaseId = process.env.FIRESTORE_DATABASE_ID || "ai-studio-p2pswap-dd0d3ce1-74df-4783-ac3d-28766ee593b1";
 /** Both chat and legacy callables share one fail-closed database selector. */
@@ -54,7 +81,36 @@ exports.blockChatUser = chatCallable("block");
 exports.unblockChatUser = chatCallable("unblock");
 exports.acknowledgeChatNotification = chatCallable("acknowledge");
 exports.reportChatRequest = chatCallable("report");
+exports.getMyActivityCounts = (0, https_1.onCall)({
+    region: activity_counts_1.activityRegion,
+    cors: ["http://127.0.0.1:3000"],
+    timeoutSeconds: 8,
+    maxInstances: 2,
+    concurrency: 4,
+}, async (request) => {
+    if (!request.auth)
+        throw new https_1.HttpsError("unauthenticated", "Avval hisobingizga kiring.");
+    (0, activity_counts_1.validateActivityInput)(request.data);
+    if (!(0, chat_1.chatEmulatorWritesEnabled)() ||
+        !(0, activity_counts_1.activityEnvironment)(process.env, app.options.projectId, request.rawRequest.headers.host)) {
+        throw new https_1.HttpsError("failed-precondition", "Activity counters are disabled.");
+    }
+    (0, room_exchange_1.assertRoomIdentity)(request.auth.uid, request.auth.token, activity_counts_1.activityProject);
+    return (0, activity_counts_1.admitActivityRead)(request.auth.uid, async () => {
+        const db = getChatDb();
+        if (db.databaseId !== "(default)") {
+            throw new https_1.HttpsError("failed-precondition", "Unexpected activity database.");
+        }
+        return (0, activity_counts_1.readActivityCounts)(db, request.auth.uid);
+    });
+});
 function getDb() {
+    if (d4Qa) {
+        (0, d4_qa_1.d4QaEnvironment)(process.env);
+        const db = (0, firestore_1.getFirestore)(app);
+        (0, d4_qa_1.assertD4QaIdentity)(app.options.projectId, db.databaseId);
+        return db;
+    }
     // Emulator fixtures deliberately use the default demo database, never the production named DB.
     if (process.env.FIRESTORE_EMULATOR_HOST) {
         if (!process.env.GCLOUD_PROJECT?.startsWith("demo-") ||
@@ -68,7 +124,10 @@ function getDb() {
     }
     return (0, firestore_1.getFirestore)(app, databaseId);
 }
-exports.confirmCalendarSessionAttendance = (0, https_1.onCall)({ cors: true }, (request) => (0, calendar_1.confirmCalendarAttendance)(request, getDb()));
+// Keep the callable name so older clients receive the MVP-1 rejection.
+exports.confirmCalendarSessionAttendance = (0, https_1.onCall)({ cors: true }, (request) => {
+    (0, session_availability_1.requireSessionMutationAvailability)(request.auth);
+});
 // Plan weekly limits
 exports.PLAN_LIMITS = {
     free: 3,
@@ -212,6 +271,7 @@ function validateSessionForSettlement(session) {
  * ensuring no fully confirmed session is left permanently unsettled.
  */
 async function executeSessionSettlementTransaction(db, sessionId, callerUid, options) {
+    (0, session_availability_1.requireSessionMutationAvailability)(callerUid ? { uid: callerUid } : undefined);
     const sessionRef = db.collection("swap_sessions").doc(sessionId);
     return db.runTransaction(async (transaction) => {
         const sessionSnap = await transaction.get(sessionRef);
@@ -351,6 +411,7 @@ async function executeSessionSettlementTransaction(db, sessionId, callerUid, opt
  * Idempotent (never pays twice), rejects if learner has 0 points.
  */
 exports.completeSession = (0, https_1.onCall)({ cors: true }, async (request) => {
+    (0, session_availability_1.requireSessionMutationAvailability)(request.auth);
     if (!request.auth) {
         throw new https_1.HttpsError("unauthenticated", "Foydalanuvchi tizimga kirmagan.");
     }
@@ -378,6 +439,7 @@ exports.completeSession = (0, https_1.onCall)({ cors: true }, async (request) =>
  * Enforces atomic quota increment and strict participant role validation.
  */
 exports.createSwapRequest = (0, https_1.onCall)({ cors: true }, async (request) => {
+    (0, session_availability_1.requireSessionMutationAvailability)(request.auth);
     if (!request.auth) {
         throw new https_1.HttpsError("unauthenticated", "Tizimga kirishingiz lozim.");
     }
@@ -494,6 +556,7 @@ exports.createSwapRequest = (0, https_1.onCall)({ cors: true }, async (request) 
  * Concurrency-safe: atomically executes confirmation and settlement.
  */
 exports.confirmSessionAttendance = (0, https_1.onCall)({ cors: true }, async (request) => {
+    (0, session_availability_1.requireSessionMutationAvailability)(request.auth);
     if (!request.auth) {
         throw new https_1.HttpsError("unauthenticated", "Tizimga kirishingiz lozim.");
     }
@@ -625,6 +688,10 @@ exports.weeklyReset = (0, scheduler_1.onSchedule)({
     schedule: "0 0 * * 1",
     timeZone: "Asia/Tashkent",
 }, async () => {
+    if (!(0, session_availability_1.sessionScheduledWritesEnabled)()) {
+        firebase_functions_1.logger.info("disabled_by_policy", { reason: "MVP1_FINANCIAL_SESSION_DISABLED" });
+        return;
+    }
     firebase_functions_1.logger.info("Executing scheduled weeklyReset for Asia/Tashkent (Monday 00:00)...");
     const db = getDb();
     const profilesSnap = await db.collection("profiles").get();
@@ -664,6 +731,10 @@ exports.autoResolveStaleSessions = (0, scheduler_1.onSchedule)({
     schedule: "0 */2 * * *", // every 2 hours
     timeZone: "Asia/Tashkent",
 }, async () => {
+    if (!(0, session_availability_1.sessionScheduledWritesEnabled)()) {
+        firebase_functions_1.logger.info("disabled_by_policy", { reason: "MVP1_FINANCIAL_SESSION_DISABLED" });
+        return;
+    }
     firebase_functions_1.logger.info("Checking for single-sided confirmations older than 48 hours...");
     const db = getDb();
     // Find active sessions that are accepted or pending completion
@@ -723,6 +794,7 @@ exports.autoResolveStaleSessions = (0, scheduler_1.onSchedule)({
  * Paid plans require verified payment gateway processing (Click / Payme) or admin authorization.
  */
 exports.requestSubscriptionUpgrade = (0, https_1.onCall)({ cors: true }, async (request) => {
+    (0, session_availability_1.requireSessionMutationAvailability)(request.auth);
     if (!request.auth) {
         throw new https_1.HttpsError("unauthenticated", "Tizimga kirishingiz lozim.");
     }
@@ -757,6 +829,7 @@ exports.requestSubscriptionUpgrade = (0, https_1.onCall)({ cors: true }, async (
  * Cannot be used by clients to upgrade to paid tiers.
  */
 exports.cancelSubscription = (0, https_1.onCall)({ cors: true }, async (request) => {
+    (0, session_availability_1.requireSessionMutationAvailability)(request.auth);
     if (!request.auth) {
         throw new https_1.HttpsError("unauthenticated", "Tizimga kirishingiz lozim.");
     }
@@ -783,6 +856,7 @@ exports.cancelSubscription = (0, https_1.onCall)({ cors: true }, async (request)
  * Strictly requires admin authorization.
  */
 exports.adminSetUserPlan = (0, https_1.onCall)({ cors: true }, async (request) => {
+    (0, session_availability_1.requireSessionMutationAvailability)(request.auth);
     if (!request.auth) {
         throw new https_1.HttpsError("unauthenticated", "Tizimga kirishingiz lozim.");
     }
@@ -822,9 +896,13 @@ exports.adminSetUserPlan = (0, https_1.onCall)({ cors: true }, async (request) =
  * - Settle ('completed'): Atomically transfers PeerPoint from learner to teacher, creates immutable point transaction ledger record, marks session completed + is_settled: true, and resolves related reports.
  * - Cancel ('cancelled'): Cancels session without point transfer, resolves related reports.
  */
-exports.adminResolveSession = (0, https_1.onCall)({ cors: true }, (request) => resolveAdminSession(request, getDb()));
+exports.adminResolveSession = (0, https_1.onCall)({ cors: true }, (request) => {
+    (0, session_availability_1.requireSessionMutationAvailability)(request.auth);
+    return resolveAdminSession(request, getDb());
+});
 // Keep the callable's actual authorization and transaction path injectable for offline tests.
 async function resolveAdminSession(request, db) {
+    (0, session_availability_1.requireSessionMutationAvailability)(request.auth);
     if (!request.auth) {
         throw new https_1.HttpsError("unauthenticated", "Tizimga kirishingiz lozim.");
     }

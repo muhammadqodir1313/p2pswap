@@ -1,11 +1,15 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.unavailable = void 0;
+exports.eligibleChatProfile = exports.isChatUid = exports.unavailable = void 0;
 exports.authorizeConversation = authorizeConversation;
 const https_1 = require("firebase-functions/v2/https");
 const chat_keys_1 = require("./chat-keys");
 const unavailable = () => new https_1.HttpsError("failed-precondition", "Bu amal hozir mumkin emas.");
 exports.unavailable = unavailable;
+const isChatUid = (value) => typeof value === "string" && /^[a-zA-Z0-9_-]{1,128}$/.test(value);
+exports.isChatUid = isChatUid;
+const eligibleChatProfile = (profile, uid) => profile?.id === uid && profile.is_active === true && profile.is_demo !== true;
+exports.eligibleChatProfile = eligibleChatProfile;
 async function authorizeConversation(db, tx, conversation, actor) {
     const conversationId = conversation.id;
     const messages = conversation.collection("messages");
@@ -18,7 +22,7 @@ async function authorizeConversation(db, tx, conversation, actor) {
         members.length !== 2 ||
         !members.includes(actor) ||
         members[0] === members[1] ||
-        !members.every((uid) => typeof uid === "string" && /^[a-zA-Z0-9_-]{1,128}$/.test(uid)) ||
+        !members.every(exports.isChatUid) ||
         !Number.isSafeInteger(c.lastSequence) ||
         c.lastSequence < 1 ||
         typeof c.originRequestId !== "string" ||
@@ -49,7 +53,7 @@ async function authorizeConversation(db, tx, conversation, actor) {
         intro.originRequestId !== c.originRequestId ||
         intro.senderId !== grant.senderId ||
         intro.text !== grant.introduction ||
-        [self, other].some((p) => p.get("id") !== p.id || p.get("is_active") !== true || p.get("is_demo") === true))
+        [self, other].some((p) => !(0, exports.eligibleChatProfile)(p.data(), p.id)))
         throw (0, exports.unavailable)();
     return { c, members: members, peer };
 }

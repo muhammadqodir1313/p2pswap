@@ -8,9 +8,11 @@ var chat_keys_2 = require("./chat-keys");
 Object.defineProperty(exports, "chatPairKey", { enumerable: true, get: function () { return chat_keys_2.chatPairKey; } });
 const firestore_1 = require("firebase-admin/firestore");
 const https_1 = require("firebase-functions/v2/https");
+const chat_access_1 = require("./chat-access");
 const chat_read_1 = require("./chat-read");
 const private_message_1 = require("./private-message");
 const chat_text_1 = require("./chat-text");
+const d4_qa_1 = require("./d4-qa");
 const DAY = 24 * 60 * 60 * 1000;
 const unavailable = () => new https_1.HttpsError("failed-precondition", "Bu amal hozir mavjud emas.");
 const invalid = () => new https_1.HttpsError("invalid-argument", "So‘rov ma’lumotlari noto‘g‘ri.");
@@ -21,6 +23,14 @@ const id = (value) => {
 };
 /** No production override exists in Phase 2. Payloads and client flags cannot enable writes. */
 function chatEmulatorWritesEnabled(env = process.env) {
+    if (env.PEERSWAP_D4_QA === "true" || env.GCLOUD_PROJECT === "demo-peerswap-d4-qa") {
+        try {
+            return (0, d4_qa_1.d4QaEnvironment)(env) && env.CHAT_REQUESTS_EMULATOR_ENABLED === "true";
+        }
+        catch {
+            return false;
+        }
+    }
     return (env.CHAT_REQUESTS_EMULATOR_ENABLED === "true" &&
         /^demo-peerswap-chat-[a-z0-9-]+$/.test(env.GCLOUD_PROJECT || "") &&
         /^(127\.0\.0\.1|localhost):\d+$/.test(env.FIRESTORE_EMULATOR_HOST || ""));
@@ -87,8 +97,7 @@ function createChatService(db, options) {
             const at = firestore_1.Timestamp.fromMillis(now);
             const receipt = await t.get(receiptRef);
             const actorProfile = await t.get(db.doc(`profiles/${actor}`));
-            const eligible = (profile, uid) => profile?.id === uid && profile.is_active === true && profile.is_demo !== true;
-            if (!eligible(actorProfile.data(), actor))
+            if (!(0, chat_access_1.eligibleChatProfile)(actorProfile.data(), actor))
                 throw unavailable();
             const save = (result) => {
                 t.set(receiptRef, { operation, payloadHash, result, createdAt: at });
@@ -131,7 +140,7 @@ function createChatService(db, options) {
             if (peer === actor)
                 throw invalid();
             const peerProfile = await t.get(db.doc(`profiles/${peer}`));
-            if (!eligible(peerProfile.data(), peer))
+            if (!(0, chat_access_1.eligibleChatProfile)(peerProfile.data(), peer))
                 throw unavailable();
             const pairKey = (0, chat_keys_1.chatPairKey)(actor, peer);
             const pairRef = db.doc(`chat_pairs/${pairKey}`);
