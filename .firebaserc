@@ -1,0 +1,6 @@
+{
+  "projects": {
+    "production": "beaming-multiplexer-qsmzh",
+    "emulator": "demo-peerswap"
+  }
+}

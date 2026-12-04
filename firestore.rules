@@ -15,6 +15,36 @@ service cloud.firestore {
       return isSignedIn() && request.auth.uid == userId;
     }
 
+    function canReadLearning(userId) {
+      return isOwner(userId) &&
+        request.auth.token.get('aud', '') == 'demo-peerswap-chat-ui' &&
+        request.auth.token.get('iss', '') == 'https://securetoken.google.com/demo-peerswap-chat-ui' &&
+        request.auth.token.get('learningPilot', false) == true &&
+        request.auth.token.firebase.get('sign_in_provider', '') in ['password', 'google.com', 'custom'] &&
+        !('tenant' in request.auth.token.firebase) &&
+        hasActiveLearningProfile(userId);
+    }
+
+    function hasActiveLearningProfile(userId) {
+      let profile = get(/databases/$(database)/documents/profiles/$(userId)).data;
+      let fence = get(/databases/$(database)/documents/learning_lifecycle/$(userId)).data;
+      return profile.id == userId && profile.is_active == true &&
+        profile.get('is_demo', false) != true &&
+        (!('onboarding_status' in profile) || profile.onboarding_status in ['completed', 'skipped']) &&
+        fence.schemaVersion == 1 && fence.state == 'active' &&
+        fence.generation is string && fence.generation.matches('^[a-f0-9]{32}$');
+    }
+
+    function learningPage() {
+      return request.query.limit >= 1 && request.query.limit <= 20 &&
+        request.query.get('offset', 0) == 0;
+    }
+
+    match /learning_lifecycle/{userId} { allow read, write: if false; }
+    match /learning_xp_epochs/{userId} { allow read, write: if false; }
+    match /learning_v2_releases/{releaseId} { allow read, write: if false; }
+    match /learning_releases/{releaseId} { allow read, write: if false; }
+
     function isAdmin() {
       return isSignedIn() && (
         request.auth.token.admin == true ||
@@ -26,6 +56,75 @@ service cloud.firestore {
       return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
     }
 
+    // Calendar V2 foundation: authoritative writes are server-only, even for admins.
+    function calendarV2Participant(data) {
+      return isSignedIn() && data.schemaVersion == 2 &&
+        request.auth.uid in data.participantIds;
+    }
+    function calendarV2Contact(teacher) {
+      let uid = request.auth.uid;
+      let own = /databases/$(database)/documents/profiles/$(uid)/chat_blocks/$(teacher);
+      let other = /databases/$(database)/documents/profiles/$(teacher)/chat_blocks/$(uid);
+      let forward = hashing.sha256('["' + uid + '","' + teacher + '"]').toHexString().lower();
+      let reverse = hashing.sha256('["' + teacher + '","' + uid + '"]').toHexString().lower();
+      let a = /databases/$(database)/documents/chat_pairs/$(forward);
+      let b = /databases/$(database)/documents/chat_pairs/$(reverse);
+      return isValidId(uid) && isValidId(teacher) && (uid == teacher || (
+        (!exists(own) || (get(own).data.peerUid == teacher && get(own).data.blocked == false)) &&
+        (!exists(other) || (get(other).data.peerUid == uid && get(other).data.blocked == false)) &&
+        (!exists(a) || (get(a).data.blockedBy == [] && get(a).data.participantIds == [uid, teacher])) &&
+        (!exists(b) || (get(b).data.blockedBy == [] && get(b).data.participantIds == [teacher, uid]))
+      ));
+    }
+    match /calendar_v2_discovery/{slotId} {
+      allow get: if isSignedIn() && resource.data.schemaVersion == 2 &&
+        resource.data.slotId == slotId && resource.data.state == 'open' &&
+        resource.data.keys().hasOnly(['schemaVersion','slotId','teacherId','teacherName','skill','languages','description','state','startsAt','endsAt','generation','revision','scheduleRevision','createdAt','updatedAt']) &&
+        resource.data.teacherName is string && resource.data.teacherName.size() <= 160 &&
+        resource.data.skill is string && resource.data.skill.size() > 0 && resource.data.skill.size() <= 80 &&
+        resource.data.description is string && resource.data.description.size() <= 280 &&
+        resource.data.languages is list && resource.data.languages.size() <= 30 &&
+        resource.data.startsAt is timestamp && resource.data.endsAt is timestamp &&
+        resource.data.endsAt - resource.data.startsAt >= duration.value(15, 'm') &&
+        resource.data.endsAt - resource.data.startsAt <= duration.value(120, 'm') &&
+        resource.data.generation is int && resource.data.generation > 0 &&
+        resource.data.revision is int && resource.data.revision > 0 &&
+        resource.data.scheduleRevision is int && resource.data.scheduleRevision > 0 &&
+        resource.data.createdAt is timestamp && resource.data.updatedAt is timestamp &&
+        calendarV2Contact(resource.data.teacherId);
+      // Rules cannot filter blocked teachers from list results. A later server read
+      // adapter must filter/paginate discovery; do not allow a bypassing direct list.
+      allow list, write: if false;
+    }
+    match /calendar_v2_slots/{slotId} {
+      allow get: if isSignedIn() && resource.data.schemaVersion == 2 && resource.data.teacherId == request.auth.uid;
+      allow list: if isSignedIn() && request.query.limit <= 50 && resource.data.schemaVersion == 2 && resource.data.teacherId == request.auth.uid;
+      allow write: if false;
+    }
+    match /calendar_v2_bookings/{bookingId} {
+      allow get: if calendarV2Participant(resource.data);
+      allow list: if request.query.limit <= 50 && calendarV2Participant(resource.data);
+      allow write: if false;
+    }
+    match /calendar_v2_proposals/{proposalId} {
+      allow get: if calendarV2Participant(resource.data);
+      allow list: if request.query.limit <= 50 && calendarV2Participant(resource.data);
+      allow write: if false;
+    }
+    match /calendar_v2_confirmations/{confirmationId} {
+      allow get: if calendarV2Participant(resource.data);
+      allow list: if request.query.limit <= 50 && calendarV2Participant(resource.data);
+      allow write: if false;
+    }
+    match /calendar_v2_no_show_reports/{reportId} {
+      allow get: if calendarV2Participant(resource.data);
+      allow list: if request.query.limit <= 50 && calendarV2Participant(resource.data);
+      allow write: if false;
+    }
+    match /calendar_v2_reservations/{dayId} { allow read, write: if false; }
+    match /calendar_v2_outbox/{eventId} { allow read, write: if false; }
+    match /calendar_v2_reminder_jobs/{jobId} { allow read, write: if false; }
+
     function incoming() {
       return request.resource.data;
     }
@@ -34,37 +133,185 @@ service cloud.firestore {
       return resource.data;
     }
 
+    // The block callable maintains this owner projection atomically with the pair.
+    function allowsSessionContact(owner, peer) {
+      let path = /databases/$(database)/documents/profiles/$(owner)/chat_blocks/$(peer);
+      let profile = get(/databases/$(database)/documents/profiles/$(owner)).data;
+      // Check both UID orders through the two calls from each parent rule.
+      // IDs are restricted to JSON-safe ASCII by isValidId.
+      let key = hashing.sha256('["' + owner + '","' + peer + '"]').toHexString().lower();
+      let pair = /databases/$(database)/documents/chat_pairs/$(key);
+      let reverse = hashing.sha256('["' + peer + '","' + owner + '"]').toHexString().lower();
+      return isValidId(owner) && isValidId(peer) && profile != null && profile.get('is_active', true) == true &&
+        (!exists(pair) || (get(pair).data.blockedBy == [] &&
+          get(pair).data.participantIds == [owner, peer])) &&
+        (!exists(path) || (get(path).data.blocked == false && get(path).data.peerUid == peer &&
+          (exists(pair) || exists(/databases/$(database)/documents/chat_pairs/$(reverse)))));
+    }
+
+    function validSkillAt(items, index) {
+      return items.size() <= index || (items[index] is string && items[index].size() > 0 && items[index].size() <= 80 && items[index].matches('.*[^ ].*'));
+    }
+    function validSkills(items) {
+      return items is list && items.size() <= 30 && items.toSet().size() == items.size() &&
+        validSkillAt(items, 0) &&
+        validSkillAt(items, 1) &&
+        validSkillAt(items, 2) &&
+        validSkillAt(items, 3) &&
+        validSkillAt(items, 4) &&
+        validSkillAt(items, 5) &&
+        validSkillAt(items, 6) &&
+        validSkillAt(items, 7) &&
+        validSkillAt(items, 8) &&
+        validSkillAt(items, 9) &&
+        validSkillAt(items, 10) &&
+        validSkillAt(items, 11) &&
+        validSkillAt(items, 12) &&
+        validSkillAt(items, 13) &&
+        validSkillAt(items, 14) &&
+        validSkillAt(items, 15) &&
+        validSkillAt(items, 16) &&
+        validSkillAt(items, 17) &&
+        validSkillAt(items, 18) &&
+        validSkillAt(items, 19) &&
+        validSkillAt(items, 20) &&
+        validSkillAt(items, 21) &&
+        validSkillAt(items, 22) &&
+        validSkillAt(items, 23) &&
+        validSkillAt(items, 24) &&
+        validSkillAt(items, 25) &&
+        validSkillAt(items, 26) &&
+        validSkillAt(items, 27) &&
+        validSkillAt(items, 28) &&
+        validSkillAt(items, 29);
+    }
+    function validOfferedLevels(data) {
+      return !('offeredLevels' in data) || (data.offeredLevels is map &&
+        data.offeredLevels.size() <= 30 && data.offeredLevels.keys().hasOnly(data.teach) &&
+        data.offeredLevels.values().hasOnly(['beginner', 'intermediate', 'advanced']));
+    }
+    function validOnboarding(data) {
+      return (!('onboarding_status' in data) || data.onboarding_status in ['pending','completed','skipped']) &&
+        (!('onboarding_prompt_dismissed' in data) || data.onboarding_prompt_dismissed is bool);
+    }
+
+    // Consent DM: all writes use authenticated, gated callable Functions, including admins.
+    function isAcceptedChat(data) {
+      return isSignedIn() && data.consent == 'accepted' &&
+        data.participantIds is list && data.participantIds.size() == 2 &&
+        data.participantIds[0] != data.participantIds[1] && request.auth.uid in data.participantIds;
+    }
+    match /chat_pairs/{pairKey} {
+      allow read, write: if false;
+    }
+    match /chat_requests/{requestId} {
+      allow get: if isSignedIn() &&
+        (resource.data.senderId == request.auth.uid || resource.data.recipientId == request.auth.uid);
+      allow list: if isSignedIn() && request.query.limit <= 50 &&
+        (resource.data.senderId == request.auth.uid || resource.data.recipientId == request.auth.uid);
+      allow write: if false;
+    }
+    match /private_conversations/{conversationId} {
+      allow get: if isAcceptedChat(resource.data);
+      // Lists come from the caller's private inbox, never a global conversation query.
+      allow list, write: if false;
+      // Ordinal lookup is callable-only. Participants get shared cursors on the parent.
+      match /read_positions/{sequence} { allow read, write: if false; }
+      match /messages/{messageId} {
+        allow get: if isAcceptedChat(get(/databases/$(database)/documents/private_conversations/$(conversationId)).data);
+        allow list: if request.query.limit <= 50 &&
+          isAcceptedChat(get(/databases/$(database)/documents/private_conversations/$(conversationId)).data);
+        // Both introductions and ordinary messages are server-created.
+        allow write: if false;
+      }
+    }
+
     // Profiles Collection
     // Protection against client cheating:
     // 1. Initial creation must enforce default free tier and initial balances (cannot self-grant coins or paid plan).
     // 2. Profile updates strictly prohibit clients from modifying 'peercoins', 'plan', or 'weekly_lessons_used'.
     // 3. User ID and document ID are immutable.
     match /profiles/{userId} {
+      match /learning_enrollments/{releaseId} {
+        allow get: if canReadLearning(userId);
+        allow list: if canReadLearning(userId) && learningPage();
+        allow write: if false;
+
+        match /results/{activityId} {
+          allow get: if canReadLearning(userId) &&
+            exists(/databases/$(database)/documents/profiles/$(userId)/learning_enrollments/$(releaseId));
+          allow list: if canReadLearning(userId) && learningPage() &&
+            exists(/databases/$(database)/documents/profiles/$(userId)/learning_enrollments/$(releaseId));
+          allow write: if false;
+        }
+      }
+      match /learning_attempts/{receiptId} { allow read, write: if false; }
+      match /learning_limits/{bucketId} { allow read, write: if false; }
+      // Learning XP is exposed through the eligible-owner summary callable.
+      match /learning_xp_events/{eventId} { allow read, write: if false; }
+      match /learning_xp_summary/{summaryId} { allow read, write: if false; }
+      match /learning_xp_weeks/{weekId} { allow read, write: if false; }
+      match /learning_xp_private/{stateId} { allow read, write: if false; }
+      match /learning_xp_v2_events/{eventId} { allow read, write: if false; }
+      match /learning_xp_v2_summary/{summaryId} { allow read, write: if false; }
+      match /learning_xp_v2_weeks/{weekId} { allow read, write: if false; }
+      match /learning_xp_v2_private/{stateId} { allow read, write: if false; }
+      match /learning_xp_v2_repair/{jobId} { allow read, write: if false; }
+      match /learning_v2_enrollments/{releaseId} { allow read, write: if false; }
+      match /learning_v2_attempts/{attemptId} { allow read, write: if false; }
+      match /learning_v2_limits/{limitId} { allow read, write: if false; }
+      match /calendar_v2_notifications/{eventId} {
+        allow get: if isOwner(userId) && resource.data.schemaVersion == 2 && resource.data.source == 'calendar-v2' && resource.data.recipientId == userId;
+        allow list: if isOwner(userId) && request.query.limit <= 50 && resource.data.schemaVersion == 2 && resource.data.source == 'calendar-v2' && resource.data.recipientId == userId;
+        allow write: if false;
+      }
+      match /calendar_v2_operations/{operationId} { allow read, write: if false; }
+      match /calendar_v2_limits/{limitId} { allow read, write: if false; }
+      match /chat_inbox/{conversationId} {
+        allow get: if isOwner(userId);
+        allow list: if isOwner(userId) && request.query.limit <= 50;
+        allow write: if false;
+      }
+      match /notifications/{eventId} {
+        allow get: if isOwner(userId);
+        allow list: if isOwner(userId) && request.query.limit <= 50;
+        allow write: if false;
+      }
+      match /chat_blocks/{peerUid} {
+        allow get: if isOwner(userId);
+        allow list: if isOwner(userId) && request.query.limit <= 50;
+        allow write: if false;
+      }
+      match /chat_operations/{operationId} {
+        allow read, write: if false;
+      }
+      match /chat_limits/{limiterId} {
+        allow read, write: if false;
+      }
       allow read: if isSignedIn();
       
       allow create: if isValidId(userId) && isOwner(userId) &&
         incoming().id == userId &&
-        (isAdmin() || (
+        (
+          incoming().keys().hasOnly(['id','first_name','last_name','bio','teach','learn','plan','peercoins','weekly_lessons_used','weekly_points_used','is_active','is_demo','created_at','updated_at','spokenLanguages','learningLanguages','avatar_url','offeredLevels','onboarding_status','onboarding_prompt_dismissed']) &&
+          validSkills(incoming().teach) && validSkills(incoming().learn) && validOnboarding(incoming()) && validOfferedLevels(incoming()) &&
           incoming().plan == 'free' &&
           incoming().peercoins == 10 &&
           (!('weekly_lessons_used' in incoming()) || incoming().weekly_lessons_used == 0) &&
           (!('weekly_points_used' in incoming()) || incoming().weekly_points_used == 0)
-        ));
+        );
 
-      allow update: if isValidId(userId) && (
-        isAdmin() || (
-          isOwner(userId) &&
-          incoming().id == existing().id &&
-          !incoming().diff(existing()).affectedKeys().hasAny([
-            'peercoins',
-            'plan',
-            'weekly_lessons_used',
-            'weekly_points_used'
-          ])
-        )
-      );
+      // MVP-1: even privileged clients cannot edit financial state or delete balances.
+      allow update: if isValidId(userId) && isSignedIn() &&
+        incoming().id == existing().id &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['first_name','last_name','bio','teach','learn','spokenLanguages','learningLanguages','avatar_url','offeredLevels','updated_at','onboarding_status','onboarding_prompt_dismissed','is_active','is_demo']) &&
+        (isAdmin() || (isOwner(userId) &&
+          !incoming().diff(existing()).affectedKeys().hasAny(['is_active','is_demo']))) &&
+        validOnboarding(incoming()) && validOfferedLevels(incoming()) &&
+        (!incoming().diff(existing()).affectedKeys().hasAny(['teach']) || validSkills(incoming().teach)) &&
+        (!incoming().diff(existing()).affectedKeys().hasAny(['learn']) || validSkills(incoming().learn));
 
-      allow delete: if isValidId(userId) && isAdmin();
+      allow delete: if false;
     }
 
     // Swap Sessions Collection
@@ -86,34 +333,8 @@ service cloud.firestore {
         isAdmin()
       );
 
-      // Direct client creation is disabled to prevent quota bypass and role forging.
-      // All swap sessions must be created via the trusted 'createSwapRequest' Cloud Function.
-      allow create: if isValidId(sessionId) && isAdmin();
-
-      allow update: if isValidId(sessionId) && isSignedIn() && (
-        (isAdmin() && incoming().status != 'completed') || (
-          (existing().requester_id == request.auth.uid || existing().partner_id == request.auth.uid) &&
-          incoming().requester_id == existing().requester_id &&
-          incoming().partner_id == existing().partner_id &&
-          existing().status != 'completed' &&
-          existing().status != 'disputed' &&
-          incoming().diff(existing()).affectedKeys().hasOnly([
-            'status',
-            'requester_teaches',
-            'partner_teaches',
-            'updated_at'
-          ]) &&
-          incoming().status in ['pending', 'accepted', 'cancelled']
-        )
-      );
-
-      allow delete: if isValidId(sessionId) && (
-        isAdmin() || (
-          isSignedIn() &&
-          existing().requester_id == request.auth.uid &&
-          existing().status == 'pending'
-        )
-      );
+      // MVP-1: preserve canonical records; no participant/admin lifecycle writes.
+      allow create, update, delete: if false;
 
       // Session Chat Messages Subcollection (swap_sessions/{sessionId}/messages/{messageId})
       match /messages/{messageId} {
@@ -126,29 +347,62 @@ service cloud.firestore {
           return s != null && (s.requester_id == request.auth.uid || s.partner_id == request.auth.uid);
         }
 
-        allow get, list: if isValidId(messageId) && isSignedIn() && (
+        function canSendSessionMessage() {
+          let s = parentSession();
+          return isSessionParticipant() && s.status in ['accepted'] &&
+            s.requester_id is string && s.partner_id is string && s.requester_id != s.partner_id &&
+            allowsSessionContact(s.requester_id, s.partner_id) && allowsSessionContact(s.partner_id, s.requester_id);
+        }
+
+        allow get: if isValidId(messageId) && isSignedIn() && (
           isSessionParticipant() || isAdmin()
         );
+        allow list: if isSignedIn() && (isSessionParticipant() || isAdmin());
 
-        allow create: if isValidId(messageId) && isSignedIn() && (
-          isSessionParticipant() || isAdmin()
-        ) &&
+        allow create: if isValidId(messageId) && isSignedIn() && canSendSessionMessage() &&
         incoming().senderId == request.auth.uid &&
         incoming().text is string &&
         incoming().text.size() > 0 &&
         incoming().text.size() <= 4000;
 
-        allow update: if isValidId(messageId) && isSignedIn() && (
-          isAdmin() || (
-            isSessionParticipant() &&
-            incoming().diff(existing()).affectedKeys().hasOnly(['logistics']) &&
-            incoming().senderId == existing().senderId &&
-            incoming().text == existing().text
-          )
-        );
+        allow update: if isValidId(messageId) && isSignedIn() && canSendSessionMessage() &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['logistics']);
 
         allow delete: if isValidId(messageId) && isAdmin();
       }
+    }
+
+    // MVP-1 availability is a separate, never-bookable namespace. No migration/import.
+    match /calendar_mvp_availability/{slotId} {
+      function validAvailability(data) {
+        return data.keys().hasAll(['id','owner_id','partner_id','kind','skill','description','is_online','starts_at','ends_at','status','peerpoint_cost','created_at','owner_done','partner_done']) &&
+          data.keys().hasOnly(['id','owner_id','partner_id','kind','skill','description','is_online','starts_at','ends_at','status','peerpoint_cost','created_at','owner_done','partner_done']) &&
+          data.id == slotId && data.owner_id is string && isValidId(data.owner_id) &&
+          data.partner_id == null && data.status == 'open' &&
+          data.owner_done == false && data.partner_done == false &&
+          data.kind in ['teach','learn','personal'] &&
+          data.peerpoint_cost == (data.kind == 'personal' ? 0 : 1) &&
+          data.skill is string && data.skill.size() <= 80 &&
+          (data.kind == 'personal' || data.skill.size() > 0) &&
+          data.description is string && data.description.size() <= 2000 &&
+          data.is_online is bool && data.created_at is timestamp &&
+          data.starts_at is timestamp && data.ends_at is timestamp &&
+          data.ends_at - data.starts_at >= duration.value(1, 'm') &&
+          data.ends_at - data.starts_at <= duration.value(24, 'h');
+      }
+      allow get: if isValidId(slotId) && isOwner(resource.data.owner_id);
+      allow list: if isOwner(resource.data.owner_id) && request.query.limit <= 50;
+      allow create: if isValidId(slotId) && isOwner(incoming().owner_id) &&
+        validAvailability(incoming()) && incoming().created_at == request.time &&
+        incoming().starts_at > request.time;
+      allow update: if isValidId(slotId) && isOwner(existing().owner_id) &&
+        validAvailability(existing()) && validAvailability(incoming()) &&
+        incoming().starts_at > request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'skill','description','is_online','starts_at','ends_at'
+        ]);
+      allow delete: if isValidId(slotId) && isOwner(existing().owner_id) &&
+        validAvailability(existing());
     }
 
     // Calendar Slots Collection
@@ -157,35 +411,18 @@ service cloud.firestore {
     // 2. Slot owner cannot be altered.
     // 3. Potential partners can only request open slots without altering other slot metadata.
     match /calendar_slots/{slotId} {
-      allow get: if isValidId(slotId) && isSignedIn();
-      allow list: if isSignedIn();
+      function canReadSlot() {
+        return isSignedIn() && (
+          isAdmin() || existing().owner_id == request.auth.uid ||
+          ('partner_id' in existing() && existing().partner_id == request.auth.uid) ||
+          ('kind' in existing() && existing().kind in ['teach', 'learn'])
+        );
+      }
+      allow get: if isValidId(slotId) && canReadSlot();
+      allow list: if canReadSlot();
       
-      allow create: if isValidId(slotId) && isSignedIn() &&
-        incoming().owner_id == request.auth.uid &&
-        incoming().status == 'open';
-
-      allow update: if isValidId(slotId) && isSignedIn() && (
-        isAdmin() || (
-          incoming().owner_id == existing().owner_id && (
-            (existing().owner_id == request.auth.uid &&
-             incoming().diff(existing()).affectedKeys().hasOnly([
-               'kind', 'skill', 'description', 'is_online', 'starts_at', 'ends_at',
-               'status', 'peerpoint_cost', 'partner_id', 'owner_done', 'partner_done'
-             ])) ||
-            (existing().status == 'open' &&
-             incoming().partner_id == request.auth.uid &&
-             incoming().status == 'requested' &&
-             incoming().diff(existing()).affectedKeys().hasOnly(['partner_id', 'status'])) ||
-            (existing().partner_id == request.auth.uid &&
-             incoming().diff(existing()).affectedKeys().hasOnly(['status', 'partner_done']))
-          )
-        )
-      );
-
-      allow delete: if isValidId(slotId) && isSignedIn() && (
-        existing().owner_id == request.auth.uid ||
-        isAdmin()
-      );
+      // Legacy history cannot prove never-booked provenance. Keep all writes closed.
+      allow create, update, delete: if false;
 
       // Slot Chat Messages Subcollection (calendar_slots/{slotId}/messages/{messageId})
       match /messages/{messageId} {
@@ -198,26 +435,26 @@ service cloud.firestore {
           return s != null && (s.owner_id == request.auth.uid || s.partner_id == request.auth.uid);
         }
 
-        allow get, list: if isValidId(messageId) && isSignedIn() && (
+        function canSendSlotMessage() {
+          let s = parentSlot();
+          return isSlotParticipant() && s.status in ['confirmed', 'in_progress'] &&
+            s.owner_id is string && s.partner_id is string && s.owner_id != s.partner_id &&
+            allowsSessionContact(s.owner_id, s.partner_id) && allowsSessionContact(s.partner_id, s.owner_id);
+        }
+
+        allow get: if isValidId(messageId) && isSignedIn() && (
           isSlotParticipant() || isAdmin()
         );
+        allow list: if isSignedIn() && (isSlotParticipant() || isAdmin());
 
-        allow create: if isValidId(messageId) && isSignedIn() && (
-          isSlotParticipant() || isAdmin()
-        ) &&
+        allow create: if isValidId(messageId) && isSignedIn() && canSendSlotMessage() &&
         incoming().senderId == request.auth.uid &&
         incoming().text is string &&
         incoming().text.size() > 0 &&
         incoming().text.size() <= 4000;
 
-        allow update: if isValidId(messageId) && isSignedIn() && (
-          isAdmin() || (
-            isSlotParticipant() &&
-            incoming().diff(existing()).affectedKeys().hasOnly(['logistics']) &&
-            incoming().senderId == existing().senderId &&
-            incoming().text == existing().text
-          )
-        );
+        allow update: if isValidId(messageId) && isSignedIn() && canSendSlotMessage() &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['logistics']);
 
         allow delete: if isValidId(messageId) && isAdmin();
       }
@@ -247,6 +484,8 @@ service cloud.firestore {
       allow get, list: if isAdmin();
       allow create: if isValidId(reportId) && isSignedIn() &&
         incoming().reporter_id == request.auth.uid &&
+        // New consent evidence is server-validated; legacy fallback cannot forge it.
+        !incoming().keys().hasAny(['chat_request_id', 'conversation_id', 'message_ids', 'source']) &&
         incoming().reported_user_id is string &&
         incoming().reported_user_id != request.auth.uid;
       allow update, delete: if isValidId(reportId) && isAdmin();
@@ -260,7 +499,7 @@ service cloud.firestore {
         resource.data.teacher_id == request.auth.uid ||
         isAdmin()
       );
-      allow write: if isAdmin();
+      allow write: if false;
     }
 
     // AI Recommendations Collection
@@ -288,10 +527,7 @@ service cloud.firestore {
       allow list: if isSignedIn() && (
         resource.data.user_id == request.auth.uid || isAdmin()
       );
-      allow create: if isValidId(requestId) && isSignedIn() &&
-        incoming().user_id == request.auth.uid &&
-        incoming().status == 'pending_payment';
-      allow update, delete: if isValidId(requestId) && isAdmin();
+      allow create, update, delete: if false;
     }
 
     // Admins Collection
