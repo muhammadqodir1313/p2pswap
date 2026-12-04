@@ -30,3 +30,16 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Local browser verification artifacts (may contain test account sessions)
+e2e/artifacts/
+playwright-report/
+test-results/
+functions/.deploy-build-*/
+functions/.deploy-backup-*/
+
+# Review archives and heavy QA evidence (kept locally, not versioned)
+*.zip
+.playwright-cli/
+docs/**/runtime/
+docs/**/evidence/**/*.png

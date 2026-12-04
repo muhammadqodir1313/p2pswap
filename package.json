@@ -3,19 +3,45 @@
   "private": true,
   "sideEffects": false,
   "type": "module",
+  "engines": {
+    "node": ">=24.12.0"
+  },
   "scripts": {
     "dev": "vite dev --port 3000 --host 0.0.0.0",
-    "build": "vite build && node scripts/prepare-dist.mjs",
+    "build": "node scripts/check-production-env.mjs && vite build && node scripts/prepare-dist.mjs",
     "build:dev": "vite build --mode development",
     "start": "vite preview --port 3000 --host 0.0.0.0",
     "preview": "vite preview",
     "lint": "eslint .",
     "format": "prettier --write .",
-    "test": "npm --prefix functions test",
-    "test:e2e": "python3 e2e/full_flow.py"
+    "typecheck": "tsc --noEmit && tsc --noEmit -p e2e/tsconfig.json",
+    "test": "npm --prefix functions test && npm run test:unit",
+    "test:unit": "node --experimental-strip-types --test test/weekly-points.test.mjs test/*.unit.test.mjs",
+    "test:chat": "npm --prefix functions run build && node scripts/test-chat-consent.mjs",
+    "test:rules": "npm --prefix functions run build && node --experimental-strip-types --test --test-concurrency=1 test/firestore-rules.test.mjs test/onboarding-rules.test.mjs test/qa-privacy.test.mjs test/qa-idempotency.test.mjs",
+    "test:emulator": "node node_modules/firebase-tools/lib/bin/firebase.js emulators:exec --config firebase.test.json --project demo-peerswap --only firestore \"npm run test:rules\"",
+    "test:e2e": "node e2e/run.mjs",
+    "test:workers": "npm run build && node e2e/run-workers.mjs",
+    "audit:calendar": "node scripts/audit-calendar-records.mjs",
+    "preflight": "node scripts/release-preflight.mjs",
+    "verify:deploy": "node scripts/verify-deploy-preparation.mjs",
+    "demo:preflight": "node scripts/learning-demo/launch.mjs Preflight",
+    "demo:learning": "node scripts/learning-demo/launch.mjs Demo",
+    "demo:smoke": "node scripts/learning-demo/launch.mjs Smoke",
+    "demo:verify": "node scripts/learning-demo/launch.mjs Verify",
+    "demo:start": "node scripts/demo-start.mjs",
+    "demo:prepare": "node scripts/demo-prepare.mjs",
+    "demo:check": "node scripts/demo-check.mjs",
+    "demo:credentials": "node scripts/demo-credentials.mjs",
+    "demo:certify": "node --test e2e/demoday.browser.mjs",
+    "demo:backup": "node scripts/demo-backup.mjs",
+    "demo:identity": "node scripts/demo-identity.mjs"
   },
   "overrides": {
-    "rolldown": "1.2.1"
+    "rolldown": "1.2.1",
+    "@firebase/firestore": {
+      "@grpc/grpc-js": "1.13.7"
+    }
   },
   "dependencies": {
     "@ai-sdk/openai": "^4.0.71",
@@ -46,6 +72,7 @@
     "@radix-ui/react-toggle": "^1.1.10",
     "@radix-ui/react-toggle-group": "^1.1.11",
     "@radix-ui/react-tooltip": "^1.2.8",
+    "@react-three/fiber": "9.8.2",
     "@supabase/supabase-js": "^2.116.0",
     "@tailwindcss/vite": "^4.2.1",
     "@tanstack/react-query": "^5.101.1",
@@ -63,6 +90,7 @@
     "i18next-browser-languagedetector": "^8.2.3",
     "input-otp": "^1.4.2",
     "lucide-react": "^0.575.0",
+    "monaco-editor": "0.58.0",
     "react": "^19.2.0",
     "react-day-picker": "^9.14.0",
     "react-dom": "^19.2.0",
@@ -71,19 +99,26 @@
     "react-resizable-panels": "^4.6.5",
     "recharts": "^2.15.4",
     "sonner": "^2.0.7",
+    "sql.js": "1.17.0",
     "tailwind-merge": "^3.5.0",
     "tailwindcss": "^4.2.1",
+    "three": "0.186.0",
     "tw-animate-css": "^1.3.4",
     "vaul": "^1.1.2",
     "vite-tsconfig-paths": "^6.0.2",
-    "zod": "^3.25.76"
+    "zod": "4.6.7"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.0",
     "@eslint/js": "^9.32.0",
+    "@firebase/rules-unit-testing": "^6.0.0",
     "@lovable.dev/vite-tanstack-config": "2.25.3",
+    "@playwright/test": "^1.64.1",
     "@types/node": "^22.16.5",
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
+    "@types/sql.js": "1.16.1",
+    "@types/three": "0.186.0",
     "@vitejs/plugin-react": "^5.2.0",
     "drizzle-kit": "^0.31.10",
     "eslint": "^9.32.0",
@@ -91,11 +126,13 @@
     "eslint-plugin-prettier": "^5.2.6",
     "eslint-plugin-react-hooks": "^5.2.0",
     "eslint-plugin-react-refresh": "^0.4.20",
+    "firebase-tools": "15.34.2",
     "globals": "^15.15.0",
     "nitro": "3.0.260603-beta",
     "prettier": "^3.7.3",
     "typescript": "^5.8.3",
     "typescript-eslint": "^8.56.1",
-    "vite": "8.1.5"
+    "vite": "8.1.6",
+    "wrangler": "4.157.0"
   }
 }
