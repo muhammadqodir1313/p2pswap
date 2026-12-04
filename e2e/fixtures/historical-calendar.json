@@ -1,0 +1,54 @@
+{
+  "slots": [
+    {
+      "id": "legacy_completed",
+      "owner_id": "teacher",
+      "partner_id": "learner",
+      "kind": "teach",
+      "peerpoint_cost": 1,
+      "status": "completed",
+      "owner_done": true,
+      "partner_done": false
+    },
+    {
+      "id": "legacy_confirmed",
+      "owner_id": "teacher",
+      "partner_id": "learner",
+      "kind": "teach",
+      "peerpoint_cost": 1,
+      "status": "confirmed",
+      "owner_done": true,
+      "partner_done": false
+    },
+    {
+      "id": "legacy_joined",
+      "owner_id": "teacher",
+      "partner_id": "learner",
+      "kind": "teach",
+      "peerpoint_cost": 1,
+      "status": "joined",
+      "owner_done": false,
+      "partner_done": false
+    },
+    {
+      "id": "consistent_settlement",
+      "owner_id": "teacher",
+      "partner_id": "learner",
+      "kind": "teach",
+      "peerpoint_cost": 1,
+      "status": "completed",
+      "owner_done": true,
+      "partner_done": true
+    }
+  ],
+  "transactions": [
+    {
+      "session_id": "consistent_settlement",
+      "learner_id": "learner",
+      "teacher_id": "teacher",
+      "points": 1,
+      "id": "calendar_consistent_settlement",
+      "type": "calendar_session"
+    }
+  ]
+}
