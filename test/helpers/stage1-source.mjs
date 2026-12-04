@@ -2,11 +2,14 @@
 // No Admin app, ADC, generated functions/lib, endpoint or scheduler is initialized.
 import assert from "node:assert/strict";
 import { readFile, writeFile } from "node:fs/promises";
-import { join, resolve } from "node:path";
-import { pathToFileURL } from "node:url";
+import { join } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { createRequire } from "node:module";
 import ts from "typescript";
 import { transform } from "esbuild";
+
+// Resolve repo paths from this file, so callers may run from any working directory.
+const repoRoot = fileURLToPath(new URL("../../", import.meta.url));
 
 export async function stage1Source(workspace) {
   const selections = {
@@ -34,7 +37,7 @@ export async function stage1Source(workspace) {
   };
   const fragments = [];
   for (const [path, wanted] of Object.entries(selections)) {
-    const source = await readFile(path, "utf8");
+    const source = await readFile(join(repoRoot, path), "utf8");
     const tree = ts.createSourceFile(path, source, ts.ScriptTarget.Latest, true);
     assert.equal(tree.parseDiagnostics.length, 0);
     const found = [];
@@ -52,7 +55,7 @@ export async function stage1Source(workspace) {
     }
     assert.deepEqual(found.sort(), [...wanted].sort());
   }
-  const require = createRequire(resolve("functions/package.json"));
+  const require = createRequire(join(repoRoot, "functions/package.json"));
   const { HttpsError } = require("firebase-functions/v2/https");
   const calls = [];
   const poison = new Proxy(
