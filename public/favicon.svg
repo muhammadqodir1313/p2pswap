@@ -2,28 +2,28 @@
   <defs>
     <!-- Background subtle gradient -->
     <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#0f172a" />
-      <stop offset="50%" stop-color="#111c35" />
-      <stop offset="100%" stop-color="#0b1120" />
+      <stop offset="0%" stop-color="#0B0B0C" />
+      <stop offset="50%" stop-color="#171718" />
+      <stop offset="100%" stop-color="#0B0B0C" />
     </linearGradient>
 
     <!-- Border gradient -->
     <linearGradient id="borderGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.6" />
-      <stop offset="50%" stop-color="#3b82f6" stop-opacity="0.3" />
-      <stop offset="100%" stop-color="#10b981" stop-opacity="0.6" />
+      <stop offset="0%" stop-color="#C6F432" stop-opacity="0.6" />
+      <stop offset="50%" stop-color="#C6F432" stop-opacity="0.3" />
+      <stop offset="100%" stop-color="#C6F432" stop-opacity="0.6" />
     </linearGradient>
 
     <!-- Blue Arrow Gradient (Teach) -->
     <linearGradient id="blueArrow" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="#38bdf8" />
-      <stop offset="100%" stop-color="#3b82f6" />
+      <stop offset="0%" stop-color="#C6F432" />
+      <stop offset="100%" stop-color="#C6F432" />
     </linearGradient>
 
     <!-- Emerald Arrow Gradient (Learn / Swap) -->
     <linearGradient id="emeraldArrow" x1="100%" y1="0%" x2="0%" y2="0%">
-      <stop offset="0%" stop-color="#34d399" />
-      <stop offset="100%" stop-color="#059669" />
+      <stop offset="0%" stop-color="#C6F432" />
+      <stop offset="100%" stop-color="#C6F432" />
     </linearGradient>
 
     <!-- Glow filters -->
@@ -60,8 +60,8 @@
       stroke-linejoin="round"
     />
     <!-- Start node circle -->
-    <circle cx="155" cy="195" r="26" fill="#38bdf8" />
-    <circle cx="155" cy="195" r="14" fill="#0f172a" />
+    <circle cx="155" cy="195" r="26" fill="#C6F432" />
+    <circle cx="155" cy="195" r="14" fill="#0B0B0C" />
   </g>
 
   <!-- Bottom Arrow: Learn (Emerald) pointing left -->
@@ -84,8 +84,8 @@
       stroke-linejoin="round"
     />
     <!-- Start node circle -->
-    <circle cx="357" cy="317" r="26" fill="#34d399" />
-    <circle cx="357" cy="317" r="14" fill="#0f172a" />
+    <circle cx="357" cy="317" r="26" fill="#C6F432" />
+    <circle cx="357" cy="317" r="14" fill="#0B0B0C" />
   </g>
 
   <!-- Central connecting energy spark -->

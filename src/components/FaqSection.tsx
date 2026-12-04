@@ -47,7 +47,7 @@ export function FaqSection() {
       {/* Header */}
       <div className="text-center space-y-3">
         <div className="inline-flex items-center gap-2 rounded-full border border-border/80 bg-secondary/60 px-3.5 py-1 text-xs text-muted-foreground backdrop-blur">
-          <HelpCircle className="size-3.5 text-accent" />
+          <HelpCircle className="size-3.5 text-foreground" />
           <span>{t("faq.badge", "Ko‘p beriladigan savollar")}</span>
         </div>
         <h2 className="text-2xl font-bold tracking-tight sm:text-3xl lg:text-4xl">
@@ -74,14 +74,14 @@ export function FaqSection() {
               >
                 <AccordionTrigger className="hover:no-underline py-4 text-left gap-3">
                   <div className="flex items-center gap-3">
-                    <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-secondary text-accent border border-border/60">
+                    <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-secondary text-foreground border border-border/60">
                       <Icon className="size-4" />
                     </span>
                     <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2.5">
                       <span className="text-sm sm:text-base font-semibold text-foreground">
                         {item.question}
                       </span>
-                      <span className="inline-block w-fit text-[11px] font-medium px-2 py-0.5 rounded-full bg-accent/15 text-accent border border-accent/20">
+                      <span className="inline-block w-fit text-[11px] font-medium px-2 py-0.5 rounded-full bg-accent/15 text-foreground border border-accent/20">
                         {item.badge}
                       </span>
                     </div>

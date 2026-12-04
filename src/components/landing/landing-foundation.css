@@ -1,0 +1,27 @@
+/* D3 composition refinements; retain the editorial faces, palette and motion. */
+.peer-landing .peer-hero-description {
+  line-height: 1.75;
+  text-wrap: pretty;
+}
+.peer-landing .peer-hero-actions {
+  gap: var(--ui-space-3);
+}
+.peer-landing .peer-hero-eyebrow {
+  margin-bottom: var(--ui-space-6);
+}
+.peer-landing .peer-skill-help {
+  line-height: var(--ui-leading-body);
+}
+@media (max-width: 760px) {
+  .peer-landing .peer-hero {
+    padding-top: var(--ui-space-8);
+    gap: var(--ui-space-8);
+  }
+  .peer-landing .peer-hero-actions a {
+    min-height: 48px;
+  }
+  .peer-landing .peer-motion-tools {
+    padding-block: var(--ui-space-2);
+    min-height: 60px;
+  }
+}

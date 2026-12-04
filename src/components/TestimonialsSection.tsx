@@ -58,7 +58,7 @@ export function TestimonialsSection() {
       {/* Section Header */}
       <div className="text-center">
         <div className="inline-flex items-center gap-2 rounded-full border border-border/80 bg-secondary/60 px-3.5 py-1 text-xs text-muted-foreground">
-          <Quote className="size-3 text-accent" />
+          <Quote className="size-3 text-foreground" />
           <span>{t("testimonials.badge", "Haqiqiy tajribalar")}</span>
         </div>
         <h2 className="mt-3 text-2xl font-bold tracking-tight sm:text-3xl">
@@ -77,17 +77,17 @@ export function TestimonialsSection() {
         {testimonials.map((item) => (
           <div
             key={item.name}
-            className="surface-card flex flex-col justify-between p-6 transition-all duration-200 hover:border-accent/40 hover:shadow-lg"
+            className="surface-card flex flex-col justify-between p-6 transition-[border-color,box-shadow] duration-200 hover:border-border hover:shadow-lg"
           >
             <div>
               {/* Star Rating & Quote Icon */}
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-1">
                   {Array.from({ length: item.rating }).map((_, i) => (
-                    <Star key={i} className="size-4 fill-accent text-accent" />
+                    <Star key={i} className="size-4 fill-primary text-primary-ink" />
                   ))}
                 </div>
-                <Quote className="size-5 text-accent/40" />
+                <Quote className="size-5 text-foreground/40" />
               </div>
 
               {/* Quote text */}
@@ -100,14 +100,14 @@ export function TestimonialsSection() {
             <div className="mt-6 border-t border-border/60 pt-4">
               {/* Exchange flow pill */}
               <div className="mb-4 rounded-lg bg-secondary/50 p-2 text-xs border border-border/40">
-                <div className="flex items-center gap-1.5 text-emerald-400 font-medium">
-                  <span className="size-1.5 rounded-full bg-emerald-400" />
+                <div className="flex items-center gap-1.5 text-muted-foreground font-medium">
+                  <span className="size-1.5 rounded-full bg-secondary" />
                   <span>
                     {t("testimonials.taught", "O‘rgatdi")}: {item.taught}
                   </span>
                 </div>
-                <div className="flex items-center gap-1.5 text-sky-400 font-medium mt-1">
-                  <span className="size-1.5 rounded-full bg-sky-400" />
+                <div className="flex items-center gap-1.5 text-muted-foreground font-medium mt-1">
+                  <span className="size-1.5 rounded-full bg-secondary" />
                   <span>
                     {t("testimonials.learned", "O‘rgandi")}: {item.learned}
                   </span>
@@ -119,15 +119,17 @@ export function TestimonialsSection() {
                 <img
                   src={item.avatar}
                   alt={item.name}
-                  className="size-11 rounded-full object-cover border-2 border-accent/40 shadow-sm"
+                  className="size-11 rounded-full object-cover border-2 border-border shadow-sm"
                 />
                 <div>
                   <h3 className="text-sm font-semibold text-foreground flex items-center gap-1">
                     {item.name}
-                    <CheckCircle2 className="size-3.5 text-accent shrink-0" />
+                    <CheckCircle2 className="size-3.5 text-foreground shrink-0" />
                   </h3>
                   <p className="text-xs text-muted-foreground">{item.role}</p>
-                  <p className="text-[11px] text-accent/80 font-medium mt-0.5">{item.sessions}</p>
+                  <p className="text-[11px] text-foreground/80 font-medium mt-0.5">
+                    {item.sessions}
+                  </p>
                 </div>
               </div>
             </div>
