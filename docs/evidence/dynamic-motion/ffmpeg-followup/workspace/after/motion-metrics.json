@@ -1,0 +1,123 @@
+{
+  "stage": "after",
+  "hover": {
+    "transform": "matrix(1, 0, 0, 1, 0, -4)",
+    "translate": "none",
+    "animations": []
+  },
+  "sheetTiming": {
+    "duration": "0.36s",
+    "easing": "cubic-bezier(0.2, 0.75, 0.2, 1)",
+    "name": "enter"
+  },
+  "frames": [],
+  "checks": [
+    "all 12 cards enter with bounded stagger",
+    "unchanged cards do not replay",
+    "hover released after entrance",
+    "all 12 notices enter",
+    "first live message in empty thread and burst complete independently",
+    "draft preserved on snapshot update",
+    "historical messages remain static",
+    "dialog route closes immediately; inert exit expires; focus restored",
+    "delayed skill addition uses backwards fill",
+    "skill removal snapshot cleans up",
+    "conversation draft restored across tab navigation",
+    "filter preserves retained card DOM identity",
+    "safe directory page exit is inert, aligned, and expires without delaying navigation",
+    "loading to populated grid reserves matching geometry",
+    "rapid routes settle without stale overlays",
+    "older-message prepend preserves scroll anchor and stays unanimated",
+    "live reduced motion cancels animations and removes theme hover jump"
+  ],
+  "frameProbe": {
+    "cpuThrottle": 4,
+    "samples": 31,
+    "p50": 16.700000000000045,
+    "p95": 116.70000000000005,
+    "max": 599.938,
+    "over25ms": 3,
+    "longTasks": [
+      561,
+      104
+    ]
+  },
+  "cardAnimationCount": 12,
+  "cardTimings": [
+    {
+      "duration": 400,
+      "delay": 0,
+      "fill": "backwards"
+    },
+    {
+      "duration": 400,
+      "delay": 75,
+      "fill": "backwards"
+    },
+    {
+      "duration": 400,
+      "delay": 150,
+      "fill": "backwards"
+    },
+    {
+      "duration": 400,
+      "delay": 225,
+      "fill": "backwards"
+    },
+    {
+      "duration": 400,
+      "delay": 225,
+      "fill": "backwards"
+    },
+    {
+      "duration": 400,
+      "delay": 225,
+      "fill": "backwards"
+    },
+    {
+      "duration": 400,
+      "delay": 225,
+      "fill": "backwards"
+    },
+    {
+      "duration": 400,
+      "delay": 225,
+      "fill": "backwards"
+    },
+    {
+      "duration": 400,
+      "delay": 225,
+      "fill": "backwards"
+    },
+    {
+      "duration": 400,
+      "delay": 225,
+      "fill": "backwards"
+    },
+    {
+      "duration": 400,
+      "delay": 225,
+      "fill": "backwards"
+    },
+    {
+      "duration": 400,
+      "delay": 225,
+      "fill": "backwards"
+    }
+  ],
+  "dialogTiming": {
+    "duration": "0.3s",
+    "easing": "cubic-bezier(0.2, 0.75, 0.2, 1)",
+    "scale": "0.97"
+  },
+  "loadingGeometry": {
+    "before": {
+      "y": 499.875,
+      "h": 420
+    },
+    "after": {
+      "y": 499.875,
+      "h": 420
+    }
+  }
+}

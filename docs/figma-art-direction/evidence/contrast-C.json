@@ -1,0 +1,552 @@
+[
+  {
+    "fg": "ink",
+    "bg": "brand",
+    "size": "normal",
+    "ratio": 15.35,
+    "aa": true,
+    "aaa": true,
+    "fg_hex": "#0B0B0C",
+    "bg_hex": "#C6F432"
+  },
+  {
+    "fg": "light-text",
+    "bg": "light-bg",
+    "size": "normal",
+    "ratio": 15.35,
+    "aa": true,
+    "aaa": true,
+    "fg_hex": "#17201B",
+    "bg_hex": "#F5F6F0"
+  },
+  {
+    "fg": "light-muted",
+    "bg": "light-bg",
+    "size": "normal",
+    "ratio": 6.1,
+    "aa": true,
+    "aaa": false,
+    "fg_hex": "#526057",
+    "bg_hex": "#F5F6F0"
+  },
+  {
+    "fg": "light-accent",
+    "bg": "light-bg",
+    "size": "normal",
+    "ratio": 8.19,
+    "aa": true,
+    "aaa": true,
+    "fg_hex": "#34520D",
+    "bg_hex": "#F5F6F0"
+  },
+  {
+    "fg": "light-success",
+    "bg": "light-bg",
+    "size": "normal",
+    "ratio": 6.97,
+    "aa": true,
+    "aaa": false,
+    "fg_hex": "#17603B",
+    "bg_hex": "#F5F6F0"
+  },
+  {
+    "fg": "light-warning",
+    "bg": "light-bg",
+    "size": "normal",
+    "ratio": 6.3,
+    "aa": true,
+    "aaa": false,
+    "fg_hex": "#854D0E",
+    "bg_hex": "#F5F6F0"
+  },
+  {
+    "fg": "light-error",
+    "bg": "light-bg",
+    "size": "normal",
+    "ratio": 6.05,
+    "aa": true,
+    "aaa": false,
+    "fg_hex": "#B42318",
+    "bg_hex": "#F5F6F0"
+  },
+  {
+    "fg": "light-info",
+    "bg": "light-bg",
+    "size": "normal",
+    "ratio": 5.51,
+    "aa": true,
+    "aaa": false,
+    "fg_hex": "#175CD3",
+    "bg_hex": "#F5F6F0"
+  },
+  {
+    "fg": "light-control",
+    "bg": "light-bg",
+    "size": "ui",
+    "ratio": 3.98,
+    "aa": true,
+    "aaa": true,
+    "fg_hex": "#727C74",
+    "bg_hex": "#F5F6F0"
+  },
+  {
+    "fg": "light-accent",
+    "bg": "light-bg",
+    "size": "ui",
+    "ratio": 8.19,
+    "aa": true,
+    "aaa": true,
+    "fg_hex": "#34520D",
+    "bg_hex": "#F5F6F0"
+  },
+  {
+    "fg": "light-text",
+    "bg": "light-surface",
+    "size": "normal",
+    "ratio": 16.68,
+    "aa": true,
+    "aaa": true,
+    "fg_hex": "#17201B",
+    "bg_hex": "#FFFFFF"
+  },
+  {
+    "fg": "light-muted",
+    "bg": "light-surface",
+    "size": "normal",
+    "ratio": 6.63,
+    "aa": true,
+    "aaa": false,
+    "fg_hex": "#526057",
+    "bg_hex": "#FFFFFF"
+  },
+  {
+    "fg": "light-accent",
+    "bg": "light-surface",
+    "size": "normal",
+    "ratio": 8.9,
+    "aa": true,
+    "aaa": true,
+    "fg_hex": "#34520D",
+    "bg_hex": "#FFFFFF"
+  },
+  {
+    "fg": "light-success",
+    "bg": "light-surface",
+    "size": "normal",
+    "ratio": 7.57,
+    "aa": true,
+    "aaa": true,
+    "fg_hex": "#17603B",
+    "bg_hex": "#FFFFFF"
+  },
+  {
+    "fg": "light-warning",
+    "bg": "light-surface",
+    "size": "normal",
+    "ratio": 6.85,
+    "aa": true,
+    "aaa": false,
+    "fg_hex": "#854D0E",
+    "bg_hex": "#FFFFFF"
+  },
+  {
+    "fg": "light-error",
+    "bg": "light-surface",
+    "size": "normal",
+    "ratio": 6.57,
+    "aa": true,
+    "aaa": false,
+    "fg_hex": "#B42318",
+    "bg_hex": "#FFFFFF"
+  },
+  {
+    "fg": "light-info",
+    "bg": "light-surface",
+    "size": "normal",
+    "ratio": 5.99,
+    "aa": true,
+    "aaa": false,
+    "fg_hex": "#175CD3",
+    "bg_hex": "#FFFFFF"
+  },
+  {
+    "fg": "light-control",
+    "bg": "light-surface",
+    "size": "ui",
+    "ratio": 4.33,
+    "aa": true,
+    "aaa": true,
+    "fg_hex": "#727C74",
+    "bg_hex": "#FFFFFF"
+  },
+  {
+    "fg": "light-accent",
+    "bg": "light-surface",
+    "size": "ui",
+    "ratio": 8.9,
+    "aa": true,
+    "aaa": true,
+    "fg_hex": "#34520D",
+    "bg_hex": "#FFFFFF"
+  },
+  {
+    "fg": "light-text",
+    "bg": "light-raised",
+    "size": "normal",
+    "ratio": 16.68,
+    "aa": true,
+    "aaa": true,
+    "fg_hex": "#17201B",
+    "bg_hex": "#FFFFFF"
+  },
+  {
+    "fg": "light-muted",
+    "bg": "light-raised",
+    "size": "normal",
+    "ratio": 6.63,
+    "aa": true,
+    "aaa": false,
+    "fg_hex": "#526057",
+    "bg_hex": "#FFFFFF"
+  },
+  {
+    "fg": "light-accent",
+    "bg": "light-raised",
+    "size": "normal",
+    "ratio": 8.9,
+    "aa": true,
+    "aaa": true,
+    "fg_hex": "#34520D",
+    "bg_hex": "#FFFFFF"
+  },
+  {
+    "fg": "light-success",
+    "bg": "light-raised",
+    "size": "normal",
+    "ratio": 7.57,
+    "aa": true,
+    "aaa": true,
+    "fg_hex": "#17603B",
+    "bg_hex": "#FFFFFF"
+  },
+  {
+    "fg": "light-warning",
+    "bg": "light-raised",
+    "size": "normal",
+    "ratio": 6.85,
+    "aa": true,
+    "aaa": false,
+    "fg_hex": "#854D0E",
+    "bg_hex": "#FFFFFF"
+  },
+  {
+    "fg": "light-error",
+    "bg": "light-raised",
+    "size": "normal",
+    "ratio": 6.57,
+    "aa": true,
+    "aaa": false,
+    "fg_hex": "#B42318",
+    "bg_hex": "#FFFFFF"
+  },
+  {
+    "fg": "light-info",
+    "bg": "light-raised",
+    "size": "normal",
+    "ratio": 5.99,
+    "aa": true,
+    "aaa": false,
+    "fg_hex": "#175CD3",
+    "bg_hex": "#FFFFFF"
+  },
+  {
+    "fg": "light-control",
+    "bg": "light-raised",
+    "size": "ui",
+    "ratio": 4.33,
+    "aa": true,
+    "aaa": true,
+    "fg_hex": "#727C74",
+    "bg_hex": "#FFFFFF"
+  },
+  {
+    "fg": "light-accent",
+    "bg": "light-raised",
+    "size": "ui",
+    "ratio": 8.9,
+    "aa": true,
+    "aaa": true,
+    "fg_hex": "#34520D",
+    "bg_hex": "#FFFFFF"
+  },
+  {
+    "fg": "dark-text",
+    "bg": "dark-bg",
+    "size": "normal",
+    "ratio": 17.86,
+    "aa": true,
+    "aaa": true,
+    "fg_hex": "#F4F7F2",
+    "bg_hex": "#0B0F0D"
+  },
+  {
+    "fg": "dark-muted",
+    "bg": "dark-bg",
+    "size": "normal",
+    "ratio": 10.62,
+    "aa": true,
+    "aaa": true,
+    "fg_hex": "#B8C3BB",
+    "bg_hex": "#0B0F0D"
+  },
+  {
+    "fg": "dark-accent",
+    "bg": "dark-bg",
+    "size": "normal",
+    "ratio": 15.06,
+    "aa": true,
+    "aaa": true,
+    "fg_hex": "#C6F432",
+    "bg_hex": "#0B0F0D"
+  },
+  {
+    "fg": "dark-success",
+    "bg": "dark-bg",
+    "size": "normal",
+    "ratio": 12.66,
+    "aa": true,
+    "aaa": true,
+    "fg_hex": "#6EE7B7",
+    "bg_hex": "#0B0F0D"
+  },
+  {
+    "fg": "dark-warning",
+    "bg": "dark-bg",
+    "size": "normal",
+    "ratio": 11.56,
+    "aa": true,
+    "aaa": true,
+    "fg_hex": "#FBBF24",
+    "bg_hex": "#0B0F0D"
+  },
+  {
+    "fg": "dark-error",
+    "bg": "dark-bg",
+    "size": "normal",
+    "ratio": 10.2,
+    "aa": true,
+    "aaa": true,
+    "fg_hex": "#FDA4AF",
+    "bg_hex": "#0B0F0D"
+  },
+  {
+    "fg": "dark-info",
+    "bg": "dark-bg",
+    "size": "normal",
+    "ratio": 10.7,
+    "aa": true,
+    "aaa": true,
+    "fg_hex": "#93C5FD",
+    "bg_hex": "#0B0F0D"
+  },
+  {
+    "fg": "dark-control",
+    "bg": "dark-bg",
+    "size": "ui",
+    "ratio": 6.33,
+    "aa": true,
+    "aaa": true,
+    "fg_hex": "#87988A",
+    "bg_hex": "#0B0F0D"
+  },
+  {
+    "fg": "dark-accent",
+    "bg": "dark-bg",
+    "size": "ui",
+    "ratio": 15.06,
+    "aa": true,
+    "aaa": true,
+    "fg_hex": "#C6F432",
+    "bg_hex": "#0B0F0D"
+  },
+  {
+    "fg": "dark-text",
+    "bg": "dark-surface",
+    "size": "normal",
+    "ratio": 15.41,
+    "aa": true,
+    "aaa": true,
+    "fg_hex": "#F4F7F2",
+    "bg_hex": "#18201B"
+  },
+  {
+    "fg": "dark-muted",
+    "bg": "dark-surface",
+    "size": "normal",
+    "ratio": 9.17,
+    "aa": true,
+    "aaa": true,
+    "fg_hex": "#B8C3BB",
+    "bg_hex": "#18201B"
+  },
+  {
+    "fg": "dark-accent",
+    "bg": "dark-surface",
+    "size": "normal",
+    "ratio": 12.99,
+    "aa": true,
+    "aaa": true,
+    "fg_hex": "#C6F432",
+    "bg_hex": "#18201B"
+  },
+  {
+    "fg": "dark-success",
+    "bg": "dark-surface",
+    "size": "normal",
+    "ratio": 10.92,
+    "aa": true,
+    "aaa": true,
+    "fg_hex": "#6EE7B7",
+    "bg_hex": "#18201B"
+  },
+  {
+    "fg": "dark-warning",
+    "bg": "dark-surface",
+    "size": "normal",
+    "ratio": 9.97,
+    "aa": true,
+    "aaa": true,
+    "fg_hex": "#FBBF24",
+    "bg_hex": "#18201B"
+  },
+  {
+    "fg": "dark-error",
+    "bg": "dark-surface",
+    "size": "normal",
+    "ratio": 8.81,
+    "aa": true,
+    "aaa": true,
+    "fg_hex": "#FDA4AF",
+    "bg_hex": "#18201B"
+  },
+  {
+    "fg": "dark-info",
+    "bg": "dark-surface",
+    "size": "normal",
+    "ratio": 9.23,
+    "aa": true,
+    "aaa": true,
+    "fg_hex": "#93C5FD",
+    "bg_hex": "#18201B"
+  },
+  {
+    "fg": "dark-control",
+    "bg": "dark-surface",
+    "size": "ui",
+    "ratio": 5.46,
+    "aa": true,
+    "aaa": true,
+    "fg_hex": "#87988A",
+    "bg_hex": "#18201B"
+  },
+  {
+    "fg": "dark-accent",
+    "bg": "dark-surface",
+    "size": "ui",
+    "ratio": 12.99,
+    "aa": true,
+    "aaa": true,
+    "fg_hex": "#C6F432",
+    "bg_hex": "#18201B"
+  },
+  {
+    "fg": "dark-text",
+    "bg": "dark-raised",
+    "size": "normal",
+    "ratio": 12.5,
+    "aa": true,
+    "aaa": true,
+    "fg_hex": "#F4F7F2",
+    "bg_hex": "#26312A"
+  },
+  {
+    "fg": "dark-muted",
+    "bg": "dark-raised",
+    "size": "normal",
+    "ratio": 7.43,
+    "aa": true,
+    "aaa": true,
+    "fg_hex": "#B8C3BB",
+    "bg_hex": "#26312A"
+  },
+  {
+    "fg": "dark-accent",
+    "bg": "dark-raised",
+    "size": "normal",
+    "ratio": 10.54,
+    "aa": true,
+    "aaa": true,
+    "fg_hex": "#C6F432",
+    "bg_hex": "#26312A"
+  },
+  {
+    "fg": "dark-success",
+    "bg": "dark-raised",
+    "size": "normal",
+    "ratio": 8.86,
+    "aa": true,
+    "aaa": true,
+    "fg_hex": "#6EE7B7",
+    "bg_hex": "#26312A"
+  },
+  {
+    "fg": "dark-warning",
+    "bg": "dark-raised",
+    "size": "normal",
+    "ratio": 8.09,
+    "aa": true,
+    "aaa": true,
+    "fg_hex": "#FBBF24",
+    "bg_hex": "#26312A"
+  },
+  {
+    "fg": "dark-error",
+    "bg": "dark-raised",
+    "size": "normal",
+    "ratio": 7.14,
+    "aa": true,
+    "aaa": true,
+    "fg_hex": "#FDA4AF",
+    "bg_hex": "#26312A"
+  },
+  {
+    "fg": "dark-info",
+    "bg": "dark-raised",
+    "size": "normal",
+    "ratio": 7.49,
+    "aa": true,
+    "aaa": true,
+    "fg_hex": "#93C5FD",
+    "bg_hex": "#26312A"
+  },
+  {
+    "fg": "dark-control",
+    "bg": "dark-raised",
+    "size": "ui",
+    "ratio": 4.43,
+    "aa": true,
+    "aaa": true,
+    "fg_hex": "#87988A",
+    "bg_hex": "#26312A"
+  },
+  {
+    "fg": "dark-accent",
+    "bg": "dark-raised",
+    "size": "ui",
+    "ratio": 10.54,
+    "aa": true,
+    "aaa": true,
+    "fg_hex": "#C6F432",
+    "bg_hex": "#26312A"
+  }
+]

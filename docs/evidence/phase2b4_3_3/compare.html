@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PeerSwap quiz feedback before and after</title>
+<style>
+  :root { color-scheme: light dark; font: 16px/1.5 system-ui, sans-serif; }
+  body { max-width: 1480px; margin: auto; padding: 24px; }
+  h1, h2 { line-height: 1.2; }
+  .shots { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,300px),1fr)); gap: 16px; }
+  figure { margin: 0; }
+  img { width: 100%; height: auto; border: 1px solid GrayText; display: block; }
+  .mobile img { max-width: 340px; }
+  a:focus-visible { outline: 2px solid Highlight; }
+</style>
+<main>
+  <h1>PeerSwap quiz feedback</h1>
+  <p>Authenticated Windows Chrome. Verified option text is redacted in the updated captures.</p>
+  <section>
+    <h2>Before and after</h2>
+    <div class="shots">
+      <figure><figcaption>Before · wrong answer stayed lime</figcaption><a href="01-baseline.png"><img src="01-baseline.png" alt="The original wrong answer kept the selection styling"></a></figure>
+      <figure><figcaption>After · incorrect answer</figcaption><a href="03-incorrect.png"><img src="03-incorrect.png" alt="The submitted wrong answer uses a red tint, border and cross"></a></figure>
+      <figure><figcaption>After · correct answer</figcaption><a href="02-correct.png"><img src="02-correct.png" alt="The submitted correct answer uses a green tint, border and check"></a></figure>
+    </div>
+  </section>
+  <section>
+    <h2>Checking, recovery and review</h2>
+    <div class="shots">
+      <figure><figcaption>Checking</figcaption><a href="04-checking.png"><img loading="lazy" src="04-checking.png" alt="The quiz shows a pending verification"></a></figure>
+      <figure><figcaption>Recoverable error</figcaption><a href="05-network-error.png"><img loading="lazy" src="05-network-error.png" alt="The connection error offers resubmission without applying an outcome"></a></figure>
+      <figure><figcaption>Mistake Review</figcaption><a href="16-mistake-review.png"><img loading="lazy" src="16-mistake-review.png" alt="Review preserves a previous wrong attempt"></a></figure>
+    </div>
+  </section>
+  <section>
+    <h2>Mobile and editor</h2>
+    <div class="shots">
+      <figure class="mobile"><figcaption>Mobile correct</figcaption><a href="13-mobile-correct.png"><img loading="lazy" src="13-mobile-correct.png" alt="Correct-answer feedback in the narrow mobile activity pane"></a></figure>
+      <figure class="mobile"><figcaption>Mobile incorrect</figcaption><a href="14-mobile-incorrect.png"><img loading="lazy" src="14-mobile-incorrect.png" alt="Incorrect-answer feedback in the narrow mobile activity pane"></a></figure>
+      <figure><figcaption>Local Monaco editor</figcaption><a href="15-monaco.png"><img loading="lazy" src="15-monaco.png" alt="The local CSS editor and isolated preview"></a></figure>
+    </div>
+  </section>
+  <p><a href="../../PHASE_2B4_3_3_VISUAL_QA_REPORT.md">Full visual QA report and screenshot list</a></p>
+</main>
+</html>

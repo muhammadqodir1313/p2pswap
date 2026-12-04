@@ -1,0 +1,22 @@
+[
+  {
+    "path": "/dashboard",
+    "violations": []
+  },
+  {
+    "path": "/matches",
+    "violations": []
+  },
+  {
+    "path": "/profile",
+    "violations": []
+  },
+  {
+    "path": "/chats?tab=notifications",
+    "violations": []
+  },
+  {
+    "path": "/chats?conversation=dm_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "violations": []
+  }
+]

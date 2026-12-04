@@ -1,0 +1,21 @@
+feature,area,priority,original,clone,notes
+Hierarchical learning paths,curriculum,must,observed,no,Original Uzbek outline; R02
+Public lesson sample,onboarding,should,observed,no,Read before sign-in; R03
+Short explanation and quiz,lesson,must,observed,no,Guest lesson and unanswered quiz observed; R03
+Practical challenge,practice,must,documented,no,Original tasks; real C++ execution deferred; R04
+Specific test feedback,feedback,must,documented,no,Expected versus actual where appropriate; R04
+Authored progressive hints,feedback,must,documented,no,Free assistance; original Uzbek hints; R04
+Continue learning and saved progress,progress,must,documented,no,Owner-only persistence; reference persistence untested
+Partner discovery at lesson checkpoint,peer exchange,must,not established,no,PeerSwap proposal; existing eligibility filters
+Lesson-context chat draft,peer exchange,must,not established,no,PeerSwap proposal; explicit send and accepted-chat rules
+Weekly learning goal,habits,should,not established,no,PeerSwap proposal; voluntary and adjustable
+Daily practice streak,habits,should,documented,no,Only qualifying activity; R06
+Separate learning XP,progress,should,documented,no,Never convertible to PeerPoints; R07
+Private project evidence,portfolio,should,documented,no,Explicit sharing; R08
+Partner learning goal,social,could,documented,no,Adapt squad concept; R07
+Contextual AI hints,assistant,could,documented,no,Evaluate Uzbek pedagogy and cost first; R05
+Audio narration,accessibility,could,control observed,no,Playback and Uzbek voice quality untested
+Verifiable completion records,credentials,could,documented,no,Only assessed completion; R09
+Global competitive leagues,retention,could,documented,no,Defer until trustworthy activity and adequate cohort; R07
+Energy paywall,economy,could,documented,skip,Not suitable for initial PeerSwap learning slice; R09
+Coddy lesson translations and branded assets,content,could,restricted,skip,Create original Uzbek material; R10

@@ -1,0 +1,16 @@
+diff --git a/docs/evidence/d43c/deployed-policy.txt b/rules-candidates/d43d-chat-blocks.rules
+index e405550..39d9362 100644
+--- a/docs/evidence/d43c/deployed-policy.txt
++++ b/rules-candidates/d43d-chat-blocks.rules
+@@ -40,6 +40,11 @@ service cloud.firestore {
+     // 2. Profile updates strictly prohibit clients from modifying 'peercoins', 'plan', or 'weekly_lessons_used'.
+     // 3. User ID and document ID are immutable.
+     match /profiles/{userId} {
++      match /chat_blocks/{peerUid} {
++        allow get: if isOwner(userId);
++        allow list: if isOwner(userId) && request.query.limit <= 50;
++        allow write: if false;
++      }
+       allow read: if isSignedIn();
+       
+       allow create: if isValidId(userId) && isOwner(userId) &&

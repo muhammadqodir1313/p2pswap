@@ -1,0 +1,24 @@
+{
+  "transform": "matrix(1, 0, 0, 1, 0, 0)",
+  "translate": "none",
+  "animations": [
+    {
+      "state": "finished",
+      "timing": {
+        "delay": 0,
+        "direction": "normal",
+        "duration": 260,
+        "easing": "linear",
+        "endDelay": 0,
+        "fill": "both",
+        "iterationStart": 0,
+        "iterations": 1,
+        "activeDuration": 260,
+        "currentIteration": 0,
+        "endTime": 260,
+        "localTime": 260,
+        "progress": 1
+      }
+    }
+  ]
+}

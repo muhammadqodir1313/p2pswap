@@ -1,0 +1,5 @@
+scenario,original_input,result,case_state,completion
+benign Python arithmetic,print(7 * 6),stdout 42,pass,replay dialog
+confirmed invalid Python statement,print 7,SyntaxError,fail,none observed
+confirmed Python arithmetic runtime error,1 / 0,ZeroDivisionError,fail,none observed
+SQLite first starter,published starter not retained,output pane populated,pass,35 XP dialog

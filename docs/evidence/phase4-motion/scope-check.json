@@ -1,0 +1,18 @@
+{
+  "baselineFiles": 638,
+  "changed": [
+    "src\\routes\\chats.tsx",
+    "e2e\\cinematic-dashboard.browser.mjs",
+    "src\\components\\AppHeader.tsx",
+    "src\\components\\workspace\\WorkspaceReveal.tsx",
+    "src\\components\\workspace\\WorkspaceMotion.tsx",
+    "src\\components\\workspace\\useDashboardMotion.ts",
+    "src\\components\\workspace\\motion-runtime.ts",
+    "src\\components\\ExchangeEmptyMark.tsx",
+    "src\\components\\PersonalDashboard.tsx",
+    "src\\components\\PartnerDiscovery.tsx",
+    "src\\components\\chat\\ConversationSidebar.tsx"
+  ],
+  "missing": [],
+  "unchanged": 627
+}

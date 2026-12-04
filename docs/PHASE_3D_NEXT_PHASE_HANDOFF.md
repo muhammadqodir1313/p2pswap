@@ -1,0 +1,10 @@
+# Next-phase handoff
+
+1. Obtain a decision on the legacy session contract: accepted swap, confirmed/in-progress calendar slot, historical moderator read access, old profiles without activity flags and evidence required to validate old block projections. Inventory historical data using a separately approved offline export. Do not backfill or delete evidence as part of this review.
+2. Design the realtime cutover with the identity/security owner. Bind room membership to authenticated session roles, check both block directions, expire/revoke signaling rights on block or session closure, and restrict old public transports. Gate the cutover on denial for outsider, blocked peer and closed session, with accepted peers still able to exchange signaling. Review old bundles as well as the current client.
+3. Establish metrics for send/read/initialize latency, contention retries/aborts, quota denial, checkpoint progress, duplicate retries, unread reconciliation, subscription count and retained client memory. Use numeric counters and operation categories; omit message text, introductions, credentials and private identifiers from telemetry.
+4. Choose retention and cost budgets. Review eight writes per ordinary send, one recipient notification per message, replay receipts and one incoming ordinal per sequence. Define replay semantics and legal/product retention before any TTL proposal.
+5. Repeat multimember, multi-device QA under representative loads and extended disconnection. Test physical iOS/Android keyboards, assistive technology, Firefox/WebKit and true browser zoom. Exercise very long mounted threads and old client compatibility.
+6. Before enabling lessons or PeerPoints, require closure of all P0s, independent named-database deployment evidence, verified historical attendance provenance, an approved economic contract and tested idempotent server settlement with an approved release window and rollback plan. Chat consent alone is insufficient authority for a booking or a transfer.
+
+No next-phase implementation was started.

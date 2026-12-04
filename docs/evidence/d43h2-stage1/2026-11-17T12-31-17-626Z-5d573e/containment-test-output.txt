@@ -1,0 +1,178 @@
+case 1 owner: deny session create passed
+case 2 owner: deny session {"status":"accepted"} passed
+case 3 owner: deny session {"status":"cancelled"} passed
+case 4 owner: deny session {"requester_confirmed":true} passed
+case 5 owner: deny session {"partner_confirmed":true} passed
+case 6 owner: deny session {"learner_id":"other"} passed
+case 7 owner: deny session {"is_settled":true} passed
+case 8 owner: deny session delete passed
+case 9 owner: deny profile {"peercoins":99} passed
+case 10 owner: deny profile {"plan":"pro"} passed
+case 11 owner: deny profile {"weekly_lessons_used":2} passed
+case 12 owner: deny profile {"weekly_points_used":2} passed
+case 13 owner: deny profile {"week_start":"forged"} passed
+case 14 owner: deny financial write 13 passed
+case 15 owner: deny financial write 14 passed
+case 16 owner: deny financial write 15 passed
+case 17 owner: deny financial write 16 passed
+case 18 owner: deny financial write 17 passed
+case 19 owner: deny financial write 18 passed
+case 20 owner: deny financial write 19 passed
+case 21 peer: deny session create passed
+case 22 peer: deny session {"status":"accepted"} passed
+case 23 peer: deny session {"status":"cancelled"} passed
+case 24 peer: deny session {"requester_confirmed":true} passed
+case 25 peer: deny session {"partner_confirmed":true} passed
+case 26 peer: deny session {"learner_id":"other"} passed
+case 27 peer: deny session {"is_settled":true} passed
+case 28 peer: deny session delete passed
+case 29 peer: deny profile {"peercoins":99} passed
+case 30 peer: deny profile {"plan":"pro"} passed
+case 31 peer: deny profile {"weekly_lessons_used":2} passed
+case 32 peer: deny profile {"weekly_points_used":2} passed
+case 33 peer: deny profile {"week_start":"forged"} passed
+case 34 peer: deny financial write 33 passed
+case 35 peer: deny financial write 34 passed
+case 36 peer: deny financial write 35 passed
+case 37 peer: deny financial write 36 passed
+case 38 peer: deny financial write 37 passed
+case 39 peer: deny financial write 38 passed
+case 40 peer: deny financial write 39 passed
+case 41 admin: deny session create passed
+case 42 admin: deny session {"status":"accepted"} passed
+case 43 admin: deny session {"status":"cancelled"} passed
+case 44 admin: deny session {"requester_confirmed":true} passed
+case 45 admin: deny session {"partner_confirmed":true} passed
+case 46 admin: deny session {"learner_id":"other"} passed
+case 47 admin: deny session {"is_settled":true} passed
+case 48 admin: deny session delete passed
+case 49 admin: deny profile {"peercoins":99} passed
+case 50 admin: deny profile {"plan":"pro"} passed
+case 51 admin: deny profile {"weekly_lessons_used":2} passed
+case 52 admin: deny profile {"weekly_points_used":2} passed
+case 53 admin: deny profile {"week_start":"forged"} passed
+case 54 admin: deny financial write 53 passed
+case 55 admin: deny financial write 54 passed
+case 56 admin: deny financial write 55 passed
+case 57 admin: deny financial write 56 passed
+case 58 admin: deny financial write 57 passed
+case 59 admin: deny financial write 58 passed
+case 60 admin: deny financial write 59 passed
+case 61 new owner provisioning passed
+case 62 real provisionProfile creates fixed defaults transactionally passed
+case 63 real provisionProfile preserves existing balances and entitlements passed
+case 64 admin own provisioning pins free defaults passed
+case 65 admin provisioning cannot mint entitlement passed
+case 66 nonfinancial owner profile edit passed
+case 67 outsider profile edit denied passed
+case 68 participant session read 67 passed
+case 69 participant session read 68 passed
+case 70 session participant list passed
+case 71 outsider session read passed
+case 72 owner ledger read passed
+case 73 owner historical subscription read passed
+case 74 owner: legacy open update denied passed
+case 75 owner: legacy open delete denied passed
+case 76 owner: legacy requested update denied passed
+case 77 owner: legacy requested delete denied passed
+case 78 owner: legacy confirmed update denied passed
+case 79 owner: legacy confirmed delete denied passed
+case 80 owner: legacy in_progress update denied passed
+case 81 owner: legacy in_progress delete denied passed
+case 82 owner: legacy cancelled update denied passed
+case 83 owner: legacy cancelled delete denied passed
+case 84 owner: legacy completed update denied passed
+case 85 owner: legacy completed delete denied passed
+case 86 owner: legacy create denied even with marker passed
+case 87 peer: legacy open update denied passed
+case 88 peer: legacy open delete denied passed
+case 89 peer: legacy requested update denied passed
+case 90 peer: legacy requested delete denied passed
+case 91 peer: legacy confirmed update denied passed
+case 92 peer: legacy confirmed delete denied passed
+case 93 peer: legacy in_progress update denied passed
+case 94 peer: legacy in_progress delete denied passed
+case 95 peer: legacy cancelled update denied passed
+case 96 peer: legacy cancelled delete denied passed
+case 97 peer: legacy completed update denied passed
+case 98 peer: legacy completed delete denied passed
+case 99 peer: legacy create denied even with marker passed
+case 100 admin: legacy open update denied passed
+case 101 admin: legacy open delete denied passed
+case 102 admin: legacy requested update denied passed
+case 103 admin: legacy requested delete denied passed
+case 104 admin: legacy confirmed update denied passed
+case 105 admin: legacy confirmed delete denied passed
+case 106 admin: legacy in_progress update denied passed
+case 107 admin: legacy in_progress delete denied passed
+case 108 admin: legacy cancelled update denied passed
+case 109 admin: legacy cancelled delete denied passed
+case 110 admin: legacy completed update denied passed
+case 111 admin: legacy completed delete denied passed
+case 112 admin: legacy create denied even with marker passed
+case 113 historical participant calendar read passed
+case 114 owner availability create teach passed
+case 115 owner availability create learn passed
+case 116 owner availability create personal passed
+case 117 owner availability metadata update passed
+case 118 owner bounded availability query passed
+case 119 owner availability get passed
+case 120 unbounded availability query denied passed
+case 121 other: availability edit denied passed
+case 122 other: availability delete denied passed
+case 123 other: availability read denied passed
+case 124 other: availability owner spoof denied passed
+case 125 admin: availability edit denied passed
+case 126 admin: availability delete denied passed
+case 127 admin: availability read denied passed
+case 128 admin: availability owner spoof denied passed
+case 129 anonymous: availability edit denied passed
+case 130 anonymous: availability delete denied passed
+case 131 anonymous: availability read denied passed
+case 132 anonymous: availability owner spoof denied passed
+case 133 availability protected {"owner_id":"peer"} passed
+case 134 availability protected {"kind":"learn"} passed
+case 135 availability protected {"peerpoint_cost":0} passed
+case 136 availability protected {"partner_id":"peer"} passed
+case 137 availability protected {"status":"requested"} passed
+case 138 availability protected {"status":"confirmed"} passed
+case 139 availability protected {"status":"completed"} passed
+case 140 availability protected {"owner_done":true} passed
+case 141 availability protected {"partner_done":true} passed
+case 142 availability protected {"is_settled":true} passed
+case 143 availability protected {"accepted_by":"owner"} passed
+case 144 availability protected {"never_booked":true} passed
+case 145 availability protected {"created_at":{"_methodName":"serverTimestamp"}} passed
+case 146 invalid availability create bad_145 passed
+case 147 invalid availability create bad_146 passed
+case 148 invalid availability create bad_147 passed
+case 149 invalid availability create bad_148 passed
+case 150 invalid availability create bad_149 passed
+case 151 invalid availability create bad_150 passed
+case 152 invalid availability create bad_151 passed
+case 153 invalid availability create bad_152 passed
+case 154 invalid availability create bad_153 passed
+case 155 invalid availability create bad_154 passed
+case 156 invalid availability create bad_155 passed
+case 157 invalid availability create bad_156 passed
+case 158 invalid availability create bad_157 passed
+case 159 invalid availability create bad_158 passed
+case 160 ambiguous/new-namespace ambiguous cannot reset passed
+case 161 ambiguous/new-namespace ambiguous cannot delete passed
+case 162 ambiguous/new-namespace requested cannot reset passed
+case 163 ambiguous/new-namespace requested cannot delete passed
+case 164 ambiguous/new-namespace cancelled cannot reset passed
+case 165 ambiguous/new-namespace cancelled cannot delete passed
+case 166 ambiguous/new-namespace malformed cannot reset passed
+case 167 ambiguous/new-namespace malformed cannot delete passed
+case 168 owner never-booked availability delete passed
+case 169 chat request participant read passed
+case 170 chat request outsider read denied passed
+case 171 private message participant read passed
+case 172 private message outsider read denied passed
+case 173 private direct write stays denied passed
+case 174 owner block projection read passed
+case 175 block direct mutation stays denied passed
+case 176 generic moderation report create preserved passed
+case 177 discovery profile read preserved passed
+{"passed":177,"failed":0,"failures":[]}

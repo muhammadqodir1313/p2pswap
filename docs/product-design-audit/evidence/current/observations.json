@@ -1,0 +1,454 @@
+{
+  "browser": "158.0.8127.88",
+  "records": [
+    {
+      "name": "login",
+      "path": "/login",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "heading": [
+        "Tizimga kirish"
+      ],
+      "overflow": 0
+    },
+    {
+      "name": "signup",
+      "path": "/signup",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "heading": [
+        "Ro‘yxatdan o‘tish"
+      ],
+      "overflow": 0
+    },
+    {
+      "name": "home",
+      "path": "/dashboard",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "heading": [
+        "Exchange skills. Learn together."
+      ],
+      "overflow": 0
+    },
+    {
+      "name": "discover",
+      "path": "/matches",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "heading": [
+        "Find someone to learn with."
+      ],
+      "overflow": 0
+    },
+    {
+      "name": "chat-empty",
+      "path": "/chats",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "heading": [
+        "Chats"
+      ],
+      "overflow": 0
+    },
+    {
+      "name": "calendar",
+      "path": "/calendar",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "heading": [
+        "Kalendar"
+      ],
+      "overflow": 0
+    },
+    {
+      "name": "profile",
+      "path": "/profile",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "heading": [
+        "Profile",
+        "Laylo Karimova"
+      ],
+      "overflow": 0
+    },
+    {
+      "name": "catalog",
+      "path": "/learn/catalog",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "heading": [
+        "Learning tracks"
+      ],
+      "overflow": 0
+    },
+    {
+      "name": "course",
+      "path": "/learn/courses/python-beginner-study",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "heading": [
+        "Python for beginners"
+      ],
+      "overflow": 0
+    },
+    {
+      "name": "journey",
+      "path": "/learn/paths/python-beginner-study",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "heading": [
+        "Your Python journey"
+      ],
+      "overflow": 0
+    },
+    {
+      "name": "notifications",
+      "path": "/chats",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "heading": [
+        "Notifications"
+      ],
+      "overflow": 0
+    },
+    {
+      "name": "discover-results",
+      "path": "/matches",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "heading": [
+        "Find someone to learn with."
+      ],
+      "overflow": 0
+    },
+    {
+      "name": "peer",
+      "path": "/partner",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "heading": [
+        "Aziz Rasulov"
+      ],
+      "overflow": 0
+    },
+    {
+      "name": "chat-consent",
+      "path": "/chats",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "heading": [
+        "Chats"
+      ],
+      "overflow": 0
+    },
+    {
+      "name": "onboarding",
+      "path": "/onboarding",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "heading": [
+        "Qaysi ko‘nikmalaringizni boshqalarga o‘rgata olasiz?"
+      ],
+      "overflow": 0
+    },
+    {
+      "name": "journey-detail",
+      "path": "/learn/paths/python-beginner-study",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "heading": [
+        "Your Python journey"
+      ],
+      "overflow": 0
+    },
+    {
+      "name": "theory",
+      "path": "/learn/courses/python-beginner-study/lessons/py-basics",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "heading": [
+        "What Python does"
+      ],
+      "overflow": 0
+    },
+    {
+      "name": "quiz",
+      "path": "/learn/courses/python-beginner-study/lessons/py-basics",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "heading": [
+        "What Python does"
+      ],
+      "overflow": 0
+    },
+    {
+      "name": "feedback",
+      "path": "/learn/courses/python-beginner-study/lessons/py-basics",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "heading": [
+        "What Python does"
+      ],
+      "overflow": 0
+    },
+    {
+      "name": "completion",
+      "path": "/learn/courses/python-beginner-study/lessons/py-basics",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "heading": [
+        "What Python does"
+      ],
+      "overflow": 0
+    },
+    {
+      "name": "home-320",
+      "path": "/dashboard",
+      "viewport": {
+        "width": 320,
+        "height": 800
+      },
+      "heading": [
+        "Exchange skills. Learn together."
+      ],
+      "overflow": 0
+    },
+    {
+      "name": "journey-320",
+      "path": "/learn/paths/python-beginner-study",
+      "viewport": {
+        "width": 320,
+        "height": 800
+      },
+      "heading": [
+        "Your Python journey"
+      ],
+      "overflow": 0
+    },
+    {
+      "name": "home-390",
+      "path": "/dashboard",
+      "viewport": {
+        "width": 390,
+        "height": 800
+      },
+      "heading": [
+        "Exchange skills. Learn together."
+      ],
+      "overflow": 0
+    },
+    {
+      "name": "journey-390",
+      "path": "/learn/paths/python-beginner-study",
+      "viewport": {
+        "width": 390,
+        "height": 800
+      },
+      "heading": [
+        "Your Python journey"
+      ],
+      "overflow": 0
+    },
+    {
+      "name": "home-768",
+      "path": "/dashboard",
+      "viewport": {
+        "width": 768,
+        "height": 900
+      },
+      "heading": [
+        "Exchange skills. Learn together."
+      ],
+      "overflow": 0
+    },
+    {
+      "name": "journey-768",
+      "path": "/learn/paths/python-beginner-study",
+      "viewport": {
+        "width": 768,
+        "height": 900
+      },
+      "heading": [
+        "Your Python journey"
+      ],
+      "overflow": 0
+    },
+    {
+      "name": "home-1024",
+      "path": "/dashboard",
+      "viewport": {
+        "width": 1024,
+        "height": 900
+      },
+      "heading": [
+        "Exchange skills. Learn together."
+      ],
+      "overflow": 0
+    },
+    {
+      "name": "journey-1024",
+      "path": "/learn/paths/python-beginner-study",
+      "viewport": {
+        "width": 1024,
+        "height": 900
+      },
+      "heading": [
+        "Your Python journey"
+      ],
+      "overflow": 0
+    },
+    {
+      "name": "home-1440",
+      "path": "/dashboard",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "heading": [
+        "Exchange skills. Learn together."
+      ],
+      "overflow": 0
+    },
+    {
+      "name": "journey-1440",
+      "path": "/learn/paths/python-beginner-study",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "heading": [
+        "Your Python journey"
+      ],
+      "overflow": 0
+    },
+    {
+      "name": "home-1920",
+      "path": "/dashboard",
+      "viewport": {
+        "width": 1920,
+        "height": 900
+      },
+      "heading": [
+        "Exchange skills. Learn together."
+      ],
+      "overflow": 0
+    },
+    {
+      "name": "journey-1920",
+      "path": "/learn/paths/python-beginner-study",
+      "viewport": {
+        "width": 1920,
+        "height": 900
+      },
+      "heading": [
+        "Your Python journey"
+      ],
+      "overflow": 0
+    },
+    {
+      "name": "mobile-dark-uz",
+      "path": "/learn/paths/python-beginner-study",
+      "viewport": {
+        "width": 390,
+        "height": 800
+      },
+      "heading": [
+        "Python o‘quv yo‘lingiz"
+      ],
+      "overflow": 0
+    },
+    {
+      "name": "mobile-more",
+      "path": "/learn/paths/python-beginner-study",
+      "viewport": {
+        "width": 390,
+        "height": 800
+      },
+      "heading": [
+        "Python o‘quv yo‘lingiz"
+      ],
+      "overflow": 0
+    },
+    {
+      "name": "scheduling",
+      "path": "/calendar",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "heading": [
+        "Kalendar"
+      ],
+      "overflow": 0
+    },
+    {
+      "name": "login-error",
+      "path": "/login",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "heading": [
+        "Tizimga kirish"
+      ],
+      "overflow": 0
+    },
+    {
+      "name": "workspace-ready",
+      "path": "/learn/courses/python-beginner-study/lessons/py-basics",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "heading": [
+        "Python qanday ishlaydi?"
+      ],
+      "overflow": 0
+    }
+  ],
+  "axe": {
+    "home": [],
+    "journey": []
+  }
+}

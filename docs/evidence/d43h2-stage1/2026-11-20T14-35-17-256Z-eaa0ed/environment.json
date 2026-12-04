@@ -1,0 +1,49 @@
+{
+  "workflow": "D4.3H2-Stage1",
+  "createdUtc": "2026-11-20T14:35:17.259Z",
+  "workspace": "C:\\Users\\farho\\AppData\\Local\\Temp\\peerswap-stage1-Prlcrj",
+  "jar": "C:\\Users\\farho\\.cache\\firebase\\emulators\\cloud-firestore-emulator-v1.22.0.jar",
+  "java": "C:\\Program Files\\JetBrains\\PyCharm 2026.2.3\\jbr\\bin\\java.exe",
+  "host": "127.0.0.1",
+  "ports": [
+    8487,
+    8488,
+    9487
+  ],
+  "database": "(default)",
+  "credentialsInherited": false,
+  "phases": [],
+  "javaSha256": "b92c103456881317af7ac5a87acaa4f90cb8278380dc6ec6b7af15c91c664ea3",
+  "patch": {
+    "rulesSha256": "d3dfeb74740f91016ea511c4d45736b8fcfb8914771f9ea646d96a5773952542"
+  },
+  "jarSha256": "9b6498b7f62714d67f48f59b3818883cd682dbcd46b9f59511de81c97bb5166c",
+  "protectedHashes": {
+    "firestore.rules": "d3dfeb74740f91016ea511c4d45736b8fcfb8914771f9ea646d96a5773952542",
+    "firebase.json": "cc9825161e5e0455768e5d6b870494f1625817cfb860ee9b1b42c575d18d164d",
+    ".firebaserc": "391563225a4883f56d05038faa00dd33c501fa3d9423f50ad5145697285625be",
+    "src/lib/firebase.ts": "9b60351881b9dae981bb4931ddc829f3c633bd82491dbe8e090579f8ec75b30f",
+    "src/lib/firebase-environment.ts": "10cf494163cc0a003a9380cdf457c732ff87dc09a6027fef856738b1c60ae2a6",
+    "src/lib/product-mode.ts": "e6fd50ac7b10198c13e92ec4a4e480d8c890f027dd952782114fc08d16376c17",
+    "scripts/d43d-emulator.mjs": "0a403f29a9945ef1c4ee0c8c0726d8d3fa566a6a46168a8900e781fd3480d59a",
+    "scripts/d43e-listeners.mjs": "8b04bb1063a5576f53d2ea5125ad57d32159d35c51f927c8514a2d6a2b6b52a3",
+    "scripts/d43e-diagnose.mjs": "7fd7b83845fe773cc7ca8b130415c696944c34c0edb49d1f556213799d9649ba",
+    "scripts/d43f-emulator.mjs": "6183ccef482d6046b9eefb2bc60637aec4a1f804b5af93e01b1179fae9d32cdd",
+    "scripts/d43f-listener-policy.mjs": "4a939078216031fb627e5c0522e870800ec3de065b6b3025df86cee91d0a6905",
+    "functions/src/index.ts": "8359aac8bde9e9e28c02546d1e4a54f22dbf489c6ae12cdc6c6e084bb53880d7",
+    "functions/src/calendar.ts": "8e858aad8315a1ded8128fe29947068db6e5afb6ee4ff973951886d036534c89",
+    "scripts\\d4-qa\\contract.mjs": "08dca9bb97eb8f7e8d4456480bda586b07d060ec9089f39de31eebbe1b3ac92c",
+    "scripts\\d4-qa\\guest-inventory.ps1": "210c289f9a45078360b646a15c2b3b0b9690735dc967abffafa7782e255a6c14",
+    "scripts\\d4-qa\\guest-prepare.ps1": "ebbd16580b4d0c0036d04d9935925ab6e9bf40286e1664d841efa16e8a251169",
+    "scripts\\d4-qa\\guest-verify.mjs": "c7a1c459bc87d0718add874a857ca297dde7abda7b194c0ea2ef1ffda53bccfc",
+    "scripts\\d4-qa\\IsolationProbe.java": "ebed69a2010fb164ab4f4288fd9a9c36e24453e1cbe5400885a4b5ef6d608979",
+    "scripts\\d4-qa\\prepare.mjs": "5f89a68392d6f849a22507c1e5238160f2902baa76d1c76645d8d515df481cea",
+    "scripts\\d4-qa\\probe-node.mjs": "9c6dd9d508cfeb617d48feb531934e91a34ccdfd965ef7189b2d2b110515597c",
+    "scripts\\d4-qa\\sandbox-bundle.mjs": "0205ddda1a1ea26a848a7b7a138a96dc8845c23dde482151389bd9bc92b07f8c",
+    "scripts\\d4-qa\\scenarios.json": "aca8a554dc1b215f8697390edf20362903ae340c16c118a180c7d4e5f6a85465"
+  },
+  "preflight": "passed",
+  "result": "failed",
+  "failure": "Unsupported whitespace/quotes in explicit runtime paths",
+  "finishedUtc": "2026-11-20T14:35:17.702Z"
+}

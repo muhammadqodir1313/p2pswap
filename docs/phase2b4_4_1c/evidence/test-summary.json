@@ -1,0 +1,55 @@
+{
+  "suites": [
+    {
+      "status": "PASS",
+      "stage": "Nz1UqC",
+      "suite": "learning-v2.browser.mjs",
+      "independentPasses": 1
+    },
+    {
+      "status": "PASS",
+      "stage": "WCX5CR",
+      "suite": "learning-v2.browser.mjs",
+      "independentPasses": 1
+    },
+    {
+      "status": "PASS",
+      "stage": "Nz1UqC",
+      "suite": "learning-xp-v2.http.mjs",
+      "independentPasses": 3
+    },
+    {
+      "status": "PASS",
+      "stage": "vveypt",
+      "suite": "learning-v2.http.mjs",
+      "independentPasses": 3
+    },
+    {
+      "status": "PASS",
+      "stage": "M1Tw62",
+      "suite": "learning-xp.http.mjs",
+      "independentPasses": 7
+    },
+    {
+      "status": "PASS",
+      "stage": "71XSrE",
+      "suite": "learning-persistence.http.mjs",
+      "independentPasses": 6
+    },
+    {
+      "status": "PASS",
+      "stage": "71XSrE",
+      "suite": "learning-rules.test.mjs",
+      "independentPasses": 2
+    }
+  ],
+  "independentPasses": 42,
+  "authoringPasses": 19,
+  "production": {
+    "v2ClientRuntimeMarkerCount": 0,
+    "publicJsCssBytes": 2596492,
+    "buildPassed": true,
+    "emulatorGuardRejected": true,
+    "assetsScanned": 775
+  }
+}

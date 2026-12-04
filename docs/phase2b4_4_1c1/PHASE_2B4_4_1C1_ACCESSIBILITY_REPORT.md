@@ -1,0 +1,3 @@
+# Accessibility
+
+Chrome exercised arrow-key focus between Workspace tabs and checked document overflow from 320 to 1920 px. A scoped mastered Workspace axe scan passed. The separate offline reviewer passed keyboard language selection, locale visibility, 320 px width and an axe scan. The 3D map keeps native buttons in the outline view, with labels for locked, recommended and mastered states. Reduced motion suppresses the rendered scene. Physical device testing and manual assistive technology use remain outstanding. [Learner QA](PHASE_2B4_4_1C1_E2E_QA_REPORT.md) · [Reviewer](evidence/reviewer-visual.json)

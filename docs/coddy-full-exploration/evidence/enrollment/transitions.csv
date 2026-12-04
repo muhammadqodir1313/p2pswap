@@ -1,0 +1,5 @@
+order,initial,action,result
+1,C++ active,public Python start,existing Python resumed
+2,Python active,select SQLite Fundamentals and confirm,SQLite initial Start
+3,SQLite started,complete first lesson and reload,persisted 1/72
+4,SQLite active,select existing C++ Fundamentals and confirm,C++ restored

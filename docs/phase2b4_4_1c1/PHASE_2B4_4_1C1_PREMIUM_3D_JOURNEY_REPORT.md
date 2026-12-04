@@ -1,0 +1,5 @@
+# Premium Journey and fallback
+
+The refined Journey uses the existing Three.js and React Three Fiber demand renderer with new beveled Studio tokens. A bounded shared canvas renders above semantic HTML buttons. The DOM carries the stable course and status relationships, prerequisite labels, evidence, review and project links. Outline preference and reduced motion avoid starting the WebGL renderer. Context loss clears rendered token markers and leaves the semantic controls usable. The legacy path keeps its classic skin and remains available through existing routing. See Chrome evidence and measured initialization in the final report.
+
+The local Chrome rerun exercised manual Outline, keyboard focus, a synthetic `webglcontextlost` event, reduced motion and a 390 px viewport. It reported 15 semantic nodes, five active slots and 19 sampled draw calls. The initialized canvas rendered zero additional frames during a 600 ms idle sample. Browser support on physical devices remains unverified. [Studio screenshot](evidence/journey-v2-3d.png) · [Outline screenshot](evidence/journey-v2-outline.png) · [Renderer measurements](evidence/journey-v2-webgl.json)

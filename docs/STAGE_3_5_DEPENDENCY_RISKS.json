@@ -1,0 +1,1249 @@
+{
+  "date": "2026-11-02",
+  "productionFirebaseAccessed": false,
+  "dependencyChangesApplied": false,
+  "scopes": {
+    "root": {
+      "counts": {
+        "info": 0,
+        "low": 0,
+        "moderate": 33,
+        "high": 0,
+        "critical": 0,
+        "total": 33
+      },
+      "entries": [
+        {
+          "name": "@esbuild-kit/core-utils",
+          "severity": "moderate",
+          "direct": false,
+          "declaredAs": "transitive",
+          "installed": [
+            {
+              "path": "node_modules/@esbuild-kit/core-utils",
+              "version": "3.3.2",
+              "dev": true
+            }
+          ],
+          "via": [
+            "esbuild"
+          ],
+          "npmSuggestedFix": {
+            "name": "drizzle-kit",
+            "version": "0.18.1",
+            "isSemVerMajor": true
+          }
+        },
+        {
+          "name": "@esbuild-kit/esm-loader",
+          "severity": "moderate",
+          "direct": false,
+          "declaredAs": "transitive",
+          "installed": [
+            {
+              "path": "node_modules/@esbuild-kit/esm-loader",
+              "version": "2.6.5",
+              "dev": true
+            }
+          ],
+          "via": [
+            "@esbuild-kit/core-utils"
+          ],
+          "npmSuggestedFix": {
+            "name": "drizzle-kit",
+            "version": "0.18.1",
+            "isSemVerMajor": true
+          }
+        },
+        {
+          "name": "@eslint-community/eslint-utils",
+          "severity": "moderate",
+          "direct": false,
+          "declaredAs": "transitive",
+          "installed": [
+            {
+              "path": "node_modules/@eslint-community/eslint-utils",
+              "version": "4.10.1",
+              "dev": true
+            }
+          ],
+          "via": [
+            "eslint"
+          ],
+          "npmSuggestedFix": {
+            "name": "eslint-plugin-prettier",
+            "version": "2.7.0",
+            "isSemVerMajor": true
+          }
+        },
+        {
+          "name": "@eslint/config-array",
+          "severity": "moderate",
+          "direct": false,
+          "declaredAs": "transitive",
+          "installed": [
+            {
+              "path": "node_modules/@eslint/config-array",
+              "version": "0.21.2",
+              "dev": true
+            }
+          ],
+          "via": [
+            "minimatch"
+          ],
+          "npmSuggestedFix": {
+            "name": "eslint-plugin-prettier",
+            "version": "2.7.0",
+            "isSemVerMajor": true
+          }
+        },
+        {
+          "name": "@eslint/eslintrc",
+          "severity": "moderate",
+          "direct": false,
+          "declaredAs": "transitive",
+          "installed": [
+            {
+              "path": "node_modules/@eslint/eslintrc",
+              "version": "3.3.7",
+              "dev": true
+            }
+          ],
+          "via": [
+            "minimatch"
+          ],
+          "npmSuggestedFix": {
+            "name": "eslint-plugin-prettier",
+            "version": "2.7.0",
+            "isSemVerMajor": true
+          }
+        },
+        {
+          "name": "@google-cloud/pubsub",
+          "severity": "moderate",
+          "direct": false,
+          "declaredAs": "transitive",
+          "installed": [
+            {
+              "path": "node_modules/@google-cloud/pubsub",
+              "version": "5.3.1",
+              "dev": true
+            }
+          ],
+          "via": [
+            "@opentelemetry/core"
+          ],
+          "npmSuggestedFix": {
+            "name": "firebase-tools",
+            "version": "3.18.2",
+            "isSemVerMajor": true
+          }
+        },
+        {
+          "name": "@opentelemetry/core",
+          "severity": "moderate",
+          "direct": false,
+          "declaredAs": "transitive",
+          "installed": [
+            {
+              "path": "node_modules/@opentelemetry/core",
+              "version": "1.30.1",
+              "dev": true
+            }
+          ],
+          "via": [
+            {
+              "source": 1153174,
+              "name": "@opentelemetry/core",
+              "dependency": "@opentelemetry/core",
+              "title": "OpenTelemetry Core: Unbounded memory allocation in W3C Baggage propagation",
+              "url": "https://github.com/advisories/GHSA-8988-4f7v-96qf",
+              "severity": "moderate",
+              "cwe": [
+                "CWE-770"
+              ],
+              "cvss": {
+                "score": 5.3,
+                "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:L"
+              },
+              "range": "<2.8.0"
+            }
+          ],
+          "npmSuggestedFix": {
+            "name": "firebase-tools",
+            "version": "3.18.2",
+            "isSemVerMajor": true
+          }
+        },
+        {
+          "name": "@typescript-eslint/eslint-plugin",
+          "severity": "moderate",
+          "direct": false,
+          "declaredAs": "transitive",
+          "installed": [
+            {
+              "path": "node_modules/@typescript-eslint/eslint-plugin",
+              "version": "8.71.2",
+              "dev": true
+            }
+          ],
+          "via": [
+            "@typescript-eslint/parser",
+            "@typescript-eslint/type-utils",
+            "@typescript-eslint/utils",
+            "eslint"
+          ],
+          "npmSuggestedFix": {
+            "name": "typescript-eslint",
+            "version": "8.36.0",
+            "isSemVerMajor": true
+          }
+        },
+        {
+          "name": "@typescript-eslint/parser",
+          "severity": "moderate",
+          "direct": false,
+          "declaredAs": "transitive",
+          "installed": [
+            {
+              "path": "node_modules/@typescript-eslint/parser",
+              "version": "8.71.2",
+              "dev": true
+            }
+          ],
+          "via": [
+            "@typescript-eslint/typescript-estree",
+            "eslint"
+          ],
+          "npmSuggestedFix": {
+            "name": "typescript-eslint",
+            "version": "8.36.0",
+            "isSemVerMajor": true
+          }
+        },
+        {
+          "name": "@typescript-eslint/type-utils",
+          "severity": "moderate",
+          "direct": false,
+          "declaredAs": "transitive",
+          "installed": [
+            {
+              "path": "node_modules/@typescript-eslint/type-utils",
+              "version": "8.71.2",
+              "dev": true
+            }
+          ],
+          "via": [
+            "@typescript-eslint/typescript-estree",
+            "@typescript-eslint/utils",
+            "eslint"
+          ],
+          "npmSuggestedFix": {
+            "name": "typescript-eslint",
+            "version": "8.36.0",
+            "isSemVerMajor": true
+          }
+        },
+        {
+          "name": "@typescript-eslint/typescript-estree",
+          "severity": "moderate",
+          "direct": false,
+          "declaredAs": "transitive",
+          "installed": [
+            {
+              "path": "node_modules/@typescript-eslint/typescript-estree",
+              "version": "8.71.2",
+              "dev": true
+            }
+          ],
+          "via": [
+            "minimatch"
+          ],
+          "npmSuggestedFix": {
+            "name": "typescript-eslint",
+            "version": "8.36.0",
+            "isSemVerMajor": true
+          }
+        },
+        {
+          "name": "@typescript-eslint/utils",
+          "severity": "moderate",
+          "direct": false,
+          "declaredAs": "transitive",
+          "installed": [
+            {
+              "path": "node_modules/@typescript-eslint/utils",
+              "version": "8.71.2",
+              "dev": true
+            }
+          ],
+          "via": [
+            "@eslint-community/eslint-utils",
+            "@typescript-eslint/typescript-estree",
+            "eslint"
+          ],
+          "npmSuggestedFix": {
+            "name": "typescript-eslint",
+            "version": "8.36.0",
+            "isSemVerMajor": true
+          }
+        },
+        {
+          "name": "archiver",
+          "severity": "moderate",
+          "direct": false,
+          "declaredAs": "transitive",
+          "installed": [
+            {
+              "path": "node_modules/archiver",
+              "version": "7.0.1",
+              "dev": true
+            }
+          ],
+          "via": [
+            "archiver-utils",
+            "readdir-glob",
+            "zip-stream"
+          ],
+          "npmSuggestedFix": {
+            "name": "firebase-tools",
+            "version": "3.18.2",
+            "isSemVerMajor": true
+          }
+        },
+        {
+          "name": "archiver-utils",
+          "severity": "moderate",
+          "direct": false,
+          "declaredAs": "transitive",
+          "installed": [
+            {
+              "path": "node_modules/archiver-utils",
+              "version": "5.0.2",
+              "dev": true
+            }
+          ],
+          "via": [
+            "glob"
+          ],
+          "npmSuggestedFix": {
+            "name": "firebase-tools",
+            "version": "3.18.2",
+            "isSemVerMajor": true
+          }
+        },
+        {
+          "name": "drizzle-kit",
+          "severity": "moderate",
+          "direct": true,
+          "declaredAs": "devDependencies",
+          "installed": [
+            {
+              "path": "node_modules/drizzle-kit",
+              "version": "0.31.11",
+              "dev": true
+            }
+          ],
+          "via": [
+            "@esbuild-kit/esm-loader"
+          ],
+          "npmSuggestedFix": {
+            "name": "drizzle-kit",
+            "version": "0.18.1",
+            "isSemVerMajor": true
+          }
+        },
+        {
+          "name": "esbuild",
+          "severity": "moderate",
+          "direct": false,
+          "declaredAs": "transitive",
+          "installed": [
+            {
+              "path": "node_modules/@esbuild-kit/core-utils/node_modules/esbuild",
+              "version": "0.18.20",
+              "dev": true
+            }
+          ],
+          "via": [
+            {
+              "source": 1102341,
+              "name": "esbuild",
+              "dependency": "esbuild",
+              "title": "esbuild enables any website to send any requests to the development server and read the response",
+              "url": "https://github.com/advisories/GHSA-67mh-4wv8-2f99",
+              "severity": "moderate",
+              "cwe": [
+                "CWE-346"
+              ],
+              "cvss": {
+                "score": 5.3,
+                "vectorString": "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:U/C:H/I:N/A:N"
+              },
+              "range": "<=0.24.2"
+            }
+          ],
+          "npmSuggestedFix": {
+            "name": "drizzle-kit",
+            "version": "0.18.1",
+            "isSemVerMajor": true
+          }
+        },
+        {
+          "name": "eslint",
+          "severity": "moderate",
+          "direct": true,
+          "declaredAs": "devDependencies",
+          "installed": [
+            {
+              "path": "node_modules/eslint",
+              "version": "9.39.5",
+              "dev": true
+            }
+          ],
+          "via": [
+            "@eslint-community/eslint-utils",
+            "@eslint/config-array",
+            "@eslint/eslintrc",
+            "minimatch"
+          ],
+          "npmSuggestedFix": {
+            "name": "eslint-plugin-prettier",
+            "version": "2.7.0",
+            "isSemVerMajor": true
+          }
+        },
+        {
+          "name": "eslint-config-prettier",
+          "severity": "moderate",
+          "direct": true,
+          "declaredAs": "devDependencies",
+          "installed": [
+            {
+              "path": "node_modules/eslint-config-prettier",
+              "version": "10.1.8",
+              "dev": true
+            }
+          ],
+          "via": [
+            "eslint"
+          ],
+          "npmSuggestedFix": {
+            "name": "eslint-config-prettier",
+            "version": "6.15.0",
+            "isSemVerMajor": true
+          }
+        },
+        {
+          "name": "eslint-plugin-prettier",
+          "severity": "moderate",
+          "direct": true,
+          "declaredAs": "devDependencies",
+          "installed": [
+            {
+              "path": "node_modules/eslint-plugin-prettier",
+              "version": "5.5.7",
+              "dev": true
+            }
+          ],
+          "via": [
+            "eslint",
+            "eslint-config-prettier"
+          ],
+          "npmSuggestedFix": {
+            "name": "eslint-plugin-prettier",
+            "version": "2.7.0",
+            "isSemVerMajor": true
+          }
+        },
+        {
+          "name": "eslint-plugin-react-refresh",
+          "severity": "moderate",
+          "direct": true,
+          "declaredAs": "devDependencies",
+          "installed": [
+            {
+              "path": "node_modules/eslint-plugin-react-refresh",
+              "version": "0.4.26",
+              "dev": true
+            }
+          ],
+          "via": [
+            "eslint"
+          ],
+          "npmSuggestedFix": false
+        },
+        {
+          "name": "exegesis",
+          "severity": "moderate",
+          "direct": false,
+          "declaredAs": "transitive",
+          "installed": [
+            {
+              "path": "node_modules/exegesis",
+              "version": "4.3.0",
+              "dev": true
+            }
+          ],
+          "via": [
+            "glob"
+          ],
+          "npmSuggestedFix": {
+            "name": "firebase-tools",
+            "version": "3.18.2",
+            "isSemVerMajor": true
+          }
+        },
+        {
+          "name": "firebase-tools",
+          "severity": "moderate",
+          "direct": true,
+          "declaredAs": "devDependencies",
+          "installed": [
+            {
+              "path": "node_modules/firebase-tools",
+              "version": "15.34.2",
+              "dev": true
+            }
+          ],
+          "via": [
+            "@google-cloud/pubsub",
+            "archiver",
+            "exegesis",
+            "gaxios",
+            "glob",
+            "minimatch",
+            "superstatic"
+          ],
+          "npmSuggestedFix": {
+            "name": "firebase-tools",
+            "version": "3.18.2",
+            "isSemVerMajor": true
+          }
+        },
+        {
+          "name": "gaxios",
+          "severity": "moderate",
+          "direct": false,
+          "declaredAs": "transitive",
+          "installed": [
+            {
+              "path": "node_modules/gaxios",
+              "version": "6.7.1",
+              "dev": true
+            },
+            {
+              "path": "node_modules/google-gax/node_modules/gcp-metadata/node_modules/gaxios",
+              "version": "7.1.3",
+              "dev": true
+            }
+          ],
+          "via": [
+            "rimraf",
+            "uuid"
+          ],
+          "npmSuggestedFix": {
+            "name": "firebase-tools",
+            "version": "3.18.2",
+            "isSemVerMajor": true
+          }
+        },
+        {
+          "name": "gcp-metadata",
+          "severity": "moderate",
+          "direct": false,
+          "declaredAs": "transitive",
+          "installed": [
+            {
+              "path": "node_modules/google-gax/node_modules/gcp-metadata",
+              "version": "8.1.4",
+              "dev": true
+            }
+          ],
+          "via": [
+            "gaxios"
+          ],
+          "npmSuggestedFix": true
+        },
+        {
+          "name": "glob",
+          "severity": "moderate",
+          "direct": false,
+          "declaredAs": "transitive",
+          "installed": [
+            {
+              "path": "node_modules/glob",
+              "version": "10.5.0",
+              "dev": true
+            }
+          ],
+          "via": [
+            {
+              "source": 1244013,
+              "name": "glob",
+              "dependency": "glob",
+              "title": "Glob: AbortSignal cancellation bypass allows post-timeout filesystem traversal",
+              "url": "https://github.com/advisories/GHSA-3g3m-2fjr-6pw4",
+              "severity": "moderate",
+              "cwe": [
+                "CWE-400"
+              ],
+              "cvss": {
+                "score": 0,
+                "vectorString": null
+              },
+              "range": ">=9.0.0 <=14.0.1"
+            },
+            "minimatch"
+          ],
+          "npmSuggestedFix": {
+            "name": "firebase-tools",
+            "version": "3.18.2",
+            "isSemVerMajor": true
+          }
+        },
+        {
+          "name": "google-gax",
+          "severity": "moderate",
+          "direct": false,
+          "declaredAs": "transitive",
+          "installed": [
+            {
+              "path": "node_modules/google-gax",
+              "version": "5.0.8",
+              "dev": true
+            }
+          ],
+          "via": [
+            "rimraf"
+          ],
+          "npmSuggestedFix": true
+        },
+        {
+          "name": "minimatch",
+          "severity": "moderate",
+          "direct": false,
+          "declaredAs": "transitive",
+          "installed": [
+            {
+              "path": "node_modules/@typescript-eslint/typescript-estree/node_modules/minimatch",
+              "version": "10.2.6",
+              "dev": true
+            },
+            {
+              "path": "node_modules/glob/node_modules/minimatch",
+              "version": "9.0.9",
+              "dev": true
+            },
+            {
+              "path": "node_modules/minimatch",
+              "version": "3.1.5",
+              "dev": true
+            },
+            {
+              "path": "node_modules/readdir-glob/node_modules/minimatch",
+              "version": "5.1.9",
+              "dev": true
+            },
+            {
+              "path": "node_modules/superstatic/node_modules/minimatch",
+              "version": "6.2.3",
+              "dev": true
+            }
+          ],
+          "via": [
+            {
+              "source": 1244012,
+              "name": "minimatch",
+              "dependency": "minimatch",
+              "title": "minimatch has potential denial of service via globparts amplification",
+              "url": "https://github.com/advisories/GHSA-g3hv-75wg-m249",
+              "severity": "moderate",
+              "cwe": [
+                "CWE-405"
+              ],
+              "cvss": {
+                "score": 0,
+                "vectorString": null
+              },
+              "range": "<11.0.1"
+            }
+          ],
+          "npmSuggestedFix": {
+            "name": "eslint-plugin-prettier",
+            "version": "2.7.0",
+            "isSemVerMajor": true
+          }
+        },
+        {
+          "name": "readdir-glob",
+          "severity": "moderate",
+          "direct": false,
+          "declaredAs": "transitive",
+          "installed": [
+            {
+              "path": "node_modules/readdir-glob",
+              "version": "1.1.3",
+              "dev": true
+            }
+          ],
+          "via": [
+            "minimatch"
+          ],
+          "npmSuggestedFix": {
+            "name": "firebase-tools",
+            "version": "3.18.2",
+            "isSemVerMajor": true
+          }
+        },
+        {
+          "name": "rimraf",
+          "severity": "moderate",
+          "direct": false,
+          "declaredAs": "transitive",
+          "installed": [
+            {
+              "path": "node_modules/rimraf",
+              "version": "5.0.10",
+              "dev": true
+            }
+          ],
+          "via": [
+            "glob"
+          ],
+          "npmSuggestedFix": {
+            "name": "firebase-tools",
+            "version": "3.18.2",
+            "isSemVerMajor": true
+          }
+        },
+        {
+          "name": "superstatic",
+          "severity": "moderate",
+          "direct": false,
+          "declaredAs": "transitive",
+          "installed": [
+            {
+              "path": "node_modules/superstatic",
+              "version": "10.0.0",
+              "dev": true
+            }
+          ],
+          "via": [
+            "minimatch"
+          ],
+          "npmSuggestedFix": {
+            "name": "firebase-tools",
+            "version": "3.18.2",
+            "isSemVerMajor": true
+          }
+        },
+        {
+          "name": "typescript-eslint",
+          "severity": "moderate",
+          "direct": true,
+          "declaredAs": "devDependencies",
+          "installed": [
+            {
+              "path": "node_modules/typescript-eslint",
+              "version": "8.71.2",
+              "dev": true
+            }
+          ],
+          "via": [
+            "@typescript-eslint/eslint-plugin",
+            "@typescript-eslint/parser",
+            "@typescript-eslint/typescript-estree",
+            "@typescript-eslint/utils",
+            "eslint"
+          ],
+          "npmSuggestedFix": {
+            "name": "typescript-eslint",
+            "version": "8.36.0",
+            "isSemVerMajor": true
+          }
+        },
+        {
+          "name": "uuid",
+          "severity": "moderate",
+          "direct": false,
+          "declaredAs": "transitive",
+          "installed": [
+            {
+              "path": "node_modules/gaxios/node_modules/uuid",
+              "version": "9.0.1",
+              "dev": true
+            }
+          ],
+          "via": [
+            {
+              "source": 1119441,
+              "name": "uuid",
+              "dependency": "uuid",
+              "title": "uuid: Missing buffer bounds check in v3/v5/v6 when buf is provided",
+              "url": "https://github.com/advisories/GHSA-w5hq-g745-h8pq",
+              "severity": "moderate",
+              "cwe": [
+                "CWE-787",
+                "CWE-1285"
+              ],
+              "cvss": {
+                "score": 7.5,
+                "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:H/A:N"
+              },
+              "range": "<11.1.1"
+            }
+          ],
+          "npmSuggestedFix": {
+            "name": "firebase-tools",
+            "version": "3.18.2",
+            "isSemVerMajor": true
+          }
+        },
+        {
+          "name": "zip-stream",
+          "severity": "moderate",
+          "direct": false,
+          "declaredAs": "transitive",
+          "installed": [
+            {
+              "path": "node_modules/zip-stream",
+              "version": "6.0.1",
+              "dev": true
+            }
+          ],
+          "via": [
+            "archiver-utils"
+          ],
+          "npmSuggestedFix": {
+            "name": "firebase-tools",
+            "version": "3.18.2",
+            "isSemVerMajor": true
+          }
+        }
+      ]
+    },
+    "root-production": {
+      "counts": {
+        "info": 0,
+        "low": 0,
+        "moderate": 0,
+        "high": 0,
+        "critical": 0,
+        "total": 0
+      },
+      "entries": []
+    },
+    "functions": {
+      "counts": {
+        "info": 0,
+        "low": 0,
+        "moderate": 8,
+        "high": 0,
+        "critical": 0,
+        "total": 8
+      },
+      "entries": [
+        {
+          "name": "@google-cloud/firestore",
+          "severity": "moderate",
+          "direct": false,
+          "declaredAs": "transitive",
+          "installed": [
+            {
+              "path": "node_modules/@google-cloud/firestore",
+              "version": "7.11.6",
+              "dev": false
+            }
+          ],
+          "via": [
+            "google-gax"
+          ],
+          "npmSuggestedFix": {
+            "name": "firebase-admin",
+            "version": "14.5.0",
+            "isSemVerMajor": true
+          }
+        },
+        {
+          "name": "@google-cloud/storage",
+          "severity": "moderate",
+          "direct": false,
+          "declaredAs": "transitive",
+          "installed": [
+            {
+              "path": "node_modules/@google-cloud/storage",
+              "version": "7.22.0",
+              "dev": false
+            }
+          ],
+          "via": [
+            "retry-request",
+            "teeny-request"
+          ],
+          "npmSuggestedFix": {
+            "name": "firebase-admin",
+            "version": "14.5.0",
+            "isSemVerMajor": true
+          }
+        },
+        {
+          "name": "firebase-admin",
+          "severity": "moderate",
+          "direct": true,
+          "declaredAs": "dependencies",
+          "installed": [
+            {
+              "path": "node_modules/firebase-admin",
+              "version": "13.10.0",
+              "dev": false
+            }
+          ],
+          "via": [
+            "@google-cloud/firestore",
+            "@google-cloud/storage"
+          ],
+          "npmSuggestedFix": {
+            "name": "firebase-admin",
+            "version": "14.5.0",
+            "isSemVerMajor": true
+          }
+        },
+        {
+          "name": "gaxios",
+          "severity": "moderate",
+          "direct": false,
+          "declaredAs": "transitive",
+          "installed": [
+            {
+              "path": "node_modules/gaxios",
+              "version": "6.7.1",
+              "dev": false
+            }
+          ],
+          "via": [
+            "uuid"
+          ],
+          "npmSuggestedFix": true
+        },
+        {
+          "name": "google-gax",
+          "severity": "moderate",
+          "direct": false,
+          "declaredAs": "transitive",
+          "installed": [
+            {
+              "path": "node_modules/google-gax",
+              "version": "4.6.1",
+              "dev": false
+            }
+          ],
+          "via": [
+            "retry-request",
+            "uuid"
+          ],
+          "npmSuggestedFix": {
+            "name": "firebase-admin",
+            "version": "14.5.0",
+            "isSemVerMajor": true
+          }
+        },
+        {
+          "name": "retry-request",
+          "severity": "moderate",
+          "direct": false,
+          "declaredAs": "transitive",
+          "installed": [
+            {
+              "path": "node_modules/retry-request",
+              "version": "7.0.2",
+              "dev": false
+            }
+          ],
+          "via": [
+            "teeny-request"
+          ],
+          "npmSuggestedFix": {
+            "name": "firebase-admin",
+            "version": "14.5.0",
+            "isSemVerMajor": true
+          }
+        },
+        {
+          "name": "teeny-request",
+          "severity": "moderate",
+          "direct": false,
+          "declaredAs": "transitive",
+          "installed": [
+            {
+              "path": "node_modules/teeny-request",
+              "version": "9.0.0",
+              "dev": false
+            }
+          ],
+          "via": [
+            "uuid"
+          ],
+          "npmSuggestedFix": {
+            "name": "firebase-admin",
+            "version": "14.5.0",
+            "isSemVerMajor": true
+          }
+        },
+        {
+          "name": "uuid",
+          "severity": "moderate",
+          "direct": false,
+          "declaredAs": "transitive",
+          "installed": [
+            {
+              "path": "node_modules/uuid",
+              "version": "9.0.1",
+              "dev": false
+            }
+          ],
+          "via": [
+            {
+              "source": 1119441,
+              "name": "uuid",
+              "dependency": "uuid",
+              "title": "uuid: Missing buffer bounds check in v3/v5/v6 when buf is provided",
+              "url": "https://github.com/advisories/GHSA-w5hq-g745-h8pq",
+              "severity": "moderate",
+              "cwe": [
+                "CWE-787",
+                "CWE-1285"
+              ],
+              "cvss": {
+                "score": 7.5,
+                "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:H/A:N"
+              },
+              "range": "<11.1.1"
+            }
+          ],
+          "npmSuggestedFix": {
+            "name": "firebase-admin",
+            "version": "14.5.0",
+            "isSemVerMajor": true
+          }
+        }
+      ]
+    },
+    "functions-production": {
+      "counts": {
+        "info": 0,
+        "low": 0,
+        "moderate": 9,
+        "high": 0,
+        "critical": 0,
+        "total": 9
+      },
+      "entries": [
+        {
+          "name": "@google-cloud/firestore",
+          "severity": "moderate",
+          "direct": false,
+          "declaredAs": "transitive",
+          "installed": [
+            {
+              "path": "node_modules/@google-cloud/firestore",
+              "version": "7.11.6",
+              "dev": false
+            }
+          ],
+          "via": [
+            "google-gax"
+          ],
+          "npmSuggestedFix": {
+            "name": "firebase-admin",
+            "version": "14.5.0",
+            "isSemVerMajor": true
+          }
+        },
+        {
+          "name": "@google-cloud/storage",
+          "severity": "moderate",
+          "direct": false,
+          "declaredAs": "transitive",
+          "installed": [
+            {
+              "path": "node_modules/@google-cloud/storage",
+              "version": "7.22.0",
+              "dev": false
+            }
+          ],
+          "via": [
+            "retry-request",
+            "teeny-request"
+          ],
+          "npmSuggestedFix": {
+            "name": "firebase-admin",
+            "version": "14.5.0",
+            "isSemVerMajor": true
+          }
+        },
+        {
+          "name": "firebase-admin",
+          "severity": "moderate",
+          "direct": true,
+          "declaredAs": "dependencies",
+          "installed": [
+            {
+              "path": "node_modules/firebase-admin",
+              "version": "13.10.0",
+              "dev": false
+            }
+          ],
+          "via": [
+            "@google-cloud/firestore",
+            "@google-cloud/storage"
+          ],
+          "npmSuggestedFix": {
+            "name": "firebase-admin",
+            "version": "14.5.0",
+            "isSemVerMajor": true
+          }
+        },
+        {
+          "name": "firebase-functions",
+          "severity": "moderate",
+          "direct": true,
+          "declaredAs": "dependencies",
+          "installed": [
+            {
+              "path": "node_modules/firebase-functions",
+              "version": "6.6.0",
+              "dev": false
+            }
+          ],
+          "via": [
+            "firebase-admin"
+          ],
+          "npmSuggestedFix": {
+            "name": "firebase-functions",
+            "version": "7.4.0",
+            "isSemVerMajor": true
+          }
+        },
+        {
+          "name": "gaxios",
+          "severity": "moderate",
+          "direct": false,
+          "declaredAs": "transitive",
+          "installed": [
+            {
+              "path": "node_modules/gaxios",
+              "version": "6.7.1",
+              "dev": false
+            }
+          ],
+          "via": [
+            "uuid"
+          ],
+          "npmSuggestedFix": true
+        },
+        {
+          "name": "google-gax",
+          "severity": "moderate",
+          "direct": false,
+          "declaredAs": "transitive",
+          "installed": [
+            {
+              "path": "node_modules/google-gax",
+              "version": "4.6.1",
+              "dev": false
+            }
+          ],
+          "via": [
+            "retry-request",
+            "uuid"
+          ],
+          "npmSuggestedFix": {
+            "name": "firebase-admin",
+            "version": "14.5.0",
+            "isSemVerMajor": true
+          }
+        },
+        {
+          "name": "retry-request",
+          "severity": "moderate",
+          "direct": false,
+          "declaredAs": "transitive",
+          "installed": [
+            {
+              "path": "node_modules/retry-request",
+              "version": "7.0.2",
+              "dev": false
+            }
+          ],
+          "via": [
+            "teeny-request"
+          ],
+          "npmSuggestedFix": {
+            "name": "firebase-admin",
+            "version": "14.5.0",
+            "isSemVerMajor": true
+          }
+        },
+        {
+          "name": "teeny-request",
+          "severity": "moderate",
+          "direct": false,
+          "declaredAs": "transitive",
+          "installed": [
+            {
+              "path": "node_modules/teeny-request",
+              "version": "9.0.0",
+              "dev": false
+            }
+          ],
+          "via": [
+            "uuid"
+          ],
+          "npmSuggestedFix": {
+            "name": "firebase-admin",
+            "version": "14.5.0",
+            "isSemVerMajor": true
+          }
+        },
+        {
+          "name": "uuid",
+          "severity": "moderate",
+          "direct": false,
+          "declaredAs": "transitive",
+          "installed": [
+            {
+              "path": "node_modules/uuid",
+              "version": "9.0.1",
+              "dev": false
+            }
+          ],
+          "via": [
+            {
+              "source": 1119441,
+              "name": "uuid",
+              "dependency": "uuid",
+              "title": "uuid: Missing buffer bounds check in v3/v5/v6 when buf is provided",
+              "url": "https://github.com/advisories/GHSA-w5hq-g745-h8pq",
+              "severity": "moderate",
+              "cwe": [
+                "CWE-787",
+                "CWE-1285"
+              ],
+              "cvss": {
+                "score": 7.5,
+                "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:H/A:N"
+              },
+              "range": "<11.1.1"
+            }
+          ],
+          "npmSuggestedFix": {
+            "name": "firebase-admin",
+            "version": "14.5.0",
+            "isSemVerMajor": true
+          }
+        }
+      ]
+    }
+  }
+}

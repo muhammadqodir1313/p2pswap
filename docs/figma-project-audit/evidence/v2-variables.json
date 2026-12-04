@@ -1,0 +1,153 @@
+{
+  "collections": [
+    {
+      "id": "VariableCollectionId:2:2",
+      "name": "Explore / Primitives",
+      "modes": [
+        {
+          "name": "Value",
+          "modeId": "2:0"
+        }
+      ],
+      "variables": 17
+    },
+    {
+      "id": "VariableCollectionId:2:18",
+      "name": "Explore / Semantic",
+      "modes": [
+        {
+          "name": "Light",
+          "modeId": "2:1"
+        }
+      ],
+      "variables": 8
+    }
+  ],
+  "variables": [
+    {
+      "id": "VariableID:2:3",
+      "name": "base/lime",
+      "type": "COLOR"
+    },
+    {
+      "id": "VariableID:2:4",
+      "name": "base/ink",
+      "type": "COLOR"
+    },
+    {
+      "id": "VariableID:2:5",
+      "name": "base/white",
+      "type": "COLOR"
+    },
+    {
+      "id": "VariableID:2:6",
+      "name": "base/paper",
+      "type": "COLOR"
+    },
+    {
+      "id": "VariableID:2:7",
+      "name": "base/forest",
+      "type": "COLOR"
+    },
+    {
+      "id": "VariableID:2:8",
+      "name": "base/text",
+      "type": "COLOR"
+    },
+    {
+      "id": "VariableID:2:9",
+      "name": "base/muted",
+      "type": "COLOR"
+    },
+    {
+      "id": "VariableID:2:10",
+      "name": "base/darkText",
+      "type": "COLOR"
+    },
+    {
+      "id": "VariableID:2:11",
+      "name": "base/darkMuted",
+      "type": "COLOR"
+    },
+    {
+      "id": "VariableID:2:12",
+      "name": "base/line",
+      "type": "COLOR"
+    },
+    {
+      "id": "VariableID:2:13",
+      "name": "base/darkLine",
+      "type": "COLOR"
+    },
+    {
+      "id": "VariableID:2:14",
+      "name": "space/8",
+      "type": "FLOAT"
+    },
+    {
+      "id": "VariableID:2:15",
+      "name": "space/16",
+      "type": "FLOAT"
+    },
+    {
+      "id": "VariableID:2:16",
+      "name": "space/24",
+      "type": "FLOAT"
+    },
+    {
+      "id": "VariableID:2:17",
+      "name": "radius/core",
+      "type": "FLOAT"
+    },
+    {
+      "id": "VariableID:2:19",
+      "name": "color/surface",
+      "type": "COLOR"
+    },
+    {
+      "id": "VariableID:2:20",
+      "name": "color/background",
+      "type": "COLOR"
+    },
+    {
+      "id": "VariableID:2:21",
+      "name": "color/text",
+      "type": "COLOR"
+    },
+    {
+      "id": "VariableID:2:22",
+      "name": "color/muted",
+      "type": "COLOR"
+    },
+    {
+      "id": "VariableID:2:23",
+      "name": "color/brand",
+      "type": "COLOR"
+    },
+    {
+      "id": "VariableID:2:24",
+      "name": "color/on-brand",
+      "type": "COLOR"
+    },
+    {
+      "id": "VariableID:2:25",
+      "name": "color/control-edge",
+      "type": "COLOR"
+    },
+    {
+      "id": "VariableID:2:26",
+      "name": "color/focus",
+      "type": "COLOR"
+    },
+    {
+      "id": "VariableID:3:2",
+      "name": "radius/A",
+      "type": "FLOAT"
+    },
+    {
+      "id": "VariableID:3:3",
+      "name": "radius/B",
+      "type": "FLOAT"
+    }
+  ]
+}

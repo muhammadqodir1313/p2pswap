@@ -1,0 +1,14 @@
+{
+  "workspace": "C:\\Users\\farho\\AppData\\Local\\Temp\\peerswap-d43d-NVkjF2",
+  "ports": [
+    8487,
+    8488,
+    9487
+  ],
+  "host": "127.0.0.1",
+  "credentialsInherited": false,
+  "baselineSha256": "9dc33a89c183f579411e7059d37d3d2dfe803f6818d27e4e438d84a9d206f5a5",
+  "candidateSha256": "3770c23c8d265d48c9dc099791999278bb6893f7515ab02061488512a6103fa9",
+  "jarSha256": "9b6498b7f62714d67f48f59b3818883cd682dbcd46b9f59511de81c97bb5166c",
+  "phases": []
+}

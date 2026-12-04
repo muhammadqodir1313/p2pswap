@@ -1,0 +1,277 @@
+{
+  "project": "demo-peerswap-stage1-b-f63a4e74",
+  "database": "(default)",
+  "compiled": true,
+  "results": [
+    {
+      "id": "owner: deny session create",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "owner: deny session {\"status\":\"accepted\"}",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "owner: deny session {\"status\":\"cancelled\"}",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "owner: deny session {\"requester_confirmed\":true}",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "owner: deny session {\"partner_confirmed\":true}",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "owner: deny session {\"learner_id\":\"other\"}",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "owner: deny session {\"is_settled\":true}",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "owner: deny session delete",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "owner: deny profile {\"peercoins\":99}",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "owner: deny profile {\"plan\":\"pro\"}",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "owner: deny profile {\"weekly_lessons_used\":2}",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "owner: deny profile {\"weekly_points_used\":2}",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "owner: deny profile {\"week_start\":\"forged\"}",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "owner: deny financial write 13",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "owner: deny financial write 14",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "owner: deny financial write 15",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "owner: deny financial write 16",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "owner: deny financial write 17",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "owner: deny financial write 18",
+      "expected": "deny",
+      "status": "failed",
+      "code": "Error",
+      "message": "Case timeout: owner: deny financial write 18"
+    },
+    {
+      "id": "owner: deny financial write 19",
+      "expected": "deny",
+      "status": "failed",
+      "code": "Error",
+      "message": "Case timeout: owner: deny financial write 19"
+    },
+    {
+      "id": "peer: deny session create",
+      "expected": "deny",
+      "status": "failed",
+      "code": "Error",
+      "message": "Case timeout: peer: deny session create"
+    },
+    {
+      "id": "peer: deny session {\"status\":\"accepted\"}",
+      "expected": "deny",
+      "status": "failed",
+      "code": "Error",
+      "message": "Case timeout: peer: deny session {\"status\":\"accepted\"}"
+    },
+    {
+      "id": "peer: deny session {\"status\":\"cancelled\"}",
+      "expected": "deny",
+      "status": "failed",
+      "code": "Error",
+      "message": "Case timeout: peer: deny session {\"status\":\"cancelled\"}"
+    },
+    {
+      "id": "peer: deny session {\"requester_confirmed\":true}",
+      "expected": "deny",
+      "status": "failed",
+      "code": "Error",
+      "message": "Case timeout: peer: deny session {\"requester_confirmed\":true}"
+    },
+    {
+      "id": "peer: deny session {\"partner_confirmed\":true}",
+      "expected": "deny",
+      "status": "failed",
+      "code": "Error",
+      "message": "Case timeout: peer: deny session {\"partner_confirmed\":true}"
+    },
+    {
+      "id": "peer: deny session {\"learner_id\":\"other\"}",
+      "expected": "deny",
+      "status": "failed",
+      "code": "Error",
+      "message": "Case timeout: peer: deny session {\"learner_id\":\"other\"}"
+    },
+    {
+      "id": "peer: deny session {\"is_settled\":true}",
+      "expected": "deny",
+      "status": "failed",
+      "code": "Error",
+      "message": "Case timeout: peer: deny session {\"is_settled\":true}"
+    },
+    {
+      "id": "peer: deny session delete",
+      "expected": "deny",
+      "status": "failed",
+      "code": "Error",
+      "message": "Case timeout: peer: deny session delete"
+    },
+    {
+      "id": "peer: deny profile {\"peercoins\":99}",
+      "expected": "deny",
+      "status": "failed",
+      "code": "Error",
+      "message": "Case timeout: peer: deny profile {\"peercoins\":99}"
+    },
+    {
+      "id": "peer: deny profile {\"plan\":\"pro\"}",
+      "expected": "deny",
+      "status": "failed",
+      "code": "Error",
+      "message": "Case timeout: peer: deny profile {\"plan\":\"pro\"}"
+    },
+    {
+      "id": "peer: deny profile {\"weekly_lessons_used\":2}",
+      "expected": "deny",
+      "status": "failed",
+      "code": "Error",
+      "message": "Case timeout: peer: deny profile {\"weekly_lessons_used\":2}"
+    },
+    {
+      "id": "peer: deny profile {\"weekly_points_used\":2}",
+      "expected": "deny",
+      "status": "failed",
+      "code": "Error",
+      "message": "Case timeout: peer: deny profile {\"weekly_points_used\":2}"
+    },
+    {
+      "id": "peer: deny profile {\"week_start\":\"forged\"}",
+      "expected": "deny",
+      "status": "failed",
+      "code": "Error",
+      "message": "Case timeout: peer: deny profile {\"week_start\":\"forged\"}"
+    },
+    {
+      "id": "peer: deny financial write 33",
+      "expected": "deny",
+      "status": "failed",
+      "code": "Error",
+      "message": "Case timeout: peer: deny financial write 33"
+    },
+    {
+      "id": "peer: deny financial write 34",
+      "expected": "deny",
+      "status": "failed",
+      "code": "Error",
+      "message": "Case timeout: peer: deny financial write 34"
+    },
+    {
+      "id": "peer: deny financial write 35",
+      "expected": "deny",
+      "status": "failed",
+      "code": "Error",
+      "message": "Case timeout: peer: deny financial write 35"
+    },
+    {
+      "id": "peer: deny financial write 36",
+      "expected": "deny",
+      "status": "failed",
+      "code": "Error",
+      "message": "Case timeout: peer: deny financial write 36"
+    },
+    {
+      "id": "peer: deny financial write 37",
+      "expected": "deny",
+      "status": "failed",
+      "code": "Error",
+      "message": "Case timeout: peer: deny financial write 37"
+    },
+    {
+      "id": "peer: deny financial write 38",
+      "expected": "deny",
+      "status": "failed",
+      "code": "Error",
+      "message": "Case timeout: peer: deny financial write 38"
+    },
+    {
+      "id": "peer: deny financial write 39",
+      "expected": "deny",
+      "status": "failed",
+      "code": "Error",
+      "message": "Case timeout: peer: deny financial write 39"
+    },
+    {
+      "id": "admin: deny session create",
+      "expected": "deny",
+      "status": "failed",
+      "code": "Error",
+      "message": "Case timeout: admin: deny session create"
+    }
+  ],
+  "externalAttempts": []
+}

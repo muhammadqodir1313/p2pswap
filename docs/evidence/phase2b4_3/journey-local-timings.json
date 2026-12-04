@@ -1,0 +1,15 @@
+{
+  "cppMapDomMs": 2017,
+  "cppJourneyReadyMs": 2024,
+  "pythonMapDomMs": 941,
+  "pythonJourneyReadyMs": 1048,
+  "webMapDomMs": 877,
+  "webJourneyReadyMs": 969,
+  "designMapDomMs": 920,
+  "designJourneyReadyMs": 1012,
+  "sqlMapDomMs": 1412,
+  "sqlJourneyReadyMs": 1420,
+  "marketingMapDomMs": 975,
+  "marketingJourneyReadyMs": 988,
+  "cppWarmMapDomMs": 973
+}

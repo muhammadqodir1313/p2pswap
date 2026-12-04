@@ -1,0 +1,1364 @@
+{
+  "baselineProject": "demo-peerswap-d43d-b-1681165b",
+  "candidateProject": "demo-peerswap-d43d-c-1681165b",
+  "cases": [
+    {
+      "id": "owner-empty-limit50",
+      "baseline": {
+        "id": "owner-empty-limit50",
+        "expected": "deny",
+        "status": "passed",
+        "elapsedMs": 212,
+        "actual": [
+          {
+            "outcome": "deny",
+            "code": "permission-denied"
+          }
+        ]
+      },
+      "candidate": {
+        "id": "owner-empty-limit50",
+        "expected": "allow",
+        "status": "passed",
+        "elapsedMs": 233,
+        "actual": [
+          {
+            "outcome": "allow"
+          }
+        ]
+      }
+    },
+    {
+      "id": "owner-populated-limit1",
+      "baseline": {
+        "id": "owner-populated-limit1",
+        "expected": "deny",
+        "status": "passed",
+        "elapsedMs": 44,
+        "actual": [
+          {
+            "outcome": "deny",
+            "code": "permission-denied"
+          }
+        ]
+      },
+      "candidate": {
+        "id": "owner-populated-limit1",
+        "expected": "allow",
+        "status": "passed",
+        "elapsedMs": 60,
+        "actual": [
+          {
+            "outcome": "allow",
+            "size": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "owner-populated-limit50",
+      "baseline": {
+        "id": "owner-populated-limit50",
+        "expected": "deny",
+        "status": "passed",
+        "elapsedMs": 15,
+        "actual": [
+          {
+            "outcome": "deny",
+            "code": "permission-denied"
+          }
+        ]
+      },
+      "candidate": {
+        "id": "owner-populated-limit50",
+        "expected": "allow",
+        "status": "passed",
+        "elapsedMs": 22,
+        "actual": [
+          {
+            "outcome": "allow",
+            "size": 50
+          }
+        ]
+      }
+    },
+    {
+      "id": "owner-pagination",
+      "baseline": {
+        "id": "owner-pagination",
+        "expected": "deny",
+        "status": "passed",
+        "elapsedMs": 15,
+        "actual": [
+          {
+            "outcome": "deny",
+            "code": "permission-denied"
+          }
+        ]
+      },
+      "candidate": {
+        "id": "owner-pagination",
+        "expected": "allow",
+        "status": "passed",
+        "elapsedMs": 62,
+        "actual": [
+          {
+            "outcome": "allow",
+            "size": 50
+          },
+          {
+            "outcome": "allow",
+            "size": 50
+          }
+        ]
+      }
+    },
+    {
+      "id": "owner-unbounded-denied",
+      "baseline": {
+        "id": "owner-unbounded-denied",
+        "expected": "deny",
+        "status": "passed",
+        "elapsedMs": 15,
+        "actual": [
+          {
+            "outcome": "deny",
+            "code": "permission-denied"
+          }
+        ]
+      },
+      "candidate": {
+        "id": "owner-unbounded-denied",
+        "expected": "deny",
+        "status": "passed",
+        "elapsedMs": 54,
+        "actual": [
+          {
+            "outcome": "deny",
+            "code": "permission-denied"
+          }
+        ]
+      }
+    },
+    {
+      "id": "owner-limit51-denied",
+      "baseline": {
+        "id": "owner-limit51-denied",
+        "expected": "deny",
+        "status": "passed",
+        "elapsedMs": 15,
+        "actual": [
+          {
+            "outcome": "deny",
+            "code": "permission-denied"
+          }
+        ]
+      },
+      "candidate": {
+        "id": "owner-limit51-denied",
+        "expected": "deny",
+        "status": "passed",
+        "elapsedMs": 15,
+        "actual": [
+          {
+            "outcome": "deny",
+            "code": "permission-denied"
+          }
+        ]
+      }
+    },
+    {
+      "id": "owner-get",
+      "baseline": {
+        "id": "owner-get",
+        "expected": "deny",
+        "status": "passed",
+        "elapsedMs": 30,
+        "actual": [
+          {
+            "outcome": "deny",
+            "code": "permission-denied"
+          }
+        ]
+      },
+      "candidate": {
+        "id": "owner-get",
+        "expected": "allow",
+        "status": "passed",
+        "elapsedMs": 16,
+        "actual": [
+          {
+            "outcome": "allow"
+          }
+        ]
+      }
+    },
+    {
+      "id": "anonymous-get-denied",
+      "baseline": {
+        "id": "anonymous-get-denied",
+        "expected": "deny",
+        "status": "passed",
+        "elapsedMs": 47,
+        "actual": [
+          {
+            "outcome": "deny",
+            "code": "permission-denied"
+          }
+        ]
+      },
+      "candidate": {
+        "id": "anonymous-get-denied",
+        "expected": "deny",
+        "status": "passed",
+        "elapsedMs": 53,
+        "actual": [
+          {
+            "outcome": "deny",
+            "code": "permission-denied"
+          }
+        ]
+      }
+    },
+    {
+      "id": "anonymous-list-denied",
+      "baseline": {
+        "id": "anonymous-list-denied",
+        "expected": "deny",
+        "status": "passed",
+        "elapsedMs": 14,
+        "actual": [
+          {
+            "outcome": "deny",
+            "code": "permission-denied"
+          }
+        ]
+      },
+      "candidate": {
+        "id": "anonymous-list-denied",
+        "expected": "deny",
+        "status": "passed",
+        "elapsedMs": 23,
+        "actual": [
+          {
+            "outcome": "deny",
+            "code": "permission-denied"
+          }
+        ]
+      }
+    },
+    {
+      "id": "other-get-denied",
+      "baseline": {
+        "id": "other-get-denied",
+        "expected": "deny",
+        "status": "passed",
+        "elapsedMs": 29,
+        "actual": [
+          {
+            "outcome": "deny",
+            "code": "permission-denied"
+          }
+        ]
+      },
+      "candidate": {
+        "id": "other-get-denied",
+        "expected": "deny",
+        "status": "passed",
+        "elapsedMs": 47,
+        "actual": [
+          {
+            "outcome": "deny",
+            "code": "permission-denied"
+          }
+        ]
+      }
+    },
+    {
+      "id": "other-list-denied",
+      "baseline": {
+        "id": "other-list-denied",
+        "expected": "deny",
+        "status": "passed",
+        "elapsedMs": 15,
+        "actual": [
+          {
+            "outcome": "deny",
+            "code": "permission-denied"
+          }
+        ]
+      },
+      "candidate": {
+        "id": "other-list-denied",
+        "expected": "deny",
+        "status": "passed",
+        "elapsedMs": 15,
+        "actual": [
+          {
+            "outcome": "deny",
+            "code": "permission-denied"
+          }
+        ]
+      }
+    },
+    {
+      "id": "admin-other-owner-get-denied",
+      "baseline": {
+        "id": "admin-other-owner-get-denied",
+        "expected": "deny",
+        "status": "passed",
+        "elapsedMs": 30,
+        "actual": [
+          {
+            "outcome": "deny",
+            "code": "permission-denied"
+          }
+        ]
+      },
+      "candidate": {
+        "id": "admin-other-owner-get-denied",
+        "expected": "deny",
+        "status": "passed",
+        "elapsedMs": 30,
+        "actual": [
+          {
+            "outcome": "deny",
+            "code": "permission-denied"
+          }
+        ]
+      }
+    },
+    {
+      "id": "admin-other-owner-list-denied",
+      "baseline": {
+        "id": "admin-other-owner-list-denied",
+        "expected": "deny",
+        "status": "passed",
+        "elapsedMs": 14,
+        "actual": [
+          {
+            "outcome": "deny",
+            "code": "permission-denied"
+          }
+        ]
+      },
+      "candidate": {
+        "id": "admin-other-owner-list-denied",
+        "expected": "deny",
+        "status": "passed",
+        "elapsedMs": 15,
+        "actual": [
+          {
+            "outcome": "deny",
+            "code": "permission-denied"
+          }
+        ]
+      }
+    },
+    {
+      "id": "owner-create-block-denied",
+      "baseline": {
+        "id": "owner-create-block-denied",
+        "expected": "deny",
+        "status": "passed",
+        "elapsedMs": 21,
+        "actual": [
+          {
+            "outcome": "deny",
+            "code": "permission-denied"
+          }
+        ]
+      },
+      "candidate": {
+        "id": "owner-create-block-denied",
+        "expected": "deny",
+        "status": "passed",
+        "elapsedMs": 33,
+        "actual": [
+          {
+            "outcome": "deny",
+            "code": "permission-denied"
+          }
+        ]
+      }
+    },
+    {
+      "id": "owner-update-block-denied",
+      "baseline": {
+        "id": "owner-update-block-denied",
+        "expected": "deny",
+        "status": "passed",
+        "elapsedMs": 21,
+        "actual": [
+          {
+            "outcome": "deny",
+            "code": "permission-denied"
+          }
+        ]
+      },
+      "candidate": {
+        "id": "owner-update-block-denied",
+        "expected": "deny",
+        "status": "passed",
+        "elapsedMs": 25,
+        "actual": [
+          {
+            "outcome": "deny",
+            "code": "permission-denied"
+          }
+        ]
+      }
+    },
+    {
+      "id": "owner-delete-block-denied",
+      "baseline": {
+        "id": "owner-delete-block-denied",
+        "expected": "deny",
+        "status": "passed",
+        "elapsedMs": 9,
+        "actual": [
+          {
+            "outcome": "deny",
+            "code": "permission-denied"
+          }
+        ]
+      },
+      "candidate": {
+        "id": "owner-delete-block-denied",
+        "expected": "deny",
+        "status": "passed",
+        "elapsedMs": 10,
+        "actual": [
+          {
+            "outcome": "deny",
+            "code": "permission-denied"
+          }
+        ]
+      }
+    },
+    {
+      "id": "other-create-block-denied",
+      "baseline": {
+        "id": "other-create-block-denied",
+        "expected": "deny",
+        "status": "passed",
+        "elapsedMs": 12,
+        "actual": [
+          {
+            "outcome": "deny",
+            "code": "permission-denied"
+          }
+        ]
+      },
+      "candidate": {
+        "id": "other-create-block-denied",
+        "expected": "deny",
+        "status": "passed",
+        "elapsedMs": 19,
+        "actual": [
+          {
+            "outcome": "deny",
+            "code": "permission-denied"
+          }
+        ]
+      }
+    },
+    {
+      "id": "other-update-block-denied",
+      "baseline": {
+        "id": "other-update-block-denied",
+        "expected": "deny",
+        "status": "passed",
+        "elapsedMs": 18,
+        "actual": [
+          {
+            "outcome": "deny",
+            "code": "permission-denied"
+          }
+        ]
+      },
+      "candidate": {
+        "id": "other-update-block-denied",
+        "expected": "deny",
+        "status": "passed",
+        "elapsedMs": 9,
+        "actual": [
+          {
+            "outcome": "deny",
+            "code": "permission-denied"
+          }
+        ]
+      }
+    },
+    {
+      "id": "other-delete-block-denied",
+      "baseline": {
+        "id": "other-delete-block-denied",
+        "expected": "deny",
+        "status": "passed",
+        "elapsedMs": 14,
+        "actual": [
+          {
+            "outcome": "deny",
+            "code": "permission-denied"
+          }
+        ]
+      },
+      "candidate": {
+        "id": "other-delete-block-denied",
+        "expected": "deny",
+        "status": "passed",
+        "elapsedMs": 16,
+        "actual": [
+          {
+            "outcome": "deny",
+            "code": "permission-denied"
+          }
+        ]
+      }
+    },
+    {
+      "id": "admin-create-block-denied",
+      "baseline": {
+        "id": "admin-create-block-denied",
+        "expected": "deny",
+        "status": "passed",
+        "elapsedMs": 11,
+        "actual": [
+          {
+            "outcome": "deny",
+            "code": "permission-denied"
+          }
+        ]
+      },
+      "candidate": {
+        "id": "admin-create-block-denied",
+        "expected": "deny",
+        "status": "passed",
+        "elapsedMs": 10,
+        "actual": [
+          {
+            "outcome": "deny",
+            "code": "permission-denied"
+          }
+        ]
+      }
+    },
+    {
+      "id": "admin-update-block-denied",
+      "baseline": {
+        "id": "admin-update-block-denied",
+        "expected": "deny",
+        "status": "passed",
+        "elapsedMs": 9,
+        "actual": [
+          {
+            "outcome": "deny",
+            "code": "permission-denied"
+          }
+        ]
+      },
+      "candidate": {
+        "id": "admin-update-block-denied",
+        "expected": "deny",
+        "status": "passed",
+        "elapsedMs": 21,
+        "actual": [
+          {
+            "outcome": "deny",
+            "code": "permission-denied"
+          }
+        ]
+      }
+    },
+    {
+      "id": "admin-delete-block-denied",
+      "baseline": {
+        "id": "admin-delete-block-denied",
+        "expected": "deny",
+        "status": "passed",
+        "elapsedMs": 8,
+        "actual": [
+          {
+            "outcome": "deny",
+            "code": "permission-denied"
+          }
+        ]
+      },
+      "candidate": {
+        "id": "admin-delete-block-denied",
+        "expected": "deny",
+        "status": "passed",
+        "elapsedMs": 14,
+        "actual": [
+          {
+            "outcome": "deny",
+            "code": "permission-denied"
+          }
+        ]
+      }
+    },
+    {
+      "id": "collection-group-denied",
+      "baseline": {
+        "id": "collection-group-denied",
+        "expected": "deny",
+        "status": "passed",
+        "elapsedMs": 8,
+        "actual": [
+          {
+            "outcome": "deny",
+            "code": "permission-denied"
+          }
+        ]
+      },
+      "candidate": {
+        "id": "collection-group-denied",
+        "expected": "deny",
+        "status": "passed",
+        "elapsedMs": 23,
+        "actual": [
+          {
+            "outcome": "deny",
+            "code": "permission-denied"
+          }
+        ]
+      }
+    },
+    {
+      "id": "nested-get-denied",
+      "baseline": {
+        "id": "nested-get-denied",
+        "expected": "deny",
+        "status": "passed",
+        "elapsedMs": 15,
+        "actual": [
+          {
+            "outcome": "deny",
+            "code": "permission-denied"
+          }
+        ]
+      },
+      "candidate": {
+        "id": "nested-get-denied",
+        "expected": "deny",
+        "status": "passed",
+        "elapsedMs": 14,
+        "actual": [
+          {
+            "outcome": "deny",
+            "code": "permission-denied"
+          }
+        ]
+      }
+    },
+    {
+      "id": "nested-list-denied",
+      "baseline": {
+        "id": "nested-list-denied",
+        "expected": "deny",
+        "status": "passed",
+        "elapsedMs": 15,
+        "actual": [
+          {
+            "outcome": "deny",
+            "code": "permission-denied"
+          }
+        ]
+      },
+      "candidate": {
+        "id": "nested-list-denied",
+        "expected": "deny",
+        "status": "passed",
+        "elapsedMs": 15,
+        "actual": [
+          {
+            "outcome": "deny",
+            "code": "permission-denied"
+          }
+        ]
+      }
+    },
+    {
+      "id": "profile-signed-in-read",
+      "baseline": {
+        "id": "profile-signed-in-read",
+        "expected": "allow",
+        "status": "passed",
+        "elapsedMs": 32,
+        "actual": [
+          {
+            "outcome": "allow"
+          }
+        ],
+        "detail": {
+          "outcome": "allow"
+        }
+      },
+      "candidate": {
+        "id": "profile-signed-in-read",
+        "expected": "allow",
+        "status": "passed",
+        "elapsedMs": 14,
+        "actual": [
+          {
+            "outcome": "allow"
+          }
+        ],
+        "detail": {
+          "outcome": "allow"
+        }
+      }
+    },
+    {
+      "id": "profile-anonymous-read",
+      "baseline": {
+        "id": "profile-anonymous-read",
+        "expected": "deny",
+        "status": "passed",
+        "elapsedMs": 14,
+        "actual": [
+          {
+            "outcome": "deny",
+            "code": "permission-denied"
+          }
+        ],
+        "detail": {
+          "outcome": "deny"
+        }
+      },
+      "candidate": {
+        "id": "profile-anonymous-read",
+        "expected": "deny",
+        "status": "passed",
+        "elapsedMs": 5,
+        "actual": [
+          {
+            "outcome": "deny",
+            "code": "permission-denied"
+          }
+        ],
+        "detail": {
+          "outcome": "deny"
+        }
+      }
+    },
+    {
+      "id": "profile-owner-name-update",
+      "baseline": {
+        "id": "profile-owner-name-update",
+        "expected": "allow",
+        "status": "passed",
+        "elapsedMs": 78,
+        "actual": [
+          {
+            "outcome": "allow"
+          }
+        ],
+        "detail": {
+          "outcome": "allow"
+        }
+      },
+      "candidate": {
+        "id": "profile-owner-name-update",
+        "expected": "allow",
+        "status": "passed",
+        "elapsedMs": 53,
+        "actual": [
+          {
+            "outcome": "allow"
+          }
+        ],
+        "detail": {
+          "outcome": "allow"
+        }
+      }
+    },
+    {
+      "id": "profile-peer-name-update",
+      "baseline": {
+        "id": "profile-peer-name-update",
+        "expected": "deny",
+        "status": "passed",
+        "elapsedMs": 31,
+        "actual": [
+          {
+            "outcome": "deny",
+            "code": "permission-denied"
+          }
+        ],
+        "detail": {
+          "outcome": "deny"
+        }
+      },
+      "candidate": {
+        "id": "profile-peer-name-update",
+        "expected": "deny",
+        "status": "passed",
+        "elapsedMs": 29,
+        "actual": [
+          {
+            "outcome": "deny",
+            "code": "permission-denied"
+          }
+        ],
+        "detail": {
+          "outcome": "deny"
+        }
+      }
+    },
+    {
+      "id": "profile-owner-financial-update",
+      "baseline": {
+        "id": "profile-owner-financial-update",
+        "expected": "deny",
+        "status": "passed",
+        "elapsedMs": 12,
+        "actual": [
+          {
+            "outcome": "deny",
+            "code": "permission-denied"
+          }
+        ],
+        "detail": {
+          "outcome": "deny"
+        }
+      },
+      "candidate": {
+        "id": "profile-owner-financial-update",
+        "expected": "deny",
+        "status": "passed",
+        "elapsedMs": 12,
+        "actual": [
+          {
+            "outcome": "deny",
+            "code": "permission-denied"
+          }
+        ],
+        "detail": {
+          "outcome": "deny"
+        }
+      }
+    },
+    {
+      "id": "private-chat-direct-write",
+      "baseline": {
+        "id": "private-chat-direct-write",
+        "expected": "deny",
+        "status": "passed",
+        "elapsedMs": 25,
+        "actual": [
+          {
+            "outcome": "deny",
+            "code": "permission-denied"
+          }
+        ],
+        "detail": {
+          "outcome": "deny"
+        }
+      },
+      "candidate": {
+        "id": "private-chat-direct-write",
+        "expected": "deny",
+        "status": "passed",
+        "elapsedMs": 12,
+        "actual": [
+          {
+            "outcome": "deny",
+            "code": "permission-denied"
+          }
+        ],
+        "detail": {
+          "outcome": "deny"
+        }
+      }
+    },
+    {
+      "id": "legacy-chat-participant-send",
+      "baseline": {
+        "id": "legacy-chat-participant-send",
+        "expected": "allow",
+        "status": "passed",
+        "elapsedMs": 25,
+        "actual": [
+          {
+            "outcome": "allow"
+          }
+        ],
+        "detail": {
+          "outcome": "allow"
+        }
+      },
+      "candidate": {
+        "id": "legacy-chat-participant-send",
+        "expected": "allow",
+        "status": "passed",
+        "elapsedMs": 17,
+        "actual": [
+          {
+            "outcome": "allow"
+          }
+        ],
+        "detail": {
+          "outcome": "allow"
+        }
+      }
+    },
+    {
+      "id": "legacy-chat-outsider-send",
+      "baseline": {
+        "id": "legacy-chat-outsider-send",
+        "expected": "deny",
+        "status": "passed",
+        "elapsedMs": 23,
+        "actual": [
+          {
+            "outcome": "deny",
+            "code": "permission-denied"
+          }
+        ],
+        "detail": {
+          "outcome": "deny"
+        }
+      },
+      "candidate": {
+        "id": "legacy-chat-outsider-send",
+        "expected": "deny",
+        "status": "passed",
+        "elapsedMs": 24,
+        "actual": [
+          {
+            "outcome": "deny",
+            "code": "permission-denied"
+          }
+        ],
+        "detail": {
+          "outcome": "deny"
+        }
+      }
+    },
+    {
+      "id": "private-chat-participant-read",
+      "baseline": {
+        "id": "private-chat-participant-read",
+        "expected": "deny",
+        "status": "passed",
+        "elapsedMs": 15,
+        "actual": [
+          {
+            "outcome": "deny",
+            "code": "permission-denied"
+          }
+        ],
+        "detail": {
+          "outcome": "deny"
+        }
+      },
+      "candidate": {
+        "id": "private-chat-participant-read",
+        "expected": "deny",
+        "status": "passed",
+        "elapsedMs": 10,
+        "actual": [
+          {
+            "outcome": "deny",
+            "code": "permission-denied"
+          }
+        ],
+        "detail": {
+          "outcome": "deny"
+        }
+      }
+    },
+    {
+      "id": "legacy-chat-participant-read",
+      "baseline": {
+        "id": "legacy-chat-participant-read",
+        "expected": "allow",
+        "status": "passed",
+        "elapsedMs": 30,
+        "actual": [
+          {
+            "outcome": "allow"
+          }
+        ],
+        "detail": {
+          "outcome": "allow"
+        }
+      },
+      "candidate": {
+        "id": "legacy-chat-participant-read",
+        "expected": "allow",
+        "status": "passed",
+        "elapsedMs": 15,
+        "actual": [
+          {
+            "outcome": "allow"
+          }
+        ],
+        "detail": {
+          "outcome": "allow"
+        }
+      }
+    },
+    {
+      "id": "legacy-chat-outsider-read",
+      "baseline": {
+        "id": "legacy-chat-outsider-read",
+        "expected": "deny",
+        "status": "passed",
+        "elapsedMs": 14,
+        "actual": [
+          {
+            "outcome": "deny",
+            "code": "permission-denied"
+          }
+        ],
+        "detail": {
+          "outcome": "deny"
+        }
+      },
+      "candidate": {
+        "id": "legacy-chat-outsider-read",
+        "expected": "deny",
+        "status": "passed",
+        "elapsedMs": 14,
+        "actual": [
+          {
+            "outcome": "deny",
+            "code": "permission-denied"
+          }
+        ],
+        "detail": {
+          "outcome": "deny"
+        }
+      }
+    },
+    {
+      "id": "calendar-owner-done-legacy-policy",
+      "baseline": {
+        "id": "calendar-owner-done-legacy-policy",
+        "expected": "allow",
+        "status": "passed",
+        "elapsedMs": 14,
+        "actual": [
+          {
+            "outcome": "allow"
+          }
+        ],
+        "detail": {
+          "outcome": "allow"
+        }
+      },
+      "candidate": {
+        "id": "calendar-owner-done-legacy-policy",
+        "expected": "allow",
+        "status": "passed",
+        "elapsedMs": 12,
+        "actual": [
+          {
+            "outcome": "allow"
+          }
+        ],
+        "detail": {
+          "outcome": "allow"
+        }
+      }
+    },
+    {
+      "id": "calendar-outsider-update",
+      "baseline": {
+        "id": "calendar-outsider-update",
+        "expected": "deny",
+        "status": "passed",
+        "elapsedMs": 17,
+        "actual": [
+          {
+            "outcome": "deny",
+            "code": "permission-denied"
+          }
+        ],
+        "detail": {
+          "outcome": "deny"
+        }
+      },
+      "candidate": {
+        "id": "calendar-outsider-update",
+        "expected": "deny",
+        "status": "passed",
+        "elapsedMs": 13,
+        "actual": [
+          {
+            "outcome": "deny",
+            "code": "permission-denied"
+          }
+        ],
+        "detail": {
+          "outcome": "deny"
+        }
+      }
+    },
+    {
+      "id": "ledger-participant-read",
+      "baseline": {
+        "id": "ledger-participant-read",
+        "expected": "allow",
+        "status": "passed",
+        "elapsedMs": 14,
+        "actual": [
+          {
+            "outcome": "allow"
+          }
+        ],
+        "detail": {
+          "outcome": "allow"
+        }
+      },
+      "candidate": {
+        "id": "ledger-participant-read",
+        "expected": "allow",
+        "status": "passed",
+        "elapsedMs": 9,
+        "actual": [
+          {
+            "outcome": "allow"
+          }
+        ],
+        "detail": {
+          "outcome": "allow"
+        }
+      }
+    },
+    {
+      "id": "ledger-outsider-read",
+      "baseline": {
+        "id": "ledger-outsider-read",
+        "expected": "deny",
+        "status": "passed",
+        "elapsedMs": 14,
+        "actual": [
+          {
+            "outcome": "deny",
+            "code": "permission-denied"
+          }
+        ],
+        "detail": {
+          "outcome": "deny"
+        }
+      },
+      "candidate": {
+        "id": "ledger-outsider-read",
+        "expected": "deny",
+        "status": "passed",
+        "elapsedMs": 13,
+        "actual": [
+          {
+            "outcome": "deny",
+            "code": "permission-denied"
+          }
+        ],
+        "detail": {
+          "outcome": "deny"
+        }
+      }
+    },
+    {
+      "id": "ledger-normal-client-write",
+      "baseline": {
+        "id": "ledger-normal-client-write",
+        "expected": "deny",
+        "status": "passed",
+        "elapsedMs": 9,
+        "actual": [
+          {
+            "outcome": "deny",
+            "code": "permission-denied"
+          }
+        ],
+        "detail": {
+          "outcome": "deny"
+        }
+      },
+      "candidate": {
+        "id": "ledger-normal-client-write",
+        "expected": "deny",
+        "status": "passed",
+        "elapsedMs": 10,
+        "actual": [
+          {
+            "outcome": "deny",
+            "code": "permission-denied"
+          }
+        ],
+        "detail": {
+          "outcome": "deny"
+        }
+      }
+    },
+    {
+      "id": "ledger-admin-legacy-policy",
+      "baseline": {
+        "id": "ledger-admin-legacy-policy",
+        "expected": "allow",
+        "status": "passed",
+        "elapsedMs": 16,
+        "actual": [
+          {
+            "outcome": "allow"
+          }
+        ],
+        "detail": {
+          "outcome": "allow"
+        }
+      },
+      "candidate": {
+        "id": "ledger-admin-legacy-policy",
+        "expected": "allow",
+        "status": "passed",
+        "elapsedMs": 13,
+        "actual": [
+          {
+            "outcome": "allow"
+          }
+        ],
+        "detail": {
+          "outcome": "allow"
+        }
+      }
+    },
+    {
+      "id": "application-ownBlockedPeers-empty",
+      "baseline": {
+        "id": "application-ownBlockedPeers-empty",
+        "expected": "deny",
+        "status": "passed",
+        "elapsedMs": 19,
+        "actual": [
+          {
+            "outcome": "deny",
+            "code": "permission-denied"
+          }
+        ]
+      },
+      "candidate": {
+        "id": "application-ownBlockedPeers-empty",
+        "expected": "allow",
+        "status": "passed",
+        "elapsedMs": 15,
+        "actual": [
+          {
+            "outcome": "allow",
+            "size": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "application-ownBlockedPeers-projection-pagination",
+      "baseline": {
+        "id": "application-ownBlockedPeers-projection-pagination",
+        "expected": "deny",
+        "status": "passed",
+        "elapsedMs": 14,
+        "actual": [
+          {
+            "outcome": "deny",
+            "code": "permission-denied"
+          }
+        ]
+      },
+      "candidate": {
+        "id": "application-ownBlockedPeers-projection-pagination",
+        "expected": "allow",
+        "status": "passed",
+        "elapsedMs": 77,
+        "actual": [
+          {
+            "outcome": "allow",
+            "size": 41
+          }
+        ],
+        "detail": {
+          "documents": 121,
+          "pagesRequired": 3,
+          "blocked": 41
+        }
+      }
+    },
+    {
+      "id": "application-ownBlockedPeers-cross-owner-denied",
+      "baseline": {
+        "id": "application-ownBlockedPeers-cross-owner-denied",
+        "expected": "deny",
+        "status": "passed",
+        "elapsedMs": 16,
+        "actual": [
+          {
+            "outcome": "deny",
+            "code": "permission-denied"
+          }
+        ]
+      },
+      "candidate": {
+        "id": "application-ownBlockedPeers-cross-owner-denied",
+        "expected": "deny",
+        "status": "passed",
+        "elapsedMs": 14,
+        "actual": [
+          {
+            "outcome": "deny",
+            "code": "permission-denied"
+          }
+        ]
+      }
+    },
+    {
+      "id": "application-partner-discovery-data-contract",
+      "baseline": {
+        "id": "application-partner-discovery-data-contract",
+        "expected": "profiles allow; owner-block deny",
+        "status": "passed",
+        "elapsedMs": 78,
+        "actual": [
+          {
+            "outcome": "allow"
+          },
+          {
+            "outcome": "allow"
+          },
+          {
+            "outcome": "deny",
+            "code": "permission-denied"
+          }
+        ],
+        "detail": {
+          "blockedByOwnerProjection": true
+        }
+      },
+      "candidate": {
+        "id": "application-partner-discovery-data-contract",
+        "expected": "dependencies allow; blocked profile excluded",
+        "status": "passed",
+        "elapsedMs": 142,
+        "actual": [
+          {
+            "outcome": "allow"
+          },
+          {
+            "outcome": "allow"
+          },
+          {
+            "outcome": "allow",
+            "size": 41
+          }
+        ],
+        "detail": {
+          "partnerExists": true,
+          "discoveryRows": 6,
+          "ownerBlocksSettled": true,
+          "blockedProfileExcluded": true
+        }
+      }
+    }
+  ]
+}

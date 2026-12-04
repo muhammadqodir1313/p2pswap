@@ -1,0 +1,45 @@
+✔ completeSession: anonymous rejected before database or admin bootstrap (1.4222ms)
+✔ completeSession: owner rejected before database or admin bootstrap (0.1412ms)
+✔ completeSession: admin rejected before database or admin bootstrap (0.1093ms)
+✔ createSwapRequest: anonymous rejected before database or admin bootstrap (0.2676ms)
+✔ createSwapRequest: owner rejected before database or admin bootstrap (0.12ms)
+✔ createSwapRequest: admin rejected before database or admin bootstrap (0.0867ms)
+✔ confirmSessionAttendance: anonymous rejected before database or admin bootstrap (0.2671ms)
+✔ confirmSessionAttendance: owner rejected before database or admin bootstrap (0.1105ms)
+✔ confirmSessionAttendance: admin rejected before database or admin bootstrap (0.1332ms)
+✔ confirmCalendarSessionAttendance: anonymous rejected before database or admin bootstrap (0.2609ms)
+✔ confirmCalendarSessionAttendance: owner rejected before database or admin bootstrap (0.1052ms)
+✔ confirmCalendarSessionAttendance: admin rejected before database or admin bootstrap (0.0557ms)
+✔ adminResolveSession: anonymous rejected before database or admin bootstrap (0.0598ms)
+✔ adminResolveSession: owner rejected before database or admin bootstrap (0.051ms)
+✔ adminResolveSession: admin rejected before database or admin bootstrap (0.0369ms)
+✔ requestSubscriptionUpgrade: anonymous rejected before database or admin bootstrap (0.1138ms)
+✔ requestSubscriptionUpgrade: owner rejected before database or admin bootstrap (0.0619ms)
+✔ requestSubscriptionUpgrade: admin rejected before database or admin bootstrap (0.0479ms)
+✔ cancelSubscription: anonymous rejected before database or admin bootstrap (0.0722ms)
+✔ cancelSubscription: owner rejected before database or admin bootstrap (0.033ms)
+✔ cancelSubscription: admin rejected before database or admin bootstrap (0.042ms)
+✔ adminSetUserPlan: anonymous rejected before database or admin bootstrap (0.0952ms)
+✔ adminSetUserPlan: owner rejected before database or admin bootstrap (0.0601ms)
+✔ adminSetUserPlan: admin rejected before database or admin bootstrap (0.0475ms)
+✔ confirmCalendarAttendance: internal entry is also contained for anonymous (0.2096ms)
+✔ confirmCalendarAttendance: internal entry is also contained for owner (0.0552ms)
+✔ confirmCalendarAttendance: internal entry is also contained for admin (0.0637ms)
+✔ resolveAdminSession: internal entry is also contained for anonymous (0.1582ms)
+✔ resolveAdminSession: internal entry is also contained for owner (0.0412ms)
+✔ resolveAdminSession: internal entry is also contained for admin (0.0783ms)
+✔ settlement helper cannot bypass policy: undefined (0.2009ms)
+✔ settlement helper cannot bypass policy: owner (0.064ms)
+✔ settlement helper cannot bypass policy: admin (0.1102ms)
+✔ weeklyReset acknowledges without domain access (0.1322ms)
+✔ autoResolveStaleSessions acknowledges without domain access (0.134ms)
+✔ runtime/client/admin enable flags provide no enable path (0.1469ms)
+✔ generic moderation remains independent of the financial gate (0.1792ms)
+ℹ tests 37
+ℹ suites 0
+ℹ pass 37
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 469.9727

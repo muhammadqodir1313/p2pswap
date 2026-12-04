@@ -1,0 +1,578 @@
+{
+  "fileName": "Document",
+  "pages": [
+    {
+      "id": "0:1",
+      "name": "00 — Brief & References",
+      "type": "PAGE",
+      "counts": {
+        "FRAME": 1,
+        "TEXT": 4
+      },
+      "topLevel": [
+        {
+          "id": "2:31",
+          "name": "PeerSwap / Art direction / Brief",
+          "type": "FRAME",
+          "x": 0,
+          "y": 0,
+          "width": 1120,
+          "height": 538,
+          "children": 4
+        }
+      ]
+    },
+    {
+      "id": "2:29",
+      "name": "01 — Concepts & Golden Screens",
+      "type": "PAGE",
+      "counts": {
+        "COMPONENT_SET": 1,
+        "COMPONENT": 4,
+        "INSTANCE": 83,
+        "TEXT": 157,
+        "FRAME": 136,
+        "RECTANGLE": 30,
+        "VECTOR": 12
+      },
+      "topLevel": [
+        {
+          "id": "4:2",
+          "name": "Explore / Shared navigation",
+          "type": "COMPONENT_SET",
+          "x": 5200,
+          "y": 3000,
+          "width": 460,
+          "height": 200,
+          "children": 4
+        },
+        {
+          "id": "4:23",
+          "name": "A / Journey / Desktop / Initial",
+          "type": "FRAME",
+          "x": 0,
+          "y": 0,
+          "width": 1440,
+          "height": 900,
+          "children": 2
+        },
+        {
+          "id": "4:243",
+          "name": "A / Journey / Mobile / Initial",
+          "type": "FRAME",
+          "x": 0,
+          "y": 1100,
+          "width": 390,
+          "height": 844,
+          "children": 1
+        },
+        {
+          "id": "4:390",
+          "name": "B / Journey / Desktop / Initial",
+          "type": "FRAME",
+          "x": 1680,
+          "y": 0,
+          "width": 1440,
+          "height": 900,
+          "children": 2
+        },
+        {
+          "id": "4:602",
+          "name": "B / Journey / Mobile / Initial",
+          "type": "FRAME",
+          "x": 1680,
+          "y": 1100,
+          "width": 390,
+          "height": 844,
+          "children": 1
+        },
+        {
+          "id": "4:745",
+          "name": "C / Journey / Desktop / Initial",
+          "type": "FRAME",
+          "x": 3360,
+          "y": 0,
+          "width": 1440,
+          "height": 900,
+          "children": 2
+        },
+        {
+          "id": "4:973",
+          "name": "C / Journey / Mobile / Initial",
+          "type": "FRAME",
+          "x": 3360,
+          "y": 1100,
+          "width": 390,
+          "height": 844,
+          "children": 1
+        },
+        {
+          "id": "4:1124",
+          "name": "C / Discover / Core consistency / Synthetic examples",
+          "type": "FRAME",
+          "x": 0,
+          "y": 2200,
+          "width": 1440,
+          "height": 900,
+          "children": 2
+        },
+        {
+          "id": "4:1228",
+          "name": "Prototype destination / Python lesson intent",
+          "type": "FRAME",
+          "x": 1680,
+          "y": 2200,
+          "width": 900,
+          "height": 560,
+          "children": 4
+        }
+      ]
+    },
+    {
+      "id": "2:30",
+      "name": "02 — Foundations & Founder Review",
+      "type": "PAGE",
+      "counts": {
+        "COMPONENT": 145,
+        "VECTOR": 254,
+        "COMPONENT_SET": 6,
+        "TEXT": 99,
+        "INSTANCE": 276,
+        "ELLIPSE": 15,
+        "FRAME": 57
+      },
+      "topLevel": [
+        {
+          "id": "3:9",
+          "name": "Explore / Functional / House",
+          "type": "COMPONENT",
+          "x": 3000,
+          "y": 0,
+          "width": 24,
+          "height": 24,
+          "children": 2
+        },
+        {
+          "id": "3:13",
+          "name": "Explore / Functional / Search",
+          "type": "COMPONENT",
+          "x": 3072,
+          "y": 0,
+          "width": 24,
+          "height": 24,
+          "children": 2
+        },
+        {
+          "id": "3:17",
+          "name": "Explore / Functional / MessagesSquare",
+          "type": "COMPONENT",
+          "x": 3144,
+          "y": 0,
+          "width": 24,
+          "height": 24,
+          "children": 2
+        },
+        {
+          "id": "3:21",
+          "name": "Explore / Functional / BookOpen",
+          "type": "COMPONENT",
+          "x": 3216,
+          "y": 0,
+          "width": 24,
+          "height": 24,
+          "children": 2
+        },
+        {
+          "id": "3:33",
+          "name": "Explore / Functional / CalendarDays",
+          "type": "COMPONENT",
+          "x": 3288,
+          "y": 0,
+          "width": 24,
+          "height": 24,
+          "children": 10
+        },
+        {
+          "id": "3:37",
+          "name": "Explore / Functional / UserRound",
+          "type": "COMPONENT",
+          "x": 3360,
+          "y": 0,
+          "width": 24,
+          "height": 24,
+          "children": 2
+        },
+        {
+          "id": "3:43",
+          "name": "Explore / Functional / Settings2",
+          "type": "COMPONENT",
+          "x": 3432,
+          "y": 0,
+          "width": 24,
+          "height": 24,
+          "children": 4
+        },
+        {
+          "id": "3:47",
+          "name": "Explore / Functional / ArrowRight",
+          "type": "COMPONENT",
+          "x": 3504,
+          "y": 0,
+          "width": 24,
+          "height": 24,
+          "children": 2
+        },
+        {
+          "id": "3:51",
+          "name": "Explore / Functional / ArrowLeft",
+          "type": "COMPONENT",
+          "x": 3000,
+          "y": 72,
+          "width": 24,
+          "height": 24,
+          "children": 2
+        },
+        {
+          "id": "3:55",
+          "name": "Explore / Functional / X",
+          "type": "COMPONENT",
+          "x": 3072,
+          "y": 72,
+          "width": 24,
+          "height": 24,
+          "children": 2
+        },
+        {
+          "id": "3:60",
+          "name": "Explore / Functional / LockKeyhole",
+          "type": "COMPONENT",
+          "x": 3144,
+          "y": 72,
+          "width": 24,
+          "height": 24,
+          "children": 3
+        },
+        {
+          "id": "3:63",
+          "name": "Explore / Functional / Check",
+          "type": "COMPONENT",
+          "x": 3216,
+          "y": 72,
+          "width": 24,
+          "height": 24,
+          "children": 1
+        },
+        {
+          "id": "3:68",
+          "name": "Explore / Functional / Code2",
+          "type": "COMPONENT",
+          "x": 3288,
+          "y": 72,
+          "width": 24,
+          "height": 24,
+          "children": 3
+        },
+        {
+          "id": "3:72",
+          "name": "Explore / Functional / RotateCcw",
+          "type": "COMPONENT",
+          "x": 3360,
+          "y": 72,
+          "width": 24,
+          "height": 24,
+          "children": 2
+        },
+        {
+          "id": "3:77",
+          "name": "Explore / Functional / CircleHelp",
+          "type": "COMPONENT",
+          "x": 3432,
+          "y": 72,
+          "width": 24,
+          "height": 24,
+          "children": 3
+        },
+        {
+          "id": "3:82",
+          "name": "Explore / Functional / FolderCode",
+          "type": "COMPONENT",
+          "x": 3504,
+          "y": 72,
+          "width": 24,
+          "height": 24,
+          "children": 3
+        },
+        {
+          "id": "3:85",
+          "name": "Explore / Functional / ChevronDown",
+          "type": "COMPONENT",
+          "x": 3000,
+          "y": 144,
+          "width": 24,
+          "height": 24,
+          "children": 1
+        },
+        {
+          "id": "3:88",
+          "name": "Explore / Functional / Play",
+          "type": "COMPONENT",
+          "x": 3072,
+          "y": 144,
+          "width": 24,
+          "height": 24,
+          "children": 1
+        },
+        {
+          "id": "3:99",
+          "name": "Explore / Functional / SlidersHorizontal",
+          "type": "COMPONENT",
+          "x": 3144,
+          "y": 144,
+          "width": 24,
+          "height": 24,
+          "children": 9
+        },
+        {
+          "id": "3:100",
+          "name": "Explore / A / Button",
+          "type": "COMPONENT_SET",
+          "x": 3000,
+          "y": 400,
+          "width": 1050,
+          "height": 228,
+          "children": 18
+        },
+        {
+          "id": "3:191",
+          "name": "Explore / B / Button",
+          "type": "COMPONENT_SET",
+          "x": 3000,
+          "y": 720,
+          "width": 1050,
+          "height": 240,
+          "children": 18
+        },
+        {
+          "id": "3:282",
+          "name": "Explore / C / Button",
+          "type": "COMPONENT_SET",
+          "x": 3000,
+          "y": 1040,
+          "width": 1050,
+          "height": 240,
+          "children": 18
+        },
+        {
+          "id": "3:380",
+          "name": "Explore / A / Material / Available",
+          "type": "COMPONENT",
+          "x": 3000,
+          "y": 1460,
+          "width": 116,
+          "height": 88,
+          "children": 6
+        },
+        {
+          "id": "3:388",
+          "name": "Explore / A / Material / Current",
+          "type": "COMPONENT",
+          "x": 3160,
+          "y": 1460,
+          "width": 116,
+          "height": 88,
+          "children": 6
+        },
+        {
+          "id": "3:396",
+          "name": "Explore / A / Material / Practiced",
+          "type": "COMPONENT",
+          "x": 3320,
+          "y": 1460,
+          "width": 116,
+          "height": 88,
+          "children": 6
+        },
+        {
+          "id": "3:404",
+          "name": "Explore / A / Material / Locked",
+          "type": "COMPONENT",
+          "x": 3480,
+          "y": 1460,
+          "width": 116,
+          "height": 88,
+          "children": 6
+        },
+        {
+          "id": "3:405",
+          "name": "Explore / A / Journey node",
+          "type": "COMPONENT_SET",
+          "x": 4200,
+          "y": 0,
+          "width": 600,
+          "height": 664,
+          "children": 20
+        },
+        {
+          "id": "3:661",
+          "name": "Explore / B / Material / Available",
+          "type": "COMPONENT",
+          "x": 3000,
+          "y": 1600,
+          "width": 116,
+          "height": 88,
+          "children": 5
+        },
+        {
+          "id": "3:668",
+          "name": "Explore / B / Material / Current",
+          "type": "COMPONENT",
+          "x": 3160,
+          "y": 1600,
+          "width": 116,
+          "height": 88,
+          "children": 5
+        },
+        {
+          "id": "3:675",
+          "name": "Explore / B / Material / Practiced",
+          "type": "COMPONENT",
+          "x": 3320,
+          "y": 1600,
+          "width": 116,
+          "height": 88,
+          "children": 5
+        },
+        {
+          "id": "3:682",
+          "name": "Explore / B / Material / Locked",
+          "type": "COMPONENT",
+          "x": 3480,
+          "y": 1600,
+          "width": 116,
+          "height": 88,
+          "children": 5
+        },
+        {
+          "id": "3:683",
+          "name": "Explore / B / Journey node",
+          "type": "COMPONENT_SET",
+          "x": 4820,
+          "y": 0,
+          "width": 600,
+          "height": 664,
+          "children": 20
+        },
+        {
+          "id": "3:921",
+          "name": "Explore / C / Material / Available",
+          "type": "COMPONENT",
+          "x": 3000,
+          "y": 1740,
+          "width": 116,
+          "height": 88,
+          "children": 7
+        },
+        {
+          "id": "3:930",
+          "name": "Explore / C / Material / Current",
+          "type": "COMPONENT",
+          "x": 3160,
+          "y": 1740,
+          "width": 116,
+          "height": 88,
+          "children": 7
+        },
+        {
+          "id": "3:939",
+          "name": "Explore / C / Material / Practiced",
+          "type": "COMPONENT",
+          "x": 3320,
+          "y": 1740,
+          "width": 116,
+          "height": 88,
+          "children": 7
+        },
+        {
+          "id": "3:948",
+          "name": "Explore / C / Material / Locked",
+          "type": "COMPONENT",
+          "x": 3480,
+          "y": 1740,
+          "width": 116,
+          "height": 88,
+          "children": 7
+        },
+        {
+          "id": "3:949",
+          "name": "Explore / C / Journey node",
+          "type": "COMPONENT_SET",
+          "x": 5440,
+          "y": 0,
+          "width": 600,
+          "height": 664,
+          "children": 20
+        },
+        {
+          "id": "3:1237",
+          "name": "A / Button family / Unapproved",
+          "type": "FRAME",
+          "x": 0,
+          "y": 0,
+          "width": 1680,
+          "height": 528,
+          "children": 7
+        },
+        {
+          "id": "3:1377",
+          "name": "A / Node material and activity study",
+          "type": "FRAME",
+          "x": 0,
+          "y": 2400,
+          "width": 1120,
+          "height": 316,
+          "children": 3
+        },
+        {
+          "id": "3:1452",
+          "name": "B / Button family / Unapproved",
+          "type": "FRAME",
+          "x": 0,
+          "y": 760,
+          "width": 1680,
+          "height": 548,
+          "children": 7
+        },
+        {
+          "id": "3:1592",
+          "name": "B / Node material and activity study",
+          "type": "FRAME",
+          "x": 0,
+          "y": 2880,
+          "width": 1120,
+          "height": 316,
+          "children": 3
+        },
+        {
+          "id": "3:1662",
+          "name": "C / Button family / Unapproved",
+          "type": "FRAME",
+          "x": 0,
+          "y": 1520,
+          "width": 1680,
+          "height": 548,
+          "children": 7
+        },
+        {
+          "id": "3:1802",
+          "name": "C / Node material and activity study",
+          "type": "FRAME",
+          "x": 0,
+          "y": 3360,
+          "width": 1120,
+          "height": 316,
+          "children": 3
+        }
+      ]
+    }
+  ]
+}

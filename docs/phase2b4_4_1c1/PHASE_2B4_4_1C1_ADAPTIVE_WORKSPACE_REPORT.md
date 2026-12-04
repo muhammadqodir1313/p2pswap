@@ -1,0 +1,3 @@
+# Adaptive Workspace
+
+Theory uses a wide bilingual reading lane with original worked examples and lazy diagrams. Guided work switches to a separate editor/preview split with scoped local drafts. Knowledge, independent and transfer use named structured response sections and visible criterion feedback. Review shows prior evidence and an actionable prompt without new awards. Reference and submissions keep dedicated keyboard tabs. Project access follows both mastered competencies, with a local bounded sandbox preview and no simulated completion. The explicit r2 URL selects the deeper material while the original r1 URL remains readable.

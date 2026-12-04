@@ -1,0 +1,35 @@
+[
+  {
+    "suite": "learning-python-study.browser.mjs",
+    "exitCode": 0,
+    "signal": null,
+    "totals": [
+      "ℹ tests 1",
+      "ℹ pass 1",
+      "ℹ fail 0",
+      "ℹ duration_ms 25535.5547"
+    ]
+  },
+  {
+    "suite": "learning-v2-3d.browser.mjs",
+    "exitCode": 0,
+    "signal": null,
+    "totals": [
+      "ℹ tests 1",
+      "ℹ pass 1",
+      "ℹ fail 0",
+      "ℹ duration_ms 15823.2901"
+    ]
+  },
+  {
+    "suite": "learning-v2.browser.mjs",
+    "exitCode": 0,
+    "signal": null,
+    "totals": [
+      "ℹ tests 1",
+      "ℹ pass 1",
+      "ℹ fail 0",
+      "ℹ duration_ms 37798.8485"
+    ]
+  }
+]

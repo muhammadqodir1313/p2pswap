@@ -1,0 +1,644 @@
+{
+  "validation": "passed",
+  "supported": [
+    "structured-v1"
+  ],
+  "unavailable": [
+    "verified-browser-layout",
+    "external-execution",
+    "staff-graded-artifact"
+  ],
+  "release": {
+    "schemaVersion": 2,
+    "id": "web-layout-v2-pilot-r1",
+    "localeParityVersion": 1,
+    "locales": [
+      "en",
+      "uz"
+    ],
+    "xpPolicyVersion": 2,
+    "track": {
+      "id": "html-css",
+      "title": "HTML va CSS"
+    },
+    "course": {
+      "id": "web-layout-v2-pilot",
+      "revision": "web-layout-v2-course-r1",
+      "title": "Qulay va moslashuvchan boshqaruv elementlari",
+      "summary": "Ikki darsli mahalliy sinov kursi. CSS ustuvorligini aniqlang va belgilangan shartlardan foydalanib moslashuvchan joylashuv masalalarini yeching.",
+      "completion": "not-offered-without-capstone",
+      "assetRefs": []
+    },
+    "sections": [
+      {
+        "id": "section-controls",
+        "title": "Moslashuvchan boshqaruv",
+        "moduleIds": [
+          "module-cascade-flex"
+        ]
+      }
+    ],
+    "modules": [
+      {
+        "id": "module-cascade-flex",
+        "revision": "module-cascade-flex-r1",
+        "title": "Kaskad va qatorga o‘tkazish",
+        "lessonIds": [
+          "cascade",
+          "flex"
+        ],
+        "completion": "not-offered-without-checkpoint"
+      }
+    ],
+    "lessons": [
+      {
+        "id": "cascade",
+        "revision": "cascade-r1",
+        "competencyId": "web-scoped-cascade",
+        "title": "Qaysi CSS qoidasi ustun?",
+        "objective": "Qaysi qoida qo‘llanishini aniqlang va boshqa elementlarga ta’sir qilmaydigan tuzatish kiriting.",
+        "prerequisite": "HTML elementi va class atributini bilish kerak. Davom etishdan oldin <a class=\"link\"> misolida klassni toping.",
+        "minutes": 34,
+        "difficulty": "beginner",
+        "theory": "Avval selektori elementga mos kelmaydigan qoidalarni chetga suring. Keyin ayni xususiyatga taalluqli qoidalarni solishtiring. Bu darsda bitta muallif qatlamidagi oddiy qoidalar ishlatiladi. Selektorning ustuvorligini ID, klass va element selektorlari soni bo‘yicha shu tartibda tekshiring. Bitta klass istalgan sondagi element selektorlaridan ustun. Sonlar teng bo‘lsa, keyin yozilgan qoida qo‘llanadi. Tor doiradagi qoidani tuzatish ko‘p sahifada ishlatiladigan umumiy klassni o‘zgartirishdan xavfsizroq. Meros ayrim qiymatlarni ota elementdan oladi. Elementning o‘zida qiymat belgilangan bo‘lsa, meros ustun kelmaydi.",
+        "workedExample": "ticket klassli tadbir havolasi .featured ichida. Qoidalar: .featured .ticket { color: green } va undan keyin .ticket { color: black }. Ikkalasi ham mos. Ikkita klassli qoida bir klassli qoidani yengadi. Faqat tanlangan chiptalar to‘q ko‘k bo‘lishi kerak bo‘lsa, aniq qoidadagi green qiymatini navy ga almashtiring. Oddiy chiptalar qora qoladi.",
+        "guidedPractice": ".featured tashqarisidagi chipta rangini yozing. Keyin boshqa .ticket qoidasida faqat font-weight qiymatini bering va rang nima sababdan o‘zgarmasligini tushuntiring.",
+        "commonMistakes": "Selektorlarni solishtirishdan oldin xususiyatni tekshiring. Ustuvorlik teng bo‘lgandagina yozilish tartibini tekshiring. Nishondagi kartadan tashqari oddiy kartani ham ko‘rib chiqing.",
+        "summary": "Elementga mos qoidani toping, tegishli xususiyatni tekshiring, so‘ng selektor ustuvorligi va yozilish tartibini solishtiring.",
+        "review": "Ertaga uslubni ko‘rishdan oldin ustuvorligi bir xil ikki oddiy selektorning natijasini taxmin qiling.",
+        "activityIds": [
+          "cascade-specificity",
+          "cascade-order",
+          "cascade-practical",
+          "cascade-transfer"
+        ]
+      },
+      {
+        "id": "flex",
+        "revision": "flex-r1",
+        "competencyId": "web-flex-fit-and-order",
+        "title": "Fokus tartibini buzmasdan tugmalarni yangi qatorga o‘tkazing",
+        "objective": "Tugmalar yangi qatorga o‘tadigan chegarani hisoblang, moslashuvchan panelda vizual va klaviatura tartibini tuzating.",
+        "prerequisite": "Avval kaskad darsini o‘zlashtiring. Shunda qaysi kenglik, oraliq va qator qoidalari qo‘llanishini bilasiz.",
+        "minutes": 55,
+        "difficulty": "intermediate",
+        "theory": "Flex konteyner ichidagi elementlar asosiy o‘q bo‘ylab joylashadi. Qatorga elementlarning tashqi kengliklari va qo‘shni elementlar orasidagi oraliqlar kerak. Bu mashqlarda tugmalar qisqarmaydi va tashqi kengliklari belgilangan. Ularning yig‘indisini konteynerning ichki kengligi bilan solishtiring. Keyingi element yangi oraliq bilan sig‘masa, ikkinchi qatorga tushadi. Haqiqiy komponentda ichki bo‘shliq, minimal matn kengligi yoki shrift o‘lchamni o‘zgartirishi mumkin. Hujjat tartibini o‘qish va klaviaturada yurish tartibiga moslang. Vizual CSS tartibi noto‘g‘ri HTML tartibini tuzatmaydi.",
+        "workedExample": "Poliklinika terminalida qisqarmaydigan ikki tugma bor: Ro‘yxatdan o‘tish 105 px, Xonani topish 115 px. Jami 105 + 18 + 115 = 238 px kerak. Ichki kenglik 232 px bo‘lsa, Xonani topish keyingi qatorga o‘tadi. 238 px bo‘lsa, ikkalasi aynan sig‘adi. Tab va vizual tartib mos bo‘lishi uchun Ro‘yxatdan o‘tishni HTML'da avval yozing.",
+        "guidedPractice": "Oraliqni 10 px ga tushirib, yig‘indini qayta hisoblang. Uzunroq matnni ifodalash uchun Ro‘yxatdan o‘tish tugmasini 132 px qiling. Mashq ko‘rish oynasida taxmin haqiqiy ko‘rinishdan qayerda farq qilishini kuzating.",
+        "commonMistakes": "Ichki kenglikni hisoblashda padding qiymatini ayiring. Qatordagi oraliqlar soni elementlar sonidan bitta kam. Klaviatura tartibini vizual ko‘rinishdan alohida tekshiring va eng uzun yorliqlarni sinang.",
+        "summary": "Hujjat tartibini belgilang, oraliqlarni hisoblang va qator qayerda bo‘linishini taxmin qiling. Keyin haqiqiy ko‘rinishni alohida tekshiring.",
+        "review": "Ertaga qisqarmaydigan uchta tugmani sinang. Uchinchi tugma sig‘adigan aniq kenglikni toping va misolga qaramay, klaviatura tartibini tushuntiring.",
+        "activityIds": [
+          "flex-width",
+          "flex-source",
+          "flex-practical",
+          "flex-transfer"
+        ]
+      }
+    ],
+    "units": [
+      {
+        "id": "cascade-study",
+        "type": "lesson-study",
+        "lessonRevision": "cascade-r1",
+        "activityIds": [
+          "cascade-specificity",
+          "cascade-order",
+          "cascade-practical",
+          "cascade-transfer"
+        ]
+      },
+      {
+        "id": "flex-study",
+        "type": "lesson-study",
+        "lessonRevision": "flex-r1",
+        "activityIds": [
+          "flex-width",
+          "flex-source",
+          "flex-practical",
+          "flex-transfer"
+        ]
+      }
+    ],
+    "activities": [
+      {
+        "id": "cascade-specificity",
+        "revision": "cascade-specificity-r1",
+        "lessonId": "cascade",
+        "kind": "choice",
+        "purpose": "knowledge",
+        "title": "Selektorlar ustuvorligini taqqoslang",
+        "prompt": "Tugmada action klassi bor. Bir uslub faylidagi ikkita oddiy qoidadan qaysi biri ustun? .action ko‘k, undan keyingi button esa qizil rang beradi.",
+        "familyId": "cascade-specificity",
+        "verifierVersion": "structured-v1",
+        "criteria": [
+          {
+            "id": "selected",
+            "label": "Selektorlar ustuvorligini taqqoslang",
+            "critical": false,
+            "points": 1
+          }
+        ],
+        "options": [
+          {
+            "id": "class",
+            "label": "Klass qoidasi"
+          },
+          {
+            "id": "type",
+            "label": "Element qoidasi"
+          },
+          {
+            "id": "unset",
+            "label": "Hech biri"
+          }
+        ]
+      },
+      {
+        "id": "cascade-order",
+        "revision": "cascade-order-r1",
+        "lessonId": "cascade",
+        "kind": "choice",
+        "purpose": "knowledge",
+        "title": "Teng ustuvorlikni hal qiling",
+        "prompt": "Bir fayldagi mos keluvchi ikkita .notice qoidasi bir xususiyatga qiymat beradi. Qiymatni qaysi qoida belgilaydi?",
+        "familyId": "cascade-order",
+        "verifierVersion": "structured-v1",
+        "criteria": [
+          {
+            "id": "selected",
+            "label": "Teng ustuvorlikni hal qiling",
+            "critical": false,
+            "points": 1
+          }
+        ],
+        "options": [
+          {
+            "id": "first",
+            "label": "Birinchi qoida"
+          },
+          {
+            "id": "later",
+            "label": "Keyin yozilgan qoida"
+          },
+          {
+            "id": "text",
+            "label": "Qiymati uzunroq qoida"
+          }
+        ]
+      },
+      {
+        "id": "cascade-practical",
+        "revision": "cascade-practical-r1",
+        "lessonId": "cascade",
+        "kind": "fields",
+        "purpose": "independent",
+        "title": "Katalog tugmasini tuzating",
+        "prompt": "Chegirmali va oddiy panellarning har birida .price tugmasi bor. Qoidalar ketma-ketligi: .sale .price { color: teal }, so‘ng .price { color: gray }. Ikkalasi ham bir kelib chiqish va qatlamdagi oddiy CSS qoidasi. Faqat chegirmali paneldagi tugma binafsha bo‘lishi kerak. Ustun qoidani aniqlab, aniq tuzatishni tanlang.",
+        "familyId": "cascade-practical",
+        "verifierVersion": "structured-v1",
+        "criteria": [
+          {
+            "id": "winner",
+            "label": "Chegirmali panelda ustun qoida",
+            "critical": true,
+            "points": 1
+          },
+          {
+            "id": "change",
+            "label": "Oddiy tugmalarga ta’sir qilmaydigan tuzatish",
+            "critical": true,
+            "points": 1
+          },
+          {
+            "id": "reason",
+            "label": "Tashxisning asosi",
+            "critical": false,
+            "points": 1
+          }
+        ],
+        "fields": [
+          {
+            "id": "winner",
+            "label": "Chegirmali panelda ustun qoida",
+            "options": [
+              {
+                "id": "base",
+                "label": ".price"
+              },
+              {
+                "id": "panel",
+                "label": ".sale .price"
+              },
+              {
+                "id": "none",
+                "label": "Hech biri"
+              }
+            ]
+          },
+          {
+            "id": "change",
+            "label": "Oddiy tugmalarga ta’sir qilmaydigan tuzatish",
+            "options": [
+              {
+                "id": "base-color",
+                "label": ".price rangini binafshaga almashtiring"
+              },
+              {
+                "id": "target",
+                "label": ".sale .price rangini binafshaga almashtiring"
+              },
+              {
+                "id": "delete",
+                "label": ".sale .price qoidasini o‘chiring"
+              }
+            ]
+          },
+          {
+            "id": "reason",
+            "label": "Tashxisning asosi",
+            "options": [
+              {
+                "id": "file",
+                "label": "Birinchi qoida doimo ustun"
+              },
+              {
+                "id": "text",
+                "label": "Rang nomi uzunroq bo‘lsa, shu qoida ustun"
+              },
+              {
+                "id": "specificity",
+                "label": "Ikkita klass selektori bitta klass selektoridan ustun"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "cascade-transfer",
+        "revision": "cascade-transfer-r1",
+        "lessonId": "cascade",
+        "kind": "fields",
+        "purpose": "transfer",
+        "title": "Ixcham oraliq qoidasini tiklang",
+        "prompt": "Kutubxona kartasida .shelf klassi bor. Bir qatlamdagi faylda .shelf { gap: 6px } dan keyin .shelf { gap: 14px } yozilgan. Ikkinchi qoida standart qiymat. Ikkala qoidani saqlab, ixcham 6 px qoidani ustun qiling. Mos o‘zgarish va uning sababini tanlang.",
+        "familyId": "cascade-transfer",
+        "verifierVersion": "structured-v1",
+        "criteria": [
+          {
+            "id": "winner",
+            "label": "O‘zgartirishdan oldin ustun qoida",
+            "critical": true,
+            "points": 1
+          },
+          {
+            "id": "change",
+            "label": "Ikkala qoidani saqlang",
+            "critical": true,
+            "points": 1
+          },
+          {
+            "id": "reason",
+            "label": "O‘zgarish nega ishlaydi?",
+            "critical": false,
+            "points": 1
+          }
+        ],
+        "fields": [
+          {
+            "id": "winner",
+            "label": "O‘zgartirishdan oldin ustun qoida",
+            "options": [
+              {
+                "id": "early",
+                "label": "6 px qoidasi"
+              },
+              {
+                "id": "last",
+                "label": "14 px qoidasi"
+              },
+              {
+                "id": "inherit",
+                "label": "Meros bo‘lib o‘tgan oraliq"
+              }
+            ]
+          },
+          {
+            "id": "change",
+            "label": "Ikkala qoidani saqlang",
+            "options": [
+              {
+                "id": "move",
+                "label": "6 px qoidasini standart qoidadan keyinga o‘tkazing"
+              },
+              {
+                "id": "comment",
+                "label": "Standart qoidani izohga aylantiring"
+              },
+              {
+                "id": "rename",
+                "label": "Faqat 6 px qoidasidagi .shelf nomini almashtiring"
+              }
+            ]
+          },
+          {
+            "id": "reason",
+            "label": "O‘zgarish nega ishlaydi?",
+            "options": [
+              {
+                "id": "number",
+                "label": "Kichikroq oraliq qiymati ustun"
+              },
+              {
+                "id": "tie",
+                "label": "Selektorlar teng, keyingi qoida ustun"
+              },
+              {
+                "id": "layer",
+                "label": "Element nomi qatlamni o‘zgartiradi"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "flex-width",
+        "revision": "flex-width-r1",
+        "lessonId": "flex",
+        "kind": "choice",
+        "purpose": "knowledge",
+        "title": "Oraliqni hisobga oling",
+        "prompt": "Qisqarmaydigan tugmalar 86 px va 104 px, oraliq 12 px. 200 px kenglikdagi konteynerda qatorga o‘tkazish yoqilgan. Natija qanday?",
+        "familyId": "flex-width",
+        "verifierVersion": "structured-v1",
+        "criteria": [
+          {
+            "id": "selected",
+            "label": "Oraliqni hisobga oling",
+            "critical": false,
+            "points": 1
+          }
+        ],
+        "options": [
+          {
+            "id": "same",
+            "label": "Ikkalasi bir qatorda qoladi"
+          },
+          {
+            "id": "carry",
+            "label": "Ikkinchi tugma yangi qatorga o‘tadi"
+          },
+          {
+            "id": "gap-shrinks",
+            "label": "Oraliq o‘z-o‘zidan qisqaradi"
+          }
+        ]
+      },
+      {
+        "id": "flex-source",
+        "revision": "flex-source-r1",
+        "lessonId": "flex",
+        "kind": "choice",
+        "purpose": "knowledge",
+        "title": "O‘qish tartibiga amal qiling",
+        "prompt": "tabindex orqali tartibi o‘zgartirilmagan oddiy tugmalarda klaviatura fokusi qaysi ketma-ketlikka amal qiladi?",
+        "familyId": "flex-source",
+        "verifierVersion": "structured-v1",
+        "criteria": [
+          {
+            "id": "selected",
+            "label": "O‘qish tartibiga amal qiling",
+            "critical": false,
+            "points": 1
+          }
+        ],
+        "options": [
+          {
+            "id": "source",
+            "label": "Hujjat tartibi"
+          },
+          {
+            "id": "flex",
+            "label": "CSS order qiymatlari"
+          },
+          {
+            "id": "size",
+            "label": "Tugma kengliklari"
+          }
+        ]
+      },
+      {
+        "id": "flex-practical",
+        "revision": "flex-practical-r1",
+        "lessonId": "flex",
+        "kind": "fields",
+        "purpose": "independent",
+        "title": "Qabul tugmalari panelini tuzating",
+        "prompt": "Kerakli tartib: Chiptani tekshirish, so‘ng Yordam so‘rash. Hozir HTML'dagi tartib teskari. Matn sig‘ishi uchun tugmalar mos ravishda 117 px va 119 px dan toraymaydi. Oraliq 14 px. Ichki kengligi 244 px va 280 px bo‘lgan konteynerlarni solishtiring. CSS va HTML o‘zgarishini hamda bitta qator uchun jami kenglikni tanlang.",
+        "familyId": "flex-practical",
+        "verifierVersion": "structured-v1",
+        "criteria": [
+          {
+            "id": "layout",
+            "label": "Har ikki kenglikda joylashuv qoidasi",
+            "critical": true,
+            "points": 1
+          },
+          {
+            "id": "order",
+            "label": "Vizual tartib va fokus tartibini moslang",
+            "critical": true,
+            "points": 1
+          },
+          {
+            "id": "calculation",
+            "label": "Bitta qatorga kerakli kenglik",
+            "critical": false,
+            "points": 1
+          }
+        ],
+        "fields": [
+          {
+            "id": "layout",
+            "label": "Har ikki kenglikda joylashuv qoidasi",
+            "options": [
+              {
+                "id": "clip",
+                "label": "Bir qatorni saqlab, ortiqcha qismni kesing"
+              },
+              {
+                "id": "wrap",
+                "label": "Qatorga o‘tkazing: 244 px da ikki, 280 px da bir qator"
+              },
+              {
+                "id": "shrink",
+                "label": "Ikkala yorliqni minimal kengligidan kichraytiring"
+              }
+            ]
+          },
+          {
+            "id": "order",
+            "label": "Vizual tartib va fokus tartibini moslang",
+            "options": [
+              {
+                "id": "reverse",
+                "label": "Faqat row-reverse ishlating"
+              },
+              {
+                "id": "tab",
+                "label": "Bitta tugmaga musbat tabindex bering"
+              },
+              {
+                "id": "source",
+                "label": "HTML'da Chiptani tekshirishni Yordam so‘rashdan oldin yozing"
+              }
+            ]
+          },
+          {
+            "id": "calculation",
+            "label": "Bitta qatorga kerakli kenglik",
+            "options": [
+              {
+                "id": "need-236",
+                "label": "236 px"
+              },
+              {
+                "id": "need-250",
+                "label": "250 px"
+              },
+              {
+                "id": "need-264",
+                "label": "264 px"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "flex-transfer",
+        "revision": "flex-transfer-r1",
+        "lessonId": "flex",
+        "kind": "fields",
+        "purpose": "transfer",
+        "title": "Joylashuv qoidasini yo‘lko‘rsatkich terminaliga qo‘llang",
+        "prompt": "Terminalda Xarita, Yo‘nalish, Ogohlantirishlar bor. Qisqarmaydigan kengliklari shu tartibda 64 px, 72 px va 69 px. Oraliq 11 px. Ichki kengligi 224 px bo‘lganda va qatorga o‘tkazish yoqilganda, birinchi qatordagi tugmalarni aniqlang. Xarita klaviatura va vizual tartibda birinchi bo‘lsin.",
+        "familyId": "flex-transfer",
+        "verifierVersion": "structured-v1",
+        "criteria": [
+          {
+            "id": "layout",
+            "label": "Qatorga bo‘linish",
+            "critical": true,
+            "points": 1
+          },
+          {
+            "id": "order",
+            "label": "To‘g‘ri birinchi tugma",
+            "critical": true,
+            "points": 1
+          },
+          {
+            "id": "calculation",
+            "label": "Bitta qator uchun minimal kenglik",
+            "critical": false,
+            "points": 1
+          }
+        ],
+        "fields": [
+          {
+            "id": "layout",
+            "label": "Qatorga bo‘linish",
+            "options": [
+              {
+                "id": "all",
+                "label": "Uchala tugma birinchi qatorda qoladi"
+              },
+              {
+                "id": "third-down",
+                "label": "Xarita va Yo‘nalish birga qoladi, Ogohlantirishlar keyingi qatorga o‘tadi"
+              },
+              {
+                "id": "last-pair",
+                "label": "Xarita birinchi qatorda, qolgan ikkisi keyingi qatorda"
+              }
+            ]
+          },
+          {
+            "id": "order",
+            "label": "To‘g‘ri birinchi tugma",
+            "options": [
+              {
+                "id": "alerts-first",
+                "label": "Ogohlantirishlarni avval yozib, qatorni teskari qiling"
+              },
+              {
+                "id": "map-first",
+                "label": "Xarita hujjatda birinchi, vizual tartib almashtirilmaydi"
+              },
+              {
+                "id": "route-first",
+                "label": "Yo‘nalish hujjatda, Xarita vizual jihatdan birinchi"
+              }
+            ]
+          },
+          {
+            "id": "calculation",
+            "label": "Bitta qator uchun minimal kenglik",
+            "options": [
+              {
+                "id": "need-205",
+                "label": "205 px"
+              },
+              {
+                "id": "need-216",
+                "label": "216 px"
+              },
+              {
+                "id": "need-227",
+                "label": "227 px"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "competencies": [
+      {
+        "id": "web-scoped-cascade",
+        "lessonRevision": "cascade-r1",
+        "trackId": "html-css",
+        "requires": [],
+        "objective": "Qaysi qoida qo‘llanishini aniqlang va boshqa elementlarga ta’sir qilmaydigan tuzatish kiriting.",
+        "verifierVersions": [
+          "structured-v1"
+        ],
+        "independentRequired": true,
+        "transferRequired": true,
+        "noncriticalThreshold": 80,
+        "xpEligible": true
+      },
+      {
+        "id": "web-flex-fit-and-order",
+        "lessonRevision": "flex-r1",
+        "trackId": "html-css",
+        "requires": [
+          "web-scoped-cascade"
+        ],
+        "objective": "Tugmalar yangi qatorga o‘tadigan chegarani hisoblang, moslashuvchan panelda vizual va klaviatura tartibini tuzating.",
+        "verifierVersions": [
+          "structured-v1"
+        ],
+        "independentRequired": true,
+        "transferRequired": true,
+        "noncriticalThreshold": 80,
+        "xpEligible": true
+      }
+    ],
+    "provenance": {
+      "author": "PeerSwap content research",
+      "basis": "Phase 2B.4.4.1A web-flex concept and glossary. Original examples, bilingual rewrites and fixtures.",
+      "status": "local-pilot"
+    },
+    "digest": "81c6e72db22f188be43634ee746264ff00d6bf4c39c02a8b3e855a37cdf3752e"
+  }
+}

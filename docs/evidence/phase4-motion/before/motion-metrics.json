@@ -1,0 +1,27 @@
+{
+  "stage": "before",
+  "hover": {
+    "transform": "matrix(1, 0, 0, 1, 0, -4)",
+    "translate": "none",
+    "animations": []
+  },
+  "sheetTiming": {
+    "duration": "0.36s",
+    "easing": "cubic-bezier(0.2, 0.75, 0.2, 1)",
+    "name": "enter"
+  },
+  "frames": [],
+  "checks": [],
+  "frameProbe": {
+    "cpuThrottle": 4,
+    "samples": 41,
+    "p50": 16.700000000000045,
+    "p95": 33.30000000000007,
+    "max": 333.4,
+    "over25ms": 3,
+    "longTasks": [
+      333,
+      188
+    ]
+  }
+}

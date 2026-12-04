@@ -1,0 +1,7 @@
+# Performance evidence
+
+The V2 engine bounds one lesson attempt to one pinned enrollment, one receipt, one release pin and bounded XP and quota reads. A new independent or transfer award adds one ledger event, two proof markers and three projection/head writes. In the synthetic repair suite, 751 events were paginated with a 100-record cap. The wall time of an entire integration test combines provision, seeding, verification and application calls. It is not an application latency benchmark.
+
+One authenticated Chrome run took 3,861 ms from catalog navigation to the first authoritative zero balance, 59 ms from course link action to heading, 3,257 ms to the Journey heading and locked state after enrollment, and 935 ms to Workspace readiness. Eight response-to-visible-result-and-balance observations ranged from 366 to 495 ms with a midpoint median of 382.5 ms. The gate-off catalog baseline took 1,593 ms to the heading, which is a different readiness condition and cannot establish an XP overhead or speedup.
+
+The staged production build produced 2,596,492 uncompressed public JS/CSS bytes, up 254 bytes from the previous staged milestone measurement of 2,596,238. The build had zero V2 runtime markers in public JS. Phase 1A's planned curriculum is absent from the runtime. The V2 authoring preview is CLI-only. Controlled warm/cold repetitions, physical-mobile measurements and an isolated Monaco benchmark remain outstanding. [V2 timing evidence](evidence/learning-v2-browser-timings.json) · [V1 catalog timing](evidence/legacy-catalog-timing.json)

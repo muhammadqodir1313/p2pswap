@@ -1,0 +1,5 @@
+# Learning backend integration
+
+The UI reuses the existing authenticated Learning session scope. No Python enrollment, progress write, trusted callable, schema, rule, or backend signature change was added. Cross-device Python progress still needs a dedicated formative data contract with account isolation and erasure tests. Keep signed assessment and XP in the existing server authority. [Proposed broker](EXECUTION_BROKER.md)
+
+The UI's `python-beginner-study-r1` ID is a device-local scope. The legacy enrollment callable accepts registered course releases and the current Python ID does not appear in the functions source. A future change should register an immutable formative Python release, define owner-only enrollment and session lifecycle, and keep formative checkpoints separately typed from trusted receipts. Initialize new accounts without rewriting existing enrollments. Erasure should delete the new records with the same generation fence. Code drafts should continue to stay local unless a separate storage and retention decision is approved.

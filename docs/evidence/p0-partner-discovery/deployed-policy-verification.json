@@ -1,0 +1,32 @@
+{
+  "observedAtUtc": "2026-11-20T16:14:36.981Z",
+  "authorizedScope": "Existing signed-in Console session; active named-database release and linked Ruleset source only; no user documents or remote mutations",
+  "project": "beaming-multiplexer-qsmzh",
+  "database": "ai-studio-p2pswap-dd0d3ce1-74df-4783-ac3d-28766ee593b1",
+  "consoleUrl": "https://console.firebase.google.com/project/beaming-multiplexer-qsmzh/firestore/databases/ai-studio-p2pswap-dd0d3ce1-74df-4783-ac3d-28766ee593b1/security/rules",
+  "method": "Passive Network.getResponseBody of successful Console-initiated release and linked current Ruleset reads after a Rules-page reload. No cookies, authorization headers, tokens or query strings retained.",
+  "release": {
+    "name": "projects/beaming-multiplexer-qsmzh/releases/cloud.firestore/ai-studio-p2pswap-dd0d3ce1-74df-4783-ac3d-28766ee593b1",
+    "rulesetName": "projects/beaming-multiplexer-qsmzh/rulesets/06efd019-b33e-4915-be78-e4f655588772",
+    "createTime": "2026-10-14T03:51:02.021976Z",
+    "updateTime": "2026-10-16T10:29:09.035687Z"
+  },
+  "linkedRulesetRequestPath": "/v1/projects/beaming-multiplexer-qsmzh/rulesets/06efd019-b33e-4915-be78-e4f655588772",
+  "releaseResponseStatus": 200,
+  "linkedRulesetResponseStatus": 200,
+  "sourceFileNames": ["firestore.rules"],
+  "sourceBytes": 11706,
+  "sourceSha256": "9dc33a89c183f579411e7059d37d3d2dfe803f6818d27e4e438d84a9d206f5a5",
+  "hashMethod": "Browser Web Crypto SHA-256 over UTF-8 content read from fresh linked current Ruleset response; independently matched archived bytes locally",
+  "identicalExistingSourceArtifact": "docs/evidence/d43g/active-source.rules",
+  "hasChatBlocksMatch": false,
+  "defaultDenyPresent": true,
+  "currentOwnerBlockQueryPermitted": false,
+  "localCandidate": "rules-candidates/d43d-chat-blocks.rules",
+  "localCandidateSha256": "3770c23c8d265d48c9dc099791999278bb6893f7515ab02061488512a6103fa9",
+  "localCandidateModified": false,
+  "deployed": false,
+  "realUserDocumentsRead": false,
+  "realAccountIncidentBrowserVerified": false,
+  "conclusion": "CONFIRMED_DEPLOYED_POLICY_BLOCKER; actual per-account eligibility and other incident causes not inspected"
+}

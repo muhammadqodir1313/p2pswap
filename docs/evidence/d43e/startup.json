@@ -1,0 +1,108 @@
+{
+  "stage": "pre-fixture-listener-inspection",
+  "timestampUtc": "2026-11-17T03:59:53.550Z",
+  "project": "demo-peerswap-d43e-b-77c088f3",
+  "database": "(default)",
+  "workspace": "C:\\Users\\farho\\AppData\\Local\\Temp\\peerswap-d43e-tqBSd7",
+  "ports": [
+    8487,
+    8488,
+    9487
+  ],
+  "host": "127.0.0.1",
+  "baselineSha256": "9dc33a89c183f579411e7059d37d3d2dfe803f6818d27e4e438d84a9d206f5a5",
+  "jarSha256": "9b6498b7f62714d67f48f59b3818883cd682dbcd46b9f59511de81c97bb5166c",
+  "credentialsInherited": false,
+  "fixtureWrites": 0,
+  "applicationTests": 0,
+  "maximumStarts": 1,
+  "arguments": [
+    "-Duser.home=<disposable-workspace>",
+    "-Djava.io.tmpdir=<disposable-workspace>",
+    "-jar",
+    "<verified-cached-emulator.jar>",
+    "--host",
+    "127.0.0.1",
+    "--port",
+    "8487",
+    "--webchannel_port",
+    "8488",
+    "--websocket_port",
+    "9487",
+    "--project_id",
+    "demo-peerswap-d43e-b-77c088f3",
+    "--single_project_mode",
+    "true",
+    "--single_project_mode_error",
+    "true",
+    "--rules",
+    "<disposable-workspace>\\baseline.rules"
+  ],
+  "pid": 6588,
+  "parentPid": 19904,
+  "snapshot": {
+    "capturedUtc": "2026-11-17T03:59:58.4905188Z",
+    "processes": [
+      {
+        "pid": 6588,
+        "parentPid": 19904,
+        "name": "java.exe",
+        "createdUtc": "2026-11-17T03:59:53.7288690Z",
+        "sameOwnerAsInspector": true
+      },
+      {
+        "pid": 13872,
+        "parentPid": 6588,
+        "name": "conhost.exe",
+        "createdUtc": "2026-11-17T03:59:53.7745240Z",
+        "sameOwnerAsInspector": true
+      }
+    ],
+    "listeners": [
+      {
+        "LocalAddress": "127.0.0.1",
+        "LocalPort": 51586,
+        "OwningProcess": 6588,
+        "State": "Listen",
+        "addressExpected": true,
+        "portExpected": false,
+        "classification": "unexpected"
+      },
+      {
+        "LocalAddress": "127.0.0.1",
+        "LocalPort": 9487,
+        "OwningProcess": 6588,
+        "State": "Listen",
+        "addressExpected": true,
+        "portExpected": true,
+        "classification": "expected"
+      },
+      {
+        "LocalAddress": "127.0.0.1",
+        "LocalPort": 8488,
+        "OwningProcess": 6588,
+        "State": "Listen",
+        "addressExpected": true,
+        "portExpected": true,
+        "classification": "expected"
+      },
+      {
+        "LocalAddress": "127.0.0.1",
+        "LocalPort": 8487,
+        "OwningProcess": 6588,
+        "State": "Listen",
+        "addressExpected": true,
+        "portExpected": true,
+        "classification": "expected"
+      }
+    ]
+  },
+  "startupOutput": "WARNING: A terminally deprecated method in sun.misc.Unsafe has been called\nWARNING: sun.misc.Unsafe::allocateMemory has been called by io.netty.util.internal.PlatformDependent0$2 (file:<cached-emulator.jar>)\nWARNING: Please consider reporting this to the maintainers of class io.netty.util.internal.PlatformDependent0$2\nWARNING: sun.misc.Unsafe::allocateMemory will be removed in a future release\r\nNov 17, 2026 8:59:54 AM com.google.cloud.datastore.emulator.firestore.websocket.WebSocketServer start\r\nINFO: Started WebSocket server on ws://127.0.0.1:9487\r\n\nAPI endpoint: http://127.0.0.1:8487\nDatabase Edition: STANDARD\nDatabase Mode: CLOUD_FIRESTORE\n\nIf you are using a library that supports the FIRESTORE_EMULATOR_HOST environment variable, run:\r\n\n   export FIRESTORE_EMULATOR_HOST=127.0.0.1:8487\n\nIf you are running a Firestore in Datastore Mode project, run:\r\n\n   export DATASTORE_EMULATOR_HOST=127.0.0.1:8487\n\nNote: Support for Datastore Mode is in preview. If you encounter any bugs please file at https://github.com/firebase/firebase-tools/issues.\r\nDev App Server is now running.\n\r\nNov 17, 2026 8:59:55 AM io.gapi.emulators.netty.HttpVersionRoutingHandler channelRead\r\nINFO: Detected non-HTTP/2 connection.\r\n",
+  "result": "startup-rejected",
+  "failure": "Unexpected listener; stop before fixtures",
+  "ownedJavaExit": {
+    "exitCode": null,
+    "signal": "SIGTERM"
+  },
+  "finishedUtc": "2026-11-17T03:59:58.595Z"
+}

@@ -1,0 +1,22 @@
+{
+  "synthetic": true,
+  "realFirebase": false,
+  "source": "e2e/artifacts/ui1/motion/2026-11-17T15-34-54-268Z",
+  "files": [
+    "01-hero-rest-1794929696239.png",
+    "02-hero-hover-1794929696788.png",
+    "03-signup-focus-1794929698437.png",
+    "04-login-email-focus-1794929699314.png",
+    "05-login-password-focus-1794929700168.png",
+    "06-scroll-650-1794929702635.png",
+    "07-scroll-1100-1794929703416.png",
+    "08-scroll-1800-1794929704198.png",
+    "09-scroll-2500-1794929704966.png",
+    "10-scroll-1800-1794929705782.png",
+    "11-scroll-1100-1794929706565.png",
+    "12-scroll-650-1794929707345.png",
+    "13-scroll-0-1794929708123.png",
+    "14-motion-paused-1794929708901.png",
+    "15-motion-resumed-1794929709727.png"
+  ]
+}

@@ -1,0 +1,866 @@
+{
+  "synthetic": true,
+  "productionFirebase": false,
+  "checks": [
+    "counter initial/final/retarget/loading/reduced values and accessible final",
+    "five views at four widths in light/Uzbek and dark/English",
+    "rapid filters, stable retained identity, focused search, empty SVG, avatar hover",
+    "notification failure retains unread, successful data update changes styling",
+    "message arrival without duplicates/history replay; existing profile dialog/focus; composer",
+    "Calendar theme persistence; reduction; rapid routes; failed animation API; profile axe"
+  ],
+  "evidence": [
+    {
+      "counter": {
+        "intermediate": 77,
+        "retargetFinal": 10,
+        "reducedFinal": 500,
+        "unavailable": "—",
+        "loaded": 7
+      }
+    },
+    {
+      "name": "dashboard-390-light-uz",
+      "time": "2026-11-17T17:43:01.110Z",
+      "width": 390,
+      "y": 0,
+      "now": 1291.5,
+      "theme": "app-light"
+    },
+    {
+      "name": "discover-390-light-uz",
+      "time": "2026-11-17T17:43:02.310Z",
+      "width": 390,
+      "y": 0,
+      "now": 1197.300000000745,
+      "theme": "app-light"
+    },
+    {
+      "name": "chats-390-light-uz",
+      "time": "2026-11-17T17:43:03.508Z",
+      "width": 390,
+      "y": 0,
+      "now": 1195.8999999985099,
+      "theme": "app-light"
+    },
+    {
+      "name": "notifications-390-light-uz",
+      "time": "2026-11-17T17:43:04.751Z",
+      "width": 390,
+      "y": 0,
+      "now": 1240.300000000745,
+      "theme": "app-light"
+    },
+    {
+      "name": "profile-390-light-uz",
+      "time": "2026-11-17T17:43:06.084Z",
+      "width": 390,
+      "y": 0,
+      "now": 1330.3999999985099,
+      "theme": "app-light"
+    },
+    {
+      "name": "dashboard-390-dark-en",
+      "time": "2026-11-17T17:43:07.490Z",
+      "width": 390,
+      "y": 0,
+      "now": 1401.5,
+      "theme": "app-dark"
+    },
+    {
+      "name": "discover-390-dark-en",
+      "time": "2026-11-17T17:43:08.832Z",
+      "width": 390,
+      "y": 0,
+      "now": 1340,
+      "theme": "app-dark"
+    },
+    {
+      "name": "chats-390-dark-en",
+      "time": "2026-11-17T17:43:10.315Z",
+      "width": 390,
+      "y": 0,
+      "now": 1479.199999999255,
+      "theme": "app-dark"
+    },
+    {
+      "name": "notifications-390-dark-en",
+      "time": "2026-11-17T17:43:11.621Z",
+      "width": 390,
+      "y": 0,
+      "now": 1302.3999999985099,
+      "theme": "app-dark"
+    },
+    {
+      "name": "profile-390-dark-en",
+      "time": "2026-11-17T17:43:13.141Z",
+      "width": 390,
+      "y": 0,
+      "now": 1517.6000000014901,
+      "theme": "app-dark"
+    },
+    {
+      "name": "dashboard-768-light-uz",
+      "time": "2026-11-17T17:43:14.872Z",
+      "width": 768,
+      "y": 0,
+      "now": 1667.3999999985099,
+      "theme": "app-light"
+    },
+    {
+      "name": "discover-768-light-uz",
+      "time": "2026-11-17T17:43:16.181Z",
+      "width": 768,
+      "y": 0,
+      "now": 1304.6000000014901,
+      "theme": "app-light"
+    },
+    {
+      "name": "chats-768-light-uz",
+      "time": "2026-11-17T17:43:17.424Z",
+      "width": 768,
+      "y": 0,
+      "now": 1240.0999999977648,
+      "theme": "app-light"
+    },
+    {
+      "name": "notifications-768-light-uz",
+      "time": "2026-11-17T17:43:18.704Z",
+      "width": 768,
+      "y": 0,
+      "now": 1277.4000000022352,
+      "theme": "app-light"
+    },
+    {
+      "name": "profile-768-light-uz",
+      "time": "2026-11-17T17:43:20.170Z",
+      "width": 768,
+      "y": 0,
+      "now": 1462.699999999255,
+      "theme": "app-light"
+    },
+    {
+      "name": "dashboard-768-dark-en",
+      "time": "2026-11-17T17:43:21.756Z",
+      "width": 768,
+      "y": 0,
+      "now": 1582.1000000014901,
+      "theme": "app-dark"
+    },
+    {
+      "name": "discover-768-dark-en",
+      "time": "2026-11-17T17:43:23.079Z",
+      "width": 768,
+      "y": 0,
+      "now": 1320.5,
+      "theme": "app-dark"
+    },
+    {
+      "name": "chats-768-dark-en",
+      "time": "2026-11-17T17:43:24.393Z",
+      "width": 768,
+      "y": 0,
+      "now": 1309.2000000029802,
+      "theme": "app-dark"
+    },
+    {
+      "name": "notifications-768-dark-en",
+      "time": "2026-11-17T17:43:25.667Z",
+      "width": 768,
+      "y": 0,
+      "now": 1271.300000000745,
+      "theme": "app-dark"
+    },
+    {
+      "name": "profile-768-dark-en",
+      "time": "2026-11-17T17:43:26.961Z",
+      "width": 768,
+      "y": 0,
+      "now": 1288.699999999255,
+      "theme": "app-dark"
+    },
+    {
+      "name": "dashboard-1024-light-uz",
+      "time": "2026-11-17T17:43:28.549Z",
+      "width": 1024,
+      "y": 0,
+      "now": 1564.5,
+      "theme": "app-light"
+    },
+    {
+      "name": "discover-1024-light-uz",
+      "time": "2026-11-17T17:43:29.988Z",
+      "width": 1024,
+      "y": 0,
+      "now": 1435.8999999985099,
+      "theme": "app-light"
+    },
+    {
+      "name": "chats-1024-light-uz",
+      "time": "2026-11-17T17:43:31.415Z",
+      "width": 1024,
+      "y": 0,
+      "now": 1422.8999999985099,
+      "theme": "app-light"
+    },
+    {
+      "name": "notifications-1024-light-uz",
+      "time": "2026-11-17T17:43:32.740Z",
+      "width": 1024,
+      "y": 0,
+      "now": 1320.5,
+      "theme": "app-light"
+    },
+    {
+      "name": "profile-1024-light-uz",
+      "time": "2026-11-17T17:43:34.104Z",
+      "width": 1024,
+      "y": 0,
+      "now": 1362,
+      "theme": "app-light"
+    },
+    {
+      "name": "dashboard-1024-dark-en",
+      "time": "2026-11-17T17:43:35.717Z",
+      "width": 1024,
+      "y": 0,
+      "now": 1606.699999999255,
+      "theme": "app-dark"
+    },
+    {
+      "name": "discover-1024-dark-en",
+      "time": "2026-11-17T17:43:37.048Z",
+      "width": 1024,
+      "y": 0,
+      "now": 1326.8999999985099,
+      "theme": "app-dark"
+    },
+    {
+      "name": "chats-1024-dark-en",
+      "time": "2026-11-17T17:43:38.322Z",
+      "width": 1024,
+      "y": 0,
+      "now": 1270,
+      "theme": "app-dark"
+    },
+    {
+      "name": "notifications-1024-dark-en",
+      "time": "2026-11-17T17:43:39.663Z",
+      "width": 1024,
+      "y": 0,
+      "now": 1337.5999999977648,
+      "theme": "app-dark"
+    },
+    {
+      "name": "profile-1024-dark-en",
+      "time": "2026-11-17T17:43:41.114Z",
+      "width": 1024,
+      "y": 0,
+      "now": 1448.300000000745,
+      "theme": "app-dark"
+    },
+    {
+      "name": "dashboard-1440-light-uz",
+      "time": "2026-11-17T17:43:43.148Z",
+      "width": 1440,
+      "y": 0,
+      "now": 2007.9000000022352,
+      "theme": "app-light"
+    },
+    {
+      "name": "discover-1440-light-uz",
+      "time": "2026-11-17T17:43:44.640Z",
+      "width": 1440,
+      "y": 0,
+      "now": 1487.199999999255,
+      "theme": "app-light"
+    },
+    {
+      "name": "chats-1440-light-uz",
+      "time": "2026-11-17T17:43:46.076Z",
+      "width": 1440,
+      "y": 0,
+      "now": 1431.199999999255,
+      "theme": "app-light"
+    },
+    {
+      "name": "notifications-1440-light-uz",
+      "time": "2026-11-17T17:43:47.435Z",
+      "width": 1440,
+      "y": 0,
+      "now": 1354.9000000022352,
+      "theme": "app-light"
+    },
+    {
+      "name": "profile-1440-light-uz",
+      "time": "2026-11-17T17:43:48.771Z",
+      "width": 1440,
+      "y": 0,
+      "now": 1333.5999999977648,
+      "theme": "app-light"
+    },
+    {
+      "name": "dashboard-1440-dark-en",
+      "time": "2026-11-17T17:43:50.310Z",
+      "width": 1440,
+      "y": 0,
+      "now": 1537.300000000745,
+      "theme": "app-dark"
+    },
+    {
+      "name": "discover-1440-dark-en",
+      "time": "2026-11-17T17:43:51.568Z",
+      "width": 1440,
+      "y": 0,
+      "now": 1255.6000000014901,
+      "theme": "app-dark"
+    },
+    {
+      "name": "chats-1440-dark-en",
+      "time": "2026-11-17T17:43:52.852Z",
+      "width": 1440,
+      "y": 0,
+      "now": 1280.800000000745,
+      "theme": "app-dark"
+    },
+    {
+      "name": "notifications-1440-dark-en",
+      "time": "2026-11-17T17:43:54.114Z",
+      "width": 1440,
+      "y": 0,
+      "now": 1258.6000000014901,
+      "theme": "app-dark"
+    },
+    {
+      "name": "profile-1440-dark-en",
+      "time": "2026-11-17T17:43:55.451Z",
+      "width": 1440,
+      "y": 0,
+      "now": 1335.4000000022352,
+      "theme": "app-dark"
+    },
+    {
+      "name": "dashboard-interior-0",
+      "time": "2026-11-17T17:43:56.134Z",
+      "width": 1440,
+      "y": 0,
+      "now": 665.3000000007451,
+      "theme": "app-dark",
+      "requestedMs": 0,
+      "captureStartedAfterMs": 0,
+      "captureCompletedAfterMs": 357
+    },
+    {
+      "name": "dashboard-interior-150",
+      "time": "2026-11-17T17:43:56.513Z",
+      "width": 1440,
+      "y": 0,
+      "now": 1037.9000000022352,
+      "theme": "app-dark",
+      "requestedMs": 150,
+      "captureStartedAfterMs": 357,
+      "captureCompletedAfterMs": 729
+    },
+    {
+      "name": "dashboard-interior-300",
+      "time": "2026-11-17T17:43:56.835Z",
+      "width": 1440,
+      "y": 0,
+      "now": 1360.1000000014901,
+      "theme": "app-dark",
+      "requestedMs": 300,
+      "captureStartedAfterMs": 729,
+      "captureCompletedAfterMs": 1055
+    },
+    {
+      "name": "dashboard-interior-500",
+      "time": "2026-11-17T17:43:57.267Z",
+      "width": 1440,
+      "y": 0,
+      "now": 1801.4000000022352,
+      "theme": "app-dark",
+      "requestedMs": 500,
+      "captureStartedAfterMs": 1055,
+      "captureCompletedAfterMs": 1512
+    },
+    {
+      "name": "dashboard-interior-800",
+      "time": "2026-11-17T17:43:57.690Z",
+      "width": 1440,
+      "y": 0,
+      "now": 2216.10000000149,
+      "theme": "app-dark",
+      "requestedMs": 800,
+      "captureStartedAfterMs": 1512,
+      "captureCompletedAfterMs": 1912
+    },
+    {
+      "dashboardEffects": [
+        {
+          "classes": "workspace-welcome-top",
+          "stage": "eyebrow",
+          "frames": [
+            {
+              "opacity": 0,
+              "translate": "0 12px",
+              "scale": 1
+            },
+            {
+              "opacity": 1,
+              "translate": "0 0",
+              "scale": 1
+            }
+          ],
+          "options": {
+            "fill": "backwards",
+            "duration": 350,
+            "delay": 0,
+            "easing": "cubic-bezier(0.16, 1, 0.3, 1)"
+          },
+          "time": 180.70000000298023
+        },
+        {
+          "classes": null,
+          "stage": "headline",
+          "frames": [
+            {
+              "opacity": 0,
+              "translate": "0 14px",
+              "scale": 1,
+              "clipPath": "inset(0 0 100% 0)"
+            },
+            {
+              "opacity": 1,
+              "translate": "0 0",
+              "scale": 1,
+              "clipPath": "inset(0 0 0 0)"
+            }
+          ],
+          "options": {
+            "fill": "backwards",
+            "duration": 550,
+            "delay": 60,
+            "easing": "cubic-bezier(0.16, 1, 0.3, 1)"
+          },
+          "time": 180.90000000223517
+        },
+        {
+          "classes": null,
+          "stage": "support",
+          "frames": [
+            {
+              "opacity": 0,
+              "translate": "0 18px",
+              "scale": 1
+            },
+            {
+              "opacity": 1,
+              "translate": "0 0",
+              "scale": 1
+            }
+          ],
+          "options": {
+            "fill": "backwards",
+            "duration": 400,
+            "delay": 120,
+            "easing": "cubic-bezier(0.16, 1, 0.3, 1)"
+          },
+          "time": 180.90000000223517
+        },
+        {
+          "classes": "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium cursor-pointer motion-button focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 disabled:cursor-not-allowed [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 bg-primary text-primary-foreground shadow hover:bg-primary/90 h-9 px-4 py-2",
+          "stage": "action",
+          "frames": [
+            {
+              "opacity": 0,
+              "translate": "0 16px",
+              "scale": 0.98
+            },
+            {
+              "opacity": 1,
+              "translate": "0 0",
+              "scale": 1
+            }
+          ],
+          "options": {
+            "fill": "backwards",
+            "duration": 400,
+            "delay": 180,
+            "easing": "cubic-bezier(0.16, 1, 0.3, 1)"
+          },
+          "time": 181
+        },
+        {
+          "classes": "dashboard-exchange-art",
+          "stage": "illustration",
+          "frames": [
+            {
+              "opacity": 0,
+              "translate": "0 24px",
+              "scale": 0.96
+            },
+            {
+              "opacity": 1,
+              "translate": "0 0",
+              "scale": 1
+            }
+          ],
+          "options": {
+            "fill": "backwards",
+            "duration": 550,
+            "delay": 110,
+            "easing": "cubic-bezier(0.16, 1, 0.3, 1)"
+          },
+          "time": 181
+        },
+        {
+          "classes": "workspace-skill-panel",
+          "stage": "panel",
+          "frames": [
+            {
+              "opacity": 0,
+              "translate": "0 24px",
+              "scale": 0.98
+            },
+            {
+              "opacity": 1,
+              "translate": "0 0",
+              "scale": 1
+            }
+          ],
+          "options": {
+            "fill": "backwards",
+            "duration": 500,
+            "delay": 140,
+            "easing": "cubic-bezier(0.16, 1, 0.3, 1)"
+          },
+          "time": 181
+        },
+        {
+          "classes": "workspace-section-head",
+          "stage": "heading",
+          "frames": [
+            {
+              "opacity": 0,
+              "translate": "0 20px",
+              "scale": 1
+            },
+            {
+              "opacity": 1,
+              "translate": "0 0",
+              "scale": 1
+            }
+          ],
+          "options": {
+            "fill": "backwards",
+            "duration": 450,
+            "delay": 200,
+            "easing": "cubic-bezier(0.16, 1, 0.3, 1)"
+          },
+          "time": 181
+        },
+        {
+          "classes": "dashboard-name",
+          "stage": "name",
+          "frames": [
+            {
+              "opacity": 0,
+              "translate": "0 14px",
+              "scale": 1,
+              "clipPath": "inset(0 0 100% 0)"
+            },
+            {
+              "opacity": 1,
+              "translate": "0 0",
+              "scale": 1,
+              "clipPath": "inset(0 0 0 0)"
+            }
+          ],
+          "options": {
+            "fill": "backwards",
+            "duration": 550,
+            "delay": 130,
+            "easing": "cubic-bezier(0.16, 1, 0.3, 1)"
+          },
+          "time": 238.30000000074506
+        },
+        {
+          "classes": null,
+          "frames": [
+            {
+              "strokeDashoffset": 1
+            },
+            {
+              "strokeDashoffset": 0
+            }
+          ],
+          "options": {
+            "fill": "backwards",
+            "duration": 1050,
+            "delay": 0,
+            "easing": "cubic-bezier(0.16, 1, 0.3, 1)"
+          },
+          "time": 902.5
+        },
+        {
+          "classes": "workspace-skill",
+          "frames": [
+            {
+              "opacity": 0.25,
+              "translate": "0 5px"
+            },
+            {
+              "opacity": 1,
+              "translate": "0 0"
+            }
+          ],
+          "options": {
+            "fill": "backwards",
+            "duration": 280,
+            "delay": 0,
+            "easing": "cubic-bezier(0.16, 1, 0.3, 1)"
+          },
+          "time": 902.6000000014901
+        },
+        {
+          "classes": "workspace-skill workspace-skill--outline",
+          "frames": [
+            {
+              "opacity": 0.25,
+              "translate": "0 5px"
+            },
+            {
+              "opacity": 1,
+              "translate": "0 0"
+            }
+          ],
+          "options": {
+            "fill": "backwards",
+            "duration": 280,
+            "delay": 65,
+            "easing": "cubic-bezier(0.16, 1, 0.3, 1)"
+          },
+          "time": 902.7000000029802
+        },
+        {
+          "classes": "workspace-skill workspace-skill--outline",
+          "frames": [
+            {
+              "opacity": 0.25,
+              "translate": "0 5px"
+            },
+            {
+              "opacity": 1,
+              "translate": "0 0"
+            }
+          ],
+          "options": {
+            "fill": "backwards",
+            "duration": 280,
+            "delay": 130,
+            "easing": "cubic-bezier(0.16, 1, 0.3, 1)"
+          },
+          "time": 902.7000000029802
+        }
+      ]
+    },
+    {
+      "name": "discover-focus",
+      "time": "2026-11-17T17:44:00.582Z",
+      "width": 1440,
+      "y": 0,
+      "now": 1515.199999999255,
+      "theme": "app-dark"
+    },
+    {
+      "name": "discover-empty-trace",
+      "time": "2026-11-17T17:44:01.949Z",
+      "width": 1440,
+      "y": 0,
+      "now": 2873.099999997765,
+      "theme": "app-dark"
+    },
+    {
+      "name": "partner-hover",
+      "time": "2026-11-17T17:44:03.245Z",
+      "width": 1440,
+      "y": 0,
+      "now": 4172.199999999255,
+      "theme": "app-dark"
+    },
+    {
+      "name": "notification-failed-update",
+      "time": "2026-11-17T17:44:04.678Z",
+      "width": 1440,
+      "y": 0,
+      "now": 1417.5,
+      "theme": "app-dark"
+    },
+    {
+      "name": "notification-state-0",
+      "time": "2026-11-17T17:44:04.970Z",
+      "width": 1440,
+      "y": 0,
+      "now": 1710.3999999985099,
+      "theme": "app-dark",
+      "requestedMs": 0,
+      "captureStartedAfterMs": 0,
+      "captureCompletedAfterMs": 179
+    },
+    {
+      "name": "notification-state-150",
+      "time": "2026-11-17T17:44:05.143Z",
+      "width": 1440,
+      "y": 0,
+      "now": 1881.699999999255,
+      "theme": "app-dark",
+      "requestedMs": 150,
+      "captureStartedAfterMs": 180,
+      "captureCompletedAfterMs": 349
+    },
+    {
+      "name": "notification-state-300",
+      "time": "2026-11-17T17:44:05.249Z",
+      "width": 1440,
+      "y": 0,
+      "now": 1988.5,
+      "theme": "app-dark",
+      "requestedMs": 300,
+      "captureStartedAfterMs": 349,
+      "captureCompletedAfterMs": 456
+    },
+    {
+      "name": "notification-state-500",
+      "time": "2026-11-17T17:44:05.412Z",
+      "width": 1440,
+      "y": 0,
+      "now": 2151.699999999255,
+      "theme": "app-dark",
+      "requestedMs": 500,
+      "captureStartedAfterMs": 508,
+      "captureCompletedAfterMs": 620
+    },
+    {
+      "name": "notification-state-800",
+      "time": "2026-11-17T17:44:05.720Z",
+      "width": 1440,
+      "y": 0,
+      "now": 2458.39999999851,
+      "theme": "app-dark",
+      "requestedMs": 800,
+      "captureStartedAfterMs": 813,
+      "captureCompletedAfterMs": 926
+    },
+    {
+      "name": "message-arrival-0",
+      "time": "2026-11-17T17:44:07.027Z",
+      "width": 1440,
+      "y": 0,
+      "now": 1298.2000000029802,
+      "theme": "app-dark",
+      "requestedMs": 0,
+      "captureStartedAfterMs": 0,
+      "captureCompletedAfterMs": 109
+    },
+    {
+      "name": "message-arrival-150",
+      "time": "2026-11-17T17:44:07.191Z",
+      "width": 1440,
+      "y": 0,
+      "now": 1463.2000000029802,
+      "theme": "app-dark",
+      "requestedMs": 150,
+      "captureStartedAfterMs": 165,
+      "captureCompletedAfterMs": 273
+    },
+    {
+      "name": "message-arrival-300",
+      "time": "2026-11-17T17:44:07.358Z",
+      "width": 1440,
+      "y": 0,
+      "now": 1630.1000000014901,
+      "theme": "app-dark",
+      "requestedMs": 300,
+      "captureStartedAfterMs": 322,
+      "captureCompletedAfterMs": 440
+    },
+    {
+      "name": "message-arrival-500",
+      "time": "2026-11-17T17:44:07.555Z",
+      "width": 1440,
+      "y": 0,
+      "now": 1826.7000000029802,
+      "theme": "app-dark",
+      "requestedMs": 500,
+      "captureStartedAfterMs": 512,
+      "captureCompletedAfterMs": 638
+    },
+    {
+      "name": "message-arrival-800",
+      "time": "2026-11-17T17:44:07.865Z",
+      "width": 1440,
+      "y": 0,
+      "now": 2136.7000000029802,
+      "theme": "app-dark",
+      "requestedMs": 800,
+      "captureStartedAfterMs": 807,
+      "captureCompletedAfterMs": 947
+    },
+    {
+      "name": "peer-profile-dialog",
+      "time": "2026-11-17T17:44:08.492Z",
+      "width": 1440,
+      "y": 0,
+      "now": 2764.400000002235,
+      "theme": "app-dark"
+    },
+    {
+      "name": "composer-focus",
+      "time": "2026-11-17T17:44:09.213Z",
+      "width": 1440,
+      "y": 0,
+      "now": 3484.5,
+      "theme": "app-dark"
+    },
+    {
+      "toastColors": {
+        "background": "rgb(255, 255, 255)",
+        "color": "rgb(11, 11, 12)"
+      },
+      "dark": false
+    },
+    {
+      "name": "profile-save-toast-light",
+      "time": "2026-11-17T17:44:13.613Z",
+      "width": 1440,
+      "y": 421,
+      "now": 1572.199999999255,
+      "theme": "app-light"
+    },
+    {
+      "toastColors": {
+        "background": "rgb(32, 32, 33)",
+        "color": "rgb(250, 250, 250)"
+      },
+      "dark": true
+    },
+    {
+      "name": "profile-save-toast-dark",
+      "time": "2026-11-17T17:44:15.068Z",
+      "width": 1440,
+      "y": 421,
+      "now": 1443.199999999255,
+      "theme": "app-dark"
+    },
+    {
+      "name": "reduced-dashboard",
+      "time": "2026-11-17T17:44:19.180Z",
+      "width": 1440,
+      "y": 0,
+      "now": 795.1999999992549,
+      "theme": "app-dark"
+    }
+  ],
+  "errors": [],
+  "external": []
+}

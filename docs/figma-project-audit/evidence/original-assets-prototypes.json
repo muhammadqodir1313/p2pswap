@@ -1,0 +1,52 @@
+{
+  "pages": [
+    {
+      "id": "0:1",
+      "name": "01 — Audit & Existing UI",
+      "types": {
+        "FRAME": 407,
+        "TEXT": 188,
+        "VECTOR": 401,
+        "GROUP": 231
+      },
+      "fonts": {
+        "Inter / Regular": 33,
+        "Arimo / Bold": 20,
+        "Arimo / Regular": 109,
+        "Cousine / Regular": 19,
+        "Lora / Italic": 1,
+        "Inter / Bold": 2
+      },
+      "autoLayouts": 310,
+      "boundNodes": 0,
+      "styledText": 0,
+      "images": [],
+      "reactions": [],
+      "flowStarts": []
+    },
+    {
+      "id": "7:2",
+      "name": "02 — Premium UI & Comparisons",
+      "types": {},
+      "fonts": {},
+      "autoLayouts": 0,
+      "boundNodes": 0,
+      "styledText": 0,
+      "images": [],
+      "reactions": [],
+      "flowStarts": []
+    },
+    {
+      "id": "7:3",
+      "name": "03 — Design System, Prototypes & Handoff",
+      "types": {},
+      "fonts": {},
+      "autoLayouts": 0,
+      "boundNodes": 0,
+      "styledText": 0,
+      "images": [],
+      "reactions": [],
+      "flowStarts": []
+    }
+  ]
+}

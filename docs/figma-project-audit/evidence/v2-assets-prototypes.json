@@ -1,0 +1,79 @@
+{
+  "pages": [
+    {
+      "id": "0:1",
+      "name": "00 — Brief & References",
+      "types": {
+        "FRAME": 1,
+        "TEXT": 4
+      },
+      "fonts": {
+        "Manrope / Bold": 1,
+        "IBM Plex Mono / Medium": 1,
+        "Manrope / SemiBold": 1,
+        "Manrope / Regular": 1
+      },
+      "autoLayouts": 1,
+      "boundNodes": 0,
+      "styledText": 2,
+      "images": [],
+      "reactions": [],
+      "flowStarts": []
+    },
+    {
+      "id": "2:29",
+      "name": "01 — Concepts & Golden Screens",
+      "types": {
+        "COMPONENT_SET": 1,
+        "COMPONENT": 4,
+        "INSTANCE": 185,
+        "VECTOR": 380,
+        "TEXT": 193,
+        "FRAME": 136,
+        "RECTANGLE": 30,
+        "ELLIPSE": 6
+      },
+      "fonts": {
+        "Manrope / SemiBold": 52,
+        "IBM Plex Sans / Bold": 7,
+        "IBM Plex Sans / Medium": 8,
+        "IBM Plex Sans / Regular": 26,
+        "IBM Plex Sans / SemiBold": 6,
+        "Manrope / Bold": 23,
+        "Manrope / Medium": 17,
+        "Manrope / Regular": 54
+      },
+      "autoLayouts": 154,
+      "boundNodes": 58,
+      "styledText": 16,
+      "images": [],
+      "reactions": [],
+      "flowStarts": []
+    },
+    {
+      "id": "2:30",
+      "name": "02 — Foundations & Founder Review",
+      "types": {
+        "COMPONENT": 145,
+        "VECTOR": 1049,
+        "COMPONENT_SET": 6,
+        "TEXT": 168,
+        "INSTANCE": 381,
+        "ELLIPSE": 18,
+        "FRAME": 57
+      },
+      "fonts": {
+        "Manrope / SemiBold": 123,
+        "Manrope / Bold": 6,
+        "Manrope / Regular": 6,
+        "IBM Plex Mono / Regular": 33
+      },
+      "autoLayouts": 183,
+      "boundNodes": 303,
+      "styledText": 129,
+      "images": [],
+      "reactions": [],
+      "flowStarts": []
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PeerSwap design evidence</title>
+<style>
+body{margin:2rem auto;padding:0 1rem;max-width:84rem;background:#f1f3ee;color:#263126;font:1rem/1.5 system-ui,sans-serif}
+a{color:#254e34}h1{font-size:clamp(2rem,5vw,4rem);letter-spacing:-.06em;margin:.4em 0}
+section{display:grid;gap:1.1rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,23rem),1fr))}
+figure{margin:0;padding:.8rem;background:#fff;border:1px solid #bac7bc;border-radius:10px}
+img{width:100%;height:auto;display:block;border:1px solid #d4ded3;border-radius:6px}
+figcaption{margin-top:.5rem}figure p{margin:.35rem 0}.frame{position:relative}
+.number{position:absolute;border-radius:50%;display:grid;place-items:center;background:#173b25;color:#fff;border:2px solid #fff;min-width:26px;height:26px;font-weight:750}
+.links{columns:2;line-height:1.85}
+</style>
+</head>
+<body>
+<a href="../DESIGN_REVIEW.html">Back to design review</a>
+<h1>Product evidence</h1>
+<p>Installed Chrome captured the current app in a disposable local emulator. The concepts below use synthetic content and original art.</p>
+<h2>Annotated findings</h2>
+<section aria-label="Current product annotations">
+<figure><div class="frame"><a href="current/home.png"><img src="current/home.png" alt="Current Home with broad hero and two equal-sized empty activity cards"></a>
+<span class="number" style="top:25%;left:23%">1</span><span class="number" style="top:66%;left:40%">2</span></div>
+<figcaption><strong>Home</strong><p>1. The headline dominates logged-in orientation. 2. Empty work cards push the next peer below the first screen.</p></figcaption></figure>
+<figure><div class="frame"><a href="current/discover-results.png"><img src="current/discover-results.png" alt="Current Discover filters above partner results"></a>
+<span class="number" style="top:33%;left:49%">1</span><span class="number" style="top:84%;left:34%">2</span></div>
+<figcaption><strong>Discover</strong><p>1. The filter panel takes a large share of the viewport. 2. The offer and learning need take several lines to compare.</p></figcaption></figure>
+<figure><div class="frame"><a href="current/journey-detail.png"><img src="current/journey-detail.png" alt="Current Journey with a highlighted button and compact anchored preview"></a>
+<span class="number" style="top:72%;left:53%">1</span><span class="number" style="top:82%;left:75%">2</span></div>
+<figcaption><strong>Journey</strong><p>1. Keep the compact preview. 2. Integrate the chapter motif and activity-specific geometry into the path composition.</p></figcaption></figure>
+</section>
+<h2>Chrome captures of the three directions</h2>
+<section aria-label="Art direction comparison">
+<figure><a href="concepts/a-desktop-home.png"><img src="concepts/a-desktop-home.png" alt="Art direction A with plum and amber top navigation"></a><figcaption>A · Premium Gamified</figcaption></figure>
+<figure><a href="concepts/b-desktop-home.png"><img src="concepts/b-desktop-home.png" alt="Art direction B with emerald actions and dense exchange rows"></a><figcaption>B · Modern Professional</figcaption></figure>
+<figure><a href="concepts/c-desktop-home.png"><img src="concepts/c-desktop-home.png" alt="Art direction C with forest and lime and a skill-exchange lead"></a><figcaption>C · Professional Hybrid</figcaption></figure>
+</section>
+<h2>More current captures</h2>
+<ul class="links">
+<li><a href="current/login.png">Login</a></li><li><a href="current/signup.png">Signup</a></li><li><a href="current/onboarding.png">Onboarding</a></li><li><a href="current/login-error.png">Synthetic login error</a></li>
+<li><a href="current/discover.png">Discover loading</a></li><li><a href="current/peer.png">Peer profile</a></li><li><a href="current/chat-consent.png">Chat consent</a></li><li><a href="current/chat-empty.png">Chat empty state</a></li>
+<li><a href="current/notifications.png">Notifications</a></li><li><a href="current/calendar.png">Calendar preview</a></li><li><a href="current/scheduling.png">Scheduling dialog</a></li>
+<li><a href="current/catalog.png">Learning Catalog</a></li><li><a href="current/course.png">Course overview</a></li><li><a href="current/theory.png">Theory</a></li>
+<li><a href="current/quiz.png">Quiz</a></li><li><a href="current/feedback.png">Mistake feedback</a></li><li><a href="current/completion.png">Formative completion</a></li>
+<li><a href="current/workspace-ready.png">Code workspace</a></li><li><a href="current/profile.png">Profile</a></li><li><a href="current/home-320.png">Mobile Home</a></li>
+<li><a href="current/mobile-dark-uz.png">Mobile Uzbek dark Journey</a></li><li><a href="current/mobile-more.png">Mobile More sheet</a></li><li><a href="historical/chat-thread-redacted.png">Populated chat · historical and redacted</a></li>
+</ul>
+<h2>Journey reference comparison</h2>
+<p>The earlier authenticated study measured typical Coddy node faces at about 56 × 41 px and a roughly 100 px vertical cadence. This audit compares original treatments and uses no reference artwork.</p>
+<section aria-label="Original Journey design comparisons">
+<figure><a href="concepts/a-desktop-journey.png"><img src="concepts/a-desktop-journey.png" alt="A shows deep amber stepping stones on a winding path"></a><figcaption>A · Deep stepping stones</figcaption></figure>
+<figure><a href="concepts/b-desktop-journey.png"><img src="concepts/b-desktop-journey.png" alt="B shows compact labeled steps in a vertical timeline"></a><figcaption>B · Labeled timeline</figcaption></figure>
+<figure><a href="concepts/c-desktop-journey.png"><img src="concepts/c-desktop-journey.png" alt="C shows restrained graphic nodes and a compact lesson panel"></a><figcaption>C · A graphical chapter within the application shell</figcaption></figure>
+</section>
+</body></html>

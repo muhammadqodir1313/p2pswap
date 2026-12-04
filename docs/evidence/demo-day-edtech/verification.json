@@ -1,0 +1,125 @@
+{
+  "assessmentDate": "2026-11-20",
+  "timezone": "Asia/Tashkent",
+  "branch": "fix/stage-3-2-stabilization",
+  "head": "f3c49b2",
+  "verdict": "LOCAL_EMULATOR_GOLDEN_PATH_PASS_PUBLIC_BETA_NO_GO",
+  "browserEvidence": "e2e/artifacts/demo-day-readiness/demo-peerswap-chat-demoday-readiness1795185572093",
+  "browserCertification": {
+    "status": "PASS",
+    "scope": "browser-external-network-blocked; OS offline unverified",
+    "project": "demo-peerswap-chat-demoday-readiness1795185572093",
+    "database": "(default)",
+    "independentContexts": 2,
+    "externalOrigins": [],
+    "financialAttempts": [],
+    "financialBefore": [
+      {
+        "peercoins": 10,
+        "weekly": 0,
+        "plan": "free"
+      },
+      {
+        "peercoins": 10,
+        "weekly": 0,
+        "plan": "free"
+      }
+    ],
+    "financialAfter": [
+      {
+        "peercoins": 10,
+        "weekly": 0,
+        "plan": "free"
+      },
+      {
+        "peercoins": 10,
+        "weekly": 0,
+        "plan": "free"
+      }
+    ],
+    "requestCount": 1,
+    "introductionCount": 1,
+    "credentialsIncluded": false,
+    "backupVerified": true
+  },
+  "browserTests": {
+    "passed": 1,
+    "failed": 0
+  },
+  "responsiveCombinations": 32,
+  "unitTests": {
+    "passed": 233,
+    "failed": 0
+  },
+  "freshBackendTests": {
+    "passed": 99,
+    "failed": 17,
+    "skipped": 0
+  },
+  "currentSourceContainmentTests": {
+    "passed": 37,
+    "failed": 0,
+    "overlapsBackendSuite": true
+  },
+  "rulesIntegration": {
+    "passed": 177,
+    "failed": 0,
+    "evidence": "docs/evidence/d43h2-stage1/2026-11-20T14-35-55-973Z-1a3dea"
+  },
+  "rulesPreflightRefusal": "docs/evidence/d43h2-stage1/2026-11-20T14-35-17-256Z-eaa0ed/environment.json",
+  "typechecks": {
+    "frontend": "PASS",
+    "e2e": "PASS",
+    "backendNode22": "PASS"
+  },
+  "productionBuild": "PASS",
+  "lint": {
+    "changedFiles": "PASS",
+    "currentTsEsmSource": {
+      "errors": 0,
+      "warnings": 12
+    },
+    "includingLegacyCjs": {
+      "errors": 184,
+      "warnings": 12
+    },
+    "includingGeneratedE2eArtifactsInitialRun": {
+      "errors": 253,
+      "warnings": 12
+    },
+    "exactRepositoryWide": "NOT_COMPLETED"
+  },
+  "AI": "NOT_IMPLEMENTED_APPROVED_SERVER_PROVIDER_INTEGRATION_NOT_ESTABLISHED",
+  "noApplicationSourceChanges": true,
+  "productionAccessed": false,
+  "deployed": false,
+  "committed": false,
+  "pushed": false,
+  "OSOfflineIsolationCertified": false,
+  "headlessBrowser": true,
+  "FFmpegUsed": false,
+  "codeSha256": {
+    "scripts/demo-day-rehearsal.mjs": "0ed84a1ba53d2daa5800011589a67575f31cd735cf2f42c1584a4418e9591c2f",
+    "e2e/demo-day-readiness.browser.mjs": "d1dff026c36c5ebf83b560cb658d8d82293038e2b67665af2d6a28f8aaf18e46"
+  },
+  "evidenceSha256": {
+    "certification.json": "bbaf57792f2bf7e37fc67b33d701e251a36f432ca0d0776239cb645688a88136",
+    "responsive.json": "2ee7219ef6532e52e3351449d9a6597220144f8f1bda51daa5d862145f8c028f",
+    "consent-checks.json": "8f7977a075a10166310a4fd707e914bdc540863bf2ae117846fe16fca6141a8c",
+    "duplicate-message-check.json": "2448681f214efad38decfd4dd41ecc3f47932bb621aee123f472934e3bfc4b3d",
+    "backend-tests.txt": "371c9cfb0f883843d42f6b10cb419e7b717210c4f8f6808c7b4fad9931451984",
+    "containment-tests.txt": "b9c19c360196dff91e965381793b6183c50256af6c4ed7f96371b1907f2cc261",
+    "golden-path-output.txt": "e6d2aaca3d35d4b8562cb60331f791e91b20c59f69c38fe4fa8dc6e327573680",
+    "backup-output.txt": "4bcde4d378ed85a4f87430563d4b9995094d2c2ec8424a4e0ad21d61d3a06493"
+  },
+  "servicesStopped": true,
+  "remainingQaPortListeners": [],
+  "limits": [
+    "Fresh signup/onboarding UI not newly certified",
+    "Headed operator/projector rehearsal outstanding",
+    "Physical device and screen-reader checks outstanding",
+    "Export restore not rehearsed",
+    "Full legacy backend suite and broad lint not green",
+    "Remote security policy and public beta unverified"
+  ]
+}

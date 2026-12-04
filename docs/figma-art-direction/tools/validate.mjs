@@ -1,0 +1,11 @@
+import fs from 'node:fs/promises';
+import path from 'node:path';
+const root=path.resolve(import.meta.dirname,'..');
+const required=['README','FINAL_REPORT','FIGMA_CAPABILITY_AUDIT','FIGMA_SETUP','EXISTING_DESIGN_REVIEW','SKILLS_AUDIT','REFERENCE_RESEARCH','ART_DIRECTION_A','ART_DIRECTION_B','ART_DIRECTION_C','VISUAL_FOUNDATIONS','BUTTON_CONCEPTS','ICON_CONCEPTS','JOURNEY_GRAPHICS','GRAPHIC_ASSET_PLAN','GOLDEN_SCREEN_REVIEW','MOBILE_REVIEW','VISUAL_QA','COST_AND_USAGE','DESIGN_COMPARISON','KNOWN_LIMITATIONS','FOUNDER_REVIEW','NEXT_STEPS'];
+const issues=[];
+for(const name of required){const text=await fs.readFile(path.join(root,name+'.md'),'utf8').catch(()=>null);if(!text?.trim())issues.push('Missing documentation '+name);for(const match of text?.matchAll(/https:\/\/www\.figma\.com\/design\/([A-Za-z0-9]+)/g)||[])if(!['khx9TrLSUaulF7A70LVTeU','hQIoVYIPSwqrimz9NJIqDT'].includes(match[1]))issues.push('Unverified Figma URL in '+name);}
+const contrast=[];
+for(const concept of ['A','B','C']){const rows=JSON.parse(await fs.readFile(path.join(root,'evidence',`contrast-${concept}.json`),'utf8'));const failures=rows.filter(r=>!r.aa);if(failures.length)issues.push('Candidate contrast failed '+concept);contrast.push({concept,pairs:rows.length,failures:failures.length,minimumTextRatio:Math.min(...rows.filter(r=>r.size==='normal').map(r=>r.ratio)),minimumUIRatio:Math.min(...rows.filter(r=>r.size==='ui').map(r=>r.ratio))});}
+const files=await fs.readdir(root,{recursive:true});const forbidden=files.filter(f=>/\.(html|tsx|ttf|woff2?|env)$/i.test(f)||/cookie|credential|browser.profile|storage.state/i.test(f));if(forbidden.length)issues.push('Unexpected runtime/private files '+forbidden.join(', '));
+const report={checkedAt:new Date().toISOString(),documentationTopics:required.length,contrast,totalContrastPairs:contrast.reduce((n,r)=>n+r.pairs,0),nativeVisualValidation:'BLOCKED',founderApproval:'PENDING',forbiddenFilesFound:forbidden.length,issues,pass:!issues.length,scope:'Documentation coverage and proposed solid-color pair calculations only; does not validate native designs, fonts, screenshots, prototypes or accessibility compliance.'};
+await fs.writeFile(path.join(root,'evidence/planning-checks.json'),JSON.stringify(report,null,2));console.log(JSON.stringify(report,null,2));process.exitCode=report.pass?0:1;

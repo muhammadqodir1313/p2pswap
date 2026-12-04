@@ -1,0 +1,16 @@
+{
+  "baselineFiles": 634,
+  "changed": [
+    "src\\components\\PersonalDashboard.tsx",
+    "src\\components\\workspace\\WorkspaceReveal.tsx",
+    "src\\components\\workspace\\WorkspaceMotion.tsx"
+  ],
+  "unchanged": 631,
+  "missing": [],
+  "unexpected": [],
+  "newApplication": [
+    "src/components/workspace/useDashboardMotion.ts",
+    "src/components/workspace/dashboard-cinematic.css"
+  ],
+  "newTest": "e2e/cinematic-dashboard.browser.mjs"
+}

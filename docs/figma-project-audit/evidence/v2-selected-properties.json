@@ -1,0 +1,150 @@
+{
+  "VariableID:2:19": {
+    "id": "VariableID:2:19",
+    "name": "color/surface",
+    "scopes": [
+      "FRAME_FILL",
+      "SHAPE_FILL"
+    ],
+    "codeSyntax": {
+      "WEB": "var(--explore-surface)"
+    },
+    "valuesByMode": {
+      "2:1": {
+        "type": "VARIABLE_ALIAS",
+        "id": "VariableID:2:5"
+      }
+    }
+  },
+  "VariableID:2:23": {
+    "id": "VariableID:2:23",
+    "name": "color/brand",
+    "scopes": [
+      "FRAME_FILL",
+      "SHAPE_FILL"
+    ],
+    "codeSyntax": {
+      "WEB": "var(--explore-brand)"
+    },
+    "valuesByMode": {
+      "2:1": {
+        "type": "VARIABLE_ALIAS",
+        "id": "VariableID:2:3"
+      }
+    }
+  },
+  "VariableID:2:17": {
+    "id": "VariableID:2:17",
+    "name": "radius/core",
+    "scopes": [
+      "CORNER_RADIUS"
+    ],
+    "codeSyntax": {
+      "WEB": "var(--explore-radius-core)"
+    },
+    "valuesByMode": {
+      "2:0": 12
+    }
+  },
+  "buttonProperties": {
+    "id": "3:282",
+    "definitions": {
+      "Label#3:152": {
+        "type": "TEXT",
+        "defaultValue": "Davom etish"
+      },
+      "Show label#3:171": {
+        "type": "BOOLEAN",
+        "defaultValue": true
+      },
+      "Icon#3:190": {
+        "type": "INSTANCE_SWAP",
+        "defaultValue": "3:47",
+        "preferredValues": []
+      },
+      "Show icon#3:209": {
+        "type": "BOOLEAN",
+        "defaultValue": true
+      },
+      "Role": {
+        "type": "VARIANT",
+        "defaultValue": "Primary",
+        "variantOptions": [
+          "Primary",
+          "Secondary",
+          "Tertiary"
+        ]
+      },
+      "State": {
+        "type": "VARIANT",
+        "defaultValue": "Default",
+        "variantOptions": [
+          "Default",
+          "Hover",
+          "Pressed",
+          "Focus",
+          "Disabled",
+          "Loading"
+        ]
+      }
+    }
+  },
+  "loadingMaster": {
+    "id": "3:308",
+    "children": [
+      {
+        "id": "3:309",
+        "name": "Label",
+        "type": "TEXT",
+        "bindings": {
+          "fills": [
+            {
+              "type": "VARIABLE_ALIAS",
+              "id": "VariableID:2:24"
+            }
+          ]
+        }
+      },
+      {
+        "id": "3:310",
+        "name": "Action icon",
+        "type": "INSTANCE",
+        "bindings": {}
+      }
+    ]
+  },
+  "selectedStyles": [
+    {
+      "id": "S:4aec5ae46962bfe13152cdd2b94680cbb5a871b9,",
+      "name": "Explore / Body",
+      "fontName": {
+        "family": "Manrope",
+        "style": "Regular",
+        "variationSettings": {
+          "wght": 400
+        }
+      },
+      "fontSize": 16,
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 24
+      }
+    },
+    {
+      "id": "S:faebb95e7ce798c1f66f799db782f9d40213d543,",
+      "name": "Explore / Control",
+      "fontName": {
+        "family": "Manrope",
+        "style": "SemiBold",
+        "variationSettings": {
+          "wght": 600
+        }
+      },
+      "fontSize": 14,
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 20
+      }
+    }
+  ]
+}

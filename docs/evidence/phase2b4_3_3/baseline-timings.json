@@ -1,0 +1,177 @@
+[
+  {
+    "coldTheoryMs": 2149,
+    "warmTheoryMs": 946,
+    "coldEditorMs": 4501,
+    "warmEditorMs": 489,
+    "first": {
+      "feedbackObservedMs": 4277,
+      "selected": {
+        "background": "oklab(0 0 0 / 0)",
+        "border": "rgb(217, 217, 221)"
+      },
+      "feedbackStyle": {
+        "background": "oklab(0.990321 -0.0112841 0.0175178)",
+        "border": "rgb(70, 87, 11)"
+      },
+      "checkingMs": 2,
+      "responseToFeedbackMs": null,
+      "resources": []
+    },
+    "second": {
+      "feedbackObservedMs": 214,
+      "selected": {
+        "background": "oklab(0 0 0 / 0)",
+        "border": "rgb(217, 217, 221)"
+      },
+      "feedbackStyle": {
+        "background": "oklab(0.990321 -0.0112841 0.0175178)",
+        "border": "rgb(70, 87, 11)"
+      },
+      "checkingMs": 2,
+      "responseToFeedbackMs": null,
+      "resources": []
+    },
+    "sqlMs": 235
+  },
+  {
+    "coldTheoryMs": 941,
+    "warmTheoryMs": 970,
+    "coldEditorMs": 476,
+    "warmEditorMs": 475,
+    "first": {
+      "feedbackObservedMs": 213,
+      "selected": {
+        "background": "oklab(0 0 0 / 0)",
+        "border": "rgb(217, 217, 221)"
+      },
+      "feedbackStyle": {
+        "background": "oklab(0.990321 -0.0112841 0.0175178)",
+        "border": "rgb(70, 87, 11)"
+      },
+      "checkingMs": 2,
+      "responseToFeedbackMs": null,
+      "resources": []
+    },
+    "second": {
+      "feedbackObservedMs": 210,
+      "selected": {
+        "background": "oklab(0 0 0 / 0)",
+        "border": "rgb(217, 217, 221)"
+      },
+      "feedbackStyle": {
+        "background": "oklab(0.990321 -0.0112841 0.0175178)",
+        "border": "rgb(70, 87, 11)"
+      },
+      "checkingMs": 2,
+      "responseToFeedbackMs": null,
+      "resources": []
+    },
+    "sqlMs": 156
+  },
+  {
+    "coldTheoryMs": 924,
+    "warmTheoryMs": 902,
+    "coldEditorMs": 939,
+    "warmEditorMs": 409,
+    "first": {
+      "feedbackObservedMs": 190,
+      "selected": {
+        "background": "oklab(0 0 0 / 0)",
+        "border": "rgb(217, 217, 221)"
+      },
+      "feedbackStyle": {
+        "background": "oklab(0.990321 -0.0112841 0.0175178)",
+        "border": "rgb(70, 87, 11)"
+      },
+      "checkingMs": 2,
+      "responseToFeedbackMs": null,
+      "resources": []
+    },
+    "second": {
+      "feedbackObservedMs": 215,
+      "selected": {
+        "background": "oklab(0 0 0 / 0)",
+        "border": "rgb(217, 217, 221)"
+      },
+      "feedbackStyle": {
+        "background": "oklab(0.990321 -0.0112841 0.0175178)",
+        "border": "rgb(70, 87, 11)"
+      },
+      "checkingMs": 2,
+      "responseToFeedbackMs": null,
+      "resources": []
+    },
+    "sqlMs": 153
+  },
+  {
+    "coldTheoryMs": 902,
+    "warmTheoryMs": 902,
+    "coldEditorMs": 474,
+    "warmEditorMs": 989,
+    "first": {
+      "feedbackObservedMs": 173,
+      "selected": {
+        "background": "oklab(0 0 0 / 0)",
+        "border": "rgb(217, 217, 221)"
+      },
+      "feedbackStyle": {
+        "background": "oklab(0.990321 -0.0112841 0.0175178)",
+        "border": "rgb(70, 87, 11)"
+      },
+      "checkingMs": 2,
+      "responseToFeedbackMs": null,
+      "resources": []
+    },
+    "second": {
+      "feedbackObservedMs": 187,
+      "selected": {
+        "background": "oklab(0 0 0 / 0)",
+        "border": "rgb(217, 217, 221)"
+      },
+      "feedbackStyle": {
+        "background": "oklab(0.990321 -0.0112841 0.0175178)",
+        "border": "rgb(70, 87, 11)"
+      },
+      "checkingMs": 2,
+      "responseToFeedbackMs": null,
+      "resources": []
+    },
+    "sqlMs": 167
+  },
+  {
+    "coldTheoryMs": 970,
+    "warmTheoryMs": 934,
+    "coldEditorMs": 442,
+    "warmEditorMs": 384,
+    "first": {
+      "feedbackObservedMs": 193,
+      "selected": {
+        "background": "oklab(0 0 0 / 0)",
+        "border": "rgb(217, 217, 221)"
+      },
+      "feedbackStyle": {
+        "background": "oklab(0.990321 -0.0112841 0.0175178)",
+        "border": "rgb(70, 87, 11)"
+      },
+      "checkingMs": 2,
+      "responseToFeedbackMs": null,
+      "resources": []
+    },
+    "second": {
+      "feedbackObservedMs": 180,
+      "selected": {
+        "background": "oklab(0 0 0 / 0)",
+        "border": "rgb(217, 217, 221)"
+      },
+      "feedbackStyle": {
+        "background": "oklab(0.990321 -0.0112841 0.0175178)",
+        "border": "rgb(70, 87, 11)"
+      },
+      "checkingMs": 2,
+      "responseToFeedbackMs": null,
+      "resources": []
+    },
+    "sqlMs": 167
+  }
+]

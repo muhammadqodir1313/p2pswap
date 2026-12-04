@@ -1,0 +1,377 @@
+{
+  "config": {
+    "argv": [
+      "C:\\Program Files\\nodejs\\node.exe",
+      "D:\\for_work\\taqdimotlar\\p2pswap\\node_modules\\playwright\\cli.js",
+      "test",
+      "--config",
+      "C:\\Users\\farho\\AppData\\Local\\Temp\\peerswap-ffmpeg-free-phcaaG\\e2e\\run.config.ts"
+    ],
+    "configFile": "C:\\Users\\farho\\AppData\\Local\\Temp\\peerswap-ffmpeg-free-phcaaG\\e2e\\run.config.ts",
+    "rootDir": "C:/Users/farho/AppData/Local/Temp/peerswap-ffmpeg-free-phcaaG/e2e",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "D:/for_work/taqdimotlar/p2pswap/docs/evidence/phase2-motion/natural-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "C:/Users/farho/AppData/Local/Temp/peerswap-ffmpeg-free-phcaaG/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "natural-motion.regression.ts",
+          "landing.visual.ts"
+        ],
+        "timeout": 40000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "D:\\for_work\\taqdimotlar\\p2pswap\\docs\\evidence\\phase2-motion\\natural-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "",
+        "testDir": "C:\\Users\\farho\\AppData\\Local\\Temp\\peerswap-ffmpeg-free-phcaaG\\e2e",
+        "snapshotDir": "C:\\Users\\farho\\AppData\\Local\\Temp\\peerswap-ffmpeg-free-phcaaG\\e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "natural-motion.regression.ts",
+          "landing.visual.ts"
+        ],
+        "timeout": 40000,
+        "use": {
+          "baseURL": "http://127.0.0.1:8787",
+          "browserName": "chromium",
+          "locale": "uz-UZ",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "serviceWorkers": "block",
+          "screenshot": "only-on-failure",
+          "trace": "retain-on-failure",
+          "video": "off"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": ""
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "D:\\for_work\\taqdimotlar\\p2pswap\\docs\\evidence\\phase2-motion\\natural-results.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.64.1",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "landing.visual.ts",
+      "file": "landing.visual.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "section reveals repeat in both directions without boundary flicker",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 9924,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-17T15:17:22.711Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "e6ccf4e8a7554f4d3ef7-10295fbceea5fe089c50",
+          "file": "landing.visual.ts",
+          "line": 180,
+          "column": 1
+        },
+        {
+          "title": "authored hero pacing, bounded connector traces and slower stream",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 40000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1243,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-17T15:17:32.755Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "e6ccf4e8a7554f4d3ef7-76610a1c4a7794a6c160",
+          "file": "landing.visual.ts",
+          "line": 257,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "natural-motion.regression.ts",
+      "file": "natural-motion.regression.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "real wheel reveals use a continuous short entrance and individually staggered cards",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 40000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 3194,
+                  "error": {
+                    "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeGreaterThan\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected: > \u001b[32m0\u001b[39m\nReceived:   \u001b[31m0\u001b[39m",
+                    "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeGreaterThan\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected: > \u001b[32m0\u001b[39m\nReceived:   \u001b[31m0\u001b[39m\n    at C:\\Users\\farho\\AppData\\Local\\Temp\\peerswap-ffmpeg-free-phcaaG\\e2e\\natural-motion.regression.ts:57:23",
+                    "location": {
+                      "file": "C:\\Users\\farho\\AppData\\Local\\Temp\\peerswap-ffmpeg-free-phcaaG\\e2e\\natural-motion.regression.ts",
+                      "column": 23,
+                      "line": 57
+                    },
+                    "snippet": "\u001b[0m \u001b[90m 55 |\u001b[39m   }))\u001b[33m;\u001b[39m\n \u001b[90m 56 |\u001b[39m   expect(mid\u001b[33m.\u001b[39manimations)\u001b[33m.\u001b[39mtoBeGreaterThan(\u001b[35m0\u001b[39m)\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 57 |\u001b[39m   expect(mid\u001b[33m.\u001b[39mopacity)\u001b[33m.\u001b[39mtoBeGreaterThan(\u001b[35m0\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                       \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 58 |\u001b[39m   expect(mid\u001b[33m.\u001b[39mopacity)\u001b[33m.\u001b[39mtoBeLessThan(\u001b[35m1\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m 59 |\u001b[39m   \u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mmouse\u001b[33m.\u001b[39mwheel(\u001b[35m0\u001b[39m\u001b[33m,\u001b[39m \u001b[35m350\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m 60 |\u001b[39m   \u001b[36mawait\u001b[39m expect\u001b[0m"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "C:\\Users\\farho\\AppData\\Local\\Temp\\peerswap-ffmpeg-free-phcaaG\\e2e\\natural-motion.regression.ts",
+                        "column": 23,
+                        "line": 57
+                      },
+                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeGreaterThan\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected: > \u001b[32m0\u001b[39m\nReceived:   \u001b[31m0\u001b[39m\n\n  55 |   }));\n  56 |   expect(mid.animations).toBeGreaterThan(0);\n> 57 |   expect(mid.opacity).toBeGreaterThan(0);\n     |                       ^\n  58 |   expect(mid.opacity).toBeLessThan(1);\n  59 |   await page.mouse.wheel(0, 350);\n  60 |   await expect\n    at C:\\Users\\farho\\AppData\\Local\\Temp\\peerswap-ffmpeg-free-phcaaG\\e2e\\natural-motion.regression.ts:57:23"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-17T15:17:34.032Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "D:\\for_work\\taqdimotlar\\p2pswap\\docs\\evidence\\phase2-motion\\natural-results\\natural-motion.regression.-19fcf-ndividually-staggered-cards\\test-failed-1.png"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "D:\\for_work\\taqdimotlar\\p2pswap\\docs\\evidence\\phase2-motion\\natural-results\\natural-motion.regression.-19fcf-ndividually-staggered-cards\\error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "D:\\for_work\\taqdimotlar\\p2pswap\\docs\\evidence\\phase2-motion\\natural-results\\natural-motion.regression.-19fcf-ndividually-staggered-cards\\trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "C:\\Users\\farho\\AppData\\Local\\Temp\\peerswap-ffmpeg-free-phcaaG\\e2e\\natural-motion.regression.ts",
+                    "column": 23,
+                    "line": 57
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "c5b6cf2b0c7abfd91c66-d04be423c32db38a262b",
+          "file": "natural-motion.regression.ts",
+          "line": 16,
+          "column": 1
+        },
+        {
+          "title": "reversing direction does not restart a visible group; offscreen re-entry remains smooth",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 40000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 4285,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-17T15:17:37.973Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "c5b6cf2b0c7abfd91c66-aa0fd436571a7dda0933",
+          "file": "natural-motion.regression.ts",
+          "line": 80,
+          "column": 1
+        },
+        {
+          "title": "mobile, keyboard focus and live reduced-motion preference keep content readable",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 40000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 551,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-17T15:17:42.373Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "c5b6cf2b0c7abfd91c66-8fc48761c4a4ce25f5f3",
+          "file": "natural-motion.regression.ts",
+          "line": 129,
+          "column": 1
+        },
+        {
+          "title": "failed animation support and restored scroll leave every content group visible",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 40000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1541,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-17T15:17:42.935Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "c5b6cf2b0c7abfd91c66-03ffb347ecb5b0a64317",
+          "file": "natural-motion.regression.ts",
+          "line": 153,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-11-17T15:17:22.118Z",
+    "duration": 22464.231,
+    "expected": 5,
+    "skipped": 0,
+    "unexpected": 1,
+    "flaky": 0
+  }
+}

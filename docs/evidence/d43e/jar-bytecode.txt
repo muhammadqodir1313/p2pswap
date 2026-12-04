@@ -1,0 +1,630 @@
+JAR SHA-256: 9b6498b7f62714d67f48f59b3818883cd682dbcd46b9f59511de81c97bb5166c
+
+CLASS io/gapi/emulators/grpc/GrpcServer.class SHA-256 13bb7ee916ff54b7e535666442f7dd6af3d122a179af191cd8c588e8291cb991
+
+METHOD <init> (Ljava/lang/String;ILjava/util/List;Ljava/util/Optional;)V
+0000: aload_0              
+0001: invokespecial        0001 java/lang/Object.<init>.()V
+0004: aload_0              
+0005: aload_1              
+0006: putfield             0007 io/gapi/emulators/grpc/GrpcServer.host.Ljava/lang/String;
+0009: aload_0              
+0010: iload_2              
+0011: putfield             000d io/gapi/emulators/grpc/GrpcServer.port.I
+0014: aload_0              
+0015: new                  0011 java/util/ArrayList
+0018: dup                  
+0019: aload_3              
+0020: invokespecial        0013 java/util/ArrayList.<init>.(Ljava/util/Collection;)V
+0023: putfield             0016 io/gapi/emulators/grpc/GrpcServer.services.Ljava/util/List;
+0026: aload_0              
+0027: new                  0011 java/util/ArrayList
+0030: dup                  
+0031: invokespecial        001a java/util/ArrayList.<init>.()V
+0034: putfield             001b io/gapi/emulators/grpc/GrpcServer.bindableServices.Ljava/util/List;
+0037: aload_0              
+0038: new                  0011 java/util/ArrayList
+0041: dup                  
+0042: invokespecial        001a java/util/ArrayList.<init>.()V
+0045: putfield             001e io/gapi/emulators/grpc/GrpcServer.httpHandlers.Ljava/util/List;
+0048: aload_0              
+0049: iconst_1             
+0050: invokestatic         0021 io/gapi/emulators/netty/NettyUtil.newEventLoopGroup.(I)Lio/netty/channel/EventLoopGroup;
+0053: putfield             0027 io/gapi/emulators/grpc/GrpcServer.httpGroup.Lio/netty/util/concurrent/EventExecutorGroup;
+0056: aload_0              
+0057: aload                04
+0059: putfield             002b io/gapi/emulators/grpc/GrpcServer.maxInboundMessageSize.Ljava/util/Optional;
+0062: aload_0              
+0063: new                  002f java/util/HashMap
+0066: dup                  
+0067: invokespecial        0031 java/util/HashMap.<init>.()V
+0070: putfield             0032 io/gapi/emulators/grpc/GrpcServer.channelOptions.Ljava/util/Map;
+0073: return               
+
+METHOD <init> (Ljava/lang/String;ILjava/util/List;)V
+0000: aload_0              
+0001: aload_1              
+0002: iload_2              
+0003: aload_3              
+0004: invokestatic         0036 java/util/Optional.empty.()Ljava/util/Optional;
+0007: invokespecial        003c io/gapi/emulators/grpc/GrpcServer.<init>.(Ljava/lang/String;ILjava/util/List;Ljava/util/Optional;)V
+0010: return               
+
+METHOD <init> (Ljava/lang/String;ILjava/util/List;I)V
+0000: aload_0              
+0001: aload_1              
+0002: iload_2              
+0003: aload_3              
+0004: iload                04
+0006: invokestatic         003f java/lang/Integer.valueOf.(I)Ljava/lang/Integer;
+0009: invokestatic         0045 java/util/Optional.of.(Ljava/lang/Object;)Ljava/util/Optional;
+0012: invokespecial        003c io/gapi/emulators/grpc/GrpcServer.<init>.(Ljava/lang/String;ILjava/util/List;Ljava/util/Optional;)V
+0015: return               
+
+METHOD start ()V
+0000: invokestatic         006a io/gapi/emulators/netty/NettyUtil.applyJava7LongHostnameWorkaround.()V
+0003: aload_0              
+0004: getfield             0007 io/gapi/emulators/grpc/GrpcServer.host.Ljava/lang/String;
+0007: ifnull               0018
+0010: aload_0              
+0011: getfield             0007 io/gapi/emulators/grpc/GrpcServer.host.Ljava/lang/String;
+0014: invokevirtual        006d java/lang/String.isEmpty.()Z
+0017: ifne                 000e
+0020: aload_0              
+0021: getfield             0007 io/gapi/emulators/grpc/GrpcServer.host.Ljava/lang/String;
+0024: invokestatic         0073 java/net/InetAddress.getByName.(Ljava/lang/String;)Ljava/net/InetAddress;
+0027: astore_1             
+0028: goto                 0055
+0031: bipush               10
+0033: newarray             08
+0035: dup                  
+0036: iconst_0             
+0037: iconst_0             
+0038: op_54                
+0039: dup                  
+0040: iconst_1             
+0041: iconst_0             
+0042: op_54                
+0043: dup                  
+0044: iconst_2             
+0045: iconst_0             
+0046: op_54                
+0047: dup                  
+0048: iconst_3             
+0049: iconst_0             
+0050: op_54                
+0051: dup                  
+0052: iconst_4             
+0053: iconst_0             
+0054: op_54                
+0055: dup                  
+0056: iconst_5             
+0057: iconst_0             
+0058: op_54                
+0059: dup                  
+0060: bipush               06
+0062: iconst_0             
+0063: op_54                
+0064: dup                  
+0065: bipush               07
+0067: iconst_0             
+0068: op_54                
+0069: dup                  
+0070: bipush               08
+0072: iconst_0             
+0073: op_54                
+0074: dup                  
+0075: bipush               09
+0077: iconst_0             
+0078: op_54                
+0079: dup                  
+0080: bipush               0a
+0082: iconst_0             
+0083: op_54                
+0084: dup                  
+0085: bipush               0b
+0087: iconst_0             
+0088: op_54                
+0089: dup                  
+0090: bipush               0c
+0092: iconst_0             
+0093: op_54                
+0094: dup                  
+0095: bipush               0d
+0097: iconst_0             
+0098: op_54                
+0099: dup                  
+0100: bipush               0e
+0102: iconst_0             
+0103: op_54                
+0104: dup                  
+0105: bipush               0f
+0107: iconst_1             
+0108: op_54                
+0109: invokestatic         0079 java/net/InetAddress.getByAddress.([B)Ljava/net/InetAddress;
+0112: astore_1             
+0113: new                  007d java/net/InetSocketAddress
+0116: dup                  
+0117: aload_1              
+0118: aload_0              
+0119: getfield             000d io/gapi/emulators/grpc/GrpcServer.port.I
+0122: invokespecial        007f java/net/InetSocketAddress.<init>.(Ljava/net/InetAddress;I)V
+0125: astore_2             
+0126: new                  007d java/net/InetSocketAddress
+0129: dup                  
+0130: aload_1              
+0131: iconst_0             
+0132: invokespecial        007f java/net/InetSocketAddress.<init>.(Ljava/net/InetAddress;I)V
+0135: invokestatic         0082 io/grpc/netty/NettyServerBuilder.forAddress.(Ljava/net/SocketAddress;)Lio/grpc/netty/NettyServerBuilder;
+0138: astore_3             
+0139: aload_0              
+0140: getfield             0016 io/gapi/emulators/grpc/GrpcServer.services.Ljava/util/List;
+0143: invokeinterface      00880100 java/util/List.iterator.()Ljava/util/Iterator;
+0148: astore               04
+0150: aload                04
+0152: invokeinterface      008c0100 java/util/Iterator.hasNext.()Z
+0157: ifeq                 0019
+0160: aload                04
+0162: invokeinterface      00910100 java/util/Iterator.next.()Ljava/lang/Object;
+0167: checkcast            0095 io/grpc/ServerServiceDefinition
+0170: astore               05
+0172: aload_3              
+0173: aload                05
+0175: invokevirtual        0097 io/grpc/netty/NettyServerBuilder.addService.(Lio/grpc/ServerServiceDefinition;)Lio/grpc/ServerBuilder;
+0178: pop                  
+0179: goto                 ffe3
+0182: aload_0              
+0183: getfield             001b io/gapi/emulators/grpc/GrpcServer.bindableServices.Ljava/util/List;
+0186: invokeinterface      00880100 java/util/List.iterator.()Ljava/util/Iterator;
+0191: astore               04
+0193: aload                04
+0195: invokeinterface      008c0100 java/util/Iterator.hasNext.()Z
+0200: ifeq                 0019
+0203: aload                04
+0205: invokeinterface      00910100 java/util/Iterator.next.()Ljava/lang/Object;
+0210: checkcast            009b io/grpc/BindableService
+0213: astore               05
+0215: aload_3              
+0216: aload                05
+0218: invokevirtual        009d io/grpc/netty/NettyServerBuilder.addService.(Lio/grpc/BindableService;)Lio/grpc/ServerBuilder;
+0221: pop                  
+0222: goto                 ffe3
+0225: aload_0              
+0226: new                  00a0 io/netty/channel/nio/NioEventLoopGroup
+0229: dup                  
+0230: invokespecial        00a2 io/netty/channel/nio/NioEventLoopGroup.<init>.()V
+0233: putfield             00a3 io/gapi/emulators/grpc/GrpcServer.serverGroup.Lio/netty/channel/EventLoopGroup;
+0236: aload_3              
+0237: aload_0              
+0238: getfield             00a3 io/gapi/emulators/grpc/GrpcServer.serverGroup.Lio/netty/channel/EventLoopGroup;
+0241: invokevirtual        00a7 io/grpc/netty/NettyServerBuilder.workerEventLoopGroup.(Lio/netty/channel/EventLoopGroup;)Lio/grpc/netty/NettyServerBuilder;
+0244: aload_0              
+0245: getfield             00a3 io/gapi/emulators/grpc/GrpcServer.serverGroup.Lio/netty/channel/EventLoopGroup;
+0248: invokevirtual        00ab io/grpc/netty/NettyServerBuilder.bossEventLoopGroup.(Lio/netty/channel/EventLoopGroup;)Lio/grpc/netty/NettyServerBuilder;
+0251: ldc                  ae io/netty/channel/socket/nio/NioServerSocketChannel
+0253: invokevirtual        00b0 io/grpc/netty/NettyServerBuilder.channelType.(Ljava/lang/Class;)Lio/grpc/netty/NettyServerBuilder;
+0256: pop                  
+0257: aload_0              
+0258: getfield             002b io/gapi/emulators/grpc/GrpcServer.maxInboundMessageSize.Ljava/util/Optional;
+0261: invokevirtual        00b4 java/util/Optional.isPresent.()Z
+0264: ifeq                 0015
+0267: aload_3              
+0268: aload_0              
+0269: getfield             002b io/gapi/emulators/grpc/GrpcServer.maxInboundMessageSize.Ljava/util/Optional;
+0272: invokevirtual        00b7 java/util/Optional.get.()Ljava/lang/Object;
+0275: checkcast            0040 java/lang/Integer
+0278: invokevirtual        00ba java/lang/Integer.intValue.()I
+0281: invokevirtual        00be io/grpc/netty/NettyServerBuilder.maxInboundMessageSize.(I)Lio/grpc/netty/NettyServerBuilder;
+0284: pop                  
+0285: aload_0              
+0286: aload_3              
+0287: invokevirtual        00c1 io/grpc/netty/NettyServerBuilder.build.()Lio/grpc/Server;
+0290: invokevirtual        00c5 io/grpc/Server.start.()Lio/grpc/Server;
+0293: putfield             00ca io/gapi/emulators/grpc/GrpcServer.server.Lio/grpc/Server;
+0296: new                  007d java/net/InetSocketAddress
+0299: dup                  
+0300: aload_1              
+0301: aload_0              
+0302: getfield             00ca io/gapi/emulators/grpc/GrpcServer.server.Lio/grpc/Server;
+0305: invokevirtual        00ce io/grpc/Server.getPort.()I
+0308: invokespecial        007f java/net/InetSocketAddress.<init>.(Ljava/net/InetAddress;I)V
+0311: astore               04
+0313: new                  00d1 io/netty/bootstrap/ServerBootstrap
+0316: dup                  
+0317: invokespecial        00d3 io/netty/bootstrap/ServerBootstrap.<init>.()V
+0320: aload_0              
+0321: getfield             00a3 io/gapi/emulators/grpc/GrpcServer.serverGroup.Lio/netty/channel/EventLoopGroup;
+0324: invokevirtual        00d4 io/netty/bootstrap/ServerBootstrap.group.(Lio/netty/channel/EventLoopGroup;)Lio/netty/bootstrap/ServerBootstrap;
+0327: ldc                  ae io/netty/channel/socket/nio/NioServerSocketChannel
+0329: invokevirtual        00d8 io/netty/bootstrap/ServerBootstrap.channel.(Ljava/lang/Class;)Lio/netty/bootstrap/AbstractBootstrap;
+0332: checkcast            00d1 io/netty/bootstrap/ServerBootstrap
+0335: new                  00dc io/gapi/emulators/grpc/GrpcServer$1
+0338: dup                  
+0339: aload_0              
+0340: aload                04
+0342: invokespecial        00de io/gapi/emulators/grpc/GrpcServer$1.<init>.(Lio/gapi/emulators/grpc/GrpcServer;Ljava/net/SocketAddress;)V
+0345: invokevirtual        00e1 io/netty/bootstrap/ServerBootstrap.childHandler.(Lio/netty/channel/ChannelHandler;)Lio/netty/bootstrap/ServerBootstrap;
+0348: astore               05
+0350: aload_0              
+0351: getfield             0032 io/gapi/emulators/grpc/GrpcServer.channelOptions.Ljava/util/Map;
+0354: invokeinterface      00e50100 java/util/Map.entrySet.()Ljava/util/Set;
+0359: invokeinterface      00e90100 java/util/Set.iterator.()Ljava/util/Iterator;
+0364: astore               06
+0366: aload                06
+0368: invokeinterface      008c0100 java/util/Iterator.hasNext.()Z
+0373: ifeq                 002d
+0376: aload                06
+0378: invokeinterface      00910100 java/util/Iterator.next.()Ljava/lang/Object;
+0383: checkcast            00ec java/util/Map$Entry
+0386: astore               07
+0388: aload                07
+0390: invokeinterface      00ee0100 java/util/Map$Entry.getKey.()Ljava/lang/Object;
+0395: checkcast            00f1 io/netty/channel/ChannelOption
+0398: astore               08
+0400: aload                05
+0402: aload                08
+0404: aload                07
+0406: invokeinterface      00f30100 java/util/Map$Entry.getValue.()Ljava/lang/Object;
+0411: invokevirtual        00f6 io/netty/bootstrap/ServerBootstrap.option.(Lio/netty/channel/ChannelOption;Ljava/lang/Object;)Lio/netty/bootstrap/AbstractBootstrap;
+0414: pop                  
+0415: goto                 ffcf
+0418: aload                05
+0420: aload_2              
+0421: invokevirtual        00fa io/netty/bootstrap/ServerBootstrap.bind.(Ljava/net/SocketAddress;)Lio/netty/channel/ChannelFuture;
+0424: astore               06
+0426: aload_0              
+0427: aload                06
+0429: invokeinterface      00fe0100 io/netty/channel/ChannelFuture.channel.()Lio/netty/channel/Channel;
+0434: putfield             0103 io/gapi/emulators/grpc/GrpcServer.proxy.Lio/netty/channel/Channel;
+0437: aload                06
+0439: invokeinterface      01070100 io/netty/channel/ChannelFuture.sync.()Lio/netty/channel/ChannelFuture;
+0444: pop                  
+0445: goto                 0015
+0448: astore               07
+0450: invokestatic         010d java/lang/Thread.currentThread.()Ljava/lang/Thread;
+0453: invokevirtual        0113 java/lang/Thread.interrupt.()V
+0456: new                  0116 java/io/IOException
+0459: dup                  
+0460: aload                07
+0462: invokespecial        0118 java/io/IOException.<init>.(Ljava/lang/Throwable;)V
+0465: athrow               
+0466: invokestatic         011b java/lang/Runtime.getRuntime.()Ljava/lang/Runtime;
+0469: new                  0121 io/gapi/emulators/grpc/GrpcServer$2
+0472: dup                  
+0473: aload_0              
+0474: invokespecial        0123 io/gapi/emulators/grpc/GrpcServer$2.<init>.(Lio/gapi/emulators/grpc/GrpcServer;)V
+0477: invokevirtual        0126 java/lang/Runtime.addShutdownHook.(Ljava/lang/Thread;)V
+0480: return               
+
+CLASS com/google/cloud/datastore/emulator/firestore/CloudFirestore.class SHA-256 d9bfe5d87df51d3a9e41f3714c3e3aa90780c27023846bfc0562e81f2e7124d2
+
+METHOD start ()V
+0000: aload_0              
+0001: getfield             00a7 com/google/cloud/datastore/emulator/firestore/CloudFirestore.webchannel.Lcom/google/cloud/datastore/emulator/firestore/webchannel/FirestoreV1WebChannelAdapter;
+0004: ifnull               0007
+0007: iconst_1             
+0008: goto                 0004
+0011: iconst_0             
+0012: invokestatic         01ce com/google/common/base/Preconditions.checkState.(Z)V
+0015: aload_0              
+0016: getfield             0059 com/google/cloud/datastore/emulator/firestore/CloudFirestore.server.Lio/gapi/emulators/grpc/GrpcServer;
+0019: ifnull               0007
+0022: iconst_1             
+0023: goto                 0004
+0026: iconst_0             
+0027: invokestatic         01ce com/google/common/base/Preconditions.checkState.(Z)V
+0030: aload_0              
+0031: getfield             00a0 com/google/cloud/datastore/emulator/firestore/CloudFirestore.websocket.Lcom/google/cloud/datastore/emulator/firestore/websocket/WebSocketServer;
+0034: ifnull               0007
+0037: iconst_1             
+0038: goto                 0004
+0041: iconst_0             
+0042: invokestatic         01ce com/google/common/base/Preconditions.checkState.(Z)V
+0045: aload_0              
+0046: getfield             00a7 com/google/cloud/datastore/emulator/firestore/CloudFirestore.webchannel.Lcom/google/cloud/datastore/emulator/firestore/webchannel/FirestoreV1WebChannelAdapter;
+0049: invokevirtual        01d1 com/google/cloud/datastore/emulator/firestore/webchannel/FirestoreV1WebChannelAdapter.start.()V
+0052: aload_0              
+0053: getfield             00a0 com/google/cloud/datastore/emulator/firestore/CloudFirestore.websocket.Lcom/google/cloud/datastore/emulator/firestore/websocket/WebSocketServer;
+0056: invokevirtual        01d2 com/google/cloud/datastore/emulator/firestore/websocket/WebSocketServer.start.()V
+0059: aload_0              
+0060: getfield             0059 com/google/cloud/datastore/emulator/firestore/CloudFirestore.server.Lio/gapi/emulators/grpc/GrpcServer;
+0063: invokevirtual        01d3 io/gapi/emulators/grpc/GrpcServer.start.()V
+0066: aload_0              
+0067: iconst_1             
+0068: putfield             0060 com/google/cloud/datastore/emulator/firestore/CloudFirestore.isRunning.Z
+0071: getstatic            01d4 java/lang/System.out.Ljava/io/PrintStream;
+0074: ldc_w                01da 
+API endpoint: http://%s
+
+0077: iconst_1             
+0078: anewarray            01dc java/lang/Object
+0081: dup                  
+0082: iconst_0             
+0083: aload_0              
+0084: getfield             0064 com/google/cloud/datastore/emulator/firestore/CloudFirestore.opts.Lcom/google/cloud/datastore/emulator/firestore/CloudFirestoreEmulatorOption;
+0087: invokevirtual        00b8 com/google/cloud/datastore/emulator/firestore/CloudFirestoreEmulatorOption.hostAndPort.()Lcom/google/common/net/HostAndPort;
+0090: op_53                
+0091: invokevirtual        01de java/io/PrintStream.printf.(Ljava/lang/String;[Ljava/lang/Object;)Ljava/io/PrintStream;
+0094: pop                  
+0095: getstatic            01d4 java/lang/System.out.Ljava/io/PrintStream;
+0098: ldc_w                01e4 Database Edition: %s
+
+0101: iconst_1             
+0102: anewarray            01dc java/lang/Object
+0105: dup                  
+0106: iconst_0             
+0107: aload_0              
+0108: getfield             0064 com/google/cloud/datastore/emulator/firestore/CloudFirestore.opts.Lcom/google/cloud/datastore/emulator/firestore/CloudFirestoreEmulatorOption;
+0111: invokevirtual        0180 com/google/cloud/datastore/emulator/firestore/CloudFirestoreEmulatorOption.databaseEdition.()Lcom/google/cloud/datastore/core/rep/Query$DatabaseEdition;
+0114: op_53                
+0115: invokevirtual        01de java/io/PrintStream.printf.(Ljava/lang/String;[Ljava/lang/Object;)Ljava/io/PrintStream;
+0118: pop                  
+0119: getstatic            01d4 java/lang/System.out.Ljava/io/PrintStream;
+0122: ldc_w                01e6 Database Mode: %s
+
+
+0125: iconst_1             
+0126: anewarray            01dc java/lang/Object
+0129: dup                  
+0130: iconst_0             
+0131: aload_0              
+0132: getfield             0064 com/google/cloud/datastore/emulator/firestore/CloudFirestore.opts.Lcom/google/cloud/datastore/emulator/firestore/CloudFirestoreEmulatorOption;
+0135: invokevirtual        0077 com/google/cloud/datastore/emulator/firestore/CloudFirestoreEmulatorOption.databaseMode.()Lcom/google/cloud/datastore/emulator/impl/ProductMode;
+0138: op_53                
+0139: invokevirtual        01de java/io/PrintStream.printf.(Ljava/lang/String;[Ljava/lang/Object;)Ljava/io/PrintStream;
+0142: pop                  
+0143: getstatic            01d4 java/lang/System.out.Ljava/io/PrintStream;
+0146: ldc_w                01e8 If you are using a library that supports the FIRESTORE_EMULATOR_HOST environment variable, run:
+0149: invokevirtual        01ea java/io/PrintStream.println.(Ljava/lang/String;)V
+0152: getstatic            01d4 java/lang/System.out.Ljava/io/PrintStream;
+0155: ldc_w                01ed 
+   export FIRESTORE_EMULATOR_HOST=%s
+
+
+0158: iconst_1             
+0159: anewarray            01dc java/lang/Object
+0162: dup                  
+0163: iconst_0             
+0164: aload_0              
+0165: getfield             0064 com/google/cloud/datastore/emulator/firestore/CloudFirestore.opts.Lcom/google/cloud/datastore/emulator/firestore/CloudFirestoreEmulatorOption;
+0168: invokevirtual        00b8 com/google/cloud/datastore/emulator/firestore/CloudFirestoreEmulatorOption.hostAndPort.()Lcom/google/common/net/HostAndPort;
+0171: op_53                
+0172: invokevirtual        01de java/io/PrintStream.printf.(Ljava/lang/String;[Ljava/lang/Object;)Ljava/io/PrintStream;
+0175: pop                  
+0176: getstatic            01d4 java/lang/System.out.Ljava/io/PrintStream;
+0179: ldc_w                01ef If you are running a Firestore in Datastore Mode project, run:
+0182: invokevirtual        01ea java/io/PrintStream.println.(Ljava/lang/String;)V
+0185: getstatic            01d4 java/lang/System.out.Ljava/io/PrintStream;
+0188: ldc_w                01f1 
+   export DATASTORE_EMULATOR_HOST=%s
+
+
+0191: iconst_1             
+0192: anewarray            01dc java/lang/Object
+0195: dup                  
+0196: iconst_0             
+0197: aload_0              
+0198: getfield             0064 com/google/cloud/datastore/emulator/firestore/CloudFirestore.opts.Lcom/google/cloud/datastore/emulator/firestore/CloudFirestoreEmulatorOption;
+0201: invokevirtual        00b8 com/google/cloud/datastore/emulator/firestore/CloudFirestoreEmulatorOption.hostAndPort.()Lcom/google/common/net/HostAndPort;
+0204: op_53                
+0205: invokevirtual        01de java/io/PrintStream.printf.(Ljava/lang/String;[Ljava/lang/Object;)Ljava/io/PrintStream;
+0208: pop                  
+0209: getstatic            01d4 java/lang/System.out.Ljava/io/PrintStream;
+0212: ldc_w                01f3 Note: Support for Datastore Mode is in preview. If you encounter any bugs please file at https://github.com/firebase/firebase-tools/issues.
+0215: invokevirtual        01ea java/io/PrintStream.println.(Ljava/lang/String;)V
+0218: getstatic            01d4 java/lang/System.out.Ljava/io/PrintStream;
+0221: ldc_w                01f5 Dev App Server is now running.
+
+0224: invokevirtual        01ea java/io/PrintStream.println.(Ljava/lang/String;)V
+0227: return               
+
+METHOD buildGrpcServer (Ljava/lang/String;ILcom/google/cloud/datastore/emulator/impl/ProductMode;Lcom/google/cloud/datastore/emulator/firestore/FirestoreEmulator;)Lio/gapi/emulators/grpc/GrpcServer;
+0000: sipush               0400
+0003: invokestatic         01f7 com/google/protobuf/CodedInputStream.setDefaultRecursionLimit.(I)V
+0006: aload_3              
+0007: invokestatic         01fc com/google/cloud/datastore/emulator/firestore/v1/FirestoreV1GrpcAdapter.build.(Lcom/google/cloud/datastore/emulator/firestore/FirestoreEmulator;)Lio/grpc/ServerServiceDefinition;
+0010: iconst_2             
+0011: anewarray            0201 io/grpc/ServerInterceptor
+0014: dup                  
+0015: iconst_0             
+0016: new                  0203 com/google/cloud/datastore/emulator/firestore/CloudFirestore$FirebaseAuthInterceptor
+0019: dup                  
+0020: invokespecial        0205 com/google/cloud/datastore/emulator/firestore/CloudFirestore$FirebaseAuthInterceptor.<init>.()V
+0023: op_53                
+0024: dup                  
+0025: iconst_1             
+0026: new                  0206 com/google/cloud/datastore/emulator/firestore/CloudFirestore$FirebaseDatabaseRefInterceptor
+0029: dup                  
+0030: invokespecial        0208 com/google/cloud/datastore/emulator/firestore/CloudFirestore$FirebaseDatabaseRefInterceptor.<init>.()V
+0033: op_53                
+0034: invokestatic         0209 io/grpc/ServerInterceptors.intercept.(Lio/grpc/ServerServiceDefinition;[Lio/grpc/ServerInterceptor;)Lio/grpc/ServerServiceDefinition;
+0037: astore               04
+0039: aload_3              
+0040: invokestatic         020f com/google/cloud/datastore/emulator/firestore/v1beta1/FirestoreV1Beta1GrpcAdapter.build.(Lcom/google/cloud/datastore/emulator/firestore/FirestoreEmulator;)Lio/grpc/ServerServiceDefinition;
+0043: iconst_2             
+0044: anewarray            0201 io/grpc/ServerInterceptor
+0047: dup                  
+0048: iconst_0             
+0049: new                  0203 com/google/cloud/datastore/emulator/firestore/CloudFirestore$FirebaseAuthInterceptor
+0052: dup                  
+0053: invokespecial        0205 com/google/cloud/datastore/emulator/firestore/CloudFirestore$FirebaseAuthInterceptor.<init>.()V
+0056: op_53                
+0057: dup                  
+0058: iconst_1             
+0059: new                  0206 com/google/cloud/datastore/emulator/firestore/CloudFirestore$FirebaseDatabaseRefInterceptor
+0062: dup                  
+0063: invokespecial        0208 com/google/cloud/datastore/emulator/firestore/CloudFirestore$FirebaseDatabaseRefInterceptor.<init>.()V
+0066: op_53                
+0067: invokestatic         0209 io/grpc/ServerInterceptors.intercept.(Lio/grpc/ServerServiceDefinition;[Lio/grpc/ServerInterceptor;)Lio/grpc/ServerServiceDefinition;
+0070: astore               05
+0072: aload_2              
+0073: getstatic            007b com/google/cloud/datastore/emulator/impl/ProductMode.CLOUD_FIRESTORE.Lcom/google/cloud/datastore/emulator/impl/ProductMode;
+0076: invokevirtual        0081 com/google/cloud/datastore/emulator/impl/ProductMode.equals.(Ljava/lang/Object;)Z
+0079: ifeq                 000a
+0082: aload_3              
+0083: invokevirtual        0089 com/google/cloud/datastore/emulator/firestore/FirestoreEmulator.firestoreV1Router.()Lcom/google/cloud/datastore/emulator/impl/firestore/CloudFirestoreV1Router;
+0086: goto                 0007
+0089: aload_3              
+0090: invokevirtual        0095 com/google/cloud/datastore/emulator/firestore/FirestoreEmulator.cloudDatastoreV1Router.()Lcom/google/cloud/datastore/emulator/impl/firestore/cloudv1/CloudDatastoreV1Router;
+0093: invokestatic         0212 com/google/cloud/datastore/emulator/firestore/EmulatorAuxiliaryGrpcAdapter.build.(Lcom/google/cloud/datastore/emulator/impl/firestore/ApiRouter;)Lio/grpc/ServerServiceDefinition;
+0096: iconst_2             
+0097: anewarray            0201 io/grpc/ServerInterceptor
+0100: dup                  
+0101: iconst_0             
+0102: new                  0203 com/google/cloud/datastore/emulator/firestore/CloudFirestore$FirebaseAuthInterceptor
+0105: dup                  
+0106: invokespecial        0205 com/google/cloud/datastore/emulator/firestore/CloudFirestore$FirebaseAuthInterceptor.<init>.()V
+0109: op_53                
+0110: dup                  
+0111: iconst_1             
+0112: new                  0206 com/google/cloud/datastore/emulator/firestore/CloudFirestore$FirebaseDatabaseRefInterceptor
+0115: dup                  
+0116: invokespecial        0208 com/google/cloud/datastore/emulator/firestore/CloudFirestore$FirebaseDatabaseRefInterceptor.<init>.()V
+0119: op_53                
+0120: invokestatic         0209 io/grpc/ServerInterceptors.intercept.(Lio/grpc/ServerServiceDefinition;[Lio/grpc/ServerInterceptor;)Lio/grpc/ServerServiceDefinition;
+0123: astore               06
+0125: aload_3              
+0126: invokestatic         0217 com/google/cloud/datastore/emulator/firestore/cloudv1/CloudDatastoreV1GrpcAdapter.build.(Lcom/google/cloud/datastore/emulator/firestore/FirestoreEmulator;)Lio/grpc/ServerServiceDefinition;
+0129: iconst_0             
+0130: anewarray            0201 io/grpc/ServerInterceptor
+0133: invokestatic         0209 io/grpc/ServerInterceptors.intercept.(Lio/grpc/ServerServiceDefinition;[Lio/grpc/ServerInterceptor;)Lio/grpc/ServerServiceDefinition;
+0136: astore               07
+0138: aload                04
+0140: aload                05
+0142: aload                06
+0144: aload                07
+0146: invokestatic         021a com/google/common/collect/ImmutableList.of.(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Lcom/google/common/collect/ImmutableList;
+0149: astore               08
+0151: ldc_w                021d 104857600
+0154: istore               09
+0156: new                  005e io/gapi/emulators/grpc/GrpcServer
+0159: dup                  
+0160: aload_0              
+0161: iload_1              
+0162: aload                08
+0164: iload                09
+0166: invokespecial        021e io/gapi/emulators/grpc/GrpcServer.<init>.(Ljava/lang/String;ILjava/util/List;I)V
+0169: astore               0a
+0171: aload_0              
+0172: iload_1              
+0173: invokestatic         0221 io/grpc/netty/NettyChannelBuilder.forAddress.(Ljava/lang/String;I)Lio/grpc/netty/NettyChannelBuilder;
+0176: iload                09
+0178: invokevirtual        0227 io/grpc/netty/NettyChannelBuilder.maxInboundMessageSize.(I)Lio/grpc/netty/NettyChannelBuilder;
+0181: invokevirtual        022b io/grpc/netty/NettyChannelBuilder.usePlaintext.()Lio/grpc/netty/NettyChannelBuilder;
+0184: invokevirtual        022f io/grpc/netty/NettyChannelBuilder.build.()Lio/grpc/ManagedChannel;
+0187: astore               0b
+0189: new                  0232 io/gapi/emulators/grpc/HttpJsonAdapter
+0192: dup                  
+0193: invokespecial        0234 io/gapi/emulators/grpc/HttpJsonAdapter.<init>.()V
+0196: astore               0c
+0198: new                  0235 io/gapi/emulators/grpc/HttpProtoAdapter
+0201: dup                  
+0202: invokespecial        0237 io/gapi/emulators/grpc/HttpProtoAdapter.<init>.()V
+0205: astore               0d
+0207: invokestatic         0238 com/google/datastore/v1/DatastoreProto.getDescriptor.()Lcom/google/protobuf/Descriptors$FileDescriptor;
+0210: ldc_w                023e Datastore
+0213: invokevirtual        0240 com/google/protobuf/Descriptors$FileDescriptor.findServiceByName.(Ljava/lang/String;)Lcom/google/protobuf/Descriptors$ServiceDescriptor;
+0216: astore               0e
+0218: aload                0b
+0220: invokestatic         0246 com/google/datastore/v1/DatastoreGrpc.newStub.(Lio/grpc/Channel;)Lcom/google/datastore/v1/DatastoreGrpc$DatastoreStub;
+0223: astore               0f
+0225: aload                0c
+0227: aload                0e
+0229: aload                0f
+0231: invokevirtual        024c io/gapi/emulators/grpc/HttpJsonAdapter.addService.(Lcom/google/protobuf/Descriptors$ServiceDescriptor;Lio/grpc/stub/AbstractStub;)V
+0234: aload                0d
+0236: aload                0e
+0238: aload                0f
+0240: invokevirtual        0250 io/gapi/emulators/grpc/HttpProtoAdapter.addService.(Lcom/google/protobuf/Descriptors$ServiceDescriptor;Lio/grpc/stub/AbstractStub;)V
+0243: invokestatic         0251 com/google/firestore/v1/FirestoreProto.getDescriptor.()Lcom/google/protobuf/Descriptors$FileDescriptor;
+0246: astore               10
+0248: aload                0c
+0250: aload                10
+0252: ldc_w                0254 Firestore
+0255: invokevirtual        0240 com/google/protobuf/Descriptors$FileDescriptor.findServiceByName.(Ljava/lang/String;)Lcom/google/protobuf/Descriptors$ServiceDescriptor;
+0258: aload                0b
+0260: invokestatic         0256 com/google/firestore/v1/FirestoreGrpc.newStub.(Lio/grpc/Channel;)Lcom/google/firestore/v1/FirestoreGrpc$FirestoreStub;
+0263: ldc_w                025b .*Firestore.(Get|List)Documents?$
+0266: invokestatic         01ad java/util/regex/Pattern.compile.(Ljava/lang/String;)Ljava/util/regex/Pattern;
+0269: invokevirtual        025d io/gapi/emulators/grpc/HttpJsonAdapter.addService.(Lcom/google/protobuf/Descriptors$ServiceDescriptor;Lio/grpc/stub/AbstractStub;Ljava/util/regex/Pattern;)V
+0272: invokestatic         0260 com/google/firestore/v1beta1/FirestoreProto.getDescriptor.()Lcom/google/protobuf/Descriptors$FileDescriptor;
+0275: astore               11
+0277: aload                0c
+0279: aload                11
+0281: ldc_w                0254 Firestore
+0284: invokevirtual        0240 com/google/protobuf/Descriptors$FileDescriptor.findServiceByName.(Ljava/lang/String;)Lcom/google/protobuf/Descriptors$ServiceDescriptor;
+0287: aload                0b
+0289: invokestatic         0263 com/google/firestore/v1beta1/FirestoreGrpc.newStub.(Lio/grpc/Channel;)Lcom/google/firestore/v1beta1/FirestoreGrpc$FirestoreStub;
+0292: ldc_w                025b .*Firestore.(Get|List)Documents?$
+0295: invokestatic         01ad java/util/regex/Pattern.compile.(Ljava/lang/String;)Ljava/util/regex/Pattern;
+0298: invokevirtual        025d io/gapi/emulators/grpc/HttpJsonAdapter.addService.(Lcom/google/protobuf/Descriptors$ServiceDescriptor;Lio/grpc/stub/AbstractStub;Ljava/util/regex/Pattern;)V
+0301: invokestatic         0268 com/google/firestore/emulator/v1/FirestoreEmulatorProto.getDescriptor.()Lcom/google/protobuf/Descriptors$FileDescriptor;
+0304: ldc_w                026b FirestoreEmulator
+0307: invokevirtual        0240 com/google/protobuf/Descriptors$FileDescriptor.findServiceByName.(Ljava/lang/String;)Lcom/google/protobuf/Descriptors$ServiceDescriptor;
+0310: astore               12
+0312: aload                0b
+0314: invokestatic         026d com/google/firestore/emulator/v1/FirestoreEmulatorGrpc.newStub.(Lio/grpc/Channel;)Lcom/google/firestore/emulator/v1/FirestoreEmulatorGrpc$FirestoreEmulatorStub;
+0317: astore               13
+0319: aload                0c
+0321: aload                12
+0323: aload                13
+0325: invokevirtual        024c io/gapi/emulators/grpc/HttpJsonAdapter.addService.(Lcom/google/protobuf/Descriptors$ServiceDescriptor;Lio/grpc/stub/AbstractStub;)V
+0328: aload                0d
+0330: aload                12
+0332: aload                13
+0334: invokevirtual        0250 io/gapi/emulators/grpc/HttpProtoAdapter.addService.(Lcom/google/protobuf/Descriptors$ServiceDescriptor;Lio/grpc/stub/AbstractStub;)V
+0337: aload                0a
+0339: invokestatic         0272 io/grpc/protobuf/services/ProtoReflectionService.newInstance.()Lio/grpc/BindableService;
+0342: invokevirtual        0278 io/gapi/emulators/grpc/GrpcServer.addService.(Lio/grpc/BindableService;)V
+0345: aload                0a
+0347: new                  027b io/gapi/emulators/netty/OkHandler
+0350: dup                  
+0351: ldc_w                027d /
+0354: invokespecial        027f io/gapi/emulators/netty/OkHandler.<init>.(Ljava/lang/String;)V
+0357: invokevirtual        01b6 io/gapi/emulators/grpc/GrpcServer.addHttpHandler.(Lio/netty/channel/ChannelHandler;)V
+0360: aload                0a
+0362: aload                13
+0364: invokestatic         0280 com/google/cloud/datastore/emulator/firestore/FirestoreRuleCoverageHandler.create.(Lcom/google/firestore/emulator/v1/FirestoreEmulatorGrpc$FirestoreEmulatorStub;)Lcom/google/cloud/datastore/emulator/firestore/FirestoreRuleCoverageHandler;
+0367: invokevirtual        01b6 io/gapi/emulators/grpc/GrpcServer.addHttpHandler.(Lio/netty/channel/ChannelHandler;)V
+0370: aload                0a
+0372: new                  0286 io/gapi/emulators/netty/OptionsHandler
+0375: dup                  
+0376: invokespecial        0288 io/gapi/emulators/netty/OptionsHandler.<init>.()V
+0379: invokevirtual        01b6 io/gapi/emulators/grpc/GrpcServer.addHttpHandler.(Lio/netty/channel/ChannelHandler;)V
+0382: aload                0a
+0384: new                  0289 com/google/cloud/datastore/emulator/firestore/CloudFirestore$ContentTypeWorkaroundHandler
+0387: dup                  
+0388: invokespecial        028b com/google/cloud/datastore/emulator/firestore/CloudFirestore$ContentTypeWorkaroundHandler.<init>.()V
+0391: invokevirtual        01b6 io/gapi/emulators/grpc/GrpcServer.addHttpHandler.(Lio/netty/channel/ChannelHandler;)V
+0394: aload                0a
+0396: aload                0c
+0398: invokevirtual        01b6 io/gapi/emulators/grpc/GrpcServer.addHttpHandler.(Lio/netty/channel/ChannelHandler;)V
+0401: aload                0a
+0403: aload                0d
+0405: invokevirtual        01b6 io/gapi/emulators/grpc/GrpcServer.addHttpHandler.(Lio/netty/channel/ChannelHandler;)V
+0408: aload                0a
+0410: areturn              
+
+METHOD findOpenPort ()I
+0000: new                  028c java/net/ServerSocket
+0003: dup                  
+0004: iconst_0             
+0005: invokespecial        028e java/net/ServerSocket.<init>.(I)V
+0008: astore_0             
+0009: aload_0              
+0010: invokevirtual        0290 java/net/ServerSocket.getLocalPort.()I
+0013: istore_1             
+0014: aload_0              
+0015: invokevirtual        0293 java/net/ServerSocket.close.()V
+0018: iload_1              
+0019: ireturn              
+0020: astore_1             
+0021: aload_0              
+0022: invokevirtual        0293 java/net/ServerSocket.close.()V
+0025: goto                 0009
+0028: astore_2             
+0029: aload_1              
+0030: aload_2              
+0031: invokevirtual        0298 java/lang/Throwable.addSuppressed.(Ljava/lang/Throwable;)V
+0034: aload_1              
+0035: athrow               

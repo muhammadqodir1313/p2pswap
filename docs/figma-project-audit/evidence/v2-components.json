@@ -1,0 +1,918 @@
+{
+  "sets": [
+    {
+      "id": "4:2",
+      "name": "Explore / Shared navigation",
+      "page": "2:29",
+      "variants": [
+        {
+          "id": "4:3",
+          "name": "Theme=Light, Selected=No",
+          "width": 184,
+          "height": 48
+        },
+        {
+          "id": "4:8",
+          "name": "Theme=Light, Selected=Yes",
+          "width": 184,
+          "height": 48
+        },
+        {
+          "id": "4:13",
+          "name": "Theme=Dark, Selected=No",
+          "width": 184,
+          "height": 48
+        },
+        {
+          "id": "4:18",
+          "name": "Theme=Dark, Selected=Yes",
+          "width": 184,
+          "height": 48
+        }
+      ]
+    },
+    {
+      "id": "3:100",
+      "name": "Explore / A / Button",
+      "page": "2:30",
+      "variants": [
+        {
+          "id": "3:101",
+          "name": "Role=Primary, State=Default",
+          "width": 145,
+          "height": 44
+        },
+        {
+          "id": "3:106",
+          "name": "Role=Primary, State=Hover",
+          "width": 145,
+          "height": 44
+        },
+        {
+          "id": "3:111",
+          "name": "Role=Primary, State=Pressed",
+          "width": 145,
+          "height": 44
+        },
+        {
+          "id": "3:116",
+          "name": "Role=Primary, State=Focus",
+          "width": 147,
+          "height": 44
+        },
+        {
+          "id": "3:121",
+          "name": "Role=Primary, State=Disabled",
+          "width": 145,
+          "height": 44
+        },
+        {
+          "id": "3:126",
+          "name": "Role=Primary, State=Loading",
+          "width": 145,
+          "height": 44
+        },
+        {
+          "id": "3:131",
+          "name": "Role=Secondary, State=Default",
+          "width": 145,
+          "height": 44
+        },
+        {
+          "id": "3:136",
+          "name": "Role=Secondary, State=Hover",
+          "width": 145,
+          "height": 44
+        },
+        {
+          "id": "3:141",
+          "name": "Role=Secondary, State=Pressed",
+          "width": 145,
+          "height": 44
+        },
+        {
+          "id": "3:146",
+          "name": "Role=Secondary, State=Focus",
+          "width": 147,
+          "height": 44
+        },
+        {
+          "id": "3:151",
+          "name": "Role=Secondary, State=Disabled",
+          "width": 145,
+          "height": 44
+        },
+        {
+          "id": "3:156",
+          "name": "Role=Secondary, State=Loading",
+          "width": 145,
+          "height": 44
+        },
+        {
+          "id": "3:161",
+          "name": "Role=Tertiary, State=Default",
+          "width": 143,
+          "height": 44
+        },
+        {
+          "id": "3:166",
+          "name": "Role=Tertiary, State=Hover",
+          "width": 143,
+          "height": 44
+        },
+        {
+          "id": "3:171",
+          "name": "Role=Tertiary, State=Pressed",
+          "width": 143,
+          "height": 44
+        },
+        {
+          "id": "3:176",
+          "name": "Role=Tertiary, State=Focus",
+          "width": 147,
+          "height": 44
+        },
+        {
+          "id": "3:181",
+          "name": "Role=Tertiary, State=Disabled",
+          "width": 143,
+          "height": 44
+        },
+        {
+          "id": "3:186",
+          "name": "Role=Tertiary, State=Loading",
+          "width": 143,
+          "height": 44
+        }
+      ]
+    },
+    {
+      "id": "3:191",
+      "name": "Explore / B / Button",
+      "page": "2:30",
+      "variants": [
+        {
+          "id": "3:192",
+          "name": "Role=Primary, State=Default",
+          "width": 145,
+          "height": 48
+        },
+        {
+          "id": "3:197",
+          "name": "Role=Primary, State=Hover",
+          "width": 145,
+          "height": 48
+        },
+        {
+          "id": "3:202",
+          "name": "Role=Primary, State=Pressed",
+          "width": 145,
+          "height": 48
+        },
+        {
+          "id": "3:207",
+          "name": "Role=Primary, State=Focus",
+          "width": 147,
+          "height": 48
+        },
+        {
+          "id": "3:212",
+          "name": "Role=Primary, State=Disabled",
+          "width": 145,
+          "height": 48
+        },
+        {
+          "id": "3:217",
+          "name": "Role=Primary, State=Loading",
+          "width": 145,
+          "height": 48
+        },
+        {
+          "id": "3:222",
+          "name": "Role=Secondary, State=Default",
+          "width": 145,
+          "height": 48
+        },
+        {
+          "id": "3:227",
+          "name": "Role=Secondary, State=Hover",
+          "width": 145,
+          "height": 48
+        },
+        {
+          "id": "3:232",
+          "name": "Role=Secondary, State=Pressed",
+          "width": 145,
+          "height": 48
+        },
+        {
+          "id": "3:237",
+          "name": "Role=Secondary, State=Focus",
+          "width": 147,
+          "height": 48
+        },
+        {
+          "id": "3:242",
+          "name": "Role=Secondary, State=Disabled",
+          "width": 145,
+          "height": 48
+        },
+        {
+          "id": "3:247",
+          "name": "Role=Secondary, State=Loading",
+          "width": 145,
+          "height": 48
+        },
+        {
+          "id": "3:252",
+          "name": "Role=Tertiary, State=Default",
+          "width": 143,
+          "height": 48
+        },
+        {
+          "id": "3:257",
+          "name": "Role=Tertiary, State=Hover",
+          "width": 143,
+          "height": 48
+        },
+        {
+          "id": "3:262",
+          "name": "Role=Tertiary, State=Pressed",
+          "width": 143,
+          "height": 48
+        },
+        {
+          "id": "3:267",
+          "name": "Role=Tertiary, State=Focus",
+          "width": 147,
+          "height": 48
+        },
+        {
+          "id": "3:272",
+          "name": "Role=Tertiary, State=Disabled",
+          "width": 143,
+          "height": 48
+        },
+        {
+          "id": "3:277",
+          "name": "Role=Tertiary, State=Loading",
+          "width": 143,
+          "height": 48
+        }
+      ]
+    },
+    {
+      "id": "3:282",
+      "name": "Explore / C / Button",
+      "page": "2:30",
+      "variants": [
+        {
+          "id": "3:283",
+          "name": "Role=Primary, State=Default",
+          "width": 145,
+          "height": 48
+        },
+        {
+          "id": "3:288",
+          "name": "Role=Primary, State=Hover",
+          "width": 145,
+          "height": 48
+        },
+        {
+          "id": "3:293",
+          "name": "Role=Primary, State=Pressed",
+          "width": 145,
+          "height": 48
+        },
+        {
+          "id": "3:298",
+          "name": "Role=Primary, State=Focus",
+          "width": 147,
+          "height": 48
+        },
+        {
+          "id": "3:303",
+          "name": "Role=Primary, State=Disabled",
+          "width": 145,
+          "height": 48
+        },
+        {
+          "id": "3:308",
+          "name": "Role=Primary, State=Loading",
+          "width": 145,
+          "height": 48
+        },
+        {
+          "id": "3:313",
+          "name": "Role=Secondary, State=Default",
+          "width": 145,
+          "height": 48
+        },
+        {
+          "id": "3:318",
+          "name": "Role=Secondary, State=Hover",
+          "width": 145,
+          "height": 48
+        },
+        {
+          "id": "3:323",
+          "name": "Role=Secondary, State=Pressed",
+          "width": 145,
+          "height": 48
+        },
+        {
+          "id": "3:328",
+          "name": "Role=Secondary, State=Focus",
+          "width": 147,
+          "height": 48
+        },
+        {
+          "id": "3:333",
+          "name": "Role=Secondary, State=Disabled",
+          "width": 145,
+          "height": 48
+        },
+        {
+          "id": "3:338",
+          "name": "Role=Secondary, State=Loading",
+          "width": 145,
+          "height": 48
+        },
+        {
+          "id": "3:343",
+          "name": "Role=Tertiary, State=Default",
+          "width": 143,
+          "height": 48
+        },
+        {
+          "id": "3:348",
+          "name": "Role=Tertiary, State=Hover",
+          "width": 143,
+          "height": 48
+        },
+        {
+          "id": "3:353",
+          "name": "Role=Tertiary, State=Pressed",
+          "width": 143,
+          "height": 48
+        },
+        {
+          "id": "3:358",
+          "name": "Role=Tertiary, State=Focus",
+          "width": 147,
+          "height": 48
+        },
+        {
+          "id": "3:363",
+          "name": "Role=Tertiary, State=Disabled",
+          "width": 143,
+          "height": 48
+        },
+        {
+          "id": "3:368",
+          "name": "Role=Tertiary, State=Loading",
+          "width": 143,
+          "height": 48
+        }
+      ]
+    },
+    {
+      "id": "3:405",
+      "name": "Explore / A / Journey node",
+      "page": "2:30",
+      "variants": [
+        {
+          "id": "3:406",
+          "name": "Activity=Theory, Progress=Available",
+          "width": 120,
+          "height": 104
+        },
+        {
+          "id": "3:417",
+          "name": "Activity=Theory, Progress=Current",
+          "width": 120,
+          "height": 104
+        },
+        {
+          "id": "3:429",
+          "name": "Activity=Theory, Progress=Practiced",
+          "width": 120,
+          "height": 104
+        },
+        {
+          "id": "3:442",
+          "name": "Activity=Theory, Progress=Locked",
+          "width": 120,
+          "height": 104
+        },
+        {
+          "id": "3:454",
+          "name": "Activity=Quiz, Progress=Available",
+          "width": 120,
+          "height": 104
+        },
+        {
+          "id": "3:466",
+          "name": "Activity=Quiz, Progress=Current",
+          "width": 120,
+          "height": 104
+        },
+        {
+          "id": "3:479",
+          "name": "Activity=Quiz, Progress=Practiced",
+          "width": 120,
+          "height": 104
+        },
+        {
+          "id": "3:493",
+          "name": "Activity=Quiz, Progress=Locked",
+          "width": 120,
+          "height": 104
+        },
+        {
+          "id": "3:505",
+          "name": "Activity=Coding, Progress=Available",
+          "width": 120,
+          "height": 104
+        },
+        {
+          "id": "3:517",
+          "name": "Activity=Coding, Progress=Current",
+          "width": 120,
+          "height": 104
+        },
+        {
+          "id": "3:530",
+          "name": "Activity=Coding, Progress=Practiced",
+          "width": 120,
+          "height": 104
+        },
+        {
+          "id": "3:544",
+          "name": "Activity=Coding, Progress=Locked",
+          "width": 120,
+          "height": 104
+        },
+        {
+          "id": "3:556",
+          "name": "Activity=Practice, Progress=Available",
+          "width": 120,
+          "height": 104
+        },
+        {
+          "id": "3:567",
+          "name": "Activity=Practice, Progress=Current",
+          "width": 120,
+          "height": 104
+        },
+        {
+          "id": "3:579",
+          "name": "Activity=Practice, Progress=Practiced",
+          "width": 120,
+          "height": 104
+        },
+        {
+          "id": "3:592",
+          "name": "Activity=Practice, Progress=Locked",
+          "width": 120,
+          "height": 104
+        },
+        {
+          "id": "3:604",
+          "name": "Activity=Project, Progress=Available",
+          "width": 120,
+          "height": 104
+        },
+        {
+          "id": "3:616",
+          "name": "Activity=Project, Progress=Current",
+          "width": 120,
+          "height": 104
+        },
+        {
+          "id": "3:629",
+          "name": "Activity=Project, Progress=Practiced",
+          "width": 120,
+          "height": 104
+        },
+        {
+          "id": "3:643",
+          "name": "Activity=Project, Progress=Locked",
+          "width": 120,
+          "height": 104
+        }
+      ]
+    },
+    {
+      "id": "3:683",
+      "name": "Explore / B / Journey node",
+      "page": "2:30",
+      "variants": [
+        {
+          "id": "3:684",
+          "name": "Activity=Theory, Progress=Available",
+          "width": 120,
+          "height": 104
+        },
+        {
+          "id": "3:694",
+          "name": "Activity=Theory, Progress=Current",
+          "width": 120,
+          "height": 104
+        },
+        {
+          "id": "3:705",
+          "name": "Activity=Theory, Progress=Practiced",
+          "width": 120,
+          "height": 104
+        },
+        {
+          "id": "3:717",
+          "name": "Activity=Theory, Progress=Locked",
+          "width": 120,
+          "height": 104
+        },
+        {
+          "id": "3:728",
+          "name": "Activity=Quiz, Progress=Available",
+          "width": 120,
+          "height": 104
+        },
+        {
+          "id": "3:739",
+          "name": "Activity=Quiz, Progress=Current",
+          "width": 120,
+          "height": 104
+        },
+        {
+          "id": "3:751",
+          "name": "Activity=Quiz, Progress=Practiced",
+          "width": 120,
+          "height": 104
+        },
+        {
+          "id": "3:764",
+          "name": "Activity=Quiz, Progress=Locked",
+          "width": 120,
+          "height": 104
+        },
+        {
+          "id": "3:775",
+          "name": "Activity=Coding, Progress=Available",
+          "width": 120,
+          "height": 104
+        },
+        {
+          "id": "3:786",
+          "name": "Activity=Coding, Progress=Current",
+          "width": 120,
+          "height": 104
+        },
+        {
+          "id": "3:798",
+          "name": "Activity=Coding, Progress=Practiced",
+          "width": 120,
+          "height": 104
+        },
+        {
+          "id": "3:811",
+          "name": "Activity=Coding, Progress=Locked",
+          "width": 120,
+          "height": 104
+        },
+        {
+          "id": "3:822",
+          "name": "Activity=Practice, Progress=Available",
+          "width": 120,
+          "height": 104
+        },
+        {
+          "id": "3:832",
+          "name": "Activity=Practice, Progress=Current",
+          "width": 120,
+          "height": 104
+        },
+        {
+          "id": "3:843",
+          "name": "Activity=Practice, Progress=Practiced",
+          "width": 120,
+          "height": 104
+        },
+        {
+          "id": "3:855",
+          "name": "Activity=Practice, Progress=Locked",
+          "width": 120,
+          "height": 104
+        },
+        {
+          "id": "3:866",
+          "name": "Activity=Project, Progress=Available",
+          "width": 120,
+          "height": 104
+        },
+        {
+          "id": "3:877",
+          "name": "Activity=Project, Progress=Current",
+          "width": 120,
+          "height": 104
+        },
+        {
+          "id": "3:889",
+          "name": "Activity=Project, Progress=Practiced",
+          "width": 120,
+          "height": 104
+        },
+        {
+          "id": "3:902",
+          "name": "Activity=Project, Progress=Locked",
+          "width": 120,
+          "height": 104
+        }
+      ]
+    },
+    {
+      "id": "3:949",
+      "name": "Explore / C / Journey node",
+      "page": "2:30",
+      "variants": [
+        {
+          "id": "3:950",
+          "name": "Activity=Theory, Progress=Available",
+          "width": 120,
+          "height": 104
+        },
+        {
+          "id": "3:962",
+          "name": "Activity=Theory, Progress=Current",
+          "width": 120,
+          "height": 104
+        },
+        {
+          "id": "3:975",
+          "name": "Activity=Theory, Progress=Practiced",
+          "width": 120,
+          "height": 104
+        },
+        {
+          "id": "3:989",
+          "name": "Activity=Theory, Progress=Locked",
+          "width": 120,
+          "height": 104
+        },
+        {
+          "id": "3:1002",
+          "name": "Activity=Quiz, Progress=Available",
+          "width": 120,
+          "height": 104
+        },
+        {
+          "id": "3:1015",
+          "name": "Activity=Quiz, Progress=Current",
+          "width": 120,
+          "height": 104
+        },
+        {
+          "id": "3:1029",
+          "name": "Activity=Quiz, Progress=Practiced",
+          "width": 120,
+          "height": 104
+        },
+        {
+          "id": "3:1044",
+          "name": "Activity=Quiz, Progress=Locked",
+          "width": 120,
+          "height": 104
+        },
+        {
+          "id": "3:1057",
+          "name": "Activity=Coding, Progress=Available",
+          "width": 120,
+          "height": 104
+        },
+        {
+          "id": "3:1070",
+          "name": "Activity=Coding, Progress=Current",
+          "width": 120,
+          "height": 104
+        },
+        {
+          "id": "3:1084",
+          "name": "Activity=Coding, Progress=Practiced",
+          "width": 120,
+          "height": 104
+        },
+        {
+          "id": "3:1099",
+          "name": "Activity=Coding, Progress=Locked",
+          "width": 120,
+          "height": 104
+        },
+        {
+          "id": "3:1112",
+          "name": "Activity=Practice, Progress=Available",
+          "width": 120,
+          "height": 104
+        },
+        {
+          "id": "3:1124",
+          "name": "Activity=Practice, Progress=Current",
+          "width": 120,
+          "height": 104
+        },
+        {
+          "id": "3:1137",
+          "name": "Activity=Practice, Progress=Practiced",
+          "width": 120,
+          "height": 104
+        },
+        {
+          "id": "3:1151",
+          "name": "Activity=Practice, Progress=Locked",
+          "width": 120,
+          "height": 104
+        },
+        {
+          "id": "3:1164",
+          "name": "Activity=Project, Progress=Available",
+          "width": 120,
+          "height": 104
+        },
+        {
+          "id": "3:1177",
+          "name": "Activity=Project, Progress=Current",
+          "width": 120,
+          "height": 104
+        },
+        {
+          "id": "3:1191",
+          "name": "Activity=Project, Progress=Practiced",
+          "width": 120,
+          "height": 104
+        },
+        {
+          "id": "3:1206",
+          "name": "Activity=Project, Progress=Locked",
+          "width": 120,
+          "height": 104
+        }
+      ]
+    }
+  ],
+  "standalone": [
+    {
+      "id": "3:9",
+      "name": "Explore / Functional / House",
+      "page": "2:30"
+    },
+    {
+      "id": "3:13",
+      "name": "Explore / Functional / Search",
+      "page": "2:30"
+    },
+    {
+      "id": "3:17",
+      "name": "Explore / Functional / MessagesSquare",
+      "page": "2:30"
+    },
+    {
+      "id": "3:21",
+      "name": "Explore / Functional / BookOpen",
+      "page": "2:30"
+    },
+    {
+      "id": "3:33",
+      "name": "Explore / Functional / CalendarDays",
+      "page": "2:30"
+    },
+    {
+      "id": "3:37",
+      "name": "Explore / Functional / UserRound",
+      "page": "2:30"
+    },
+    {
+      "id": "3:43",
+      "name": "Explore / Functional / Settings2",
+      "page": "2:30"
+    },
+    {
+      "id": "3:47",
+      "name": "Explore / Functional / ArrowRight",
+      "page": "2:30"
+    },
+    {
+      "id": "3:51",
+      "name": "Explore / Functional / ArrowLeft",
+      "page": "2:30"
+    },
+    {
+      "id": "3:55",
+      "name": "Explore / Functional / X",
+      "page": "2:30"
+    },
+    {
+      "id": "3:60",
+      "name": "Explore / Functional / LockKeyhole",
+      "page": "2:30"
+    },
+    {
+      "id": "3:63",
+      "name": "Explore / Functional / Check",
+      "page": "2:30"
+    },
+    {
+      "id": "3:68",
+      "name": "Explore / Functional / Code2",
+      "page": "2:30"
+    },
+    {
+      "id": "3:72",
+      "name": "Explore / Functional / RotateCcw",
+      "page": "2:30"
+    },
+    {
+      "id": "3:77",
+      "name": "Explore / Functional / CircleHelp",
+      "page": "2:30"
+    },
+    {
+      "id": "3:82",
+      "name": "Explore / Functional / FolderCode",
+      "page": "2:30"
+    },
+    {
+      "id": "3:85",
+      "name": "Explore / Functional / ChevronDown",
+      "page": "2:30"
+    },
+    {
+      "id": "3:88",
+      "name": "Explore / Functional / Play",
+      "page": "2:30"
+    },
+    {
+      "id": "3:99",
+      "name": "Explore / Functional / SlidersHorizontal",
+      "page": "2:30"
+    },
+    {
+      "id": "3:380",
+      "name": "Explore / A / Material / Available",
+      "page": "2:30"
+    },
+    {
+      "id": "3:388",
+      "name": "Explore / A / Material / Current",
+      "page": "2:30"
+    },
+    {
+      "id": "3:396",
+      "name": "Explore / A / Material / Practiced",
+      "page": "2:30"
+    },
+    {
+      "id": "3:404",
+      "name": "Explore / A / Material / Locked",
+      "page": "2:30"
+    },
+    {
+      "id": "3:661",
+      "name": "Explore / B / Material / Available",
+      "page": "2:30"
+    },
+    {
+      "id": "3:668",
+      "name": "Explore / B / Material / Current",
+      "page": "2:30"
+    },
+    {
+      "id": "3:675",
+      "name": "Explore / B / Material / Practiced",
+      "page": "2:30"
+    },
+    {
+      "id": "3:682",
+      "name": "Explore / B / Material / Locked",
+      "page": "2:30"
+    },
+    {
+      "id": "3:921",
+      "name": "Explore / C / Material / Available",
+      "page": "2:30"
+    },
+    {
+      "id": "3:930",
+      "name": "Explore / C / Material / Current",
+      "page": "2:30"
+    },
+    {
+      "id": "3:939",
+      "name": "Explore / C / Material / Practiced",
+      "page": "2:30"
+    },
+    {
+      "id": "3:948",
+      "name": "Explore / C / Material / Locked",
+      "page": "2:30"
+    }
+  ]
+}

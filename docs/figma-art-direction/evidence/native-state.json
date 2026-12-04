@@ -1,0 +1,53 @@
+{
+  "date": "2026-12-03",
+  "fileName": "PeerSwap — Product Design V2",
+  "fileKey": "hQIoVYIPSwqrimz9NJIqDT",
+  "fileURL": "https://www.figma.com/design/hQIoVYIPSwqrimz9NJIqDT",
+  "sessionId": "4cf9b0dd-3472-41dd-a9b7-9d6530a6580b",
+  "plan": "starter",
+  "seat": "Full",
+  "educationStatus": "UNKNOWN",
+  "connection": "AVAILABLE",
+  "nativeRead": "BLOCKED NOW — earlier native reads succeeded",
+  "nativeWrite": "AVAILABLE — file, editable components and frames created; further unchecked visual mutations paused",
+  "modes": {
+    "requested": [
+      "Light",
+      "Dark"
+    ],
+    "materialized": [
+      "Light"
+    ],
+    "error": "Limited to 1 modes only"
+  },
+  "screenshotStatus": {
+    "success": 2,
+    "limitResponses": 2,
+    "error": "Reached the Figma MCP tool call limit on the Starter plan",
+    "resetTime": "UNKNOWN"
+  },
+  "pages": {
+    "brief": "0:1",
+    "concepts": "2:29",
+    "foundations": "2:30"
+  },
+  "buttonVariants": 54,
+  "nodeVariants": 60,
+  "functionalIconComponents": 19,
+  "completedNativeRefinementCycles": 0,
+  "prototypeCreated": false,
+  "creditsConsumedByGeneration": 0,
+  "founderApproval": "PENDING",
+  "step": "initial-native-concepts / visual-validation blocked by Starter quota",
+  "components": "native-components.json",
+  "screens": "native-screens.json",
+  "pending": [
+    "Retrieve Golden Screen previews",
+    "Correct identified component defects",
+    "Create original expressive activity-mark studies",
+    "Complete light/dark and bilingual visual specimens",
+    "Two substantive rendered refinements",
+    "Native prototype and interaction validation",
+    "Founder comparison and approval"
+  ]
+}

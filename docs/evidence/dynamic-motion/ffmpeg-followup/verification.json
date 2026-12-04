@@ -1,0 +1,16 @@
+{
+  "naturalMotionTestsPassed": 6,
+  "naturalSkipped": 0,
+  "recorderExitCode": 0,
+  "timestampedScreenshots": 15,
+  "workspaceUiChecks": 42,
+  "workspaceMotionChecks": 17,
+  "workspacePageErrors": [],
+  "workspaceExternalRequests": [],
+  "axeViolations": 0,
+  "ffmpegInvocationAttempts": 0,
+  "e2eTypecheck": "passed",
+  "recorderSyntaxCheck": "passed",
+  "applicationAndProtectedChanges": [],
+  "productionFirebaseAccess": false
+}

@@ -1,0 +1,18 @@
+{
+  "duration": 5.802132,
+  "width": 720,
+  "height": 1280,
+  "times": [
+    0,
+    0.35,
+    0.7,
+    1.1,
+    1.6,
+    2.2,
+    3,
+    4,
+    5
+  ],
+  "nativeBrowserDecoding": true,
+  "ffmpeg": false
+}

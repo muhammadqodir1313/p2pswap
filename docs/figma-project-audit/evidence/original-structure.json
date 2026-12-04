@@ -1,0 +1,102 @@
+{
+  "fileName": "Document",
+  "pages": [
+    {
+      "id": "0:1",
+      "name": "01 — Audit & Existing UI",
+      "type": "PAGE",
+      "counts": {
+        "FRAME": 407,
+        "TEXT": 188,
+        "VECTOR": 401,
+        "GROUP": 231
+      },
+      "topLevel": [
+        {
+          "id": "3:2",
+          "name": "HISTORICAL / Initial source audit / superseded runtime status",
+          "type": "FRAME",
+          "x": 0,
+          "y": 0,
+          "width": 1440,
+          "height": 3866,
+          "children": 32
+        },
+        {
+          "id": "8:2",
+          "name": "REFERENCE / Landing / public dark / full scroll",
+          "type": "FRAME",
+          "x": 1800,
+          "y": 100,
+          "width": 1440,
+          "height": 4339,
+          "children": 1
+        },
+        {
+          "id": "11:2",
+          "name": "REFERENCE / Signup / auth dark / 1440×900",
+          "type": "FRAME",
+          "x": 3400,
+          "y": 100,
+          "width": 1440,
+          "height": 900,
+          "children": 1
+        },
+        {
+          "id": "13:2",
+          "name": "REFERENCE / Recovery / auth dark / 1440×900",
+          "type": "FRAME",
+          "x": 3400,
+          "y": 1200,
+          "width": 1440,
+          "height": 900,
+          "children": 1
+        },
+        {
+          "id": "14:2",
+          "name": "REFERENCE / Login / auth dark / 1440×900",
+          "type": "FRAME",
+          "x": 3400,
+          "y": 2300,
+          "width": 1440,
+          "height": 900,
+          "children": 1
+        },
+        {
+          "id": "16:2",
+          "name": "CURRENT / Awaiting manual authentication",
+          "type": "FRAME",
+          "x": 0,
+          "y": -720,
+          "width": 1440,
+          "height": 376,
+          "children": 2
+        },
+        {
+          "id": "16:5",
+          "name": "Existing UI / reference section heading",
+          "type": "TEXT",
+          "x": 1800,
+          "y": -80,
+          "width": 887,
+          "height": 27,
+          "children": 0
+        }
+      ]
+    },
+    {
+      "id": "7:2",
+      "name": "02 — Premium UI & Comparisons",
+      "type": "PAGE",
+      "counts": {},
+      "topLevel": []
+    },
+    {
+      "id": "7:3",
+      "name": "03 — Design System, Prototypes & Handoff",
+      "type": "PAGE",
+      "counts": {},
+      "topLevel": []
+    }
+  ]
+}

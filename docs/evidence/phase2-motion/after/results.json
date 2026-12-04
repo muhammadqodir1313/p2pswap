@@ -1,0 +1,609 @@
+{
+  "stage": "after",
+  "synthetic": true,
+  "realFirebase": false,
+  "checks": [
+    "theme client navigation/reload both languages; dialogs; reversible progress; jitter; upward reentry; reduced motion; keyboard; failed WAAPI"
+  ],
+  "measurements": [
+    {
+      "name": "landing-390",
+      "time": "2026-11-17T15:32:35.504Z",
+      "scrollY": 0,
+      "width": 390
+    },
+    {
+      "name": "landing-scroll-390",
+      "time": "2026-11-17T15:32:35.934Z",
+      "scrollY": 3457,
+      "width": 390
+    },
+    {
+      "name": "dashboard-390",
+      "time": "2026-11-17T15:32:36.997Z",
+      "scrollY": 0,
+      "width": 390,
+      "theme": "app-light"
+    },
+    {
+      "name": "calendar-light-390",
+      "time": "2026-11-17T15:32:37.279Z",
+      "scrollY": 0,
+      "width": 390,
+      "theme": "app-light"
+    },
+    {
+      "name": "calendar-dark-390",
+      "time": "2026-11-17T15:32:37.455Z",
+      "scrollY": 0,
+      "width": 390,
+      "theme": "app-dark"
+    },
+    {
+      "name": "landing-768",
+      "time": "2026-11-17T15:32:38.913Z",
+      "scrollY": 0,
+      "width": 768
+    },
+    {
+      "name": "landing-scroll-768",
+      "time": "2026-11-17T15:32:39.459Z",
+      "scrollY": 2114,
+      "width": 768
+    },
+    {
+      "name": "dashboard-768",
+      "time": "2026-11-17T15:32:40.510Z",
+      "scrollY": 0,
+      "width": 768,
+      "theme": "app-light"
+    },
+    {
+      "name": "calendar-light-768",
+      "time": "2026-11-17T15:32:40.738Z",
+      "scrollY": 0,
+      "width": 768,
+      "theme": "app-light"
+    },
+    {
+      "name": "calendar-dark-768",
+      "time": "2026-11-17T15:32:40.871Z",
+      "scrollY": 0,
+      "width": 768,
+      "theme": "app-dark"
+    },
+    {
+      "name": "landing-1024",
+      "time": "2026-11-17T15:32:42.361Z",
+      "scrollY": 0,
+      "width": 1024
+    },
+    {
+      "name": "landing-scroll-1024",
+      "time": "2026-11-17T15:32:42.846Z",
+      "scrollY": 1895,
+      "width": 1024
+    },
+    {
+      "name": "dashboard-1024",
+      "time": "2026-11-17T15:32:43.861Z",
+      "scrollY": 0,
+      "width": 1024,
+      "theme": "app-light"
+    },
+    {
+      "name": "calendar-light-1024",
+      "time": "2026-11-17T15:32:44.093Z",
+      "scrollY": 0,
+      "width": 1024,
+      "theme": "app-light"
+    },
+    {
+      "name": "calendar-dark-1024",
+      "time": "2026-11-17T15:32:44.260Z",
+      "scrollY": 0,
+      "width": 1024,
+      "theme": "app-dark"
+    },
+    {
+      "name": "landing-1440",
+      "time": "2026-11-17T15:32:45.833Z",
+      "scrollY": 0,
+      "width": 1440
+    },
+    {
+      "name": "landing-scroll-1440",
+      "time": "2026-11-17T15:32:46.334Z",
+      "scrollY": 1894,
+      "width": 1440
+    },
+    {
+      "name": "dashboard-1440",
+      "time": "2026-11-17T15:32:47.361Z",
+      "scrollY": 0,
+      "width": 1440,
+      "theme": "app-light"
+    },
+    {
+      "name": "calendar-light-1440",
+      "time": "2026-11-17T15:32:47.603Z",
+      "scrollY": 0,
+      "width": 1440,
+      "theme": "app-light"
+    },
+    {
+      "name": "calendar-dark-1440",
+      "time": "2026-11-17T15:32:47.792Z",
+      "scrollY": 0,
+      "width": 1440,
+      "theme": "app-dark"
+    },
+    {
+      "name": "dashboard-cta-hover",
+      "time": "2026-11-17T15:32:49.554Z",
+      "scrollY": 0,
+      "width": 1440,
+      "theme": "app-light"
+    },
+    {
+      "dashboardFeedback": {
+        "translate": "2px -2px",
+        "duration": "0.18s"
+      }
+    },
+    {
+      "mockClockAdvanceAndReload": true
+    },
+    {
+      "calendarAxe": [],
+      "language": "uz",
+      "dark": false
+    },
+    {
+      "name": "calendar-uz-light-dialog",
+      "time": "2026-11-17T15:32:51.798Z",
+      "scrollY": 0,
+      "width": 1440,
+      "theme": "app-light"
+    },
+    {
+      "dialogAxe": [],
+      "language": "uz",
+      "dark": false
+    },
+    {
+      "language": "uz",
+      "dark": false,
+      "colors": {
+        "background": "rgb(255, 255, 255)",
+        "color": "rgb(11, 11, 12)",
+        "scheme": "light"
+      },
+      "persistence": true
+    },
+    {
+      "calendarAxe": [],
+      "language": "uz",
+      "dark": true
+    },
+    {
+      "name": "calendar-uz-dark-dialog",
+      "time": "2026-11-17T15:32:54.130Z",
+      "scrollY": 0,
+      "width": 1440,
+      "theme": "app-dark"
+    },
+    {
+      "dialogAxe": [],
+      "language": "uz",
+      "dark": true
+    },
+    {
+      "language": "uz",
+      "dark": true,
+      "colors": {
+        "background": "rgb(23, 23, 24)",
+        "color": "rgb(250, 250, 250)",
+        "scheme": "dark"
+      },
+      "persistence": true
+    },
+    {
+      "calendarAxe": [],
+      "language": "en",
+      "dark": false
+    },
+    {
+      "name": "calendar-en-light-dialog",
+      "time": "2026-11-17T15:32:56.636Z",
+      "scrollY": 0,
+      "width": 1440,
+      "theme": "app-light"
+    },
+    {
+      "dialogAxe": [],
+      "language": "en",
+      "dark": false
+    },
+    {
+      "language": "en",
+      "dark": false,
+      "colors": {
+        "background": "rgb(255, 255, 255)",
+        "color": "rgb(11, 11, 12)",
+        "scheme": "light"
+      },
+      "persistence": true
+    },
+    {
+      "calendarAxe": [],
+      "language": "en",
+      "dark": true
+    },
+    {
+      "name": "calendar-en-dark-dialog",
+      "time": "2026-11-17T15:32:58.982Z",
+      "scrollY": 0,
+      "width": 1440,
+      "theme": "app-dark"
+    },
+    {
+      "dialogAxe": [],
+      "language": "en",
+      "dark": true
+    },
+    {
+      "language": "en",
+      "dark": true,
+      "colors": {
+        "background": "rgb(23, 23, 24)",
+        "color": "rgb(250, 250, 250)",
+        "scheme": "dark"
+      },
+      "persistence": true
+    },
+    {
+      "name": "progress-1",
+      "time": "2026-11-17T15:33:01.333Z",
+      "scrollY": 0,
+      "width": 1440
+    },
+    {
+      "name": "progress-2",
+      "time": "2026-11-17T15:33:01.601Z",
+      "scrollY": 200,
+      "width": 1440
+    },
+    {
+      "name": "progress-3",
+      "time": "2026-11-17T15:33:01.884Z",
+      "scrollY": 400,
+      "width": 1440
+    },
+    {
+      "name": "progress-4",
+      "time": "2026-11-17T15:33:02.150Z",
+      "scrollY": 200,
+      "width": 1440
+    },
+    {
+      "name": "progress-5",
+      "time": "2026-11-17T15:33:02.417Z",
+      "scrollY": 0,
+      "width": 1440
+    },
+    {
+      "reversible": [
+        {
+          "y": 0,
+          "translate": "0px -1.055px"
+        },
+        {
+          "y": 200,
+          "translate": "0px 1.527px"
+        },
+        {
+          "y": 400,
+          "translate": "0px 4.108px"
+        },
+        {
+          "y": 200,
+          "translate": "0px 1.527px"
+        },
+        {
+          "y": 0,
+          "translate": "0px -1.055px"
+        }
+      ]
+    },
+    {
+      "scrollFrames": {
+        "cpuThrottle": 4,
+        "samples": 60,
+        "p50": 18.5,
+        "p95": 34.19999999925494,
+        "max": 40.80000000074506,
+        "over25ms": 10
+      }
+    },
+    {
+      "revealExamples": [
+        {
+          "classes": null,
+          "frames": [
+            {
+              "opacity": 0,
+              "translate": "0 28px",
+              "scale": 1
+            },
+            {
+              "opacity": 1,
+              "translate": "0 0",
+              "scale": 1
+            }
+          ],
+          "options": {
+            "duration": 600,
+            "delay": 0,
+            "easing": "cubic-bezier(0.22, 1, 0.36, 1)",
+            "fill": "backwards"
+          },
+          "time": 5542.60000000149
+        },
+        {
+          "classes": null,
+          "frames": [
+            {
+              "opacity": 0,
+              "translate": "0 28px",
+              "scale": 1
+            },
+            {
+              "opacity": 1,
+              "translate": "0 0",
+              "scale": 1
+            }
+          ],
+          "options": {
+            "duration": 600,
+            "delay": 90,
+            "easing": "cubic-bezier(0.22, 1, 0.36, 1)",
+            "fill": "backwards"
+          },
+          "time": 5542.800000000745
+        },
+        {
+          "classes": null,
+          "frames": [
+            {
+              "opacity": 0,
+              "translate": "0 28px",
+              "scale": 1
+            },
+            {
+              "opacity": 1,
+              "translate": "0 0",
+              "scale": 1
+            }
+          ],
+          "options": {
+            "duration": 600,
+            "delay": 0,
+            "easing": "cubic-bezier(0.22, 1, 0.36, 1)",
+            "fill": "backwards"
+          },
+          "time": 5542.800000000745
+        },
+        {
+          "classes": null,
+          "frames": [
+            {
+              "opacity": 0,
+              "translate": "0 28px",
+              "scale": 1
+            },
+            {
+              "opacity": 1,
+              "translate": "0 0",
+              "scale": 1
+            }
+          ],
+          "options": {
+            "duration": 600,
+            "delay": 90,
+            "easing": "cubic-bezier(0.22, 1, 0.36, 1)",
+            "fill": "backwards"
+          },
+          "time": 5542.900000002235
+        },
+        {
+          "classes": "peer-button peer-button-primary",
+          "frames": [
+            {
+              "opacity": 0,
+              "translate": "0 28px",
+              "scale": 1
+            },
+            {
+              "opacity": 1,
+              "translate": "0 0",
+              "scale": 1
+            }
+          ],
+          "options": {
+            "duration": 600,
+            "delay": 180,
+            "easing": "cubic-bezier(0.22, 1, 0.36, 1)",
+            "fill": "backwards"
+          },
+          "time": 5542.900000002235
+        },
+        {
+          "classes": "peer-skill-card",
+          "frames": [
+            {
+              "opacity": 0,
+              "translate": "0 -28px",
+              "scale": 0.96
+            },
+            {
+              "opacity": 1,
+              "translate": "0 0",
+              "scale": 1
+            }
+          ],
+          "options": {
+            "duration": 600,
+            "delay": 270,
+            "easing": "cubic-bezier(0.22, 1, 0.36, 1)",
+            "fill": "backwards"
+          },
+          "time": 5709.300000000745
+        },
+        {
+          "classes": "peer-section-heading",
+          "frames": [
+            {
+              "opacity": 0,
+              "translate": "0 -28px",
+              "scale": 1
+            },
+            {
+              "opacity": 1,
+              "translate": "0 0",
+              "scale": 1
+            }
+          ],
+          "options": {
+            "duration": 600,
+            "delay": 0,
+            "easing": "cubic-bezier(0.22, 1, 0.36, 1)",
+            "fill": "backwards"
+          },
+          "time": 5709.400000002235
+        },
+        {
+          "classes": "peer-step",
+          "frames": [
+            {
+              "opacity": 0,
+              "translate": "0 -28px",
+              "scale": 0.96
+            },
+            {
+              "opacity": 1,
+              "translate": "0 0",
+              "scale": 1
+            }
+          ],
+          "options": {
+            "duration": 600,
+            "delay": 0,
+            "easing": "cubic-bezier(0.22, 1, 0.36, 1)",
+            "fill": "backwards"
+          },
+          "time": 5709.400000002235
+        },
+        {
+          "classes": "peer-step",
+          "frames": [
+            {
+              "opacity": 0,
+              "translate": "0 -28px",
+              "scale": 0.96
+            },
+            {
+              "opacity": 1,
+              "translate": "0 0",
+              "scale": 1
+            }
+          ],
+          "options": {
+            "duration": 600,
+            "delay": 90,
+            "easing": "cubic-bezier(0.22, 1, 0.36, 1)",
+            "fill": "backwards"
+          },
+          "time": 5709.400000002235
+        },
+        {
+          "classes": "peer-step",
+          "frames": [
+            {
+              "opacity": 0,
+              "translate": "0 -28px",
+              "scale": 0.96
+            },
+            {
+              "opacity": 1,
+              "translate": "0 0",
+              "scale": 1
+            }
+          ],
+          "options": {
+            "duration": 600,
+            "delay": 180,
+            "easing": "cubic-bezier(0.22, 1, 0.36, 1)",
+            "fill": "backwards"
+          },
+          "time": 5709.400000002235
+        },
+        {
+          "classes": null,
+          "frames": [
+            {
+              "opacity": 0,
+              "translate": "0 -28px",
+              "scale": 1
+            },
+            {
+              "opacity": 1,
+              "translate": "0 0",
+              "scale": 1
+            }
+          ],
+          "options": {
+            "duration": 600,
+            "delay": 0,
+            "easing": "cubic-bezier(0.22, 1, 0.36, 1)",
+            "fill": "backwards"
+          },
+          "time": 5709.400000002235
+        },
+        {
+          "classes": null,
+          "frames": [
+            {
+              "opacity": 0,
+              "translate": "0 -28px",
+              "scale": 1
+            },
+            {
+              "opacity": 1,
+              "translate": "0 0",
+              "scale": 1
+            }
+          ],
+          "options": {
+            "duration": 600,
+            "delay": 0,
+            "easing": "cubic-bezier(0.22, 1, 0.36, 1)",
+            "fill": "backwards"
+          },
+          "time": 5709.5
+        }
+      ]
+    },
+    {
+      "name": "landing-reduced-keyboard",
+      "time": "2026-11-17T15:33:05.904Z",
+      "scrollY": 0,
+      "width": 1440
+    },
+    {
+      "landingAxe": []
+    }
+  ],
+  "errors": [],
+  "external": []
+}

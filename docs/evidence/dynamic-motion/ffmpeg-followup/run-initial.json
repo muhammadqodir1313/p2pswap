@@ -1,0 +1,15 @@
+{
+  "results": [
+    {
+      "name": "natural-motion",
+      "exitCode": 0
+    },
+    {
+      "name": "ui-motion-screenshots",
+      "exitCode": 1
+    }
+  ],
+  "ffmpegAttempts": [],
+  "synthetic": true,
+  "realFirebase": false
+}

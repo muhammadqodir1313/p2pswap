@@ -1,0 +1,4 @@
+checkpoint,award_dialog,xp_remaining_to_same_level
+before,,717
+after_python,26,691
+after_sqlite,35,656

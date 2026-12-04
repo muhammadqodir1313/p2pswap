@@ -1,0 +1,222 @@
+{
+  "icons": {
+    "House": "3:9",
+    "Search": "3:13",
+    "MessagesSquare": "3:17",
+    "BookOpen": "3:21",
+    "CalendarDays": "3:33",
+    "UserRound": "3:37",
+    "Settings2": "3:43",
+    "ArrowRight": "3:47",
+    "ArrowLeft": "3:51",
+    "X": "3:55",
+    "LockKeyhole": "3:60",
+    "Check": "3:63",
+    "Code2": "3:68",
+    "RotateCcw": "3:72",
+    "CircleHelp": "3:77",
+    "FolderCode": "3:82",
+    "ChevronDown": "3:85",
+    "Play": "3:88",
+    "SlidersHorizontal": "3:99"
+  },
+  "buttons": {
+    "A": {
+      "Primary/Default": "3:101",
+      "Primary/Hover": "3:106",
+      "Primary/Pressed": "3:111",
+      "Primary/Focus": "3:116",
+      "Primary/Disabled": "3:121",
+      "Primary/Loading": "3:126",
+      "Secondary/Default": "3:131",
+      "Secondary/Hover": "3:136",
+      "Secondary/Pressed": "3:141",
+      "Secondary/Focus": "3:146",
+      "Secondary/Disabled": "3:151",
+      "Secondary/Loading": "3:156",
+      "Tertiary/Default": "3:161",
+      "Tertiary/Hover": "3:166",
+      "Tertiary/Pressed": "3:171",
+      "Tertiary/Focus": "3:176",
+      "Tertiary/Disabled": "3:181",
+      "Tertiary/Loading": "3:186"
+    },
+    "B": {
+      "Primary/Default": "3:192",
+      "Primary/Hover": "3:197",
+      "Primary/Pressed": "3:202",
+      "Primary/Focus": "3:207",
+      "Primary/Disabled": "3:212",
+      "Primary/Loading": "3:217",
+      "Secondary/Default": "3:222",
+      "Secondary/Hover": "3:227",
+      "Secondary/Pressed": "3:232",
+      "Secondary/Focus": "3:237",
+      "Secondary/Disabled": "3:242",
+      "Secondary/Loading": "3:247",
+      "Tertiary/Default": "3:252",
+      "Tertiary/Hover": "3:257",
+      "Tertiary/Pressed": "3:262",
+      "Tertiary/Focus": "3:267",
+      "Tertiary/Disabled": "3:272",
+      "Tertiary/Loading": "3:277"
+    },
+    "C": {
+      "Primary/Default": "3:283",
+      "Primary/Hover": "3:288",
+      "Primary/Pressed": "3:293",
+      "Primary/Focus": "3:298",
+      "Primary/Disabled": "3:303",
+      "Primary/Loading": "3:308",
+      "Secondary/Default": "3:313",
+      "Secondary/Hover": "3:318",
+      "Secondary/Pressed": "3:323",
+      "Secondary/Focus": "3:328",
+      "Secondary/Disabled": "3:333",
+      "Secondary/Loading": "3:338",
+      "Tertiary/Default": "3:343",
+      "Tertiary/Hover": "3:348",
+      "Tertiary/Pressed": "3:353",
+      "Tertiary/Focus": "3:358",
+      "Tertiary/Disabled": "3:363",
+      "Tertiary/Loading": "3:368"
+    }
+  },
+  "buttonSets": {
+    "A": {
+      "id": "3:100",
+      "count": 18
+    },
+    "B": {
+      "id": "3:191",
+      "count": 18
+    },
+    "C": {
+      "id": "3:282",
+      "count": 18
+    }
+  },
+  "nodes": {
+    "A": {
+      "Theory/Available": "3:406",
+      "Theory/Current": "3:417",
+      "Theory/Practiced": "3:429",
+      "Theory/Locked": "3:442",
+      "Quiz/Available": "3:454",
+      "Quiz/Current": "3:466",
+      "Quiz/Practiced": "3:479",
+      "Quiz/Locked": "3:493",
+      "Coding/Available": "3:505",
+      "Coding/Current": "3:517",
+      "Coding/Practiced": "3:530",
+      "Coding/Locked": "3:544",
+      "Practice/Available": "3:556",
+      "Practice/Current": "3:567",
+      "Practice/Practiced": "3:579",
+      "Practice/Locked": "3:592",
+      "Project/Available": "3:604",
+      "Project/Current": "3:616",
+      "Project/Practiced": "3:629",
+      "Project/Locked": "3:643"
+    },
+    "B": {
+      "Theory/Available": "3:684",
+      "Theory/Current": "3:694",
+      "Theory/Practiced": "3:705",
+      "Theory/Locked": "3:717",
+      "Quiz/Available": "3:728",
+      "Quiz/Current": "3:739",
+      "Quiz/Practiced": "3:751",
+      "Quiz/Locked": "3:764",
+      "Coding/Available": "3:775",
+      "Coding/Current": "3:786",
+      "Coding/Practiced": "3:798",
+      "Coding/Locked": "3:811",
+      "Practice/Available": "3:822",
+      "Practice/Current": "3:832",
+      "Practice/Practiced": "3:843",
+      "Practice/Locked": "3:855",
+      "Project/Available": "3:866",
+      "Project/Current": "3:877",
+      "Project/Practiced": "3:889",
+      "Project/Locked": "3:902"
+    },
+    "C": {
+      "Theory/Available": "3:950",
+      "Theory/Current": "3:962",
+      "Theory/Practiced": "3:975",
+      "Theory/Locked": "3:989",
+      "Quiz/Available": "3:1002",
+      "Quiz/Current": "3:1015",
+      "Quiz/Practiced": "3:1029",
+      "Quiz/Locked": "3:1044",
+      "Coding/Available": "3:1057",
+      "Coding/Current": "3:1070",
+      "Coding/Practiced": "3:1084",
+      "Coding/Locked": "3:1099",
+      "Practice/Available": "3:1112",
+      "Practice/Current": "3:1124",
+      "Practice/Practiced": "3:1137",
+      "Practice/Locked": "3:1151",
+      "Project/Available": "3:1164",
+      "Project/Current": "3:1177",
+      "Project/Practiced": "3:1191",
+      "Project/Locked": "3:1206"
+    }
+  },
+  "nodeSets": {
+    "A": {
+      "id": "3:405",
+      "count": 20
+    },
+    "B": {
+      "id": "3:683",
+      "count": 20
+    },
+    "C": {
+      "id": "3:949",
+      "count": 20
+    }
+  },
+  "plates": {
+    "buttonsA": {
+      "id": "3:1237",
+      "width": 1680,
+      "height": 528
+    },
+    "nodesA": {
+      "id": "3:1377",
+      "width": 1120,
+      "height": 316
+    },
+    "buttonsB": {
+      "id": "3:1452",
+      "width": 1680,
+      "height": 548
+    },
+    "nodesB": {
+      "id": "3:1592",
+      "width": 1120,
+      "height": 316
+    },
+    "buttonsC": {
+      "id": "3:1662",
+      "width": 1680,
+      "height": 548
+    },
+    "nodesC": {
+      "id": "3:1802",
+      "width": 1120,
+      "height": 316
+    }
+  },
+  "styles": {
+    "label": "S:faebb95e7ce798c1f66f799db782f9d40213d543,",
+    "plateTitle": "S:a71b2dcebf76b0efc5e5d59a9fec75ccd99e1eeb,"
+  },
+  "variables": {
+    "A": "VariableID:3:2",
+    "B": "VariableID:3:3",
+    "C": "VariableID:2:17"
+  }
+}

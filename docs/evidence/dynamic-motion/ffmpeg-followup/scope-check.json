@@ -1,0 +1,11 @@
+{
+  "baselineFiles": 834,
+  "changedExisting": [
+    "docs/PEERSWAP_DYNAMIC_MOTION_REPORT.md",
+    "e2e/natural-motion.playwright.config.ts",
+    "e2e/ui-motion-recording.mjs"
+  ],
+  "missing": [],
+  "applicationAndProtectedFilesChecked": 257,
+  "applicationAndProtectedChanges": []
+}

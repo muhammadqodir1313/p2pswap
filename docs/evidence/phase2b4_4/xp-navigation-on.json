@@ -1,0 +1,55 @@
+{
+  "enabled": true,
+  "observations": [
+    {
+      "learning": 990,
+      "learningXp": 1138,
+      "workspace": 1003,
+      "workspaceXp": 1066,
+      "profile": 930,
+      "profileXp": 1786,
+      "completion": 175,
+      "completionXp": 503
+    },
+    {
+      "learning": 910,
+      "learningXp": 1034,
+      "workspace": 958,
+      "workspaceXp": 1047,
+      "profile": 935,
+      "profileXp": 1816,
+      "completion": 154,
+      "completionXp": 479
+    },
+    {
+      "learning": 930,
+      "learningXp": 1046,
+      "workspace": 920,
+      "workspaceXp": 990,
+      "profile": 948,
+      "profileXp": 1298,
+      "completion": 131,
+      "completionXp": 446
+    },
+    {
+      "learning": 945,
+      "learningXp": 1183,
+      "workspace": 906,
+      "workspaceXp": 920,
+      "profile": 947,
+      "profileXp": 1277,
+      "completion": 131,
+      "completionXp": 451
+    },
+    {
+      "learning": 1003,
+      "learningXp": 1260,
+      "workspace": 921,
+      "workspaceXp": 943,
+      "profile": 921,
+      "profileXp": 1263,
+      "completion": 141,
+      "completionXp": 451
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+surface,viewport_css,measurement,value,unit,qualification
+Python Journey,1664x919,node top image width,56,px,OBSERVED
+Python Journey,1664x919,node top image height,41,px,OBSERVED rounded
+Python Journey,1664x919,active node ancestor width,72,px,OBSERVED
+Python Journey,1664x919,active node ancestor height,60,px,OBSERVED
+Python Journey,1664x919,common horizontal lane step,60,px,OBSERVED adjacent centers
+Python Journey,1664x919,common row step,100,px,OBSERVED adjacent rows
+Python Journey,1664x919,active Continue width,244,px,OBSERVED
+Python Journey,1664x919,active Continue height,43,px,OBSERVED rounded
+Python Journey,1664x919,active Continue corner and lower edge,12 / 4,px,OBSERVED
+Python Journey,1664x919,header Search size,78 x 28,px,OBSERVED
+Python Journey,390x780,document width,390,px,OBSERVED
+Python Journey,390x780,active top image size,56 x 41,px,OBSERVED rounded
+C++ Journey,768x700,document width,768,px,OBSERVED
+C++ Journey,1664x919,active Continue size,244 x 43,px,OBSERVED rounded
+Public Python lesson,1664x919,file control size,70 x 27,px,OBSERVED rounded
+Public Python lesson,1664x919,Run size,115 x 32,px,OBSERVED rounded
+Public Python lesson,1664x919,quiz Start size,110 x 36,px,OBSERVED rounded
+Public Python lesson,390x780,document client content width,375,px,OBSERVED
+Public Python lesson,390x780,Run top,627,px,OBSERVED rounded

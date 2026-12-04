@@ -1,0 +1,72 @@
+{
+  "checks": [
+    "dashboard layout 390",
+    "discover layout 390",
+    "chats layout 390",
+    "notifications layout 390",
+    "profile layout 390",
+    "dashboard layout 768",
+    "discover layout 768",
+    "chats layout 768",
+    "notifications layout 768",
+    "profile layout 768",
+    "dashboard layout 1024",
+    "discover layout 1024",
+    "chats layout 1024",
+    "notifications layout 1024",
+    "profile layout 1024",
+    "dashboard layout 1440",
+    "discover layout 1440",
+    "chats layout 1440",
+    "notifications layout 1440",
+    "profile layout 1440",
+    "discovery existing filter",
+    "discovery empty state",
+    "discovery error state",
+    "discovery loading state",
+    "empty notifications",
+    "introduction form dispatch",
+    "real profile save dispatch to synthetic adapter",
+    "notification read action dispatch",
+    "existing request acceptance navigation",
+    "real composer send dispatch",
+    "message chronological order",
+    "unchanged snapshot does not replay entrances",
+    "mobile conversation",
+    "theme and English",
+    "English profile controls",
+    "English conversation controls",
+    "blocked conversation disables composer",
+    "reduced motion",
+    "keyboard focus",
+    "sidebar links and browser history",
+    "MVP shell hides unavailable financial and session destinations",
+    "mobile More keyboard dismissal"
+  ],
+  "errors": [],
+  "external": [],
+  "synthetic": true,
+  "realFirebase": false,
+  "accessibility": [
+    {
+      "path": "/dashboard",
+      "violations": []
+    },
+    {
+      "path": "/matches",
+      "violations": []
+    },
+    {
+      "path": "/profile",
+      "violations": []
+    },
+    {
+      "path": "/chats?tab=notifications",
+      "violations": []
+    },
+    {
+      "path": "/chats?conversation=dm_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "violations": []
+    }
+  ]
+}

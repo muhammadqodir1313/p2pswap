@@ -1,0 +1,34 @@
+{
+  "checkedAt": "2026-12-03T18:31:58.243Z",
+  "documentationTopics": 23,
+  "contrast": [
+    {
+      "concept": "A",
+      "pairs": 55,
+      "failures": 0,
+      "minimumTextRatio": 5.49,
+      "minimumUIRatio": 3.97
+    },
+    {
+      "concept": "B",
+      "pairs": 55,
+      "failures": 0,
+      "minimumTextRatio": 5.49,
+      "minimumUIRatio": 3.97
+    },
+    {
+      "concept": "C",
+      "pairs": 55,
+      "failures": 0,
+      "minimumTextRatio": 5.51,
+      "minimumUIRatio": 3.98
+    }
+  ],
+  "totalContrastPairs": 165,
+  "nativeVisualValidation": "BLOCKED",
+  "founderApproval": "PENDING",
+  "forbiddenFilesFound": 0,
+  "issues": [],
+  "pass": true,
+  "scope": "Documentation coverage and proposed solid-color pair calculations only; does not validate native designs, fonts, screenshots, prototypes or accessibility compliance."
+}

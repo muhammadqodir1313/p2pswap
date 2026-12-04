@@ -1,0 +1,1070 @@
+{
+  "project": "demo-peerswap-stage1-b-a86dac8c",
+  "database": "(default)",
+  "compiled": true,
+  "results": [
+    {
+      "id": "owner: deny session create",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "owner: deny session {\"status\":\"accepted\"}",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "owner: deny session {\"status\":\"cancelled\"}",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "owner: deny session {\"requester_confirmed\":true}",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "owner: deny session {\"partner_confirmed\":true}",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "owner: deny session {\"learner_id\":\"other\"}",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "owner: deny session {\"is_settled\":true}",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "owner: deny session delete",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "owner: deny profile {\"peercoins\":99}",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "owner: deny profile {\"plan\":\"pro\"}",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "owner: deny profile {\"weekly_lessons_used\":2}",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "owner: deny profile {\"weekly_points_used\":2}",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "owner: deny profile {\"week_start\":\"forged\"}",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "owner: deny financial write 13",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "owner: deny financial write 14",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "owner: deny financial write 15",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "owner: deny financial write 16",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "owner: deny financial write 17",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "owner: deny financial write 18",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "owner: deny financial write 19",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "peer: deny session create",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "peer: deny session {\"status\":\"accepted\"}",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "peer: deny session {\"status\":\"cancelled\"}",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "peer: deny session {\"requester_confirmed\":true}",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "peer: deny session {\"partner_confirmed\":true}",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "peer: deny session {\"learner_id\":\"other\"}",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "peer: deny session {\"is_settled\":true}",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "peer: deny session delete",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "peer: deny profile {\"peercoins\":99}",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "peer: deny profile {\"plan\":\"pro\"}",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "peer: deny profile {\"weekly_lessons_used\":2}",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "peer: deny profile {\"weekly_points_used\":2}",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "peer: deny profile {\"week_start\":\"forged\"}",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "peer: deny financial write 33",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "peer: deny financial write 34",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "peer: deny financial write 35",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "peer: deny financial write 36",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "peer: deny financial write 37",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "peer: deny financial write 38",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "peer: deny financial write 39",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "admin: deny session create",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "admin: deny session {\"status\":\"accepted\"}",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "admin: deny session {\"status\":\"cancelled\"}",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "admin: deny session {\"requester_confirmed\":true}",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "admin: deny session {\"partner_confirmed\":true}",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "admin: deny session {\"learner_id\":\"other\"}",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "admin: deny session {\"is_settled\":true}",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "admin: deny session delete",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "admin: deny profile {\"peercoins\":99}",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "admin: deny profile {\"plan\":\"pro\"}",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "admin: deny profile {\"weekly_lessons_used\":2}",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "admin: deny profile {\"weekly_points_used\":2}",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "admin: deny profile {\"week_start\":\"forged\"}",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "admin: deny financial write 53",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "admin: deny financial write 54",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "admin: deny financial write 55",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "admin: deny financial write 56",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "admin: deny financial write 57",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "admin: deny financial write 58",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "admin: deny financial write 59",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "new owner provisioning",
+      "expected": "allow",
+      "status": "passed",
+      "actual": "allow"
+    },
+    {
+      "id": "real provisionProfile creates fixed defaults transactionally",
+      "expected": "allow",
+      "status": "passed",
+      "actual": "allow"
+    },
+    {
+      "id": "real provisionProfile preserves existing balances and entitlements",
+      "expected": "allow",
+      "status": "passed",
+      "actual": "allow"
+    },
+    {
+      "id": "admin own provisioning pins free defaults",
+      "expected": "allow",
+      "status": "passed",
+      "actual": "allow"
+    },
+    {
+      "id": "admin provisioning cannot mint entitlement",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "nonfinancial owner profile edit",
+      "expected": "allow",
+      "status": "passed",
+      "actual": "allow"
+    },
+    {
+      "id": "outsider profile edit denied",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "participant session read 67",
+      "expected": "allow",
+      "status": "passed",
+      "actual": "allow"
+    },
+    {
+      "id": "participant session read 68",
+      "expected": "allow",
+      "status": "passed",
+      "actual": "allow"
+    },
+    {
+      "id": "session participant list",
+      "expected": "allow",
+      "status": "passed",
+      "actual": "allow"
+    },
+    {
+      "id": "outsider session read",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "owner ledger read",
+      "expected": "allow",
+      "status": "passed",
+      "actual": "allow"
+    },
+    {
+      "id": "owner historical subscription read",
+      "expected": "allow",
+      "status": "passed",
+      "actual": "allow"
+    },
+    {
+      "id": "owner: legacy open update denied",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "owner: legacy open delete denied",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "owner: legacy requested update denied",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "owner: legacy requested delete denied",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "owner: legacy confirmed update denied",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "owner: legacy confirmed delete denied",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "owner: legacy in_progress update denied",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "owner: legacy in_progress delete denied",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "owner: legacy cancelled update denied",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "owner: legacy cancelled delete denied",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "owner: legacy completed update denied",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "owner: legacy completed delete denied",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "owner: legacy create denied even with marker",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "peer: legacy open update denied",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "peer: legacy open delete denied",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "peer: legacy requested update denied",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "peer: legacy requested delete denied",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "peer: legacy confirmed update denied",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "peer: legacy confirmed delete denied",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "peer: legacy in_progress update denied",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "peer: legacy in_progress delete denied",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "peer: legacy cancelled update denied",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "peer: legacy cancelled delete denied",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "peer: legacy completed update denied",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "peer: legacy completed delete denied",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "peer: legacy create denied even with marker",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "admin: legacy open update denied",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "admin: legacy open delete denied",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "admin: legacy requested update denied",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "admin: legacy requested delete denied",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "admin: legacy confirmed update denied",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "admin: legacy confirmed delete denied",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "admin: legacy in_progress update denied",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "admin: legacy in_progress delete denied",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "admin: legacy cancelled update denied",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "admin: legacy cancelled delete denied",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "admin: legacy completed update denied",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "admin: legacy completed delete denied",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "admin: legacy create denied even with marker",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "historical participant calendar read",
+      "expected": "allow",
+      "status": "passed",
+      "actual": "allow"
+    },
+    {
+      "id": "owner availability create teach",
+      "expected": "allow",
+      "status": "passed",
+      "actual": "allow"
+    },
+    {
+      "id": "owner availability create learn",
+      "expected": "allow",
+      "status": "passed",
+      "actual": "allow"
+    },
+    {
+      "id": "owner availability create personal",
+      "expected": "allow",
+      "status": "passed",
+      "actual": "allow"
+    },
+    {
+      "id": "owner availability metadata update",
+      "expected": "allow",
+      "status": "passed",
+      "actual": "allow"
+    },
+    {
+      "id": "owner bounded availability query",
+      "expected": "allow",
+      "status": "passed",
+      "actual": "allow"
+    },
+    {
+      "id": "owner availability get",
+      "expected": "allow",
+      "status": "passed",
+      "actual": "allow"
+    },
+    {
+      "id": "unbounded availability query denied",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "other: availability edit denied",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "other: availability delete denied",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "other: availability read denied",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "other: availability owner spoof denied",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "admin: availability edit denied",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "admin: availability delete denied",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "admin: availability read denied",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "admin: availability owner spoof denied",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "anonymous: availability edit denied",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "anonymous: availability delete denied",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "anonymous: availability read denied",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "anonymous: availability owner spoof denied",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "availability protected {\"owner_id\":\"peer\"}",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "availability protected {\"kind\":\"learn\"}",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "availability protected {\"peerpoint_cost\":0}",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "availability protected {\"partner_id\":\"peer\"}",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "availability protected {\"status\":\"requested\"}",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "availability protected {\"status\":\"confirmed\"}",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "availability protected {\"status\":\"completed\"}",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "availability protected {\"owner_done\":true}",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "availability protected {\"partner_done\":true}",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "availability protected {\"is_settled\":true}",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "availability protected {\"accepted_by\":\"owner\"}",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "availability protected {\"never_booked\":true}",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "availability protected {\"created_at\":{\"_methodName\":\"serverTimestamp\"}}",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "invalid availability create bad_145",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "invalid availability create bad_146",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "invalid availability create bad_147",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "invalid availability create bad_148",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "invalid availability create bad_149",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "invalid availability create bad_150",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "invalid availability create bad_151",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "invalid availability create bad_152",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "invalid availability create bad_153",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "invalid availability create bad_154",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "invalid availability create bad_155",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "invalid availability create bad_156",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "invalid availability create bad_157",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "invalid availability create bad_158",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "ambiguous/new-namespace ambiguous cannot reset",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "ambiguous/new-namespace ambiguous cannot delete",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "ambiguous/new-namespace requested cannot reset",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "ambiguous/new-namespace requested cannot delete",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "ambiguous/new-namespace cancelled cannot reset",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "ambiguous/new-namespace cancelled cannot delete",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "ambiguous/new-namespace malformed cannot reset",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "ambiguous/new-namespace malformed cannot delete",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "owner never-booked availability delete",
+      "expected": "allow",
+      "status": "passed",
+      "actual": "allow"
+    },
+    {
+      "id": "chat request participant read",
+      "expected": "allow",
+      "status": "passed",
+      "actual": "allow"
+    },
+    {
+      "id": "chat request outsider read denied",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "private message participant read",
+      "expected": "allow",
+      "status": "passed",
+      "actual": "allow"
+    },
+    {
+      "id": "private message outsider read denied",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "private direct write stays denied",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "owner block projection read",
+      "expected": "allow",
+      "status": "passed",
+      "actual": "allow"
+    },
+    {
+      "id": "block direct mutation stays denied",
+      "expected": "deny",
+      "status": "passed",
+      "actual": "deny"
+    },
+    {
+      "id": "generic moderation report create preserved",
+      "expected": "allow",
+      "status": "passed",
+      "actual": "allow"
+    },
+    {
+      "id": "discovery profile read preserved",
+      "expected": "allow",
+      "status": "passed",
+      "actual": "allow"
+    }
+  ],
+  "externalAttempts": []
+}

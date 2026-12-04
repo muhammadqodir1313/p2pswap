@@ -1,0 +1,11 @@
+{
+  "negativeGuard": "Error: Production builds must not enable VITE_FIREBASE_EMULATORS.",
+  "productionBuildPassed": true,
+  "privilegedRuntimeMarkerFiles": 0,
+  "privateMarkerScannedAssets": 775,
+  "xpRendererMarkerFiles": 0,
+  "sharedCallableNameRetained": true,
+  "publicJavaScriptAndCssBytesWithXpFlagRequested": 2596238,
+  "publicJavaScriptAndCssBytesWithXpFlagOff": 2596244,
+  "baselinePublicJavaScriptAndCssBytes": 2594759
+}

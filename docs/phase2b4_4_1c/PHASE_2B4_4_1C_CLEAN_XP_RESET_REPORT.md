@@ -1,0 +1,5 @@
+# Synthetic Clean XP Reset
+
+Only a fixture owner established by the existing Windows-host launcher is eligible. The fixture verifies the stage root, exact emulator project, default database, loopback listener evidence, Rules readback, region and synthetic Auth claim and address. A dry-run inventory precedes execution. The reset writes the owner reward fence, then deletes only Policy 1's four XP-specific collection groups in at most 50 records per group per page. An extra read detects more work. Legacy grade operations read the fence before awarding. Reconciliation and the old repair endpoints reject fenced owners. Reset resumption keeps the same epoch. The last page creates a zero summary and marks it ready atomically.
+
+No public reset endpoint exists. No real owner, remote database or Demo Day snapshot is eligible. A visual rollback does not clear the fence. The existing Learning erasure keeps the minimal owner fence as a suppression marker so the legacy service cannot restart XP after erasure. The V2 event, summary, week, repair and assessment records are erased by the existing generation-fenced path.

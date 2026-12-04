@@ -1,0 +1,80 @@
+{
+  "stage": "before",
+  "synthetic": true,
+  "productionFirebase": false,
+  "probes": [
+    {
+      "cpuThrottle": 1,
+      "cold": {
+        "samples": 99,
+        "p50": 16.69999999999999,
+        "p95": 16.799999999999955,
+        "max": 49.900000000000006,
+        "over25ms": 3,
+        "longTasks": [
+          {
+            "start": 108.5,
+            "duration": 58
+          }
+        ],
+        "cls": 0.06710195019997063
+      },
+      "warm": {
+        "samples": 103,
+        "p50": 16.699999999999818,
+        "p95": 16.799999999999272,
+        "max": 16.800000000000182,
+        "over25ms": 0,
+        "longTasks": [],
+        "cls": 0
+      },
+      "layoutEvents": 24,
+      "paintEvents": 46
+    },
+    {
+      "cpuThrottle": 4,
+      "cold": {
+        "samples": 52,
+        "p50": 16.69999999999999,
+        "p95": 166.60000000000002,
+        "max": 366.59999999999997,
+        "over25ms": 6,
+        "longTasks": [
+          {
+            "start": 78.10000000149012,
+            "duration": 263
+          },
+          {
+            "start": 424.69999999925494,
+            "duration": 331
+          },
+          {
+            "start": 780,
+            "duration": 137
+          }
+        ],
+        "cls": 0.06710195019997063
+      },
+      "warm": {
+        "samples": 92,
+        "p50": 16.699999999999818,
+        "p95": 16.800000000000182,
+        "max": 133.30000000000018,
+        "over25ms": 3,
+        "longTasks": [
+          {
+            "start": 3900.199999999255,
+            "duration": 133
+          },
+          {
+            "start": 4053.800000000745,
+            "duration": 61
+          }
+        ],
+        "cls": 0
+      },
+      "layoutEvents": 20,
+      "paintEvents": 39
+    }
+  ]
+}

@@ -1,0 +1,3 @@
+# State comparison
+
+Coddy quiz reroutes missed items before completion. PeerSwap’s local check supports a direct retry. The design choice is to keep actionable rationale and add an explicit revisit queue only after learner testing. Coddy Run can complete one activity, whereas PeerSwap’s code editor currently saves drafts with honest unavailable execution. Keep Run, test verdict and mastery independent behind future qualification. Coddy displays a streak/XP completion moment and a later mission counter. PeerSwap should preserve Model B and add independent task state only after scope approval. The product layouts and observation states differ, so no numeric visual parity score is given.

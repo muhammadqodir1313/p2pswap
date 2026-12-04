@@ -1,0 +1,3 @@
+# Security regressions
+
+The learner UI uses the same owner-scoped signed attempts, release digest, reward epoch, generation, Firestore Rules and policy as C.1's predecessor. The original scoring rubric and published files retain their pins. Study demos use bounded local models and the project preview uses the existing no-script and no-egress HTML/CSS sanitizer. The reviewer generator is outside the app and its preview has no service, no credentials, no learner state and no network traffic. The local harness verified owned loopback ports and blocked external browser probes. [Containment](evidence/chrome-containment.json) · [Rules and listeners](evidence/loopback-ownership.json)

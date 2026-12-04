@@ -1,0 +1,105 @@
+{
+  "synthetic": true,
+  "realFirebase": false,
+  "typecheck": "passed",
+  "e2eTypecheck": "passed",
+  "scopedLint": "passed",
+  "unit": {
+    "passed": 121,
+    "failed": 0
+  },
+  "workspaceRegression": 42,
+  "focusedMotion": 17,
+  "naturalMotion": 6,
+  "phase2": "passed",
+  "responsiveWidths": [
+    390,
+    768,
+    1024,
+    1440
+  ],
+  "calendarThemeReloadAndPortals": "passed in uz and en",
+  "scope": {
+    "baselineFiles": 631,
+    "changed": [
+      "e2e\\natural-motion.regression.ts",
+      "e2e\\landing.visual.ts",
+      "src\\components\\AppHeader.tsx",
+      "src\\components\\AppNavigation.tsx",
+      "src\\design-tokens.css",
+      "src\\components\\landing\\ExchangeLines.tsx",
+      "src\\components\\landing\\EditorialLanding.tsx",
+      "src\\components\\landing\\ExchangeWorkflow.tsx",
+      "src\\components\\landing\\motionSettings.ts",
+      "src\\components\\landing\\PeerLightStream.tsx",
+      "src\\components\\landing\\scrollReveals.ts",
+      "src\\components\\landing\\stream.css",
+      "src\\components\\landing\\useLandingMotion.ts",
+      "src\\components\\workspace\\workspace.css"
+    ],
+    "missing": [],
+    "unexpected": [],
+    "unchanged": 617,
+    "newSource": [
+      "src/components/landing/scrollParallax.ts",
+      "e2e/phase2-motion.browser.mjs"
+    ]
+  },
+  "build": {
+    "root": "C:\\Users\\farho\\AppData\\Local\\Temp\\peerswap-dynamic-motion-Goae1A",
+    "exitCode": 0
+  },
+  "performance4x": {
+    "stage": "after",
+    "cpuThrottle": 4,
+    "trace": false,
+    "synthetic": true,
+    "probes": [
+      {
+        "reduced": false,
+        "samples": 90,
+        "p50": 19.700000002980232,
+        "p95": 35.30000000074506,
+        "max": 46,
+        "over25ms": 17
+      },
+      {
+        "reduced": true,
+        "samples": 90,
+        "p50": 16.699999999254942,
+        "p95": 18.799999997019768,
+        "max": 21.799999997019768,
+        "over25ms": 0
+      }
+    ]
+  },
+  "performance1x": {
+    "stage": "after",
+    "cpuThrottle": 1,
+    "trace": false,
+    "synthetic": true,
+    "probes": [
+      {
+        "reduced": false,
+        "samples": 90,
+        "p50": 16.699999999254942,
+        "p95": 18.199999999254942,
+        "max": 20.600000001490116,
+        "over25ms": 0
+      },
+      {
+        "reduced": true,
+        "samples": 90,
+        "p50": 16.700000002980232,
+        "p95": 18,
+        "max": 18.399999998509884,
+        "over25ms": 0
+      }
+    ]
+  },
+  "ffmpegAttempts": 0,
+  "publicInteractions": {
+    "exitCode": 0,
+    "screenshots": 15
+  }
+}

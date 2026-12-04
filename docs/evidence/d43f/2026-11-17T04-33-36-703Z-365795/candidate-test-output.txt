@@ -1,0 +1,1 @@
+{"variant":"candidate","passed":46,"failed":0,"attemptedExternal":[]}

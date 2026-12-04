@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>PeerSwap product design review</title>
+<link rel="stylesheet" href="review.css">
+<script defer src="review.js"></script>
+</head>
+<body>
+<header class="review-head">
+  <div><a href="FINAL_REPORT.md" class="back">PeerSwap / Product design audit</a><h1>Design review</h1></div>
+  <a class="reference" href="evidence/index.html">Current product evidence</a>
+</header>
+<main>
+<div class="controls">
+  <label>Art direction<select id="direction"><option value="c">C · Professional Hybrid</option><option value="a">A · Premium Gamified</option><option value="b">B · Modern Professional</option></select></label>
+  <label>Screen<select id="screen"><option value="home">Home</option><option value="discover">Discover</option><option value="catalog">Learning Catalog</option><option value="journey">Learning Journey</option><option value="workspace">Lesson Workspace</option><option value="chat">Chat</option><option value="profile">Profile</option><option value="more">Mobile navigation</option><option value="components">Buttons, icons and nodes</option></select></label>
+  <label>Viewport<select id="viewport"><option value="desktop">Desktop</option><option value="mobile">Mobile · 390 px</option></select></label>
+  <label>Language<select id="language"><option value="en">English</option><option value="uz">O‘zbekcha</option></select></label>
+</div>
+<p id="direction-note" class="direction-note"></p>
+<div class="preview-shell"><div id="product" class="product" data-direction="c" data-viewport="desktop" role="region" aria-label="Offline design concept"></div></div>
+<details class="notes"><summary>How to review</summary><p>Compare the three directions on Home and Journey first. Then check Discover, Workspace and Chat at desktop and mobile widths. The screen content is synthetic. This offline prototype does not submit messages, run code, or change PeerSwap data.</p></details>
+</main>
+</body>
+</html>

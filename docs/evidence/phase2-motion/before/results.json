@@ -1,0 +1,114 @@
+{
+  "stage": "before",
+  "synthetic": true,
+  "realFirebase": false,
+  "checks": [],
+  "measurements": [
+    {
+      "name": "landing-390",
+      "time": "2026-11-17T15:14:11.894Z",
+      "scrollY": 0,
+      "width": 390
+    },
+    {
+      "name": "landing-scroll-390",
+      "time": "2026-11-17T15:14:12.313Z",
+      "scrollY": 3457,
+      "width": 390
+    },
+    {
+      "name": "dashboard-390",
+      "time": "2026-11-17T15:14:13.342Z",
+      "scrollY": 0,
+      "width": 390,
+      "theme": "app-light"
+    },
+    {
+      "name": "calendar-light-390",
+      "time": "2026-11-17T15:14:13.600Z",
+      "scrollY": 0,
+      "width": 390,
+      "theme": "calendar-dark"
+    },
+    {
+      "name": "landing-768",
+      "time": "2026-11-17T15:14:15.195Z",
+      "scrollY": 0,
+      "width": 768
+    },
+    {
+      "name": "landing-scroll-768",
+      "time": "2026-11-17T15:14:16.189Z",
+      "scrollY": 2114,
+      "width": 768
+    },
+    {
+      "name": "dashboard-768",
+      "time": "2026-11-17T15:14:17.350Z",
+      "scrollY": 0,
+      "width": 768,
+      "theme": "app-light"
+    },
+    {
+      "name": "calendar-light-768",
+      "time": "2026-11-17T15:14:17.557Z",
+      "scrollY": 0,
+      "width": 768,
+      "theme": "calendar-dark"
+    },
+    {
+      "name": "landing-1024",
+      "time": "2026-11-17T15:14:19.262Z",
+      "scrollY": 0,
+      "width": 1024
+    },
+    {
+      "name": "landing-scroll-1024",
+      "time": "2026-11-17T15:14:20.307Z",
+      "scrollY": 1895,
+      "width": 1024
+    },
+    {
+      "name": "dashboard-1024",
+      "time": "2026-11-17T15:14:21.628Z",
+      "scrollY": 0,
+      "width": 1024,
+      "theme": "app-light"
+    },
+    {
+      "name": "calendar-light-1024",
+      "time": "2026-11-17T15:14:21.900Z",
+      "scrollY": 0,
+      "width": 1024,
+      "theme": "calendar-dark"
+    },
+    {
+      "name": "landing-1440",
+      "time": "2026-11-17T15:14:23.596Z",
+      "scrollY": 0,
+      "width": 1440
+    },
+    {
+      "name": "landing-scroll-1440",
+      "time": "2026-11-17T15:14:24.791Z",
+      "scrollY": 1894,
+      "width": 1440
+    },
+    {
+      "name": "dashboard-1440",
+      "time": "2026-11-17T15:14:26.053Z",
+      "scrollY": 0,
+      "width": 1440,
+      "theme": "app-light"
+    },
+    {
+      "name": "calendar-light-1440",
+      "time": "2026-11-17T15:14:26.311Z",
+      "scrollY": 0,
+      "width": 1440,
+      "theme": "calendar-dark"
+    }
+  ],
+  "errors": [],
+  "external": []
+}
