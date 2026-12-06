@@ -32,6 +32,7 @@ if(new URLSearchParams(location.search).get('state')==='history')state.messages=
 window.__fixture=state;window.__emit=emit;
 const useFixture=()=>useSyncExternalStore(fn=>{window.addEventListener('fixture-update',fn);return()=>window.removeEventListener('fixture-update',fn)},()=>version);
 const mode=()=>new URLSearchParams(location.search).get('state');
+export const documentId=()=>'__name__',Timestamp={fromMillis:stamp,now:()=>stamp(Date.now())},app={},firestoreEmulatorEndpoint=undefined,getFunctions=()=>({}),connectFunctionsEmulator=()=>{},httpsCallable=()=>async()=>{throw Error('Synthetic unavailable')};
 export const auth={currentUser:{uid:'fixture-me'}},db={},emulatorSettings=undefined,chatWorkspaceEnabled=true;
 export const useAuth=()=>({user:{uid:'fixture-me',displayName:'Dilnoza Akbarova'},loading:false,isAdmin:false,onboardingStatus:'completed',profileIssue:false,signOut:async()=>{state.actions.push('logout')}}),useRequireAuth=useAuth;
 export const OperationType={UPDATE:'update'},handleFirestoreError=e=>{throw e};
@@ -45,7 +46,7 @@ export const getDocFromServer=async ref=>({exists:()=>true,data:()=>ref.path.sta
 export const getDocsFromServer=async()=>({docs:mode()==='history'?Array.from({length:20},(_,i)=>({id:'history-'+(31+i),data:()=>({sequence:31+i,senderId:'peer-a',text:'Older synthetic message '+(31+i),createdAt:stamp(now-i*60000)})})):[]});
 export function usePeer(_uid,peer){useFixture();const p=people.find(p=>p.id===peer)??people[0];return{data:{name:p.first_name+' '+p.last_name,bio:p.bio,teach:p.teach,learn:p.learn,eligible:true},isPending:false,isError:false}};
 export async function readChatPeer(peer){const p=people.find(p=>p.id===peer)??people[0];return{name:p.first_name+' '+p.last_name}};
-const page=rows=>({rows,loading:false,error:false,synced:true,more:false,pageCount:1,paging:false,loadMore:()=>{},reset:()=>{}});
+const page=rows=>({rows,firstPageRows:rows,loading:false,error:false,synced:true,more:false,pageCount:1,paging:false,loadMore:()=>{},reset:()=>{}});
 export function useDirectory(){useFixture();return{uid:'fixture-me',chats:page(mode()==='empty'?[]:[{id:conversationId,peerUid:'peer-a',lastMessageAt:stamp(now),lastMessagePreview:state.messages.at(-1)?.text??'',readVersion:1,unreadCount:1}]),incoming:page(mode()==='empty'?[]:[state.request]),outgoing:page([]),notices:'notices',retry:()=>{}}};
 export const useDirectoryData=useDirectory,Directory=React.createContext(null);
 export function useRecord(ref){useFixture();const value=ref.path.includes('chat_blocks')?{blocked:state.blocked}:ref.path.startsWith('chat_requests')?state.request:{participantIds:['fixture-me','peer-a'],consent:'accepted',originRequestId:requestId,lastSequence:state.messages.at(-1)?.sequence??0,readState:{version:1,target:state.messages.at(-1)?.sequence??0,through:state.messages.at(-1)?.sequence??0,readSequence:[0,2]}};return{value,loaded:true,synced:true,error:false}};
@@ -101,6 +102,7 @@ createRoot(document.getElementById('root')).render(<RouterProvider router={creat
         "@/components/chat/data": mock,
         "@/components/chat/usePagedRows": mock,
         "firebase/firestore": mock,
+        "firebase/functions": mock,
         "@": resolve("src"),
       },
       plugins: [
@@ -230,7 +232,6 @@ try {
     if (stage === "after") {
       await page.locator(".workspace-theme").click();
       await expect(page.locator(".peer-app")).toHaveAttribute("data-peer-theme", "app-dark");
-      await page.locator(".calendar-v2 .cv-toolbar select").first().selectOption("en");
       await shot("calendar-dark-" + width);
       await page.locator(".workspace-theme").click();
     }
@@ -242,7 +243,8 @@ try {
   if (stage === "after") {
     await page.goto(origin + "/dashboard");
     await page.waitForTimeout(900);
-    const cta = page.locator('.workspace-welcome [data-ui="button"]');
+    // The welcome became the exchange hero; its CTA keeps the same arrow feedback.
+    const cta = page.locator(".exchange-hero .exchange-cta");
     await cta.hover();
     await page.waitForTimeout(450);
     const feedback = await cta.locator("svg").evaluate((n) => ({
@@ -255,14 +257,16 @@ try {
     await page.goto(origin + "/calendar");
     await expect(page.locator(".cv-grid")).toBeVisible();
     const clock = await page.locator(".cv-zone").first().innerText();
+    await page.locator(".cv-demo-tools > summary").click();
     await page.getByRole("button", { name: "Namuna soati +15 daqiqa", exact: true }).click();
     await expect(page.locator(".cv-zone").first()).not.toHaveText(clock);
     await page.reload();
     await expect(page.locator(".cv-zone").first()).toHaveText(clock);
     measurements.push({ mockClockAdvanceAndReload: true });
-    for (const language of ["uz", "en"]) {
+    // The interface is Uzbek only (founder decision): the header language switcher is gone and
+    // the calendar's first toolbar select is now the demo/real mode, so only "uz" is exercised.
+    for (const language of ["uz"]) {
       await page.goto(origin + "/dashboard");
-      await page.locator(".workspace-language select").selectOption(language);
       for (const dark of [false, true]) {
         const toggle = page.locator(".workspace-theme");
         if ((await toggle.getAttribute("aria-pressed")) !== String(dark)) await toggle.click();
@@ -273,7 +277,6 @@ try {
           dark ? "app-dark" : "app-light",
         );
         await expect(page.locator(".cv-grid")).toBeVisible();
-        await page.locator(".calendar-v2 .cv-toolbar select").first().selectOption(language);
         await page.reload();
         await expect(page.locator(".peer-app")).toHaveAttribute(
           "data-peer-theme",
@@ -286,7 +289,6 @@ try {
           scheme: getComputedStyle(n).colorScheme,
         }));
         assert.equal(colors.scheme, dark ? "dark" : "light");
-        await page.locator(".calendar-v2 .cv-toolbar select").first().selectOption(language);
         const calendarAxe = await new AxeBuilder({ page }).analyze();
         measurements.push({
           calendarAxe: calendarAxe.violations.map((v) => ({

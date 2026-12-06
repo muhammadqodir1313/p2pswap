@@ -319,6 +319,19 @@
     "denied": "Activity totals are currently unavailable."
   },
   "exchangeHome": {
+    "quickActions": "Quick links",
+    "snapshot": "Your profile at a glance",
+    "statTeach": "skills offered",
+    "statLearn": "skills wanted",
+    "statReady": "profile ready",
+    "check": {
+      "name": "Name",
+      "bio": "About you",
+      "teach": "Skills you offer",
+      "learn": "Skills you want"
+    },
+    "checkDone": "done",
+    "checkMissing": "missing",
     "headline": "Exchange skills. Learn together.",
     "intro": "Share what you know and meet a partner who can help you learn what’s next.",
     "activity": "Exchange activity",

@@ -3,9 +3,16 @@ import {
   ArrowRight,
   ArrowUpRight,
   BookOpen,
+  Check,
+  Coins,
+  GraduationCap,
   Languages,
+  MessagesSquare,
+  Search,
+  Sparkles,
   UserRound,
 } from "lucide-react";
+import type { CSSProperties } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { LearningProgressHome } from "@/features/learning/persistence/ProgressPanels";
@@ -21,6 +28,7 @@ import { DashboardActivity } from "./DashboardActivity";
 import { Button } from "./ui/button";
 import { Skeleton } from "./ui/skeleton";
 import "./workspace/exchange-dashboard.css";
+import "./workspace/dashboard-motion.css";
 
 export function PersonalDashboard() {
   const { user, loading } = useRequireAuth();
@@ -60,17 +68,32 @@ function DashboardContent({ uid }: { uid: string }) {
   const profileReady =
     typeof basicProfile?.bio === "string" &&
     Boolean(basicProfile.bio.trim() && basicProfile.teach.length && basicProfile.learn.length);
+  // Profile readiness from real fields only: name, bio, skills offered, skills wanted.
+  const checklist = basicProfile
+    ? [
+        { key: "name", done: !!name },
+        { key: "bio", done: typeof basicProfile.bio === "string" && !!basicProfile.bio.trim() },
+        { key: "teach", done: basicProfile.teach.length > 0 },
+        { key: "learn", done: basicProfile.learn.length > 0 },
+      ]
+    : [];
+  const readiness = checklist.length
+    ? Math.round((checklist.filter(({ done }) => done).length / checklist.length) * 100)
+    : 0;
+  const order = (i: number) => ({ "--i": i }) as CSSProperties;
 
   return (
-    <div className="workspace-dashboard exchange-dashboard">
-      <header className="exchange-hero">
+    <div className="workspace-dashboard exchange-dashboard" data-dashboard-motion="">
+      <header className="exchange-hero" style={order(0)}>
         <div className="exchange-hero-copy">
           {name && (
             <p className="exchange-greeting">
               {t("redesign.hello")}, {name}
             </p>
           )}
-          <h1>{t("exchangeHome.headline")}</h1>
+          <h1 className="exchange-title">
+            <WordRise text={t("exchangeHome.headline")} />
+          </h1>
           <p>{t("exchangeHome.intro")}</p>
           <Button asChild className="exchange-cta">
             <Link to="/matches">
@@ -78,13 +101,54 @@ function DashboardContent({ uid }: { uid: string }) {
               <ArrowUpRight aria-hidden />
             </Link>
           </Button>
+          <nav className="exchange-quick" aria-label={t("exchangeHome.quickActions")}>
+            <Link to="/chats">
+              <MessagesSquare aria-hidden /> {t("redesign.nav.chats")}
+            </Link>
+            <Link to="/profile">
+              <UserRound aria-hidden /> {t("redesign.nav.profile")}
+            </Link>
+            {learningPreviewEnabled && (
+              <Link to="/learn">
+                <BookOpen aria-hidden /> {t("redesign.nav.learn")}
+              </Link>
+            )}
+          </nav>
         </div>
+        <i className="exchange-hero-wash" aria-hidden="true" />
         <div className="exchange-hero-mark" aria-hidden="true">
           <span />
           <span />
+          <i className="exchange-orbit" />
+          <i className="exchange-orbit" />
           <ArrowLeftRight size={54} strokeWidth={1.2} />
         </div>
       </header>
+
+      {basicProfile && (
+        <ul className="exchange-stats" aria-label={t("exchangeHome.snapshot")} style={order(1)}>
+          <li>
+            <Coins aria-hidden />
+            <RollingNumber value={basicProfile.peercoins} />
+            <span>PeerPoints</span>
+          </li>
+          <li>
+            <GraduationCap aria-hidden />
+            <RollingNumber value={basicProfile.teach.length} />
+            <span>{t("exchangeHome.statTeach")}</span>
+          </li>
+          <li>
+            <Search aria-hidden />
+            <RollingNumber value={basicProfile.learn.length} />
+            <span>{t("exchangeHome.statLearn")}</span>
+          </li>
+          <li>
+            <Sparkles aria-hidden />
+            <RollingNumber value={readiness} suffix="%" />
+            <span>{t("exchangeHome.statReady")}</span>
+          </li>
+        </ul>
+      )}
 
       <DashboardActivity
         uid={uid}
@@ -95,7 +159,7 @@ function DashboardContent({ uid }: { uid: string }) {
         stage="received"
       />
 
-      <section aria-labelledby="home-people" className="exchange-directory">
+      <section aria-labelledby="home-people" className="exchange-directory" style={order(3)}>
         <div className="exchange-section-head">
           <div>
             <h2 id="home-people">{t("exchangeHome.people")}</h2>
@@ -138,7 +202,7 @@ function DashboardContent({ uid }: { uid: string }) {
 
       <DashboardActivity uid={uid} stage="sent" />
 
-      <div className="exchange-support">
+      <div className="exchange-support" style={order(5)}>
         {learningPreviewEnabled && (
           <section className="exchange-support-panel" aria-labelledby="home-learning">
             <BookOpen size={21} aria-hidden />
@@ -173,9 +237,36 @@ function DashboardContent({ uid }: { uid: string }) {
             ) : !basicProfile ? (
               <p>{t("exchangeHome.profileUnavailable")}</p>
             ) : (
-              <p>
-                {t(profileReady ? "exchangeHome.profileReady" : "exchangeHome.profileIncomplete")}
-              </p>
+              <>
+                <p>
+                  {t(profileReady ? "exchangeHome.profileReady" : "exchangeHome.profileIncomplete")}
+                </p>
+                <div className="exchange-readiness">
+                  <svg viewBox="0 0 36 36" aria-hidden="true">
+                    <circle cx="18" cy="18" r="15.5" pathLength="100" />
+                    <circle
+                      cx="18"
+                      cy="18"
+                      r="15.5"
+                      pathLength="100"
+                      style={{ strokeDasharray: `${readiness} 100` }}
+                    />
+                  </svg>
+                  <strong>{readiness}%</strong>
+                  <ul>
+                    {checklist.map(({ key, done }) => (
+                      <li key={key} data-done={done ? "" : undefined}>
+                        {done ? <Check aria-hidden /> : <span aria-hidden />}
+                        {t("exchangeHome.check." + key)}
+                        <span className="sr-only">
+                          {" "}
+                          · {t(done ? "exchangeHome.checkDone" : "exchangeHome.checkMissing")}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </>
             )}
             <Link to="/profile" className="exchange-link">
               {t("redesign.manageProfile")} <ArrowRight size={16} aria-hidden />
@@ -187,6 +278,58 @@ function DashboardContent({ uid }: { uid: string }) {
   );
 }
 
+/** Headline words rise one after another; screen readers still read one plain heading. */
+function WordRise({ text }: { text: string }) {
+  const words = text.split(/\s+/).filter(Boolean);
+  return (
+    <>
+      {words.map((word, i) => (
+        <span key={i} className="exchange-word" style={{ "--w": i } as CSSProperties}>
+          {word}
+          {i < words.length - 1 ? " " : ""}
+        </span>
+      ))}
+    </>
+  );
+}
+
+/**
+ * A real figure that rolls into place digit by digit (odometer). The visible columns are
+ * decorative; the plain value stays in the accessible name. Without motion the columns rest
+ * on the final digit, so the number is always correct.
+ */
+function RollingNumber({ value, suffix = "" }: { value?: number | string; suffix?: string }) {
+  // A missing figure stays blank, exactly as before; nothing is invented.
+  if (value === undefined || value === null || value === "") return <strong />;
+  const text = String(value) + suffix;
+  const chars = Array.from(text);
+  return (
+    <strong className="exchange-roll">
+      <span className="sr-only">{text}</span>
+      <span aria-hidden="true" className="exchange-roll-digits">
+        {chars.map((char, i) => {
+          const digit = /\d/.test(char) ? Number(char) : null;
+          if (digit === null) return <span key={i}>{char}</span>;
+          return (
+            <span
+              key={i}
+              className="exchange-roll-col"
+              style={{ "--d": digit, "--c": chars.length - 1 - i } as CSSProperties}
+            >
+              <span className="exchange-roll-strip">
+                {[...ROLL_STRIP].map((n, j) => (
+                  <span key={j}>{n}</span>
+                ))}
+              </span>
+            </span>
+          );
+        })}
+      </span>
+    </strong>
+  );
+}
+const ROLL_STRIP = "01234567890123456789";
+
 function DashboardPeer({ peer }: { peer: DirectoryProfile }) {
   const { t } = useTranslation();
   const name =
@@ -194,7 +337,7 @@ function DashboardPeer({ peer }: { peer: DirectoryProfile }) {
   return (
     <article className="exchange-peer">
       <div className="exchange-peer-identity">
-        <span className="exchange-initial" aria-hidden>
+        <span className="exchange-initial" data-tone={name.length % 4} aria-hidden>
           {Array.from(name)[0]}
         </span>
         <h3>{name}</h3>

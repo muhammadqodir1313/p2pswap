@@ -11,6 +11,19 @@
     "denied": "Jami sonlar hozir mavjud emas."
   },
   "exchangeHome": {
+    "quickActions": "Tezkor o‘tishlar",
+    "snapshot": "Profilingiz qisqacha",
+    "statTeach": "o‘rgatadigan ko‘nikma",
+    "statLearn": "o‘rganmoqchi ko‘nikma",
+    "statReady": "profil tayyor",
+    "check": {
+      "name": "Ism",
+      "bio": "O‘zingiz haqingizda",
+      "teach": "O‘rgatadigan ko‘nikmalar",
+      "learn": "O‘rganmoqchi ko‘nikmalar"
+    },
+    "checkDone": "to‘ldirilgan",
+    "checkMissing": "to‘ldirilmagan",
     "headline": "Ko‘nikma almashing, birga o‘rganing.",
     "intro": "Bilimingizni ulashing va sizga yangi ko‘nikma o‘rgata oladigan hamkor bilan tanishing.",
     "activity": "Almashinuv faolligi",
