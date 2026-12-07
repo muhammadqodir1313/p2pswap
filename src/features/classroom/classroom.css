@@ -552,3 +552,35 @@ a.cls-card:focus-visible,
     width: auto;
   }
 }
+
+/* Phase 5: attachments and the danger zone. */
+.cls-files {
+  display: grid;
+  gap: 8px;
+}
+.cls-files ul,
+ul.cls-files {
+  display: grid;
+  gap: 6px;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.cls-files li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+.cls-file-name {
+  font-weight: 550;
+  overflow-wrap: anywhere;
+  flex: 1 1 12rem;
+  min-width: 0;
+}
+.cls-danger {
+  border-color: color-mix(in srgb, var(--destructive) 45%, var(--border));
+}

@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.inAudience = exports.extrasPolicy = exports.isLate = exports.emptyContent = exports.reviewActions = exports.languages = exports.workPolicy = exports.ageInYear = exports.tashkentYear = exports.classIdPattern = exports.uidPattern = exports.requestIdPattern = exports.planOf = exports.invalid = exports.memberActions = exports.joinPolicies = exports.levels = exports.classroomPolicy = void 0;
+exports.fileIdPattern = exports.filePolicy = exports.reportReasons = exports.safetyPolicy = exports.inAudience = exports.extrasPolicy = exports.isLate = exports.emptyContent = exports.reviewActions = exports.languages = exports.workPolicy = exports.ageInYear = exports.tashkentYear = exports.classIdPattern = exports.uidPattern = exports.requestIdPattern = exports.planOf = exports.invalid = exports.memberActions = exports.joinPolicies = exports.levels = exports.classroomPolicy = void 0;
 exports.classroomError = classroomError;
 exports.limitsFor = limitsFor;
 exports.generateCode = generateCode;
@@ -30,6 +30,11 @@ exports.parseGrade = parseGrade;
 exports.parseAudience = parseAudience;
 exports.parsePost = parsePost;
 exports.csvCell = csvCell;
+exports.assertFreshAuth = assertFreshAuth;
+exports.parseFileIds = parseFileIds;
+exports.safeFileName = safeFileName;
+exports.detectFile = detectFile;
+exports.decodeFile = decodeFile;
 const node_crypto_1 = require("node:crypto");
 const https_1 = require("firebase-functions/v2/https");
 // Classroom ("Guruh") policy: pure rules shared by the service and tests.
@@ -259,9 +264,10 @@ function parseContent(raw) {
         text: multiline(data.text, "text", exports.workPolicy.text),
         code: multiline(data.code, "code", exports.workPolicy.code),
         link,
+        files: parseFileIds(data.files),
     };
 }
-const emptyContent = (content) => !content.text.trim() && !content.code.trim() && !content.link;
+const emptyContent = (content) => !content.text.trim() && !content.code.trim() && !content.link && content.files.length === 0;
 exports.emptyContent = emptyContent;
 /** Due date as epoch milliseconds, null for none; must not be in the past when set. */
 function dueAt(raw, now) {
@@ -436,7 +442,7 @@ function parseAudience(raw) {
 const inAudience = (audience, student) => !audience || audience.mode === "all" || audience.uids.includes(student);
 exports.inAudience = inAudience;
 /** A group post: an announcement (body) or a material (title, optional body and https link). */
-function parsePost(raw) {
+function parsePost(raw, hasFiles = false) {
     if (!raw || typeof raw !== "object" || Array.isArray(raw))
         throw (0, exports.invalid)("post");
     const data = raw;
@@ -450,7 +456,7 @@ function parsePost(raw) {
         throw (0, exports.invalid)("link");
     if (kind === "announcement" && !body)
         throw (0, exports.invalid)("body");
-    if (kind === "material" && !body && !link)
+    if (kind === "material" && !body && !link && !hasFiles)
         throw (0, exports.invalid)("body");
     return { kind, title, body, link };
 }
@@ -460,5 +466,163 @@ function csvCell(value) {
     if (textValue && "=+-@\t\r".includes(textValue.charAt(0)))
         textValue = "'" + textValue;
     return '"' + textValue.replace(/"/g, '""') + '"';
+}
+// ---- Phase 5: safety (reports, freeze, delete and purge, erasure) ---------------------------
+exports.safetyPolicy = {
+    deleteGraceDays: 30,
+    recentAuthMs: 5 * 60_000,
+    reportDetails: 1_000,
+    reportsPerDay: 5,
+    reportsPage: 50,
+    auditPage: 100,
+    purgeGroupsPerRun: 5,
+    erasedStudentName: "O‘chirilgan o‘quvchi",
+    erasedTeacherName: "Sobiq ustoz",
+};
+exports.reportReasons = [
+    "inappropriate_content",
+    "harassment",
+    "spam_or_scam",
+    "privacy",
+    "other",
+];
+/** Firebase `auth_time` (seconds) must be recent for destructive actions, like Learning erase. */
+function assertFreshAuth(authSeconds, now) {
+    const age = typeof authSeconds === "number" ? now - authSeconds * 1000 : -1;
+    if (!Number.isSafeInteger(authSeconds) || age < 0 || age >= exports.safetyPolicy.recentAuthMs)
+        throw classroomError("failed-precondition", "fresh_auth");
+}
+// ---- Phase 5: file uploads ------------------------------------------------------------------
+exports.filePolicy = {
+    maxBytes: 3 * 1024 * 1024,
+    chunkBytes: 900_000,
+    perItem: 3,
+    stagedPerUser: 10,
+    uploadsPer10Min: 20,
+    stagedTtlMs: 24 * 3_600_000,
+    name: 120,
+    quota: { free: 100 * 1024 * 1024, pro: 1024 * 1024 * 1024 },
+};
+exports.fileIdPattern = /^[a-f0-9]{32}$/;
+function parseFileIds(raw) {
+    if (raw === undefined || raw === null)
+        return [];
+    if (!Array.isArray(raw) || raw.length > exports.filePolicy.perItem)
+        throw (0, exports.invalid)("files");
+    const ids = raw.map((value) => {
+        if (typeof value !== "string" || !exports.fileIdPattern.test(value))
+            throw (0, exports.invalid)("files");
+        return value;
+    });
+    return [...new Set(ids)];
+}
+/** A display name: no path, no control characters, at most 120 characters, extension kept. */
+function safeFileName(raw) {
+    if (typeof raw !== "string" || raw.length > 400)
+        throw (0, exports.invalid)("file_name");
+    const base = raw.split(/[\\/]/).pop().trim().replace(/\s+/g, " ");
+    if (!base || base === "." || base === ".." || hasControl(base))
+        throw (0, exports.invalid)("file_name");
+    if (base.length <= exports.filePolicy.name)
+        return base;
+    const dot = base.lastIndexOf(".");
+    const ext = dot > 0 && base.length - dot <= 10 ? base.slice(dot) : "";
+    return base.slice(0, exports.filePolicy.name - ext.length) + ext;
+}
+const binaryKinds = {
+    pdf: { type: "application/pdf", label: "PDF", magic: (b) => ascii(b, 0, "%PDF-") },
+    png: {
+        type: "image/png",
+        label: "Rasm",
+        magic: (b) => b[0] === 0x89 && ascii(b, 1, "PNG\r\n"),
+    },
+    jpg: {
+        type: "image/jpeg",
+        label: "Rasm",
+        magic: (b) => b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff,
+    },
+    jpeg: {
+        type: "image/jpeg",
+        label: "Rasm",
+        magic: (b) => b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff,
+    },
+    webp: {
+        type: "image/webp",
+        label: "Rasm",
+        magic: (b) => ascii(b, 0, "RIFF") && ascii(b, 8, "WEBP"),
+    },
+    docx: {
+        type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        label: "Word",
+        magic: zip,
+    },
+    xlsx: {
+        type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        label: "Excel",
+        magic: zip,
+    },
+    pptx: {
+        type: "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+        label: "PowerPoint",
+        magic: zip,
+    },
+};
+const textKinds = {
+    txt: "Matn",
+    md: "Matn",
+    csv: "Jadval (CSV)",
+    json: "JSON",
+    py: "Python",
+    js: "JavaScript",
+    html: "HTML",
+    css: "CSS",
+    sql: "SQL",
+};
+function ascii(bytes, offset, expected) {
+    for (let i = 0; i < expected.length; i++)
+        if (bytes[offset + i] !== expected.charCodeAt(i))
+            return false;
+    return true;
+}
+function zip(bytes) {
+    return bytes[0] === 0x50 && bytes[1] === 0x4b && bytes[2] === 0x03 && bytes[3] === 0x04;
+}
+/**
+ * The allowed file kinds, checked by extension and by content: binary formats by their magic
+ * bytes, text formats as valid UTF-8 with no NUL. Everything is served for download only.
+ */
+function detectFile(name, bytes) {
+    const ext = name.includes(".") ? name.slice(name.lastIndexOf(".") + 1).toLowerCase() : "";
+    const binary = binaryKinds[ext];
+    if (binary) {
+        if (!binary.magic(bytes))
+            throw (0, exports.invalid)("file_type");
+        return { type: binary.type, label: binary.label };
+    }
+    const label = textKinds[ext];
+    if (!label)
+        throw (0, exports.invalid)("file_type");
+    if (bytes.includes(0))
+        throw (0, exports.invalid)("file_type");
+    try {
+        new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+    }
+    catch {
+        throw (0, exports.invalid)("file_type");
+    }
+    return { type: "text/plain; charset=utf-8", label };
+}
+/** Strict base64 to bytes, bounded by the size limit. */
+function decodeFile(raw) {
+    if (typeof raw !== "string" ||
+        raw.length === 0 ||
+        raw.length > Math.ceil(exports.filePolicy.maxBytes / 3) * 4 + 4)
+        throw (0, exports.invalid)("file_size");
+    if (!/^[A-Za-z0-9+/]+={0,2}$/.test(raw) || raw.length % 4 !== 0)
+        throw (0, exports.invalid)("file");
+    const bytes = Buffer.from(raw, "base64");
+    if (bytes.length === 0 || bytes.length > exports.filePolicy.maxBytes)
+        throw (0, exports.invalid)("file_size");
+    return new Uint8Array(bytes);
 }
 //# sourceMappingURL=policy.js.map

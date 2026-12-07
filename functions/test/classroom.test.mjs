@@ -298,3 +298,50 @@ test("phase 4: grading, rubric grades, audience, schedule and CSV cells", async 
   assert.equal(csvCell(9), '"9"');
   assert.equal(csvCell(null), '""');
 });
+
+test("phase 5: file names, kinds, sizes, ids and fresh sign-in", async () => {
+  const { assertFreshAuth, decodeFile, detectFile, filePolicy, parseFileIds, safeFileName } =
+    await import("../lib/classroom/policy.js");
+
+  assert.equal(safeFileName(String.raw`C:\Users\x\hisobot.pdf`), "hisobot.pdf");
+  assert.equal(safeFileName("../../etc/  vazifa   1.py"), "vazifa 1.py");
+  assert.throws(() => safeFileName(".."), reason("file_name"));
+  assert.throws(() => safeFileName("a\u0000b.txt"), reason("file_name"));
+  assert.throws(() => safeFileName(42), reason("file_name"));
+  const long = safeFileName(`${"a".repeat(300)}.docx`);
+  assert.equal(long.length, filePolicy.name);
+  assert.ok(long.endsWith(".docx"));
+
+  const pdf = new TextEncoder().encode("%PDF-1.7\n");
+  assert.equal(detectFile("a.pdf", pdf).type, "application/pdf");
+  assert.throws(() => detectFile("a.png", pdf), reason("file_type"));
+  const png = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+  assert.equal(detectFile("rasm.PNG", png).type, "image/png");
+  assert.equal(detectFile("kod.py", new TextEncoder().encode("print('salom')\n")).label, "Python");
+  assert.throws(() => detectFile("kod.py", new Uint8Array([0x61, 0, 0x62])), reason("file_type"));
+  assert.throws(() => detectFile("x.txt", new Uint8Array([0xff, 0xfe, 0xfd])), reason("file_type"));
+  assert.throws(() => detectFile("virus.exe", pdf), reason("file_type"));
+  assert.throws(
+    () => detectFile("sahifa.svg", new TextEncoder().encode("<svg/>")),
+    reason("file_type"),
+  );
+  assert.throws(() => detectFile("noext", pdf), reason("file_type"));
+
+  assert.deepEqual([...decodeFile("aGk=")], [104, 105]);
+  assert.throws(() => decodeFile("aGk"), reason("file"));
+  assert.throws(() => decodeFile("a$k="), reason("file"));
+  assert.throws(() => decodeFile(""), reason("file_size"));
+  assert.throws(() => decodeFile("A".repeat(5_000_000)), reason("file_size"));
+
+  const id = "a".repeat(32);
+  assert.deepEqual(parseFileIds(undefined), []);
+  assert.deepEqual(parseFileIds([id, id]), [id]);
+  assert.throws(() => parseFileIds(["../x"]), reason("files"));
+  assert.throws(() => parseFileIds([id, id, id, id]), reason("files"));
+
+  const now = 1_800_000_000_000;
+  assert.doesNotThrow(() => assertFreshAuth(now / 1000 - 60, now));
+  assert.throws(() => assertFreshAuth(now / 1000 - 600, now), reason("fresh_auth"));
+  assert.throws(() => assertFreshAuth(undefined, now), reason("fresh_auth"));
+  assert.throws(() => assertFreshAuth(now / 1000 + 60, now), reason("fresh_auth"));
+});

@@ -18,10 +18,13 @@ classrooms/{classId}                              group
   drafts/{assignmentId}__{uid}                    student-only working copy
   announcements/{announcementId}                  phase 4
   invites/{tokenHash}                             co-teacher invites, phase 4
+  files/{fileId}                                  file metadata and binding, phase 5
+  file_blobs/{fileId}_{n}                         900 KB byte chunks, phase 5
   audit/{eventId}                                 append-only log
   stats/summary                                   server-maintained counters for the dashboard
 classroom_codes/{code}                            code → classId lookup
 classroom_teachers/{uid}                          teacher eligibility (decision D1)
+classroom_reports/{reportId}                      reports to moderators, phase 5
 profiles/{uid}/classroom_index/{classId}          "my groups" list (role, state, title snapshot)
 profiles/{uid}/classroom_limits/{bucket}          rate-limit windows
 profiles/{uid}/classroom_operations/{opId}        idempotency receipts
@@ -127,7 +130,15 @@ match /classroom_operations/{opId}      { allow read, write: if false; }
 ```
 These are already covered by the global default-deny. They are listed **explicitly** (as the Learning collections are) so that a future broad rule cannot open them by accident. They need Rules emulator tests: owner, member, stranger and admin all denied, for both reads and writes.
 
+## Phase 5 additions
+- `classrooms/{id}`: `state` may be `deleting`, with `deletingFrom`, `deletedAt` and `purgeAfter` (+30 days); `frozenFrom` and `frozenAt` for a moderator freeze; `usage.bytes` for file storage.
+- `files/{fileId}`: `ownerUid`, `purpose` (`submission | assignment | post`), `assignmentId`, `name`, `type`, `label`, `size`, `sha256`, `chunks`, `binding` (`staged | draft | version | assignment | post | deleted`), `target`, `stagedAt`. Content documents (`assignments`, `drafts`, `versions`, `posts`) hold `files: [{fileId, name, label, size}]` summaries, never bytes.
+- `classroom_reports/{reportId}`: `classId`, `classTitle`, `reporterUid`, `reporterRole`, `reason`, `details`, `status` (`open | closed`), `resolution`, `note`, `resolvedBy`.
+- Callables: `classroomFileUpload`, `classroomFileGet`, `classroomFileDiscard`, `classroomDelete`, `classroomDeleteCancel`, `classroomReport`, `classroomEraseMine`, `classroomAdminReports`, `classroomAdminFreeze`, `classroomAdminResolve`, `classroomAdminAudit`; scheduled `classroomPurge`.
+- Rules: `classroom_reports` is an explicit `if false`. The file paths sit under `classrooms/{id}`, which is already closed.
+
 ## Indexes
+Phase 5 added these to `firestore.indexes.json`: `classroom_index (role, state)`, `classrooms (state, purgeAfter)`, `files (binding, stagedAt)` as a collection group, `files (ownerUid, binding)`, `classroom_reports (status, createdAt desc)` and `classroom_notifications (classId, createdAt desc)`, plus a collection-group field override on `comments.authorUid`. The earlier proposals:
 - `submissions` where `state == turned_in` order by `turnedInAt`: the review queue.
 - `members` where `state == pending`: the approval list.
 - `assignments` where `state == scheduled` and `publishAt <= now`: the publisher.

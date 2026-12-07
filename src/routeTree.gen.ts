@@ -26,6 +26,7 @@ import { Route as SessionsRouteImport } from './routes/sessions'
 import { Route as SignupRouteImport } from './routes/signup'
 import { Route as SubscriptionRouteImport } from './routes/subscription'
 import { Route as GroupsIndexRouteImport } from './routes/groups.index'
+import { Route as GroupsAdminRouteImport } from './routes/groups.admin'
 import { Route as GroupsJoinRouteImport } from './routes/groups.join'
 import { Route as LearnIndexRouteImport } from './routes/learn.index'
 import { Route as LearnCatalogRouteImport } from './routes/learn.catalog'
@@ -120,6 +121,11 @@ const GroupsIndexRoute = GroupsIndexRouteImport.update({
   path: '/',
   getParentRoute: () => GroupsRoute,
 } as any)
+const GroupsAdminRoute = GroupsAdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => GroupsRoute,
+} as any)
 const GroupsJoinRoute = GroupsJoinRouteImport.update({
   id: '/join',
   path: '/join',
@@ -181,6 +187,7 @@ export interface FileRoutesByFullPath {
   '/sessions': typeof SessionsRoute
   '/signup': typeof SignupRoute
   '/subscription': typeof SubscriptionRoute
+  '/groups/admin': typeof GroupsAdminRoute
   '/groups/join': typeof GroupsJoinRoute
   '/learn/catalog': typeof LearnCatalogRoute
   '/groups/': typeof GroupsIndexRoute
@@ -206,6 +213,7 @@ export interface FileRoutesByTo {
   '/sessions': typeof SessionsRoute
   '/signup': typeof SignupRoute
   '/subscription': typeof SubscriptionRoute
+  '/groups/admin': typeof GroupsAdminRoute
   '/groups/join': typeof GroupsJoinRoute
   '/learn/catalog': typeof LearnCatalogRoute
   '/groups': typeof GroupsIndexRoute
@@ -234,6 +242,7 @@ export interface FileRoutesById {
   '/sessions': typeof SessionsRoute
   '/signup': typeof SignupRoute
   '/subscription': typeof SubscriptionRoute
+  '/groups/admin': typeof GroupsAdminRoute
   '/groups/join': typeof GroupsJoinRoute
   '/learn/catalog': typeof LearnCatalogRoute
   '/groups/': typeof GroupsIndexRoute
@@ -263,6 +272,7 @@ export interface FileRouteTypes {
     | '/sessions'
     | '/signup'
     | '/subscription'
+    | '/groups/admin'
     | '/groups/join'
     | '/learn/catalog'
     | '/groups/'
@@ -288,6 +298,7 @@ export interface FileRouteTypes {
     | '/sessions'
     | '/signup'
     | '/subscription'
+    | '/groups/admin'
     | '/groups/join'
     | '/learn/catalog'
     | '/groups'
@@ -315,6 +326,7 @@ export interface FileRouteTypes {
     | '/sessions'
     | '/signup'
     | '/subscription'
+    | '/groups/admin'
     | '/groups/join'
     | '/learn/catalog'
     | '/groups/'
@@ -466,6 +478,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof GroupsIndexRouteImport
       parentRoute: typeof GroupsRoute
     }
+    '/groups/admin': {
+      id: '/groups/admin'
+      path: '/admin'
+      fullPath: '/groups/admin'
+      preLoaderRoute: typeof GroupsAdminRouteImport
+      parentRoute: typeof GroupsRoute
+    }
     '/groups/join': {
       id: '/groups/join'
       path: '/join'
@@ -526,6 +545,7 @@ declare module '@tanstack/react-router' {
 }
 
 interface GroupsRouteChildren {
+  GroupsAdminRoute: typeof GroupsAdminRoute
   GroupsJoinRoute: typeof GroupsJoinRoute
   GroupsIndexRoute: typeof GroupsIndexRoute
   GroupsClassIdIndexRoute: typeof GroupsClassIdIndexRoute
@@ -533,6 +553,7 @@ interface GroupsRouteChildren {
 }
 
 const GroupsRouteChildren: GroupsRouteChildren = {
+  GroupsAdminRoute: GroupsAdminRoute,
   GroupsJoinRoute: GroupsJoinRoute,
   GroupsIndexRoute: GroupsIndexRoute,
   GroupsClassIdIndexRoute: GroupsClassIdIndexRoute,

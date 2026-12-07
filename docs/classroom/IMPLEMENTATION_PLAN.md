@@ -9,7 +9,7 @@ Every phase is **emulator-only and behind flags** (`VITE_CLASSROOM`, `PEERSWAP_C
 | **2 · Assignments and review (practical tasks)** | Assignments (draft, scheduled, published, closed), drafts, turn-in, unsubmit, versions, review queue, return, accept, comments, late and missing. UI: teacher group page, assignment editor, review screen; student join, group and task pages | Founder go-ahead to build the screens in code; founder **reviews them in the browser** (emulator) as the design approval | E2E: teacher → student → return → resubmit → accept on the emulator; a11y and reduced-motion checks; typecheck, lint, unit, build |
 | **3 · Learning bridge and dashboard** | `learning_lesson` assignments pinned to registry versions; teacher progress view (Python marked formative); `stats/summary` dashboard (has work / no work / needs review / overdue) | Phase 2 accepted | Progress shows only for active members and assigned lessons; a regression test shows no XP, gems or mastery writes |
 | **4 · Teaching extras** | Announcements, notifications, co-teachers, D3 grading (done or points, rubrics), CSV export (Pro), templates and copy to group, code expiry, scheduled publisher | Founder picks which extras (done on 7 December 2026: all eight, plus the gradebook, audiences, materials and the due reminder). **Built**: see PHASE4_REPORT.md | Per-feature tests |
-| **5 · Safety hardening and pilot readiness** | Class-only mode for minors (Discover and chat changes, **separately authorized**), reporting and admin freeze, purge job, account-deletion hook, legal review outcome applied | **Legal review** + founder authorization for the Discover and chat changes | Security review (`security-review` skill) passes; minors rules verified |
+| **5 · Safety hardening and pilot readiness** | Reporting and admin freeze, deletion and the purge job, the data-erasure hook, indexes, file uploads (**built on 7 December 2026**, see PHASE5_REPORT.md). Still open: class-only mode for minors (Discover and chat changes, **separately authorized**) and the legal review outcome | Founder pick (done on 7 December 2026: the safety package and file uploads). **Legal review** + founder authorization for class-only mode | Security review passes (done for the built part); minors rules verified (open) |
 | **6 · Real pilot** | One learning center or one university group on staging | **Separate deploy authorization**. Not covered by this plan | n/a |
 
 ## Estimated size (rough)
@@ -17,6 +17,7 @@ Every phase is **emulator-only and behind flags** (`VITE_CLASSROOM`, `PEERSWAP_C
 - Phase 2: about 2,500 lines across Functions and UI.
 - Phase 3: about 800 lines.
 - Phase 4: about 1,500 lines.
+- Phase 5 (built part): about 2,000 lines.
 Each phase fits one focused session.
 
 ## Files likely touched

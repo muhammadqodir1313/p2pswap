@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { KeyRound, Plus, Users } from "lucide-react";
+import { KeyRound, Plus, ShieldAlert, Users } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -10,6 +10,8 @@ import { PageHeading } from "@/components/workspace/PageHeading";
 import { classroomMessage, useClassroomApi, type ClassroomApi, type GroupCard } from "./api";
 import { Empty, Loading, Notice } from "./ClassroomUI";
 import { NotificationBell } from "./Extras";
+import { EraseMine } from "./Safety";
+import { useAuth } from "@/lib/auth";
 
 const levels = [
   ["beginner", "Boshlang‘ich"],
@@ -20,6 +22,7 @@ const levels = [
 
 export function GroupsHome() {
   const api = useClassroomApi();
+  const { isAdmin } = useAuth();
   const [creating, setCreating] = useState(false);
   const query = useQuery({
     queryKey: ["classroom", api?.key, "mine"],
@@ -41,6 +44,13 @@ export function GroupsHome() {
         action={
           <div className="cls-toolbar">
             <NotificationBell api={api} />
+            {isAdmin && (
+              <Button asChild variant="ghost">
+                <Link to="/groups/admin">
+                  <ShieldAlert aria-hidden="true" /> Shikoyatlar
+                </Link>
+              </Button>
+            )}
             <Button asChild variant="outline">
               <Link to="/groups/join">
                 <KeyRound aria-hidden="true" /> Guruhga qo‘shilish
@@ -81,6 +91,7 @@ export function GroupsHome() {
           )}
         </>
       )}
+      {data && <EraseMine api={api} />}
     </div>
   );
 }
@@ -115,6 +126,16 @@ function GroupSection({ title, groups }: { title: string; groups: GroupCard[] })
                 </span>
               ) : null}
               {group.state === "archived" && <span className="cls-status">Arxivlangan</span>}
+              {group.state === "frozen" && (
+                <span className="cls-status" data-tone="warning">
+                  To‘xtatilgan
+                </span>
+              )}
+              {group.state === "deleting" && (
+                <span className="cls-status" data-tone="danger">
+                  O‘chirilmoqda
+                </span>
+              )}
             </div>
           </Link>
         ))}

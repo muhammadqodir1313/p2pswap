@@ -1,4 +1,5 @@
 import { type CallableRequest, HttpsError, onCall } from "firebase-functions/v2/https";
+import { onSchedule } from "firebase-functions/v2/scheduler";
 import {
   assertLearningEnvironment,
   learningDatabase,
@@ -9,6 +10,8 @@ import { classroomError } from "./policy";
 import { createClassroomService, type ClassroomService } from "./service";
 import { createClassroomWorkService, type ClassroomWorkService } from "./work";
 import { createClassroomExtrasService, type ClassroomExtrasService } from "./extras";
+import { createClassroomFileService, type ClassroomFileService } from "./files";
+import { createClassroomSafetyService, type ClassroomSafetyService } from "./safety";
 
 // Classroom ("Guruh") callables, phase 1. Emulator-only: the exact Learning emulator binding
 // plus the server flag PEERSWAP_CLASSROOM=true. Production needs a separate decision.
@@ -124,4 +127,98 @@ export const classroomTemplateSave = extrasCallable((s, uid, data) => s.saveTemp
 export const classroomTemplateList = extrasCallable((s, uid) => s.listTemplates(uid));
 export const classroomTemplateDelete = extrasCallable((s, uid, data) =>
   s.deleteTemplate(uid, data),
+);
+
+type FileRun = (service: ClassroomFileService, uid: string, data: unknown) => Promise<unknown>;
+
+function fileCallable(run: FileRun) {
+  return onCall(
+    { region: learningTarget.region, cors: /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/ },
+    async (request) => {
+      try {
+        assertClassroomEnvironment(process.env);
+        const { uid } = actorOf(request.auth);
+        return await run(createClassroomFileService(learningDatabase()), uid, request.data);
+      } catch (error) {
+        if (error instanceof HttpsError) throw error;
+        throw classroomError("unavailable", "backend");
+      }
+    },
+  );
+}
+
+// Phase 5: file attachments (backend-only storage, download through a checked callable).
+export const classroomFileUpload = fileCallable((s, uid, data) => s.upload(uid, data));
+export const classroomFileGet = fileCallable((s, uid, data) => s.read(uid, data));
+export const classroomFileDiscard = fileCallable((s, uid, data) => s.discard(uid, data));
+
+type SafetyRun = (
+  service: ClassroomSafetyService,
+  uid: string,
+  data: unknown,
+  request: CallableRequest,
+) => Promise<unknown>;
+
+function safetyCallable(run: SafetyRun) {
+  return onCall(
+    { region: learningTarget.region, cors: /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/ },
+    async (request) => {
+      try {
+        assertClassroomEnvironment(process.env);
+        const { uid } = actorOf(request.auth);
+        return await run(
+          createClassroomSafetyService(learningDatabase()),
+          uid,
+          request.data,
+          request,
+        );
+      } catch (error) {
+        if (error instanceof HttpsError) throw error;
+        throw classroomError("unavailable", "backend");
+      }
+    },
+  );
+}
+
+const adminOf = (uid: string, request: CallableRequest) => ({
+  uid,
+  isAdmin: request.auth?.token.admin === true,
+});
+
+// Phase 5: delete and restore, reporting, the admin freeze and audit read, and erasure.
+export const classroomDelete = safetyCallable((s, uid, data, request) =>
+  s.deleteGroup(uid, data, request.auth?.token.auth_time),
+);
+export const classroomDeleteCancel = safetyCallable((s, uid, data) => s.cancelDelete(uid, data));
+export const classroomReport = safetyCallable((s, uid, data) => s.report(uid, data));
+export const classroomEraseMine = safetyCallable((s, uid, data, request) =>
+  s.eraseMine(uid, data, request.auth?.token.auth_time),
+);
+export const classroomAdminReports = safetyCallable((s, uid, data, request) =>
+  s.adminReports(adminOf(uid, request).isAdmin, data),
+);
+export const classroomAdminFreeze = safetyCallable((s, uid, data, request) =>
+  s.adminFreeze(adminOf(uid, request), data),
+);
+export const classroomAdminResolve = safetyCallable((s, uid, data, request) =>
+  s.adminResolve(adminOf(uid, request), data),
+);
+export const classroomAdminAudit = safetyCallable((s, uid, data, request) =>
+  s.adminAudit(adminOf(uid, request).isAdmin, data),
+);
+
+/**
+ * Daily purge (groups past their 30 days, stale uploads). It does nothing unless the Classroom
+ * emulator environment and flag are present, so it never touches a real project.
+ */
+export const classroomPurge = onSchedule(
+  { schedule: "every day 03:30", timeZone: "Asia/Tashkent", region: learningTarget.region },
+  async () => {
+    try {
+      assertClassroomEnvironment(process.env);
+    } catch {
+      return;
+    }
+    await createClassroomSafetyService(learningDatabase()).purgeDue();
+  },
 );

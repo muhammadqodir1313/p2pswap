@@ -50,6 +50,27 @@ Items that touch other authorized areas still need their own decision:
 - auto-grading (blocked by runner gates);
 - class-only mode (Discover and chat).
 
+## 7 December 2026: phase 5 scope chosen
+After phase 4 the founder said "Ha, keyingi bosqichni boshla" and picked two items:
+- **The safety package** (recommended):
+  - reporting a group or teacher;
+  - an admin freeze;
+  - group deletion (a 30-day soft delete, then the purge);
+  - Classroom data erasure for a student;
+  - Firestore indexes;
+  - a security review.
+
+  It touches no Discover, chat, Storage or Calendar code.
+- **File uploads.** The founder accepted that this changes Storage Rules. Students attach files to their work, and teachers to tasks and materials.
+
+Still not chosen, so these stay gated:
+- class-only mode (Discover and chat, plus a legal review);
+- attendance (Calendar);
+- similarity hints;
+- auto-grading.
+
+**How uploads were built (an implementation choice, not a new decision).** Storage Rules and the Firebase config were **not** changed after all. Files are stored behind a small file service in backend-only Firestore paths (`classrooms/{id}/files` and `file_blobs`, 900 KB chunks, 3 MB per file), are read and written only through callables, and are always downloaded, never rendered. This keeps the emulator harness, its fixed ports and `firebase.json` untouched. A production release would move the bytes to Cloud Storage behind the same interface, with deny-all `storage.rules`. That move needs its own decision. See [PHASE5_REPORT.md](PHASE5_REPORT.md).
+
 ## What this does not authorize
 These approvals cover the spec and the decisions only. Each of the following still needs its own explicit go-ahead:
 - shipping the screens beyond the emulator flag (production needs a separate decision);

@@ -18,6 +18,7 @@ import { CodeExpiry, Coteachers, Gradebook, NotificationBell, PostsPanel } from 
 import { Empty, Loading, Notice, StatusBadge } from "./ClassroomUI";
 import { lessonStatus, workStatus } from "./status";
 import { lessonTitle } from "./lessons";
+import { DeleteGroup, ReportGroup, StateBanner } from "./Safety";
 import type { GroupTab } from "./tabs";
 
 export type { GroupTab } from "./tabs";
@@ -64,12 +65,7 @@ export function GroupPage({
         {...(group.description ? { description: group.description } : {})}
         action={<NotificationBell api={api} />}
       />
-      {group.state !== "active" && (
-        <Notice tone="warning">
-          Guruh arxivlangan: ishlar faqat ko‘rish uchun ochiq, yangi topshirish va o‘zgartirish
-          yo‘q.
-        </Notice>
-      )}
+      <StateBanner api={api} data={data} />
       {data.role === "student" ? (
         data.membership === "pending" ? (
           <Notice tone="info">
@@ -79,6 +75,7 @@ export function GroupPage({
           <>
             <PostsPanel api={api} classId={classId} active={group.state === "active"} />
             <StudentTasks api={api} classId={classId} roster={data.roster} />
+            <ReportGroup api={api} classId={classId} />
           </>
         )
       ) : (
@@ -646,6 +643,8 @@ function Settings({ api, data }: { api: ClassroomApi; data: TeacherData }) {
           </div>
         </section>
       )}
+      <DeleteGroup api={api} data={data} />
+      {!owner && <ReportGroup api={api} classId={group.classId} />}
     </>
   );
 }

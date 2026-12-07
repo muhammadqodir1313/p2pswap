@@ -22,7 +22,8 @@ export const classroomPolicy = {
 export type ClassPlan = keyof typeof classroomPolicy.limits;
 export type Role = "owner" | "coteacher" | "student";
 export type MemberState = "pending" | "active" | "removed" | "left";
-export type ClassState = "active" | "archived" | "frozen";
+/** "deleting" is the 30-day soft delete (phase 5); the purge then removes everything. */
+export type ClassState = "active" | "archived" | "frozen" | "deleting";
 export type JoinPolicy = "open" | "approval" | "closed";
 export type MemberAction = "approve" | "reject" | "remove" | "restore" | "rename";
 
@@ -235,7 +236,7 @@ export function multiline(raw: unknown, field: string, max: number) {
   return raw;
 }
 
-export type Content = { text: string; code: string; link: string };
+export type Content = { text: string; code: string; link: string; files: string[] };
 
 /** A student's work: free text, code and one optional https link (shown as text, never fetched). */
 export function parseContent(raw: unknown): Content {
@@ -247,11 +248,12 @@ export function parseContent(raw: unknown): Content {
     text: multiline(data.text, "text", workPolicy.text),
     code: multiline(data.code, "code", workPolicy.code),
     link,
+    files: parseFileIds(data.files),
   };
 }
 
 export const emptyContent = (content: Content) =>
-  !content.text.trim() && !content.code.trim() && !content.link;
+  !content.text.trim() && !content.code.trim() && !content.link && content.files.length === 0;
 
 /** Due date as epoch milliseconds, null for none; must not be in the past when set. */
 export function dueAt(raw: unknown, now: number) {
@@ -446,7 +448,7 @@ export const inAudience = (audience: Audience | undefined, student: string) =>
   !audience || audience.mode === "all" || audience.uids.includes(student);
 
 /** A group post: an announcement (body) or a material (title, optional body and https link). */
-export function parsePost(raw: unknown) {
+export function parsePost(raw: unknown, hasFiles = false) {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) throw invalid("post");
   const data = raw as Record<string, unknown>;
   const kind = oneOf(data.kind, ["announcement", "material"] as const, "kind");
@@ -458,7 +460,7 @@ export function parsePost(raw: unknown) {
   const link = optionalText(data.link, "link", workPolicy.link);
   if (link && !/^https:\/\/[^\s<>"]+$/.test(link)) throw invalid("link");
   if (kind === "announcement" && !body) throw invalid("body");
-  if (kind === "material" && !body && !link) throw invalid("body");
+  if (kind === "material" && !body && !link && !hasFiles) throw invalid("body");
   return { kind, title, body, link };
 }
 
@@ -467,4 +469,168 @@ export function csvCell(value: string | number | null | undefined) {
   let textValue = value === null || value === undefined ? "" : String(value);
   if (textValue && "=+-@\t\r".includes(textValue.charAt(0))) textValue = "'" + textValue;
   return '"' + textValue.replace(/"/g, '""') + '"';
+}
+
+// ---- Phase 5: safety (reports, freeze, delete and purge, erasure) ---------------------------
+
+export const safetyPolicy = {
+  deleteGraceDays: 30,
+  recentAuthMs: 5 * 60_000,
+  reportDetails: 1_000,
+  reportsPerDay: 5,
+  reportsPage: 50,
+  auditPage: 100,
+  purgeGroupsPerRun: 5,
+  erasedStudentName: "O‘chirilgan o‘quvchi",
+  erasedTeacherName: "Sobiq ustoz",
+} as const;
+
+export const reportReasons = [
+  "inappropriate_content",
+  "harassment",
+  "spam_or_scam",
+  "privacy",
+  "other",
+] as const;
+export type ReportReason = (typeof reportReasons)[number];
+
+/** Firebase `auth_time` (seconds) must be recent for destructive actions, like Learning erase. */
+export function assertFreshAuth(authSeconds: unknown, now: number) {
+  const age = typeof authSeconds === "number" ? now - authSeconds * 1000 : -1;
+  if (!Number.isSafeInteger(authSeconds) || age < 0 || age >= safetyPolicy.recentAuthMs)
+    throw classroomError("failed-precondition", "fresh_auth");
+}
+
+// ---- Phase 5: file uploads ------------------------------------------------------------------
+
+export const filePolicy = {
+  maxBytes: 3 * 1024 * 1024,
+  chunkBytes: 900_000,
+  perItem: 3,
+  stagedPerUser: 10,
+  uploadsPer10Min: 20,
+  stagedTtlMs: 24 * 3_600_000,
+  name: 120,
+  quota: { free: 100 * 1024 * 1024, pro: 1024 * 1024 * 1024 },
+} as const;
+
+export const fileIdPattern = /^[a-f0-9]{32}$/;
+
+export function parseFileIds(raw: unknown): string[] {
+  if (raw === undefined || raw === null) return [];
+  if (!Array.isArray(raw) || raw.length > filePolicy.perItem) throw invalid("files");
+  const ids = raw.map((value) => {
+    if (typeof value !== "string" || !fileIdPattern.test(value)) throw invalid("files");
+    return value;
+  });
+  return [...new Set(ids)];
+}
+
+/** A display name: no path, no control characters, at most 120 characters, extension kept. */
+export function safeFileName(raw: unknown) {
+  if (typeof raw !== "string" || raw.length > 400) throw invalid("file_name");
+  const base = raw.split(/[\\/]/).pop()!.trim().replace(/\s+/g, " ");
+  if (!base || base === "." || base === ".." || hasControl(base)) throw invalid("file_name");
+  if (base.length <= filePolicy.name) return base;
+  const dot = base.lastIndexOf(".");
+  const ext = dot > 0 && base.length - dot <= 10 ? base.slice(dot) : "";
+  return base.slice(0, filePolicy.name - ext.length) + ext;
+}
+
+const binaryKinds: Record<
+  string,
+  { type: string; label: string; magic: (b: Uint8Array) => boolean }
+> = {
+  pdf: { type: "application/pdf", label: "PDF", magic: (b) => ascii(b, 0, "%PDF-") },
+  png: {
+    type: "image/png",
+    label: "Rasm",
+    magic: (b) => b[0] === 0x89 && ascii(b, 1, "PNG\r\n"),
+  },
+  jpg: {
+    type: "image/jpeg",
+    label: "Rasm",
+    magic: (b) => b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff,
+  },
+  jpeg: {
+    type: "image/jpeg",
+    label: "Rasm",
+    magic: (b) => b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff,
+  },
+  webp: {
+    type: "image/webp",
+    label: "Rasm",
+    magic: (b) => ascii(b, 0, "RIFF") && ascii(b, 8, "WEBP"),
+  },
+  docx: {
+    type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    label: "Word",
+    magic: zip,
+  },
+  xlsx: {
+    type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    label: "Excel",
+    magic: zip,
+  },
+  pptx: {
+    type: "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+    label: "PowerPoint",
+    magic: zip,
+  },
+};
+const textKinds: Record<string, string> = {
+  txt: "Matn",
+  md: "Matn",
+  csv: "Jadval (CSV)",
+  json: "JSON",
+  py: "Python",
+  js: "JavaScript",
+  html: "HTML",
+  css: "CSS",
+  sql: "SQL",
+};
+
+function ascii(bytes: Uint8Array, offset: number, expected: string) {
+  for (let i = 0; i < expected.length; i++)
+    if (bytes[offset + i] !== expected.charCodeAt(i)) return false;
+  return true;
+}
+function zip(bytes: Uint8Array) {
+  return bytes[0] === 0x50 && bytes[1] === 0x4b && bytes[2] === 0x03 && bytes[3] === 0x04;
+}
+
+/**
+ * The allowed file kinds, checked by extension and by content: binary formats by their magic
+ * bytes, text formats as valid UTF-8 with no NUL. Everything is served for download only.
+ */
+export function detectFile(name: string, bytes: Uint8Array) {
+  const ext = name.includes(".") ? name.slice(name.lastIndexOf(".") + 1).toLowerCase() : "";
+  const binary = binaryKinds[ext];
+  if (binary) {
+    if (!binary.magic(bytes)) throw invalid("file_type");
+    return { type: binary.type, label: binary.label };
+  }
+  const label = textKinds[ext];
+  if (!label) throw invalid("file_type");
+  if (bytes.includes(0)) throw invalid("file_type");
+  try {
+    new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+  } catch {
+    throw invalid("file_type");
+  }
+  return { type: "text/plain; charset=utf-8", label };
+}
+
+/** Strict base64 to bytes, bounded by the size limit. */
+export function decodeFile(raw: unknown) {
+  if (
+    typeof raw !== "string" ||
+    raw.length === 0 ||
+    raw.length > Math.ceil(filePolicy.maxBytes / 3) * 4 + 4
+  )
+    throw invalid("file_size");
+  if (!/^[A-Za-z0-9+/]+={0,2}$/.test(raw) || raw.length % 4 !== 0) throw invalid("file");
+  const bytes = Buffer.from(raw, "base64");
+  if (bytes.length === 0 || bytes.length > filePolicy.maxBytes) throw invalid("file_size");
+  return new Uint8Array(bytes);
 }

@@ -11,10 +11,12 @@ import {
   formatDate,
   type ClassroomApi,
   type ClassroomNotification,
+  type FileSummary,
   type GroupDetail,
 } from "./api";
 import { Empty, Loading, Notice } from "./ClassroomUI";
 import { localInput } from "./tabs";
+import { AttachmentList, AttachmentPicker } from "./Files";
 
 // Classroom phase 4: announcements and materials, the in-app Classroom inbox, the gradebook,
 // co-teachers and code expiry. Everything here is plain text from the server; nothing is
@@ -92,6 +94,7 @@ export function PostsPanel({
                   <span className="sr-only"> (yangi oynada)</span>
                 </a>
               )}
+              <AttachmentList classId={classId} files={post.files} label="Fayllar" />
               {data.canPost && active && (owner || post.mine) && (
                 <div>
                   <Button
@@ -122,6 +125,7 @@ function PostForm({ api, classId }: { api: ClassroomApi; classId: string }) {
     body: "",
     link: "",
   });
+  const [files, setFiles] = useState<FileSummary[]>([]);
   const save = useMutation({
     mutationFn: () =>
       api.savePost({
@@ -130,9 +134,11 @@ function PostForm({ api, classId }: { api: ClassroomApi; classId: string }) {
         title: form.title,
         body: form.body,
         ...(form.kind === "material" ? { link: form.link } : {}),
+        files: files.map((file) => file.fileId),
       }),
     onSuccess: async () => {
       setForm({ ...form, title: "", body: "", link: "" });
+      setFiles([]);
       await client.invalidateQueries({ queryKey: ["classroom", api.key, "posts"] });
     },
   });
@@ -161,7 +167,7 @@ function PostForm({ api, classId }: { api: ClassroomApi; classId: string }) {
             checked={material}
             onChange={() => setForm({ ...form, kind: "material" })}
           />
-          Material (havola yoki matn)
+          Material (havola, fayl yoki matn)
         </label>
       </fieldset>
       <div className="cls-field">
@@ -197,9 +203,9 @@ function PostForm({ api, classId }: { api: ClassroomApi; classId: string }) {
             value={form.link}
             onChange={(e) => setForm({ ...form, link: e.target.value })}
           />
-          <small>Fayl yuklash hozircha yo‘q: materialni havola orqali ulashing.</small>
         </div>
       )}
+      <AttachmentPicker classId={classId} purpose="post" files={files} onChange={setFiles} />
       {save.isError && <Notice>{classroomMessage(save.error)}</Notice>}
       <div className="cls-toolbar">
         <Button type="submit" disabled={save.isPending}>

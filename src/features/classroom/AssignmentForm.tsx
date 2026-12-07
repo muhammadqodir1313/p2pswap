@@ -9,11 +9,13 @@ import {
   languageLabel,
   type Assignment,
   type ClassroomApi,
+  type FileSummary,
   type Grading,
   type Language,
   type Template,
 } from "./api";
 import { Notice } from "./ClassroomUI";
+import { AttachmentPicker } from "./Files";
 import { assignableCourses } from "./lessons";
 import { localInput } from "./tabs";
 
@@ -67,6 +69,7 @@ export function AssignmentForm({
     audienceMode: existing?.audience.mode ?? "all",
     audienceUids: existing?.audience.mode === "selected" ? existing.audience.uids : [],
   });
+  const [files, setFiles] = useState<FileSummary[]>(existing?.files ?? []);
   const [rubric, setRubric] = useState<RubricRow[]>(
     sourceGrading.mode === "points"
       ? sourceGrading.rubric.map((item) => ({
@@ -101,6 +104,7 @@ export function AssignmentForm({
         kind: form.kind,
         title: form.title,
         instructions: form.instructions,
+        files: files.map((file) => file.fileId),
         dueAt: form.due ? new Date(form.due).getTime() : null,
         audience:
           form.audienceMode === "selected"
@@ -234,6 +238,7 @@ export function AssignmentForm({
           placeholder="O‘quvchi nima qilishi kerakligini qadam-baqadam yozing."
         />
       </div>
+      <AttachmentPicker classId={classId} purpose="assignment" files={files} onChange={setFiles} />
       {lessonKind ? (
         <div className="cls-field">
           <Label htmlFor="cls-task-due">Muddat (ixtiyoriy)</Label>

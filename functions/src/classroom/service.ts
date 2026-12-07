@@ -662,6 +662,8 @@ export function createClassroomService(db: Firestore, options: Options = {}) {
       groups: visible.flatMap((doc, i) => {
         const room = rooms[i];
         if (!room?.exists) return [];
+        // A group in its deletion window is visible to its owner only (to restore it).
+        if (room.get("state") === "deleting" && doc.get("role") !== "owner") return [];
         const teacher = doc.get("role") !== "student";
         return [
           {
@@ -685,6 +687,7 @@ export function createClassroomService(db: Firestore, options: Options = {}) {
     if (!room.exists || !member.exists) throw missing();
     const state = member.get("state") as MemberState;
     const role = member.get("role") as Role;
+    if (room.get("state") === "deleting" && role !== "owner") throw missing();
     const base = {
       classId,
       title: room.get("title") as string,
@@ -732,6 +735,8 @@ export function createClassroomService(db: Firestore, options: Options = {}) {
           joinPolicy: room.get("joinPolicy") as JoinPolicy,
           code: room.get("code") as string,
           codeExpiresAt: millis(room.get("codeExpiresAt")),
+          purgeAfter: millis(room.get("purgeAfter")),
+          usageBytes: (room.get("usage.bytes") as number | undefined) ?? 0,
           ...(role === "owner"
             ? {
                 coteacherCode: (room.get("coteacherCode") as string | undefined) ?? null,

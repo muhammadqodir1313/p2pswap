@@ -1,14 +1,17 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.classroomTemplateDelete = exports.classroomTemplateList = exports.classroomTemplateSave = exports.classroomNotificationsRead = exports.classroomNotifications = exports.classroomPostList = exports.classroomPostDelete = exports.classroomPostSave = exports.classroomAssignmentCopy = exports.classroomExportCsv = exports.classroomGradebook = exports.classroomComment = exports.classroomReview = exports.classroomReviewQueue = exports.classroomSubmissionGet = exports.classroomUnsubmit = exports.classroomTurnIn = exports.classroomDraftSave = exports.classroomAssignmentGet = exports.classroomAssignmentList = exports.classroomAssignmentState = exports.classroomAssignmentSave = exports.classroomSetTeacher = exports.classroomInviteCoteacher = exports.classroomGet = exports.classroomListMine = exports.classroomMemberAction = exports.classroomLeave = exports.classroomJoin = exports.classroomPreviewJoin = exports.classroomRestore = exports.classroomArchive = exports.classroomRotateCode = exports.classroomUpdate = exports.classroomCreate = void 0;
+exports.classroomPurge = exports.classroomAdminAudit = exports.classroomAdminResolve = exports.classroomAdminFreeze = exports.classroomAdminReports = exports.classroomEraseMine = exports.classroomReport = exports.classroomDeleteCancel = exports.classroomDelete = exports.classroomFileDiscard = exports.classroomFileGet = exports.classroomFileUpload = exports.classroomTemplateDelete = exports.classroomTemplateList = exports.classroomTemplateSave = exports.classroomNotificationsRead = exports.classroomNotifications = exports.classroomPostList = exports.classroomPostDelete = exports.classroomPostSave = exports.classroomAssignmentCopy = exports.classroomExportCsv = exports.classroomGradebook = exports.classroomComment = exports.classroomReview = exports.classroomReviewQueue = exports.classroomSubmissionGet = exports.classroomUnsubmit = exports.classroomTurnIn = exports.classroomDraftSave = exports.classroomAssignmentGet = exports.classroomAssignmentList = exports.classroomAssignmentState = exports.classroomAssignmentSave = exports.classroomSetTeacher = exports.classroomInviteCoteacher = exports.classroomGet = exports.classroomListMine = exports.classroomMemberAction = exports.classroomLeave = exports.classroomJoin = exports.classroomPreviewJoin = exports.classroomRestore = exports.classroomArchive = exports.classroomRotateCode = exports.classroomUpdate = exports.classroomCreate = void 0;
 exports.assertClassroomEnvironment = assertClassroomEnvironment;
 const https_1 = require("firebase-functions/v2/https");
+const scheduler_1 = require("firebase-functions/v2/scheduler");
 const environment_1 = require("../learning/environment");
 const service_1 = require("../learning/service");
 const policy_1 = require("./policy");
 const service_2 = require("./service");
 const work_1 = require("./work");
 const extras_1 = require("./extras");
+const files_1 = require("./files");
+const safety_1 = require("./safety");
 // Classroom ("Guruh") callables, phase 1. Emulator-only: the exact Learning emulator binding
 // plus the server flag PEERSWAP_CLASSROOM=true. Production needs a separate decision.
 function assertClassroomEnvironment(env) {
@@ -97,4 +100,62 @@ exports.classroomNotificationsRead = extrasCallable((s, uid, data) => s.markRead
 exports.classroomTemplateSave = extrasCallable((s, uid, data) => s.saveTemplate(uid, data));
 exports.classroomTemplateList = extrasCallable((s, uid) => s.listTemplates(uid));
 exports.classroomTemplateDelete = extrasCallable((s, uid, data) => s.deleteTemplate(uid, data));
+function fileCallable(run) {
+    return (0, https_1.onCall)({ region: environment_1.learningTarget.region, cors: /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/ }, async (request) => {
+        try {
+            assertClassroomEnvironment(process.env);
+            const { uid } = (0, service_1.actorOf)(request.auth);
+            return await run((0, files_1.createClassroomFileService)((0, environment_1.learningDatabase)()), uid, request.data);
+        }
+        catch (error) {
+            if (error instanceof https_1.HttpsError)
+                throw error;
+            throw (0, policy_1.classroomError)("unavailable", "backend");
+        }
+    });
+}
+// Phase 5: file attachments (backend-only storage, download through a checked callable).
+exports.classroomFileUpload = fileCallable((s, uid, data) => s.upload(uid, data));
+exports.classroomFileGet = fileCallable((s, uid, data) => s.read(uid, data));
+exports.classroomFileDiscard = fileCallable((s, uid, data) => s.discard(uid, data));
+function safetyCallable(run) {
+    return (0, https_1.onCall)({ region: environment_1.learningTarget.region, cors: /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/ }, async (request) => {
+        try {
+            assertClassroomEnvironment(process.env);
+            const { uid } = (0, service_1.actorOf)(request.auth);
+            return await run((0, safety_1.createClassroomSafetyService)((0, environment_1.learningDatabase)()), uid, request.data, request);
+        }
+        catch (error) {
+            if (error instanceof https_1.HttpsError)
+                throw error;
+            throw (0, policy_1.classroomError)("unavailable", "backend");
+        }
+    });
+}
+const adminOf = (uid, request) => ({
+    uid,
+    isAdmin: request.auth?.token.admin === true,
+});
+// Phase 5: delete and restore, reporting, the admin freeze and audit read, and erasure.
+exports.classroomDelete = safetyCallable((s, uid, data, request) => s.deleteGroup(uid, data, request.auth?.token.auth_time));
+exports.classroomDeleteCancel = safetyCallable((s, uid, data) => s.cancelDelete(uid, data));
+exports.classroomReport = safetyCallable((s, uid, data) => s.report(uid, data));
+exports.classroomEraseMine = safetyCallable((s, uid, data, request) => s.eraseMine(uid, data, request.auth?.token.auth_time));
+exports.classroomAdminReports = safetyCallable((s, uid, data, request) => s.adminReports(adminOf(uid, request).isAdmin, data));
+exports.classroomAdminFreeze = safetyCallable((s, uid, data, request) => s.adminFreeze(adminOf(uid, request), data));
+exports.classroomAdminResolve = safetyCallable((s, uid, data, request) => s.adminResolve(adminOf(uid, request), data));
+exports.classroomAdminAudit = safetyCallable((s, uid, data, request) => s.adminAudit(adminOf(uid, request).isAdmin, data));
+/**
+ * Daily purge (groups past their 30 days, stale uploads). It does nothing unless the Classroom
+ * emulator environment and flag are present, so it never touches a real project.
+ */
+exports.classroomPurge = (0, scheduler_1.onSchedule)({ schedule: "every day 03:30", timeZone: "Asia/Tashkent", region: environment_1.learningTarget.region }, async () => {
+    try {
+        assertClassroomEnvironment(process.env);
+    }
+    catch {
+        return;
+    }
+    await (0, safety_1.createClassroomSafetyService)((0, environment_1.learningDatabase)()).purgeDue();
+});
 //# sourceMappingURL=callables.js.map

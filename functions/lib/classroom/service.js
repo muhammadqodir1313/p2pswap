@@ -580,6 +580,9 @@ function createClassroomService(db, options = {}) {
                 const room = rooms[i];
                 if (!room?.exists)
                     return [];
+                // A group in its deletion window is visible to its owner only (to restore it).
+                if (room.get("state") === "deleting" && doc.get("role") !== "owner")
+                    return [];
                 const teacher = doc.get("role") !== "student";
                 return [
                     {
@@ -603,6 +606,8 @@ function createClassroomService(db, options = {}) {
             throw missing();
         const state = member.get("state");
         const role = member.get("role");
+        if (room.get("state") === "deleting" && role !== "owner")
+            throw missing();
         const base = {
             classId,
             title: room.get("title"),
@@ -646,6 +651,8 @@ function createClassroomService(db, options = {}) {
                     joinPolicy: room.get("joinPolicy"),
                     code: room.get("code"),
                     codeExpiresAt: millis(room.get("codeExpiresAt")),
+                    purgeAfter: millis(room.get("purgeAfter")),
+                    usageBytes: room.get("usage.bytes") ?? 0,
                     ...(role === "owner"
                         ? {
                             coteacherCode: room.get("coteacherCode") ?? null,

@@ -3,7 +3,8 @@
 // practical task → student drafts and turns in → teacher returns with a comment → student
 // resubmits → teacher accepts → teacher assigns a Learning lesson → the student's verified progress
 // shows in the teacher's view without touching XP (phase 3) → announcements, the Classroom inbox,
-// rubric grading, the gradebook and Pro CSV, a co-teacher and a scheduled task (phase 4). Flags: VITE_LEARNING_V2 + VITE_CLASSROOM (profiles.mjs "classroom").
+// rubric grading, the gradebook and Pro CSV, a co-teacher and a scheduled task (phase 4) → files,
+// a report, moderator freeze, the student's data erasure and group deletion with restore (phase 5). Flags: VITE_LEARNING_V2 + VITE_CLASSROOM (profiles.mjs "classroom").
 import assert from "node:assert/strict";
 import { mkdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
@@ -397,6 +398,175 @@ test("Guruh: create, join by code, assign, turn in, return, resubmit, accept", a
   await expect(sp.getByText("Ertangi mashq (rejalashtirilgan)")).toHaveCount(0);
   const after = await fixture.db.doc(`profiles/${student.uid}`).get();
   assert.equal(after.get("peercoins"), 10);
+
+  // 18. Phase 5 files: a material with a file, a task with a file, and a student answer file.
+  const saveFile = async (page, name) => {
+    const [file] = await Promise.all([
+      page.waitForEvent("download"),
+      page.getByRole("button", { name: `${name} faylini yuklab olish` }).click(),
+    ]);
+    assert.equal(file.suggestedFilename(), name);
+    return readFile(await file.path(), "utf8");
+  };
+  await tp.goto(classUrl + "?tab=posts");
+  await tp.getByRole("radio", { name: /Material/ }).check();
+  await tp.getByLabel("Sarlavha").fill("Dars konspekti (DEMO)");
+  await tp.locator('input[type="file"]').setInputFiles({
+    name: "konspekt.md",
+    mimeType: "text/markdown",
+    buffer: Buffer.from("# Ro‘yxatlar\n\nDEMO konspekt.\n"),
+  });
+  await expect(tp.getByRole("button", { name: "konspekt.md faylini olib tashlash" })).toBeVisible({
+    timeout: 15000,
+  });
+  await tp.getByRole("button", { name: "Materialni joylash" }).click();
+  await expect(tp.locator(".cls-post", { hasText: "Dars konspekti" })).toBeVisible({
+    timeout: 15000,
+  });
+  await sp.goto(classUrl);
+  const material = sp.locator(".cls-post", { hasText: "Dars konspekti" });
+  await expect(material).toBeVisible({ timeout: 15000 });
+  assert.match(await saveFile(sp, "konspekt.md"), /DEMO konspekt/);
+  await shot(sp, "22-student-material-file");
+
+  await tp.goto(classUrl);
+  await tp.getByRole("button", { name: "Yangi topshiriq" }).click();
+  await tp.getByLabel("Nomi", { exact: true }).fill("Fayl bilan topshiriq (DEMO)");
+  await tp.getByLabel("Ko‘rsatma").fill("Ilovadagi kodni o‘qing va javobni fayl qilib yuboring.");
+  const taskFile = tp.locator('input[type="file"]');
+  await taskFile.setInputFiles({
+    name: "virus.exe",
+    mimeType: "application/octet-stream",
+    buffer: Buffer.from("MZ"),
+  });
+  await expect(tp.getByText("Bu fayl turi qabul qilinmaydi.", { exact: false })).toBeVisible({
+    timeout: 15000,
+  });
+  await taskFile.setInputFiles({
+    name: "misol.py",
+    mimeType: "text/x-python",
+    buffer: Buffer.from("print(sum([1, 2, 3]))\n"),
+  });
+  await expect(tp.getByRole("button", { name: "misol.py faylini olib tashlash" })).toBeVisible({
+    timeout: 15000,
+  });
+  await shot(tp, "23-teacher-task-file");
+  await tp.getByRole("button", { name: "Qoralama sifatida saqlash" }).click();
+  await tp.getByRole("button", { name: "E’lon qilish", exact: true }).click();
+  await expect(tp.getByRole("button", { name: "Qabulni yopish" })).toBeVisible({ timeout: 15000 });
+  const fileTaskUrl = tp.url();
+  await sp.goto(fileTaskUrl);
+  await expect(sp.getByRole("region", { name: "Topshiriq fayllari" })).toBeVisible({
+    timeout: 15000,
+  });
+  assert.match(await saveFile(sp, "misol.py"), /print\(sum/);
+  await sp.locator('input[type="file"]').setInputFiles({
+    name: "javob.txt",
+    mimeType: "text/plain",
+    buffer: Buffer.from("Natija: 6 (DEMO)\n"),
+  });
+  await expect(sp.getByRole("button", { name: "javob.txt faylini olib tashlash" })).toBeVisible({
+    timeout: 15000,
+  });
+  await sp.getByRole("button", { name: "Topshirish", exact: true }).click();
+  await expect(sp.getByRole("button", { name: "Qaytarib olish" })).toBeVisible({ timeout: 15000 });
+  await shot(sp, "24-student-turned-in-file");
+  await tp.reload();
+  await tp.getByRole("button", { name: "Ishni ko‘rish" }).click();
+  await expect(tp.getByRole("heading", { name: "Aziza" })).toBeVisible({ timeout: 15000 });
+  assert.match(await saveFile(tp, "javob.txt"), /Natija: 6/);
+  await shot(tp, "25-teacher-downloads-answer");
+
+  // 19. The student reports the group to moderators (the teacher does not see who).
+  await sp.goto(classUrl);
+  await sp.getByText("Shikoyat qilish").click();
+  const reportForm = sp.getByRole("form", { name: "Guruh haqida shikoyat" });
+  await reportForm.getByRole("radio", { name: "Spam yoki firibgarlik" }).check();
+  await reportForm.getByLabel("Tafsilot (ixtiyoriy)").fill("Sinov shikoyati (DEMO).");
+  await reportForm.getByRole("button", { name: "Yuborish" }).click();
+  await expect(sp.getByText("Shikoyatingiz moderatorlarga yuborildi.")).toBeVisible({
+    timeout: 15000,
+  });
+  await shot(sp, "26-student-report");
+
+  // 20. A synthetic moderator (admin claim) freezes the group, then reopens and resolves.
+  const moderator = await fixture.learner({
+    profile: { first_name: "Moderator", last_name: "DEMO" },
+  });
+  await fixture.auth.setCustomUserClaims(moderator.uid, { learningPilot: true, admin: true });
+  const mp = await session(moderator);
+  await mp.goto(origin + "/groups/admin");
+  const reportItem = mp.getByRole("listitem", { name: /Shikoyat: Python amaliyot/ });
+  await expect(reportItem).toBeVisible({ timeout: 15000 });
+  await expect(reportItem.getByText("Spam yoki firibgarlik")).toBeVisible();
+  await reportItem.getByRole("button", { name: "Guruhni to‘xtatish" }).click();
+  await expect(reportItem.getByRole("button", { name: "Qayta ochish" })).toBeVisible({
+    timeout: 15000,
+  });
+  await reportItem.getByRole("button", { name: "Guruh jurnali" }).click();
+  await expect(reportItem.getByText("Moderator to‘xtatdi")).toBeVisible({ timeout: 15000 });
+  await shot(mp, "27-moderator-frozen");
+  await sp.goto(classUrl);
+  await expect(sp.getByText(/moderator tomonidan vaqtincha to‘xtatilgan/)).toBeVisible({
+    timeout: 15000,
+  });
+  await shot(sp, "28-student-frozen");
+  await reportItem.getByRole("button", { name: "Qayta ochish" }).click();
+  await expect(reportItem.getByRole("button", { name: "Guruhni to‘xtatish" })).toBeVisible({
+    timeout: 15000,
+  });
+  await reportItem.getByRole("button", { name: "Hal qilindi" }).click();
+  await expect(mp.getByText("Shikoyatlar yo‘q")).toBeVisible({ timeout: 15000 });
+  const plain = await session(student);
+  await plain.goto(origin + "/groups/admin");
+  await expect(plain.getByText("Bu sahifa faqat moderatorlar uchun.")).toBeVisible({
+    timeout: 15000,
+  });
+
+  // 21. The student erases their Classroom data (fresh sign-in); the roster shows them anonymized.
+  await plain.goto(origin + "/groups");
+  await plain.getByText("Guruhlardagi ma’lumotlarimni o‘chirish").click();
+  await plain.getByLabel(/Tushundim, ma’lumotlarim/).check();
+  await plain.getByRole("button", { name: "Ma’lumotlarimni o‘chirish" }).click();
+  await expect(plain.getByText(/Guruhlardagi ma’lumotlaringiz o‘chirildi/)).toBeVisible({
+    timeout: 15000,
+  });
+  await expect(plain.getByText("Hali hech qanday guruhingiz yo‘q")).toBeVisible({
+    timeout: 15000,
+  });
+  await shot(plain, "29-student-erased");
+  const classId = classUrl.split("/").pop();
+  const erased = await fixture.db.doc(`classrooms/${classId}/members/${student.uid}`).get();
+  assert.equal(erased.get("displayName"), "O‘chirilgan o‘quvchi");
+  assert.equal(erased.get("state"), "left");
+  const leftovers = await fixture.db
+    .collection(`classrooms/${classId}/files`)
+    .where("ownerUid", "==", student.uid)
+    .get();
+  assert.equal(leftovers.size, 0);
+
+  // 22. The owner deletes the group (fresh sign-in, typed title), the co-teacher loses it, and
+  // the owner restores it within the 30-day window.
+  const owner = await session(teacher);
+  await owner.goto(classUrl + "?tab=settings");
+  const remove = owner.getByRole("button", { name: "Guruhni o‘chirish" });
+  await expect(remove).toBeDisabled({ timeout: 15000 });
+  await owner
+    .getByLabel(/Tasdiqlash uchun guruh nomini yozing/)
+    .fill("Python amaliyot 1-guruh (DEMO)");
+  await remove.click();
+  await expect(owner.getByText("Guruh o‘chirilmoqda.")).toBeVisible({ timeout: 15000 });
+  await shot(owner, "30-owner-deleting");
+  await hp.goto(origin + "/groups");
+  await expect(hp.getByRole("heading", { level: 1, name: "Guruhlar" })).toBeVisible({
+    timeout: 15000,
+  });
+  await expect(hp.getByText("Python amaliyot 1-guruh (DEMO)")).toHaveCount(0);
+  await owner.getByRole("button", { name: "O‘chirishni bekor qilish" }).click();
+  await expect(owner.getByText(/Guruh arxivlangan/)).toBeVisible({ timeout: 15000 });
+  await shot(owner, "31-owner-restored");
+  const finalProfile = await fixture.db.doc(`profiles/${student.uid}`).get();
+  assert.equal(finalProfile.get("peercoins"), 10);
 
   assert.deepEqual(errors, []);
 });

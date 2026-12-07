@@ -1,9 +1,10 @@
 # Classroom ("Guruhlar") — design package
 
-Status, 7 December 2026: **the founder approved the spec, accepting the recommendations** (see [DECISIONS.md](DECISIONS.md)). **Phases 1–4 are built and verified on the emulator**: backend core; screens, assignments, turn-in and review; Learning lessons, progress and the group summary; teaching extras (announcements and materials, grading with rubrics, the Classroom inbox, co-teachers, the gradebook and Pro CSV, templates and copy, scheduled publish, audiences, code expiry). See [PHASE1_REPORT.md](PHASE1_REPORT.md), [PHASE2_REPORT.md](PHASE2_REPORT.md), [PHASE3_REPORT.md](PHASE3_REPORT.md) and [PHASE4_REPORT.md](PHASE4_REPORT.md). Figma was dropped by founder decision: the founder approved the screens as the design on 7 December 2026 ("dizayn yaxshi"). Uploads, attendance, similarity hints, auto-grading and class-only mode still need their own decisions.
+Status, 7 December 2026: **the founder approved the spec, accepting the recommendations** (see [DECISIONS.md](DECISIONS.md)). **Phases 1–5 are built and verified on the emulator**: backend core; screens, assignments, turn-in and review; Learning lessons, progress and the group summary; teaching extras (announcements and materials, grading with rubrics, the Classroom inbox, co-teachers, the gradebook and Pro CSV, templates and copy, scheduled publish, audiences, code expiry); file uploads and the safety package (reports, moderator freeze, deletion with a 30-day restore and purge, data erasure, indexes). See [PHASE1_REPORT.md](PHASE1_REPORT.md) to [PHASE5_REPORT.md](PHASE5_REPORT.md). Figma was dropped by founder decision: the founder approved the screens as the design on 7 December 2026 ("dizayn yaxshi"). Attendance, similarity hints, auto-grading, class-only mode and any production release still need their own decisions.
 
 | File | Contents |
 | --- | --- |
+| [PHASE5_REPORT.md](PHASE5_REPORT.md) | Phase 5 files and safety: what was built, security review, verification, rollback |
 | [PHASE4_REPORT.md](PHASE4_REPORT.md) | Phase 4 teaching extras: what was built, verification, rollback |
 | [PHASE3_REPORT.md](PHASE3_REPORT.md) | Phase 3 Learning lesson bridge, progress view and summary |
 | [PHASE2_REPORT.md](PHASE2_REPORT.md) | Phase 2 screens and assignment workflow: what was built, verification, rollback |

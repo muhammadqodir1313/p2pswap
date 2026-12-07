@@ -25,6 +25,7 @@ import { localInput } from "./tabs";
 import { CodeView, Empty, HtmlPreview, Loading, Notice, StatusBadge } from "./ClassroomUI";
 import { lessonStatus, workStatus } from "./status";
 import { lessonTitle } from "./lessons";
+import { AttachmentList, AttachmentPicker } from "./Files";
 
 type Props = { classId: string; assignmentId: string; student?: string | undefined };
 
@@ -108,7 +109,7 @@ function LessonCard({ assignment }: { assignment: Assignment }) {
   );
 }
 
-function Instructions({ assignment }: { assignment: Assignment }) {
+function Instructions({ classId, assignment }: { classId: string; assignment: Assignment }) {
   if (assignment.learning) return <LessonCard assignment={assignment} />;
   return (
     <section className="cls-panel" aria-labelledby="cls-instr">
@@ -119,6 +120,7 @@ function Instructions({ assignment }: { assignment: Assignment }) {
         <p className="cls-meta">Ko‘rsatma yozilmagan.</p>
       )}
       <CodeView value={assignment.starterCode} label="Boshlang‘ich kod" />
+      <AttachmentList classId={classId} files={assignment.files} label="Topshiriq fayllari" />
       <p className="cls-meta">
         {assignment.allowLate
           ? "Muddatdan keyin ham qabul qilinadi"
@@ -397,7 +399,7 @@ function TeacherAssignment({
           onDone={() => setEditing(false)}
         />
       ) : (
-        <Instructions assignment={assignment} />
+        <Instructions classId={classId} assignment={assignment} />
       )}
       <div className={student ? "cls-split" : "cls"}>
         <section className="cls-panel" aria-labelledby="cls-students-title">
@@ -582,6 +584,7 @@ function ReviewPanel({
       <StatusBadge status={workStatus(state, { teacher: true, late: data.submission?.late })} />
       {latest ? (
         <Work
+          classId={classId}
           content={latest}
           language={data.assignment.language}
           title={`${latest.number}-urinish · ${formatDate(latest.createdAt)}${latest.late ? " · kechikkan" : ""}`}
@@ -598,6 +601,7 @@ function ReviewPanel({
             {data.versions.slice(1).map((v) => (
               <Work
                 key={v.number}
+                classId={classId}
                 content={v}
                 language={data.assignment.language}
                 title={`${v.number}-urinish · ${formatDate(v.createdAt)}`}
@@ -708,10 +712,12 @@ function ReviewPanel({
 }
 
 function Work({
+  classId,
   content,
   language,
   title,
 }: {
+  classId: string;
   content: Content;
   language: Assignment["language"];
   title: string;
@@ -728,6 +734,7 @@ function Work({
           <span className="font-mono break-all">{content.link}</span>
         </p>
       )}
+      <AttachmentList classId={classId} files={content.files} />
     </div>
   );
 }
@@ -800,6 +807,7 @@ function StudentAssignment({
     text: submission?.state === "returned" && latest ? latest.text : "",
     code: submission?.state === "returned" && latest ? latest.code : assignment.starterCode,
     link: submission?.state === "returned" && latest ? latest.link : "",
+    files: submission?.state === "returned" && latest ? latest.files : [],
   };
   const [content, setContent] = useState<Content>(initial);
   const [savedAt, setSavedAt] = useState<number | null>(data.draft?.savedAt ?? null);
@@ -851,7 +859,7 @@ function StudentAssignment({
   return (
     <div className="cls-split">
       <div className="cls">
-        <Instructions assignment={assignment} />
+        <Instructions classId={classId} assignment={assignment} />
         <Thread comments={data.comments} />
         {submission && submission.version > 0 && (
           <form
@@ -961,6 +969,13 @@ function StudentAssignment({
                 onChange={(e) => change({ link: e.target.value.trim() })}
               />
             </div>
+            <AttachmentPicker
+              classId={classId}
+              purpose="submission"
+              assignmentId={id}
+              files={content.files}
+              onChange={(files) => change({ files })}
+            />
             {assignment.language === "html" && <HtmlPreview html={content.code} />}
             <p className="cls-meta" role="status">
               {draft.isPending
@@ -990,6 +1005,7 @@ function StudentAssignment({
         ) : latest ? (
           <>
             <Work
+              classId={classId}
               content={latest}
               language={assignment.language}
               title={`${latest.number}-urinish · ${formatDate(latest.createdAt)}`}

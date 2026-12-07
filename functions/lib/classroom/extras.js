@@ -4,6 +4,7 @@ exports.notify = notify;
 exports.createClassroomExtrasService = createClassroomExtrasService;
 const node_crypto_1 = require("node:crypto");
 const firestore_1 = require("firebase-admin/firestore");
+const files_1 = require("./files");
 const lessons_1 = require("./lessons");
 const policy_1 = require("./policy");
 const minute = 60_000;
@@ -52,7 +53,10 @@ function createClassroomExtrasService(db, options = {}) {
     const templates = (uid) => profile(uid).collection("classroom_templates");
     async function access(id, uid) {
         const [room, member] = await db.getAll(classRef(id), memberRef(id, uid));
-        if (!room.exists || !member.exists || member.get("state") !== "active")
+        if (!room.exists ||
+            !member.exists ||
+            member.get("state") !== "active" ||
+            room.get("state") === "deleting")
             throw missing();
         const role = member.get("role");
         return {
@@ -73,9 +77,11 @@ function createClassroomExtrasService(db, options = {}) {
     async function savePost(uid, raw) {
         const data = body(raw);
         const id = (0, policy_1.classId)(data.classId);
-        const post = (0, policy_1.parsePost)(data);
+        const fileIds = (0, policy_1.parseFileIds)(data.files);
+        const post = (0, policy_1.parsePost)(data, fileIds.length > 0);
         const result = await db.runTransaction(async (tx) => {
             const [room, member, window] = await tx.getAll(classRef(id), memberRef(id, uid), profile(uid).collection("classroom_limits").doc("post"));
+            const attached = await (0, files_1.readOwnFiles)(tx, db, id, uid, fileIds, "post");
             if (!room.exists || !member.exists || member.get("state") !== "active")
                 throw missing();
             if (!["owner", "coteacher"].includes(member.get("role")))
@@ -85,9 +91,11 @@ function createClassroomExtrasService(db, options = {}) {
             const next = (0, policy_1.consumeWindow)(window.data(), clock(), 10 * minute, policy_1.extrasPolicy.postsPer10Min);
             const postId = newId();
             const now = firestore_1.Timestamp.fromMillis(clock());
+            const files = (0, files_1.bindFiles)(tx, attached, "post", postId, now);
             tx.create(classRef(id).collection("posts").doc(postId), {
                 schemaVersion: 1,
                 ...post,
+                files,
                 authorUid: uid,
                 authorName: member.get("displayName"),
                 createdAt: now,
@@ -118,7 +126,7 @@ function createClassroomExtrasService(db, options = {}) {
         if (typeof data.postId !== "string" || !postIdPattern.test(data.postId))
             throw (0, policy_1.invalid)("postId");
         const postId = data.postId;
-        return db.runTransaction(async (tx) => {
+        const result = await db.runTransaction(async (tx) => {
             const [member, post] = await tx.getAll(memberRef(id, uid), classRef(id).collection("posts").doc(postId));
             if (!member.exists || member.get("state") !== "active")
                 throw missing();
@@ -130,7 +138,7 @@ function createClassroomExtrasService(db, options = {}) {
             if (member.get("role") !== "owner" && post.get("authorUid") !== uid)
                 throw denied();
             const now = firestore_1.Timestamp.fromMillis(clock());
-            tx.update(post.ref, { deletedAt: now, body: "", link: "", title: "" });
+            tx.update(post.ref, { deletedAt: now, body: "", link: "", title: "", files: [] });
             tx.create(classRef(id).collection("audit").doc(newId()), {
                 schemaVersion: 1,
                 at: now,
@@ -138,8 +146,22 @@ function createClassroomExtrasService(db, options = {}) {
                 actorUid: uid,
                 postId,
             });
-            return { postId };
+            return {
+                postId,
+                files: (Array.isArray(post.get("files")) ? post.get("files") : []),
+            };
         });
+        // A deleted post's files are removed for good, and the group's storage is freed.
+        let freed = 0;
+        for (const item of result.files)
+            freed += await (0, files_1.deleteFileData)(db, id, item.fileId);
+        if (freed > 0)
+            await db.runTransaction(async (tx) => {
+                const room = await tx.get(classRef(id));
+                const used = room.get("usage.bytes") ?? 0;
+                tx.update(classRef(id), { "usage.bytes": Math.max(0, used - freed) });
+            });
+        return { postId };
     }
     async function listPosts(uid, raw) {
         const id = (0, policy_1.classId)(body(raw).classId);
@@ -159,6 +181,7 @@ function createClassroomExtrasService(db, options = {}) {
                 title: doc.get("title"),
                 body: doc.get("body"),
                 link: doc.get("link"),
+                files: (Array.isArray(doc.get("files")) ? doc.get("files") : []),
                 authorName: doc.get("authorName"),
                 mine: doc.get("authorUid") === uid,
                 createdAt: millis(doc.get("createdAt")),

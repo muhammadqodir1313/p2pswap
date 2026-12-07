@@ -81,6 +81,18 @@ export {
   classroomTemplateSave,
   classroomTemplateList,
   classroomTemplateDelete,
+  classroomFileUpload,
+  classroomFileGet,
+  classroomFileDiscard,
+  classroomDelete,
+  classroomDeleteCancel,
+  classroomReport,
+  classroomEraseMine,
+  classroomAdminReports,
+  classroomAdminFreeze,
+  classroomAdminResolve,
+  classroomAdminAudit,
+  classroomPurge,
 } from "./classroom/callables";
 
 const d4Qa = d4QaEnvironment(process.env);

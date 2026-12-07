@@ -16,6 +16,8 @@ const backend = await import("../functions/lib/index.js");
 const { createClassroomService } = await import("../functions/lib/classroom/service.js");
 const { createClassroomWorkService } = await import("../functions/lib/classroom/work.js");
 const { createClassroomExtrasService } = await import("../functions/lib/classroom/extras.js");
+const { createClassroomFileService } = await import("../functions/lib/classroom/files.js");
+const { createClassroomSafetyService } = await import("../functions/lib/classroom/safety.js");
 const { registry } = await import("../functions/lib/learning/publication.js");
 const { Timestamp } = createRequire(new URL("../functions/package.json", import.meta.url))(
   "firebase-admin/firestore",
@@ -36,6 +38,8 @@ const service = createClassroomService(adminDb, {
 
 const work = createClassroomWorkService(adminDb, { clock: () => now, newId: ids });
 const extras = createClassroomExtrasService(adminDb, { clock: () => now, newId: ids });
+const files = createClassroomFileService(adminDb, { clock: () => now, newId: ids });
+const safety = createClassroomSafetyService(adminDb, { clock: () => now, newId: ids });
 const people = ["tina", "tom", "sam", "sue", "kid", "eve"];
 const reason = (expected) => (error) => error?.details?.reason === expected;
 const admin = { uid: "root", isAdmin: true };
@@ -814,6 +818,273 @@ describe("classroom phase 4: co-teachers, posts, notifications, grading and more
   });
 });
 
+describe("classroom phase 5: files, delete and purge, reports, freeze and erasure", () => {
+  const b64 = (text) => Buffer.from(text, "utf8").toString("base64");
+  const fresh = () => Math.floor(now / 1000);
+  async function room() {
+    const created = await groupWith("open");
+    for (const uid of ["sam", "sue"])
+      await service.join(uid, { code: created.code, birthYear: 2000, consent: true });
+    const { assignmentId } = await work.save("tina", {
+      classId: created.classId,
+      title: "Fayl bilan ish",
+    });
+    await work.setState("tina", { classId: created.classId, assignmentId, state: "published" });
+    return { ...created, assignmentId };
+  }
+
+  it("files: checked by type and content, private until turned in, then readable by teachers", async () => {
+    const { classId, assignmentId } = await room();
+    const up = (uid, extra) =>
+      files.upload(uid, { classId, purpose: "submission", assignmentId, ...extra });
+    await assert.rejects(up("sam", { name: "virus.exe", data: b64("MZ") }), reason("file_type"));
+    await assert.rejects(up("sam", { name: "fake.pdf", data: b64("hello") }), reason("file_type"));
+    await assert.rejects(
+      up("sam", {
+        name: "big.txt",
+        data: Buffer.alloc(3 * 1024 * 1024 + 1, 97).toString("base64"),
+      }),
+      reason("file_size"),
+    );
+    await assert.rejects(up("tina", { name: "a.py", data: b64("x") }), reason("role"));
+    const pdf = await up("sam", { name: "C:\\fakepath\\hisobot.pdf", data: b64("%PDF-1.7 demo") });
+    assert.equal(pdf.name, "hisobot.pdf");
+    assert.equal(pdf.label, "PDF");
+    const code = await up("sam", { name: "yechim.py", data: b64("print('salom')\n") });
+    // Staged and draft files are private to their owner.
+    for (const other of ["tina", "sue"])
+      await assert.rejects(files.read(other, { classId, fileId: code.fileId }), reason("file"));
+    await work.saveDraft("sam", {
+      classId,
+      assignmentId,
+      content: { files: [code.fileId, pdf.fileId] },
+    });
+    await assert.rejects(files.read("tina", { classId, fileId: code.fileId }), reason("file"));
+    // Someone else's file cannot be attached.
+    await assert.rejects(
+      work.saveDraft("sue", { classId, assignmentId, content: { files: [code.fileId] } }),
+      reason("files"),
+    );
+    // Dropping the PDF from the work stages it again; turning in binds the code file.
+    await work.turnIn("sam", { classId, assignmentId, content: { files: [code.fileId] } });
+    const read = await files.read("tina", { classId, fileId: code.fileId });
+    assert.equal(Buffer.from(read.data, "base64").toString("utf8"), "print('salom')\n");
+    await assert.rejects(files.read("sue", { classId, fileId: code.fileId }), reason("file"));
+    await assert.rejects(files.read("eve", { classId, fileId: code.fileId }), reason("classroom"));
+    const thread = await work.submission("tina", { classId, assignmentId, studentUid: "sam" });
+    assert.deepEqual(
+      thread.versions[0].files.map((f) => f.name),
+      ["yechim.py"],
+    );
+
+    // Task files are visible to the audience; a material can be just a file.
+    const sheet = await files.upload("tina", {
+      classId,
+      purpose: "assignment",
+      name: "shart.md",
+      data: b64("# Shart"),
+    });
+    const { assignmentId: second } = await work.save("tina", {
+      classId,
+      title: "Shartli ish",
+      files: [sheet.fileId],
+    });
+    await assert.rejects(files.read("sam", { classId, fileId: sheet.fileId }), reason("file"));
+    await work.setState("tina", { classId, assignmentId: second, state: "published" });
+    assert.equal((await files.read("sam", { classId, fileId: sheet.fileId })).name, "shart.md");
+    const guide = await files.upload("tina", {
+      classId,
+      purpose: "post",
+      name: "qollanma.txt",
+      data: b64("Qadamlar"),
+    });
+    const { postId } = await extras.savePost("tina", {
+      classId,
+      kind: "material",
+      title: "Qo‘llanma",
+      files: [guide.fileId],
+    });
+    assert.equal((await files.read("sue", { classId, fileId: guide.fileId })).size, 8);
+    const before = (await service.get("tina", { classId })).group.usageBytes;
+    await extras.deletePost("tina", { classId, postId });
+    await assert.rejects(files.read("sue", { classId, fileId: guide.fileId }), reason("file"));
+    assert.equal((await service.get("tina", { classId })).group.usageBytes, before - 8);
+
+    // The purge clears uploads left unattached for a day (the dropped PDF), not attached ones.
+    now += 25 * 3_600_000;
+    const purged = await safety.purgeDue();
+    assert.equal(purged.files, 1);
+    await assert.rejects(files.read("sam", { classId, fileId: pdf.fileId }), reason("file"));
+    assert.ok(await files.read("tina", { classId, fileId: code.fileId }));
+  });
+
+  it("delete: fresh sign-in and the typed title, 30 days to restore, then the purge removes it all", async () => {
+    const { classId, code } = await room();
+    const confirm = { classId, confirmTitle: "Python amaliyot 1-guruh" };
+    await assert.rejects(safety.deleteGroup("tina", confirm, fresh() - 600), reason("fresh_auth"));
+    await assert.rejects(
+      safety.deleteGroup("tina", { classId, confirmTitle: "boshqa" }, fresh()),
+      reason("confirm"),
+    );
+    await assert.rejects(safety.deleteGroup("sam", confirm, fresh()), reason("role"));
+    const deleted = await safety.deleteGroup("tina", confirm, fresh());
+    assert.equal(deleted.purgeAfter, now + 30 * 24 * 3_600_000);
+    await assert.rejects(service.get("sam", { classId }), reason("classroom"));
+    assert.equal((await service.listMine("sam")).groups.length, 0);
+    await assert.rejects(work.list("tina", { classId }), reason("classroom"));
+    await assert.rejects(service.previewJoin("eve", { code }), reason("not_joinable"));
+    assert.equal((await service.get("tina", { classId })).group.state, "deleting");
+    // The owner restores it as archived, then deletes again.
+    await safety.cancelDelete("tina", { classId });
+    assert.equal((await service.get("sam", { classId })).group.state, "archived");
+    await safety.deleteGroup("tina", confirm, fresh());
+    now += 29 * 24 * 3_600_000;
+    assert.equal((await safety.purgeDue()).groups, 0);
+    now += 2 * 24 * 3_600_000;
+    assert.equal((await safety.purgeDue()).groups, 1);
+    assert.equal((await adminDb.doc(`classrooms/${classId}`).get()).exists, false);
+    assert.equal((await adminDb.collection(`classrooms/${classId}/members`).get()).size, 0);
+    assert.equal((await adminDb.collection(`classrooms/${classId}/assignments`).get()).size, 0);
+    assert.equal(
+      (await adminDb.doc(`profiles/sam/classroom_index/${classId}`).get()).exists,
+      false,
+    );
+    assert.equal((await adminDb.doc(`classroom_codes/${code}`).get()).exists, false);
+  });
+
+  it("reports go to admins only; a freeze makes the group read-only and stops the purge", async () => {
+    const { classId, code, assignmentId } = await room();
+    await assert.rejects(
+      safety.report("eve", { classId, reason: "harassment" }),
+      reason("classroom"),
+    );
+    await assert.rejects(safety.report("sam", { classId, reason: "other" }), reason("details"));
+    const { reportId } = await safety.report("sam", {
+      classId,
+      reason: "inappropriate_content",
+      details: "Topshiriqda nomaqbul matn (DEMO).",
+    });
+    for (let i = 0; i < 4; i++) await safety.report("sam", { classId, reason: "spam_or_scam" });
+    await assert.rejects(
+      safety.report("sam", { classId, reason: "spam_or_scam" }),
+      reason("rate_limit"),
+    );
+    await assert.rejects(safety.adminReports(false, {}), reason("admin"));
+    const open = await safety.adminReports(true, {});
+    assert.equal(open.reports.length, 5);
+    assert.equal(open.reports.at(-1).reporterRole, "student");
+    assert.equal(open.reports.at(-1).classTitle, "Python amaliyot 1-guruh");
+    // Teachers are not told who reported.
+    const audit = await adminDb.collection(`classrooms/${classId}/audit`).get();
+    assert.ok(audit.docs.every((d) => d.get("actorUid") !== "sam" || d.get("type") !== "reported"));
+
+    await assert.rejects(
+      safety.adminFreeze({ uid: "tina", isAdmin: false }, { classId, frozen: true }),
+      reason("admin"),
+    );
+    await safety.adminFreeze(admin, { classId, frozen: true });
+    await assert.rejects(
+      work.saveDraft("sam", { classId, assignmentId, content: { text: "x" } }),
+      reason("class_state"),
+    );
+    await assert.rejects(service.previewJoin("eve", { code }), reason("not_joinable"));
+    await assert.rejects(
+      safety.deleteGroup("tina", { classId, confirmTitle: "Python amaliyot 1-guruh" }, fresh()),
+      reason("class_state"),
+    );
+    const log = await safety.adminAudit(true, { reportId });
+    assert.equal(log.entries[0].type, "admin_frozen");
+    await safety.adminFreeze(admin, { classId, frozen: false });
+    assert.equal((await service.get("sam", { classId })).group.state, "active");
+    await safety.adminResolve(admin, { reportId, resolution: "resolved", note: "Ko‘rib chiqildi" });
+    assert.equal((await safety.adminReports(true, {})).reports.length, 4);
+    assert.equal((await safety.adminReports(true, { status: "all" })).reports.length, 5);
+    // A group frozen during its deletion window is kept until an admin unfreezes it.
+    await safety.deleteGroup("tina", { classId, confirmTitle: "Python amaliyot 1-guruh" }, fresh());
+    await safety.adminFreeze(admin, { classId, frozen: true });
+    now += 40 * 24 * 3_600_000;
+    assert.equal((await safety.purgeDue()).groups, 0);
+    await safety.adminFreeze(admin, { classId, frozen: false });
+    assert.equal((await safety.purgeDue()).groups, 1);
+  });
+
+  it("erasure: a student's work, files and inbox go, counters stay truthful, owners delete first", async () => {
+    const { classId, code, assignmentId } = await room();
+    const file = await files.upload("sam", {
+      classId,
+      purpose: "submission",
+      assignmentId,
+      name: "a.py",
+      data: b64("x = 1"),
+    });
+    await work.turnIn("sam", {
+      classId,
+      assignmentId,
+      content: { text: "Javob", files: [file.fileId] },
+    });
+    await work.review("tina", { classId, assignmentId, studentUid: "sam", action: "accept" });
+    await work.turnIn("sue", { classId, assignmentId, content: { text: "Javob" } });
+    await service.setTeacher(admin, { uid: "tom", status: "eligible" });
+    const invite = await service.inviteCoteacher("tina", { classId });
+    await service.join("tom", { code: invite.code, birthYear: 1985, consent: true });
+    await work.review("tom", {
+      classId,
+      assignmentId,
+      studentUid: "sue",
+      action: "return",
+      comment: "Qayta ko‘ring",
+    });
+    assert.ok((await extras.notifications("sam")).items.length > 0);
+
+    await assert.rejects(safety.eraseMine("sam", {}, fresh()), reason("confirm"));
+    await assert.rejects(
+      safety.eraseMine("sam", { confirm: true }, fresh() - 600),
+      reason("fresh_auth"),
+    );
+    await assert.rejects(
+      safety.eraseMine("tina", { confirm: true }, fresh()),
+      reason("owner_groups"),
+    );
+    assert.deepEqual(await safety.eraseMine("sam", { confirm: true }, fresh()), { groups: 1 });
+
+    assert.equal(
+      (await adminDb.doc(`classrooms/${classId}/submissions/${assignmentId}__sam`).get()).exists,
+      false,
+    );
+    assert.equal(
+      (
+        await adminDb
+          .collection(`classrooms/${classId}/submissions/${assignmentId}__sam/versions`)
+          .get()
+      ).size,
+      0,
+    );
+    await assert.rejects(files.read("tina", { classId, fileId: file.fileId }), reason("file"));
+    const member = await adminDb.doc(`classrooms/${classId}/members/sam`).get();
+    assert.equal(member.get("displayName"), "O‘chirilgan o‘quvchi");
+    assert.equal(member.get("state"), "left");
+    const teacherView = await service.get("tina", { classId });
+    assert.equal(teacherView.group.counts.students, 1);
+    const task = await work.get("tina", { classId, assignmentId });
+    assert.deepEqual(task.assignment.counts, { turnedIn: 0, returned: 1, accepted: 0 });
+    for (const path of [
+      "classroom_index",
+      "classroom_notifications",
+      "classroom_limits",
+      "classroom_private",
+    ])
+      assert.equal((await adminDb.collection(`profiles/sam/${path}`).get()).size, 0, path);
+    assert.equal((await adminDb.doc("profiles/sam").get()).get("peercoins"), 10);
+
+    // A co-teacher's feedback stays for the student, under a neutral name.
+    await safety.eraseMine("tom", { confirm: true }, fresh());
+    const thread = await work.submission("tina", { classId, assignmentId, studentUid: "sue" });
+    assert.equal(thread.comments[0].authorName, "Sobiq ustoz");
+    assert.equal((await service.get("tina", { classId })).group.counts.coTeachers, 0);
+    assert.equal((await adminDb.doc("classroom_teachers/tom").get()).exists, false);
+  });
+});
+
 describe("classroom rules evaluated by the Firestore emulator", () => {
   it("denies every client read and write, even to the owner and members", async () => {
     const { classId, code } = await groupWith("open");
@@ -837,6 +1108,9 @@ describe("classroom rules evaluated by the Firestore emulator", () => {
         `profiles/${uid}/classroom_private/age`,
         `profiles/${uid}/classroom_notifications/n`,
         `profiles/${uid}/classroom_templates/t`,
+        `classrooms/${classId}/files/f`,
+        `classrooms/${classId}/file_blobs/f_0`,
+        `classroom_reports/r`,
       ]) {
         await assertFails(getDoc(doc(db, path)));
         await assertFails(setDoc(doc(db, path), { state: "active" }));

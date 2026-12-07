@@ -32,6 +32,7 @@ import {
   multiline,
   oneOf,
   parseContent,
+  parseFileIds,
   reviewActions,
   reviewTransition,
   type SubmissionState,
@@ -42,6 +43,7 @@ import {
 } from "./policy";
 import { formativeCourse, lessonRefOf, readLessonProgress, resolveLessonRef } from "./lessons";
 import { notify } from "./extras";
+import { bindFiles, type FileSummary, readOwnFiles, unbindFiles } from "./files";
 
 // Classroom phases 2–4 (docs/classroom/IMPLEMENTATION_PLAN.md): practical tasks, student work,
 // human review, Learning lesson assignments with read-only progress, and phase 4's grading,
@@ -66,10 +68,20 @@ const assignmentId = (raw: unknown) => {
   return raw;
 };
 const millis = (value: unknown) => (value instanceof Timestamp ? value.toMillis() : null);
-const contentOf = (data: DocumentData | undefined): Content => ({
+const filesOf = (data: DocumentData | undefined): FileSummary[] =>
+  Array.isArray(data?.files) ? (data.files as FileSummary[]) : [];
+
+/** Stored content as the client sees it: attached files are summaries, never their bytes. */
+const contentOf = (data: DocumentData | undefined) => ({
   text: typeof data?.text === "string" ? data.text : "",
   code: typeof data?.code === "string" ? data.code : "",
   link: typeof data?.link === "string" ? data.link : "",
+  files: filesOf(data),
+});
+const contentText = (content: Content) => ({
+  text: content.text,
+  code: content.code,
+  link: content.link,
 });
 
 type Member = { role: "owner" | "coteacher" | "student"; state: string; displayName: string };
@@ -105,7 +117,14 @@ export function createClassroomWorkService(db: Firestore, options: Options = {})
   async function access(tx: Transaction | null, id: string, uid: string) {
     const refs = [classRef(id), memberRef(id, uid)] as const;
     const [room, member] = tx ? await tx.getAll(...refs) : await db.getAll(...refs);
-    if (!room.exists || !member.exists || member.get("state") !== "active") throw missing();
+    // A group in its 30-day deletion window is closed to everyone (the owner can only restore it).
+    if (
+      !room.exists ||
+      !member.exists ||
+      member.get("state") !== "active" ||
+      room.get("state") === "deleting"
+    )
+      throw missing();
     const role = member.get("role") as Member["role"];
     return { room: room.data()!, role, teacher: role === "owner" || role === "coteacher" };
   }
@@ -161,6 +180,7 @@ export function createClassroomWorkService(db: Firestore, options: Options = {})
         millis(data.publishedAt) ?? (stateOf(data) === "published" ? millis(data.publishAt) : null),
       grading: gradingOf(data),
       audience: audienceOf(data),
+      files: filesOf(data),
       createdAt: millis(data.createdAt),
     };
   }
@@ -197,6 +217,7 @@ export function createClassroomWorkService(db: Firestore, options: Options = {})
     )
       throw invalid("maxResubmissions");
     fields.maxResubmissions = resubmits;
+    const fileIds = parseFileIds(data.files);
     const due = parseDue(data.dueAt, clock());
     fields.dueAt = due === null ? null : Timestamp.fromMillis(due);
     fields.grading = learning ? { mode: "none" } : parseGrading(data.grading);
@@ -226,6 +247,17 @@ export function createClassroomWorkService(db: Firestore, options: Options = {})
         const current = await tx.get(assignmentRef(id, existing));
         if (!current.exists || current.get("state") === "deleted") throw missing("assignment");
         if (kindOf(current.data()) !== kind) throw invalid("kind");
+        // Files already on the task stay (another teacher may have added them); new ones must be
+        // the caller's own uploads for a task.
+        const kept = filesOf(current.data()).filter((item) => fileIds.includes(item.fileId));
+        const added = await readOwnFiles(
+          tx,
+          db,
+          id,
+          uid,
+          fileIds.filter((fileId) => !kept.some((item) => item.fileId === fileId)),
+          "assignment",
+        );
         // After publishing, the language, starter code, pinned lesson and grading are fixed.
         const patch =
           stateOf(current.data()) === "draft" || stateOf(current.data()) === "scheduled"
@@ -237,15 +269,20 @@ export function createClassroomWorkService(db: Firestore, options: Options = {})
                 grading: current.get("grading") ?? { mode: "none" },
                 ...(learning ? { learning: current.get("learning") } : {}),
               };
-        tx.update(assignmentRef(id, existing), { ...patch, updatedAt: now });
+        unbindFiles(tx, db, id, filesOf(current.data()), fileIds, now);
+        const files = [...kept, ...bindFiles(tx, added, "assignment", existing, now)];
+        tx.update(assignmentRef(id, existing), { ...patch, files, updatedAt: now });
         audit(tx, id, { type: "assignment_updated", actorUid: uid, assignmentId: existing });
         return { assignmentId: existing };
       }
+      const added = await readOwnFiles(tx, db, id, uid, fileIds, "assignment");
       const created = newId();
+      const files = bindFiles(tx, added, "assignment", created, now);
       tx.create(assignmentRef(id, created), {
         schemaVersion: 1,
         kind,
         ...fields,
+        files,
         state: "draft",
         counts: { turnedIn: 0, returned: 0, accepted: 0 },
         createdBy: uid,
@@ -544,6 +581,14 @@ export function createClassroomWorkService(db: Firestore, options: Options = {})
 
   // ---- Student: drafts and turning in --------------------------------------------------------
 
+  /** Reads files dropped from a draft (reads only), so versioned ones are not re-staged. */
+  async function readDropped(tx: Transaction, id: string, dropped: readonly FileSummary[]) {
+    if (dropped.length === 0) return [];
+    return tx.getAll(...dropped.map((item) => classRef(id).collection("files").doc(item.fileId)));
+  }
+  const versioned = (snaps: readonly { id: string; get: (field: string) => unknown }[]) =>
+    new Set(snaps.filter((snap) => snap.get("binding") === "version").map((snap) => snap.id));
+
   async function saveDraft(uid: string, raw: unknown) {
     const data = body(raw);
     const id = parseClassId(data.classId);
@@ -553,11 +598,17 @@ export function createClassroomWorkService(db: Firestore, options: Options = {})
       const { room, teacher } = await access(tx, id, uid);
       if (teacher) throw denied();
       writable(room);
-      const [assignment, sub, window] = await tx.getAll(
+      const [assignment, sub, window, previous] = await tx.getAll(
         assignmentRef(id, aid),
         submissionRef(id, aid, uid),
         limitRef(uid, "draft"),
+        draftRef(id, aid, uid),
       );
+      const attached = await readOwnFiles(tx, db, id, uid, content.files, "submission", aid);
+      const dropped = filesOf(previous?.data()).filter(
+        (item) => !content.files.includes(item.fileId),
+      );
+      const droppedSnaps = await readDropped(tx, id, dropped);
       if (!assignment.exists || !inAudience(audienceOf(assignment.data()), uid))
         throw missing("assignment");
       if (stateOf(assignment.data()) !== "published")
@@ -569,7 +620,14 @@ export function createClassroomWorkService(db: Firestore, options: Options = {})
         throw classroomError("failed-precondition", "submission_state");
       const next = consumeWindow(window.data(), clock(), minute, workPolicy.draftsPerMinute);
       const now = Timestamp.fromMillis(clock());
-      tx.set(draftRef(id, aid, uid), { schemaVersion: 1, ...content, updatedAt: now });
+      unbindFiles(tx, db, id, dropped, [], now, versioned(droppedSnaps));
+      const files = bindFiles(tx, attached, "draft", `${aid}__${uid}`, now);
+      tx.set(draftRef(id, aid, uid), {
+        schemaVersion: 1,
+        ...contentText(content),
+        files,
+        updatedAt: now,
+      });
       tx.set(limitRef(uid, "draft"), next);
       return { savedAt: now.toMillis() };
     });
@@ -585,14 +643,20 @@ export function createClassroomWorkService(db: Firestore, options: Options = {})
       const { room, teacher } = await access(tx, id, uid);
       if (teacher) throw denied();
       writable(room);
-      const [assignment, sub] = await tx.getAll(
+      const [assignment, sub, previous] = await tx.getAll(
         assignmentRef(id, aid),
         submissionRef(id, aid, uid),
+        draftRef(id, aid, uid),
       );
       if (!assignment.exists || !inAudience(audienceOf(assignment.data()), uid))
         throw missing("assignment");
       if (kindOf(assignment.data()) !== "practical_task")
         throw classroomError("failed-precondition", "kind");
+      const attached = await readOwnFiles(tx, db, id, uid, content.files, "submission", aid);
+      const dropped = filesOf(previous?.data()).filter(
+        (item) => !content.files.includes(item.fileId),
+      );
+      const droppedSnaps = await readDropped(tx, id, dropped);
       const rules = assignmentRules(assignment.data()!);
       const from = sub.exists ? (sub.get("state") as SubmissionState) : null;
       const resubmissions = sub.exists ? (sub.get("resubmissions") as number) : 0;
@@ -601,10 +665,13 @@ export function createClassroomWorkService(db: Firestore, options: Options = {})
       const version = (sub.exists ? (sub.get("version") as number) : 0) + 1;
       const late = isLate(now, rules.dueAt);
       const at = Timestamp.fromMillis(now);
+      unbindFiles(tx, db, id, dropped, [], at, versioned(droppedSnaps));
+      const files = bindFiles(tx, attached, "version", `${aid}__${uid}`, at);
       tx.create(submissionRef(id, aid, uid).collection("versions").doc(String(version)), {
         schemaVersion: 1,
         number: version,
-        ...content,
+        ...contentText(content),
+        files,
         late,
         createdAt: at,
       });

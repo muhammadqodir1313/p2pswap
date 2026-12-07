@@ -15,6 +15,14 @@ const membership = z.enum(["pending", "active", "removed", "left"]);
 const language = z.enum(["python", "html", "css", "sql", "javascript", "text"]);
 const submissionState = z.enum(["draft", "turned_in", "returned", "accepted"]);
 const counts = z.object({ students: z.number(), pending: z.number(), coTeachers: z.number() });
+const classState = z.enum(["active", "archived", "frozen", "deleting"]);
+const fileSummary = z.object({
+  fileId: z.string(),
+  name: z.string(),
+  label: z.string(),
+  size: z.number(),
+});
+const files = z.array(fileSummary).default([]);
 const workCounts = z.object({ turnedIn: z.number(), returned: z.number(), accepted: z.number() });
 
 const groupCard = z.object({
@@ -24,7 +32,7 @@ const groupCard = z.object({
   title: z.string(),
   subject: z.string(),
   teacherName: z.string(),
-  state: z.enum(["active", "archived", "frozen"]),
+  state: classState,
   counts: counts.optional(),
 });
 const groups = z.object({ canTeach: z.boolean(), groups: z.array(groupCard) });
@@ -54,7 +62,7 @@ const base = z.object({
   level: z.string(),
   description: z.string(),
   teacherName: z.string(),
-  state: z.enum(["active", "archived", "frozen"]),
+  state: classState,
 });
 const member = z.object({
   uid: z.string(),
@@ -71,6 +79,8 @@ const group = z.union([
       joinPolicy: z.enum(["open", "approval", "closed"]),
       code: z.string(),
       codeExpiresAt: millis.default(null),
+      purgeAfter: millis.default(null),
+      usageBytes: z.number().default(0),
       coteacherCode: z.string().nullable().optional(),
       coteacherCodeExpiresAt: millis.optional(),
       settings: z.object({ rosterVisibleToStudents: z.boolean() }),
@@ -144,6 +154,7 @@ const assignment = z.object({
   publishedAt: millis,
   grading: grading.default({ mode: "none" }),
   audience: audience.default({ mode: "all" }),
+  files,
   createdAt: millis,
 });
 const assignmentList = z.union([
@@ -176,7 +187,7 @@ const submission = z
     grade: grade.default(null),
   })
   .nullable();
-const content = { text: z.string(), code: z.string(), link: z.string() };
+const content = { text: z.string(), code: z.string(), link: z.string(), files };
 const version = z.object({ number: z.number(), ...content, createdAt: millis, late: z.boolean() });
 const comment = z.object({
   commentId: z.string(),
@@ -238,6 +249,7 @@ const post = z.object({
   title: z.string(),
   body: z.string(),
   link: z.string(),
+  files,
   authorName: z.string(),
   mine: z.boolean(),
   createdAt: millis,
@@ -270,6 +282,38 @@ const gradebook = z.object({
   students: z.array(z.object({ uid: z.string(), displayName: z.string() })),
   cells: z.record(z.string(), z.record(z.string(), cell)),
 });
+const uploaded = fileSummary;
+const download = z.object({
+  fileId: z.string(),
+  name: z.string(),
+  type: z.string(),
+  size: z.number(),
+  data: z.string(),
+});
+const report = z.object({
+  reportId: z.string(),
+  classId: z.string(),
+  classTitle: z.string(),
+  classState: classState.nullable(),
+  reporterRole: z.string(),
+  reason: z.string(),
+  details: z.string(),
+  status: z.string(),
+  resolution: z.string().nullable(),
+  createdAt: millis,
+});
+const audit = z.object({
+  classId: z.string(),
+  entries: z.array(
+    z.object({
+      type: z.string(),
+      at: millis,
+      actorUid: z.string().nullable(),
+      targetUid: z.string().nullable(),
+      assignmentId: z.string().nullable(),
+    }),
+  ),
+});
 const template = z.object({
   templateId: z.string(),
   kind: z.enum(["practical_task", "learning_lesson"]).nullable(),
@@ -290,7 +334,14 @@ export type Assignment = z.infer<typeof assignment>;
 export type AssignmentList = z.infer<typeof assignmentList>;
 export type AssignmentDetail = z.infer<typeof assignmentDetail>;
 export type SubmissionThread = z.infer<typeof thread>;
-export type Content = { text: string; code: string; link: string };
+export type FileSummary = z.infer<typeof fileSummary>;
+export type Content = { text: string; code: string; link: string; files: FileSummary[] };
+const wire = (content: Content) => ({ ...content, files: content.files.map((f) => f.fileId) });
+export type FilePurpose = "submission" | "assignment" | "post";
+export type ClassState = z.infer<typeof classState>;
+export type Report = z.infer<typeof report>;
+export type ReportReason =
+  "inappropriate_content" | "harassment" | "spam_or_scam" | "privacy" | "other";
 export type Language = z.infer<typeof language>;
 export type SubmissionState = z.infer<typeof submissionState>;
 export type LessonProgress = z.infer<typeof progress>;
@@ -338,9 +389,9 @@ export function useClassroomApi() {
           any,
         ),
       saveDraft: (classId: string, assignmentId: string, content: Content) =>
-        call("classroomDraftSave", { classId, assignmentId, content }, any),
+        call("classroomDraftSave", { classId, assignmentId, content: wire(content) }, any),
       turnIn: (classId: string, assignmentId: string, content: Content) =>
-        call("classroomTurnIn", { classId, assignmentId, content }, any),
+        call("classroomTurnIn", { classId, assignmentId, content: wire(content) }, any),
       unsubmit: (classId: string, assignmentId: string) =>
         call("classroomUnsubmit", { classId, assignmentId }, any),
       submission: (classId: string, assignmentId: string, studentUid: string) =>
@@ -379,6 +430,39 @@ export function useClassroomApi() {
       templates: () =>
         call("classroomTemplateList", {}, z.object({ templates: z.array(template) })),
       deleteTemplate: (templateId: string) => call("classroomTemplateDelete", { templateId }, any),
+      upload: (data: {
+        classId: string;
+        purpose: FilePurpose;
+        assignmentId?: string;
+        name: string;
+        data: string;
+      }) => call("classroomFileUpload", data, uploaded),
+      download: (classId: string, fileId: string) =>
+        call("classroomFileGet", { classId, fileId }, download),
+      discardFile: (classId: string, fileId: string) =>
+        call("classroomFileDiscard", { classId, fileId }, any),
+      deleteGroup: (classId: string, confirmTitle: string) =>
+        call(
+          "classroomDelete",
+          { classId, confirmTitle },
+          z.object({ classId: z.string(), purgeAfter: z.number() }).passthrough(),
+        ),
+      cancelDelete: (classId: string) => call("classroomDeleteCancel", { classId }, any),
+      report: (classId: string, reason: ReportReason, details: string) =>
+        call("classroomReport", { classId, reason, details }, z.object({ reportId: z.string() })),
+      eraseMine: () =>
+        call(
+          "classroomEraseMine",
+          { confirm: true },
+          z.object({ groups: z.number() }).passthrough(),
+        ),
+      adminReports: (status: "open" | "all") =>
+        call("classroomAdminReports", { status }, z.object({ reports: z.array(report) })),
+      adminFreeze: (classId: string, frozen: boolean) =>
+        call("classroomAdminFreeze", { classId, frozen }, any),
+      adminResolve: (reportId: string, resolution: "resolved" | "dismissed", note: string) =>
+        call("classroomAdminResolve", { reportId, resolution, note }, any),
+      adminAudit: (reportId: string) => call("classroomAdminAudit", { reportId }, audit),
     };
   }, []);
 }
@@ -428,6 +512,22 @@ const messages: Record<string, string> = {
   post: "E’lon yoki material matnini to‘ldiring.",
   body: "Matn juda uzun yoki bo‘sh.",
   postId: "Bu yozuv topilmadi.",
+  fresh_auth: "Xavfsizlik uchun hisobingizdan chiqib, qayta kiring va 5 daqiqa ichida takrorlang.",
+  confirm: "Guruh nomini aynan bir xil yozing.",
+  owner_groups:
+    "Avval o‘zingiz yaratgan guruhlarni o‘chiring yoki arxivlang, keyin ma’lumotlarni o‘chiring.",
+  file_type:
+    "Bu fayl turi qabul qilinmaydi. PDF, rasm, Word, Excel, PowerPoint yoki matn/kod faylini yuklang.",
+  file_size: "Fayl hajmi 3 MB dan oshmasin.",
+  file_quota: "Guruhning fayl xotirasi to‘lgan. Eski fayllarni o‘chiring yoki Pro tarifiga o‘ting.",
+  file_staged: "Biriktirilmagan fayllar juda ko‘p. Avval ularni ishlating yoki olib tashlang.",
+  files: "Bitta javobga eng ko‘pi 3 ta fayl biriktiriladi.",
+  file_name: "Fayl nomi noto‘g‘ri.",
+  file_bound: "Bu fayl allaqachon biriktirilgan, uni bu yerdan o‘chirib bo‘lmaydi.",
+  file: "Faylni o‘qib bo‘lmadi. Qayta tanlab ko‘ring.",
+  details: "Shikoyat tafsilotini yozing (eng ko‘pi 1000 belgi).",
+  reason: "Shikoyat sababini tanlang.",
+  admin: "Bu sahifa faqat moderatorlar uchun.",
 };
 
 export function classroomMessage(error: unknown) {
