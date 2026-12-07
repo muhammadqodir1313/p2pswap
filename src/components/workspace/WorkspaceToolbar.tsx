@@ -38,7 +38,11 @@ export function WorkspaceToolbar({
           aria-pressed={dark}
           onClick={toggleTheme}
         >
-          {dark ? <Sun size={18} aria-hidden /> : <Moon size={18} aria-hidden />}
+          {/* HTML wrapper: its settle runs on the compositor (an SVG target would not). The key
+              remounts it on each toggle so the settle replays. */}
+          <span className="workspace-theme-icon" key={dark ? "sun" : "moon"} aria-hidden>
+            {dark ? <Sun size={18} aria-hidden /> : <Moon size={18} aria-hidden />}
+          </span>
         </button>
       </div>
     </header>

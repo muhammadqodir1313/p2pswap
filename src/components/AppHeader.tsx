@@ -3,6 +3,7 @@ import { usePageEntrance } from "./workspace/WorkspaceMotion";
 import { useWorkspaceTheme } from "./workspace/useWorkspaceTheme";
 import "./workspace/workspace.css";
 import "./workspace/interactive-motion.css";
+import "./workspace/route-transitions.css";
 import { mvpNavigation, activeMvpItem, productMode } from "@/lib/product-mode";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { LogOut, Repeat2, Search, MessagesSquare, Bell, UserRound } from "lucide-react";

@@ -23,6 +23,10 @@ body:has(.peer-app[data-workspace]) .toaster [data-sonner-toast] {
   transform-origin: center;
   transform-box: fill-box;
 }
+.workspace-theme-icon {
+  display: grid;
+  place-items: center;
+}
 .peer-app[data-workspace] [data-counter-value] {
   display: inline-block;
   text-align: end;
@@ -245,7 +249,7 @@ body:has(.peer-app[data-workspace]) .toaster [data-sonner-toast] {
   scale: 1.06;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .peer-app[data-workspace] .workspace-theme > svg {
+  .peer-app[data-workspace] .workspace-theme-icon {
     animation: workspace-control-settle 200ms ease-out;
   }
   body:has(.peer-app[data-workspace]) .motion-dialog[data-state="open"] {

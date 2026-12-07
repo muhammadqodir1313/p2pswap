@@ -5,10 +5,10 @@ backend, animation, subscriptions and new features. This brief records what was 
 deliberately not done, and the next steps ranked by value. Each next step names the approval it
 needs.
 
-## Done overnight (uncommitted)
+## Done overnight
 
-All work is local. Nothing was committed, pushed or deployed, and production Firebase was not
-touched.
+Nothing was deployed and production Firebase was not touched. On 7 December the founder approved
+the commit; this work is in `23abb24`, pushed to `fix/stage-3-2-stabilization`.
 
 1. **Dashboard motion smoothness, two passes.** Details are in `docs/dashboard-motion/FINAL_REPORT.md`.
    - The entrance is held until the first dashboard data has rendered. It is then released by a
@@ -53,7 +53,7 @@ its Chrome window to stop it.
 
 Each item notes what the founder needs to say to unblock it.
 
-1. **Commit tonight's dashboard work.** Say "commit qil".
+1. **Commit tonight's dashboard work.** Done: `23abb24`, pushed.
    - Files: `src/components/PersonalDashboard.tsx`, `src/components/workspace/dashboard-motion.css`,
      `docs/dashboard-motion/FINAL_REPORT.md`, this brief, `scripts/learning-demo/launch.mjs` and
      `scripts/learning-demo/session.mjs` (motion lines only), and the `settleMotion` changes in
@@ -72,7 +72,7 @@ Each item notes what the founder needs to say to unblock it.
    - (c) Lift the MVP-1 finance block and choose a payment provider.
 
    **Needs:** a product decision. (c) also needs a provider and legal terms.
-4. **Theme toggle icon settle.** The moon icon's `workspace-control-settle` animation is now the
+4. **Theme toggle icon settle.** Done on 7 December; see `docs/screen-motion/FINAL_REPORT.md`. The moon icon's `workspace-control-settle` animation is now the
    only animation on the dashboard route that does not run on the compositor (an SVG target with
    an independent transform). It is pre-existing workspace chrome. Animating a wrapper `span`
    instead of the SVG would fix it.
