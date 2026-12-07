@@ -12,6 +12,10 @@ const loadDiscipline = {
   marketing: () => import("./marketing.ts").then((content) => content.marketingModules),
 } satisfies Record<string, () => Promise<ExpansionModule[]>>;
 
+/** Authored modules of one expanded discipline (objectives, examples), loaded on demand. */
+export const loadDisciplineModules = (discipline: keyof typeof loadDiscipline) =>
+  loadDiscipline[discipline]();
+
 const metadata = new Map(
   expandedTracks.flatMap((track) =>
     track.course.outline.flatMap((module) =>

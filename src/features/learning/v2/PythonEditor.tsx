@@ -1,13 +1,18 @@
 import { lazy, Suspense, useState } from "react";
-import { Code2, Play } from "lucide-react";
+import { Code2, Lightbulb, Play } from "lucide-react";
 import { auth } from "@/lib/firebase";
 import { useWorkspaceTheme } from "@/components/workspace/useWorkspaceTheme";
 import { useLearningScope } from "../persistence/scope";
 import { learningInteractiveEnabled } from "../preview";
+import { learningRunnerEnabled } from "../runner/flags";
+import type { TestSummary } from "../runner/CodeRunner";
 import { draftLimit, openDraft, type DraftSaveStatus } from "../workspace/drafts";
 import { local, useLanguage } from "./client";
+import type { Challenge } from "../content/course/types";
+import type { Words } from "../content/expanded/types";
 import { pythonStudyRelease } from "./python-study-id";
 
+const CodeRunner = lazy(() => import("../runner/CodeRunner"));
 const MonacoSource = lazy(() =>
   import("../workspace/MonacoSource").catch(() => ({ default: PlainSource })),
 );
@@ -33,16 +38,90 @@ function PlainSource({
   );
 }
 
+/**
+ * The challenge description, acceptance criteria, progressive code hints and the reference
+ * solution (only after the last hint). Shown beside the editor, never duplicated inside it.
+ */
+export function ChallengeBrief({ challenge }: { challenge: Challenge }) {
+  const locale = useLanguage();
+  const t = local(locale);
+  const word = (pair: Words) => pair[locale === "uz" ? 0 : 1];
+  const [hints, setHints] = useState(0);
+  return (
+    <section className="lr-challenge" aria-labelledby="python-challenge">
+      <h3 id="python-challenge">{t("Challenge", "Mustaqil topshiriq")}</h3>
+      <p>{word(challenge.brief)}</p>
+      <details className="lr-criteria" open>
+        <summary>
+          {t("A complete answer", "To‘liq javob mezonlari")} ({challenge.criteria.length})
+        </summary>
+        <ul>
+          {challenge.criteria.map((item) => (
+            <li key={item[1]}>{word(item)}</li>
+          ))}
+        </ul>
+      </details>
+      <div className="lv2-python-actions">
+        <button
+          type="button"
+          className="lr-action"
+          disabled={hints >= challenge.hints.length}
+          onClick={() => setHints(hints + 1)}
+        >
+          <Lightbulb aria-hidden="true" />
+          {hints
+            ? t("Next code hint", "Keyingi kod ko‘rsatmasi")
+            : t("Code hint", "Kod ko‘rsatmasi")}{" "}
+          ({hints}/{challenge.hints.length})
+        </button>
+      </div>
+      <ol aria-live="polite">
+        {challenge.hints.slice(0, hints).map((hint) => (
+          <li key={hint[1]}>
+            <code>{word(hint)}</code>
+          </li>
+        ))}
+      </ol>
+      {hints >= challenge.hints.length && (
+        <details>
+          <summary>{t("Show a reference solution", "Namunaviy yechimni ko‘rish")}</summary>
+          <p>
+            {t(
+              "Other solutions are fine if the tests pass.",
+              "Testlardan o‘tsa, boshqa yechimlar ham to‘g‘ri.",
+            )}
+          </p>
+          <pre className="lv2-python-snippet" tabIndex={0}>
+            <code>{challenge.solution}</code>
+          </pre>
+        </details>
+      )}
+      <p className="lv2-python-muted">
+        {t(
+          "Hints are free. Tests are formative practice: 0 XP, 0 gems, no mastery.",
+          "Ko‘rsatmalar bepul. Testlar faqat mashq uchun: 0 XP, 0 gem, mahorat berilmaydi.",
+        )}
+      </p>
+    </section>
+  );
+}
+
 export default function PythonEditor({
   lessonId,
   owner,
-  exampleOutput,
+  challenge,
+  onTestsStart,
+  onTestsDone,
 }: {
   lessonId: string;
   owner: { scope: NonNullable<ReturnType<typeof useLearningScope>>; generation: string } | null;
-  exampleOutput: string | undefined;
+  challenge?: Challenge | undefined;
+  onTestsStart?: () => void;
+  onTestsDone?: (summary: TestSummary) => void;
 }) {
-  const t = local(useLanguage());
+  const locale = useLanguage();
+  const t = local(locale);
+  const word = (pair: Words) => pair[locale === "uz" ? 0 : 1];
   const { dark } = useWorkspaceTheme();
   const [plain, setPlain] = useState(false);
   const [draft] = useState(() =>
@@ -61,7 +140,7 @@ export default function PythonEditor({
         )
       : null,
   );
-  const [value, setValue] = useState(draft?.text ?? "");
+  const [value, setValue] = useState(() => draft?.text || challenge?.starter || "");
   const [status, setStatus] = useState<DraftSaveStatus | undefined>();
   const change = (next: string) => {
     setValue(next);
@@ -70,9 +149,18 @@ export default function PythonEditor({
   const label = t("Python source editor", "Python kod muharriri");
   return (
     <div className="lr-editor">
-      <div className="lr-editor-toolbar">
+      <div className="lr-editor-toolbar" data-runner-part="editor">
         <span>
           <Code2 aria-hidden="true" /> main.py
+        </span>
+        <span className="lr-save-status" role="status">
+          {status === "saved"
+            ? t("Draft saved on this device", "Qoralama shu qurilmada saqlandi")
+            : status === "conflict"
+              ? t("Another tab changed this draft.", "Qoralama boshqa oynada o‘zgartirilgan.")
+              : status === "unsaved"
+                ? t("Draft not saved", "Qoralama saqlanmadi")
+                : null}
         </span>
         <button
           className="lr-action"
@@ -82,49 +170,57 @@ export default function PythonEditor({
         >
           {t("Plain text mode", "Oddiy matn rejimi")}
         </button>
-        <button
-          className="lr-action lr-run"
-          type="button"
-          disabled
-          aria-describedby="python-run-state"
-        >
-          <Play aria-hidden="true" />
-          {t("Run Python", "Pythonni ishga tushirish")}
-        </button>
-      </div>
-      <p id="python-run-state">
-        {t(
-          "A secure runner is required. No code was executed.",
-          "Xavfsiz bajarish muhiti kerak. Kod bajarilmadi.",
+        {!learningRunnerEnabled && (
+          <button
+            className="lr-action lr-run"
+            type="button"
+            disabled
+            aria-describedby="python-run-state"
+          >
+            <Play aria-hidden="true" />
+            {t("Run Python", "Pythonni ishga tushirish")}
+          </button>
         )}
-      </p>
-      {plain ? (
-        <PlainSource label={label} initialValue={value} change={change} />
-      ) : (
-        <Suspense fallback={<p role="status">{t("Loading editor…", "Muharrir yuklanmoqda…")}</p>}>
-          <MonacoSource
-            label={label}
+      </div>
+      {!learningRunnerEnabled && (
+        <p id="python-run-state">
+          {t(
+            "A secure runner is required. No code was executed.",
+            "Xavfsiz bajarish muhiti kerak. Kod bajarilmadi.",
+          )}
+        </p>
+      )}
+      <div className="lr-editor-surface" data-runner-part="editor">
+        {plain ? (
+          <PlainSource label={label} initialValue={value} change={change} />
+        ) : (
+          <Suspense fallback={<p role="status">{t("Loading editor…", "Muharrir yuklanmoqda…")}</p>}>
+            <MonacoSource
+              label={label}
+              language="python"
+              dark={dark}
+              initialValue={value}
+              change={change}
+            />
+          </Suspense>
+        )}
+      </div>
+      {learningRunnerEnabled && (
+        <Suspense fallback={<p role="status">{t("Loading…", "Yuklanmoqda…")}</p>}>
+          <CodeRunner
             language="python"
-            dark={dark}
-            initialValue={value}
-            change={change}
+            source={value}
+            variant="study"
+            tests={challenge ? { brief: word(challenge.brief), cases: challenge.cases } : undefined}
+            onTestsStart={onTestsStart}
+            onTestsDone={onTestsDone}
           />
         </Suspense>
       )}
-      {learningInteractiveEnabled && (
+      {learningInteractiveEnabled && !learningRunnerEnabled && (
         <section className="lr-code-results" aria-labelledby="python-output">
           <h3 id="python-output">{t("Program output", "Dastur chiqishi")}</h3>
           <p>{t("No run results yet.", "Hozircha bajarish natijasi yo‘q.")}</p>
-          {exampleOutput && (
-            <figure className="lr-example-output">
-              <figcaption>
-                {t("Expected output from the lesson example", "Dars misolining kutilgan chiqishi")}
-              </figcaption>
-              <pre className="lv2-python-snippet">
-                <code>{exampleOutput}</code>
-              </pre>
-            </figure>
-          )}
           {lessonId === "py-project" && (
             <details>
               <summary>{t("Manual checks", "Qo‘lda tekshirish")}</summary>
@@ -152,15 +248,6 @@ export default function PythonEditor({
           )}
         </section>
       )}
-      <span className="lr-save-status" role="status">
-        {status === "saved"
-          ? t("Draft saved on this device", "Qoralama shu qurilmada saqlandi")
-          : status === "conflict"
-            ? t("Another tab changed this draft.", "Qoralama boshqa oynada o‘zgartirilgan.")
-            : status === "unsaved"
-              ? t("Draft not saved", "Qoralama saqlanmadi")
-              : null}
-      </span>
     </div>
   );
 }

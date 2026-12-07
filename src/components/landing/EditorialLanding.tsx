@@ -18,6 +18,7 @@ import { PeerLightStream } from "./PeerLightStream";
 import { ExchangeWorkflow } from "./ExchangeWorkflow";
 import { ExchangeLines } from "./ExchangeLines";
 import { HeroSkillSearch } from "./HeroSkillSearch";
+import { saveLearnIntent } from "@/lib/learn-intent";
 import { ExploreSkills } from "./ExploreSkills";
 import "./landing.css";
 import "./landing-foundation.css";
@@ -30,7 +31,11 @@ const stepIcons = [UserRound, MessagesSquare, GraduationCap];
 export function EditorialLanding() {
   const { language, i18n, t } = useTranslation();
   const [mounted, setMounted] = useState(false);
-  const [selectedSkill, setSelectedSkill] = useState<string | null>(null);
+  const [selectedSkill, setSelectedSkillState] = useState<string | null>(null);
+  const setSelectedSkill = (skill: string | null) => {
+    setSelectedSkillState(skill);
+    saveLearnIntent(skill);
+  };
   const root = useRef<HTMLDivElement>(null);
   const locale = mounted ? language : "uz";
   const originalCopy = landingCopy[locale];

@@ -24,7 +24,7 @@ import {
 } from "../activities/feedback-audio";
 import { openDraft } from "../workspace/drafts";
 import { previewDocument } from "../workspace/preview-document";
-import { learningV2RefinementEnabled } from "../preview";
+import { learningLessonMechanicsEnabled, learningV2RefinementEnabled } from "../preview";
 import {
   canStart,
   local,
@@ -34,6 +34,7 @@ import {
   usePilot,
   type Activity,
   type Answer,
+  type Bilingual,
   type Lesson,
   type Locale,
   type Owner,
@@ -42,6 +43,15 @@ import {
 } from "./client";
 import { Balance } from "./Balance";
 import { refinement } from "./refinement";
+import { biteParts } from "./bite-parts";
+import {
+  BiteSizedTheory,
+  HintLadder,
+  LessonRecap,
+  NextLesson,
+  type NextSearch,
+  type SessionStats,
+} from "./LessonMechanics";
 import { isVisualizationId } from "./visualization-model";
 import "./v2.css";
 import "./workspace-v2-refinement.css";
@@ -85,7 +95,7 @@ const message = (issue: unknown, locale: Locale) => {
   );
 };
 function Preferences() {
-  const { interfaceLanguage: locale, setLanguage } = useTranslation();
+  const { interfaceLanguage: locale } = useTranslation();
   const t = local(locale);
   const { dark, toggleTheme } = useWorkspaceTheme();
   const sound = useFeedbackSound();
@@ -106,16 +116,6 @@ function Preferences() {
           <VolumeX size={19} aria-hidden="true" />
         )}
       </button>
-      <label>
-        <span className="sr-only">{t("Interface language", "Interfeys tili")}</span>
-        <select
-          value={locale}
-          onChange={({ target }) => setLanguage(target.value === "en" ? "en" : "uz")}
-        >
-          <option value="uz">O‘zbekcha</option>
-          <option value="en">English</option>
-        </select>
-      </label>
       <button
         type="button"
         aria-label={
@@ -252,6 +252,11 @@ function Study({
   );
   const [celebration, setCelebration] = useState<Result>();
   const [working, setWorking] = useState(false);
+  const mechanics = learningLessonMechanicsEnabled;
+  const [stats, setStats] = useState<SessionStats>({ attempts: 0, failures: 0, hints: 0 });
+  const nextSearch: NextSearch = refined
+    ? { release: pilot.id, edition: "web-layout-study-r2" }
+    : { release: pilot.id };
   const [panel, setPanel] = useState("study");
   const [showActivityList] = useState(
     () => typeof matchMedia !== "function" || !matchMedia("(max-width: 680px)").matches,
@@ -369,7 +374,47 @@ function Study({
             <h2 tabIndex={-1} ref={focus}>
               {steps[index]?.title}
             </h2>
-            {active === "theory" && (
+            {active === "theory" && mechanics && (
+              <div className="lv2-reading">
+                <div className="lv2-measure">
+                  <p className="lv2-objective">{lesson.objective[locale]}</p>
+                  <BiteSizedTheory
+                    locale={locale}
+                    parts={
+                      material
+                        ? material.theorySections.map(({ body }) => body)
+                        : biteParts(lesson.theory)
+                    }
+                    render={(part, i) =>
+                      material ? (
+                        <section className="lv2-reading-section">
+                          <h3>{material.theorySections[i]?.title[locale]}</h3>
+                          <p>{part[locale]}</p>
+                        </section>
+                      ) : (
+                        <p>{part[locale]}</p>
+                      )
+                    }
+                  >
+                    <section className="lv2-example">
+                      <h3>{t("Worked example", "Yechilgan misol")}</h3>
+                      <p>{material?.walkthrough[locale] ?? lesson.workedExample[locale]}</p>
+                    </section>
+                    {material && <StudyDemo lesson={material} locale={locale} />}
+                    <button
+                      className="lv2-button"
+                      type="button"
+                      disabled={mark.isPending}
+                      onClick={() => mark.mutate("viewed")}
+                    >
+                      {t("Continue to practice", "Mashqqa o‘tish")}{" "}
+                      <ArrowRight size={17} aria-hidden="true" />
+                    </button>
+                  </BiteSizedTheory>
+                </div>
+              </div>
+            )}
+            {active === "theory" && !mechanics && (
               <div className="lv2-reading">
                 <div className="lv2-measure">
                   <p className="lv2-objective">{lesson.objective[locale]}</p>
@@ -438,6 +483,20 @@ function Study({
                 onReceipt={receipt}
                 onWorking={setWorking}
                 next={() => enter(steps[index + 1]?.id ?? "review")}
+                help={
+                  mechanics
+                    ? {
+                        commonMistakes: material?.commonMistakes ?? lesson.commonMistakes,
+                        onAttempt: (passedNow) =>
+                          setStats((now) => ({
+                            ...now,
+                            attempts: now.attempts + 1,
+                            failures: now.failures + (passedNow ? 0 : 1),
+                          })),
+                        onHint: () => setStats((now) => ({ ...now, hints: now.hints + 1 })),
+                      }
+                    : undefined
+                }
               />
             )}
             {active === "review" && (
@@ -455,6 +514,17 @@ function Study({
                     "Takrorlash bepul va XP miqdorini o‘zgartirmaydi.",
                   )}
                 </p>
+                {mechanics && (
+                  <LessonRecap
+                    lesson={lesson}
+                    progress={progress}
+                    stats={stats}
+                    passedCount={activities.filter((item) => passed.includes(item.id)).length}
+                    totalChecks={activities.length}
+                    locale={locale}
+                    search={nextSearch}
+                  />
+                )}
                 <div className="lv2-inline">
                   <button className="lv2-text-button" type="button" onClick={() => enter("guided")}>
                     {t("Reopen practice", "Mashqni qayta ochish")}
@@ -520,8 +590,18 @@ function Study({
                     <button className="lv2-text-button" onClick={() => enter("review")}>
                       {t("Review this lesson", "Darsni takrorlash")}
                     </button>
-                    <Link {...journey}>{t("Next on the journey", "Keyingi darsni ko‘rish")}</Link>
+                    {!mechanics && (
+                      <Link {...journey}>{t("Next on the journey", "Keyingi darsni ko‘rish")}</Link>
+                    )}
                   </div>
+                  {mechanics && (
+                    <NextLesson
+                      lesson={lesson}
+                      progress={progress}
+                      locale={locale}
+                      search={nextSearch}
+                    />
+                  )}
                 </div>
               </section>
             )}
@@ -804,7 +884,15 @@ function Assessment({
   onReceipt,
   onWorking,
   next,
+  help,
 }: {
+  help?:
+    | {
+        commonMistakes: Bilingual;
+        onAttempt: (passed: boolean) => void;
+        onHint: () => void;
+      }
+    | undefined;
   activity: Activity;
   owner: Owner;
   locale: Locale;
@@ -847,6 +935,8 @@ function Assessment({
   });
   const [feedback, setFeedback] = useState<Result>();
   const [detail, setDetail] = useState("");
+  const [failures, setFailures] = useState(0);
+  const firstField = useRef<HTMLDivElement>(null);
   const pendingTicket = useRef<{ token: string; answer: Answer } | undefined>(undefined);
   const done = useRef(false);
   const running = useRef(false);
@@ -870,6 +960,10 @@ function Assessment({
       }
       pendingTicket.current = undefined;
       done.current = result.outcome === "passed";
+      if (!result.replayed) {
+        if (result.outcome === "retry") setFailures((count) => count + 1);
+        help?.onAttempt(result.outcome === "passed");
+      }
       onReceipt(result);
     },
     onError: (issue) => {
@@ -934,6 +1028,23 @@ function Assessment({
         className="lv2-button"
         onClick={(event) => {
           event.preventDefault();
+          if (help) {
+            // Keep fields the server verified as met; clear only what needs work.
+            const kept = Object.fromEntries(
+              Object.entries(answers).filter(([id]) =>
+                activity.kind === "choice" ? false : feedback?.criteria[id] === true,
+              ),
+            );
+            setAnswers(kept);
+            draft.save(JSON.stringify(kept));
+            requestAnimationFrame(() => {
+              const root = firstField.current;
+              const target =
+                [...(root?.querySelectorAll("select") ?? [])].find((item) => !item.value) ??
+                root?.querySelector("input");
+              target?.focus();
+            });
+          }
           setFeedback(undefined);
         }}
       >
@@ -984,45 +1095,64 @@ function Assessment({
             <Check size={18} aria-hidden="true" /> {t("Previously verified", "Avval tasdiqlangan")}
           </p>
         ) : (
-          <fieldset
-            disabled={
-              request.isPending ||
-              cancel.isPending ||
-              Boolean(feedback) ||
-              Boolean(pendingTicket.current)
-            }
-          >
-            <legend className="sr-only">{mode}</legend>
-            {activity.kind === "choice"
-              ? activity.options?.map((option) => (
-                  <label className="lv2-answer" key={option.id}>
-                    <input
-                      type="radio"
-                      name={activity.id}
-                      value={option.id}
-                      checked={answers["choice"] === option.id}
-                      onChange={() => set("choice", option.id)}
-                    />{" "}
-                    {option.label[locale]}
-                  </label>
-                ))
-              : activity.fields?.map((field) => (
-                  <label className="lv2-field" key={field.id}>
-                    <strong>{field.label[locale]}</strong>
-                    <select
-                      value={answers[field.id] ?? ""}
-                      onChange={({ target }) => set(field.id, target.value)}
+          <div ref={firstField}>
+            <fieldset
+              disabled={
+                request.isPending ||
+                cancel.isPending ||
+                Boolean(feedback) ||
+                Boolean(pendingTicket.current)
+              }
+            >
+              <legend className="sr-only">{mode}</legend>
+              {activity.kind === "choice"
+                ? activity.options?.map((option) => (
+                    <label className="lv2-answer" key={option.id}>
+                      <input
+                        type="radio"
+                        name={activity.id}
+                        value={option.id}
+                        checked={answers["choice"] === option.id}
+                        onChange={() => set("choice", option.id)}
+                      />{" "}
+                      {option.label[locale]}
+                    </label>
+                  ))
+                : activity.fields?.map((field) => (
+                    <label
+                      className="lv2-field"
+                      key={field.id}
+                      data-verdict={
+                        help && feedback && field.id in feedback.criteria
+                          ? feedback.criteria[field.id]
+                            ? "met"
+                            : "needs-work"
+                          : undefined
+                      }
                     >
-                      <option value="">{t("Choose a response", "Javobni tanlang")}</option>
-                      {field.options.map((option) => (
-                        <option key={option.id} value={option.id}>
-                          {option.label[locale]}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                ))}
-          </fieldset>
+                      <strong>{field.label[locale]}</strong>
+                      {help && feedback && field.id in feedback.criteria && (
+                        <small>
+                          {feedback.criteria[field.id]
+                            ? t("Met", "Bajarildi")
+                            : t("Needs work", "Tuzatish kerak")}
+                        </small>
+                      )}
+                      <select
+                        value={answers[field.id] ?? ""}
+                        onChange={({ target }) => set(field.id, target.value)}
+                      >
+                        <option value="">{t("Choose a response", "Javobni tanlang")}</option>
+                        {field.options.map((option) => (
+                          <option key={option.id} value={option.id}>
+                            {option.label[locale]}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  ))}
+            </fieldset>
+          </div>
         )}
         {feedback && (
           <section
@@ -1065,6 +1195,18 @@ function Assessment({
               </p>
             )}
           </section>
+        )}
+        {help && !alreadyPassed && feedback?.outcome !== "passed" && (
+          <HintLadder
+            owner={owner}
+            activityId={activity.id}
+            revision={activity.revision}
+            knowledge={activity.purpose === "knowledge"}
+            failures={failures}
+            commonMistakes={help.commonMistakes}
+            locale={locale}
+            onHint={help.onHint}
+          />
         )}
         {detail && (
           <p className="lv2-feedback" data-kind="notice" role="status">

@@ -1,0 +1,30 @@
+/* Page shell for a course shown in the shared Crafted Journey (SQL pilot). */
+.lv2-course-journey {
+  display: grid;
+  gap: 1.25rem;
+  min-width: 0;
+}
+.lv2-course-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+}
+.lv2-course-nav a {
+  min-height: 44px;
+}
+.lv2-course-intro {
+  display: grid;
+  gap: 0.6rem;
+  min-width: 0;
+}
+.lv2-course-intro > * {
+  margin: 0;
+}
+.lv2-course-intro h1:focus {
+  outline: none;
+}
+.lv2-course-intro h1:focus-visible {
+  outline: 3px solid var(--lv2-focus);
+  outline-offset: 3px;
+}

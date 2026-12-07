@@ -132,10 +132,10 @@ export function HeroSkillSearch({ selected, onSelect }: Props) {
         )}
       </div>
       <p id={`${id}-help`} className="peer-skill-help">
-        Tanlov faqat shu sahifada amal qiladi. Hamkor qidirish sahifasiga o‘tmaydi.
+        Ro‘yxatdan o‘tsangiz, tanlangan ko‘nikma “O‘rganmoqchiman” ro‘yxatiga avtomatik qo‘shiladi.
       </p>
       <p className="peer-skill-status" role="status">
-        {selected ? `Tanlangan ko‘nikma: ${selected}` : "Hali ko‘nikma tanlamadingiz."}
+        {selected ? `Tanlangan ko‘nikma: ${selected}` : ""}
       </p>
     </div>
   );

@@ -162,7 +162,7 @@
   background: var(--lr-accent);
   color: var(--lr-action-ink);
 }
-.lv2[data-rebuild] .lr-node[data-state="practiced"] {
+.lv2[data-rebuild] .lr-node:is([data-state="practiced"], [data-state="verified"]) {
   background: var(--lv2-positive-bg);
   color: var(--lv2-positive);
 }
@@ -313,6 +313,7 @@
 }
 .lr-editor {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.75rem;
   min-width: 0;
 }
@@ -455,4 +456,20 @@
   .lv2[data-rebuild="workspace"] .lr-activities > button {
     padding-inline: 0.55rem;
   }
+}
+.lr-challenge {
+  display: grid;
+  gap: 0.5rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.lr-challenge h3,
+.lr-challenge h4,
+.lr-challenge p,
+.lr-challenge ul,
+.lr-challenge ol {
+  margin: 0;
+}
+.lr-challenge code {
+  white-space: pre-wrap;
 }

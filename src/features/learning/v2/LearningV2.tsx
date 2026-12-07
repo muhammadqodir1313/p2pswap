@@ -24,7 +24,16 @@ import {
 } from "./client";
 import { Balance } from "./Balance";
 import { JourneyMapV2, studyEdition } from "./JourneyMapV2";
-import { learningRebuildEnabled, learningV2RefinementEnabled } from "../preview";
+import {
+  learningCourseLabEnabled,
+  learningRebuildEnabled,
+  learningSqlJourneyEnabled,
+  learningV2RefinementEnabled,
+} from "../preview";
+import { catalog, pathCourses } from "../content/catalog";
+import { courseLessons } from "../content/schema";
+import { journeyPilots } from "../journey-pilot/pilots";
+import { CourseLab } from "./CourseLab";
 import { pythonStudyCourse } from "./python-study-id";
 import "./v2.css";
 import "./learning-rebuild.css";
@@ -36,6 +45,17 @@ const planned: { id: string; title: Bilingual }[] = [
   { id: "sql", title: { en: "SQL", uz: "SQL" } },
   { id: "marketing", title: { en: "Digital marketing", uz: "Raqamli marketing" } },
 ];
+// Published courses shown through the shared Crafted Journey pilot (SQL). Their catalog entry
+// replaces the "planned" placeholder and opens the existing path route.
+const journeyTracks = learningSqlJourneyEnabled
+  ? Object.entries(journeyPilots).flatMap(([pathId, config]) => {
+      const path = catalog.success
+        ? catalog.data.paths.find((item) => item.pathId === pathId && item.status === "published")
+        : undefined;
+      const course = path && catalog.success ? pathCourses(catalog.data, path)[0] : undefined;
+      return path && course ? [{ pathId, discipline: config.discipline, path, course }] : [];
+    })
+  : [];
 const duration = pilot.lessons.reduce((sum, lesson) => sum + lesson.minutes, 0);
 const courseLink = {
   to: "/learn/courses/$courseId",
@@ -80,7 +100,7 @@ export function CatalogV2() {
   const [filter, setFilter] = useState("all");
   const [term, setTerm] = useState("");
   const query = term.trim().toLocaleLowerCase(locale);
-  const matches = (title: Bilingual) =>
+  const matches = (title: Bilingual | Record<string, string>) =>
     Object.values(title).some((value) => value.toLocaleLowerCase(locale).includes(query));
   const showCourse =
     filter !== "planned" && (matches(pilot.track.title) || matches(pilot.course.title));
@@ -88,10 +108,17 @@ export function CatalogV2() {
     learningV2RefinementEnabled &&
     filter !== "planned" &&
     matches({ en: "Python for beginners", uz: "Boshlovchilar uchun Python" });
+  const shownJourneys =
+    filter !== "planned"
+      ? journeyTracks.filter(({ path, course }) => matches(path.title) || matches(course.title))
+      : [];
   const plannedTracks =
     filter !== "available"
       ? planned.filter(
-          ({ id, title }) => (!learningV2RefinementEnabled || id !== "python") && matches(title),
+          ({ id, title }) =>
+            (!learningV2RefinementEnabled || id !== "python") &&
+            !journeyTracks.some(({ discipline }) => discipline === id) &&
+            matches(title),
         )
       : [];
   const remaining = pilot.lessons.find(
@@ -174,6 +201,30 @@ export function CatalogV2() {
           </div>
         </article>
       )}
+      {shownJourneys.map(({ pathId, path, course }) => (
+        <article
+          key={pathId}
+          className={learningRebuildEnabled ? "lv2-feature lr-catalog-feature" : "lv2-feature"}
+          data-journey-pilot={pathId}
+        >
+          <div>
+            <div className="lv2-meta">
+              <Code2 size={18} aria-hidden="true" /> {path.title[locale] ?? path.title["uz"]} ·{" "}
+              {t("Beginner", "Boshlang‘ich")}
+            </div>
+            <h2>{course.title[locale] ?? course.title["uz"]}</h2>
+            <p>{course.summary[locale] ?? course.summary["uz"]}</p>
+            <p className="lv2-meta">
+              {courseLessons(course).length} {t("lessons", "dars")} · {course.estimatedMinutes}{" "}
+              {t("min", "daqiqa")}
+            </p>
+            <Link className="lv2-button" to="/learn/paths/$pathId" params={{ pathId }}>
+              {t("Open learning journey", "O‘quv yo‘lini ochish")}{" "}
+              <ArrowRight size={17} aria-hidden="true" />
+            </Link>
+          </div>
+        </article>
+      ))}
       {showCourse && (
         <article
           className={learningRebuildEnabled ? "lv2-feature lr-catalog-feature" : "lv2-feature"}
@@ -241,7 +292,8 @@ export function CatalogV2() {
           </ul>
         </section>
       )}
-      {!showCourse && !showPython && !plannedTracks.length && (
+      {learningCourseLabEnabled && filter !== "available" && <CourseLab locale={locale} />}
+      {!showCourse && !showPython && !shownJourneys.length && !plannedTracks.length && (
         <p role="status">{t("No tracks match your search.", "Izlovga mos yo‘nalish topilmadi.")}</p>
       )}
       <p className="lv2-legacy">

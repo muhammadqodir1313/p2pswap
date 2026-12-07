@@ -40,7 +40,7 @@
   outline: 2px solid var(--peer-lime);
   outline-offset: 4px;
 }
-/* Auth keeps its existing floating control; Landing reserves a separate flow row. */
+/* Auth and Landing both use the floating control (see landing-foundation.css). */
 .peer-auth .peer-motion-tools {
   position: fixed;
   bottom: 18px;

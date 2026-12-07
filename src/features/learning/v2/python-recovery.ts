@@ -2,7 +2,7 @@ import { pythonPractice } from "./python-practice.ts";
 
 type Question = (typeof pythonPractice)[string];
 
-const transfer: Partial<Record<string, Question>> = {
+export const pythonTransfer: Partial<Record<string, Question>> = {
   "py-basics": {
     kind: "predict",
     source: "seats = 5\nprint(seats)\nseats = 2\nprint(seats)",
@@ -62,7 +62,7 @@ const transfer: Partial<Record<string, Question>> = {
 
 export function recoveryQuestions(lessonId: string) {
   const practice = pythonPractice[lessonId];
-  const followup = transfer[lessonId];
+  const followup = pythonTransfer[lessonId];
   return [
     ...(practice ? [{ id: "practice-v1", question: practice }] : []),
     ...(followup ? [{ id: "transfer-v1", question: followup }] : []),

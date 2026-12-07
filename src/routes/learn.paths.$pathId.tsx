@@ -2,7 +2,12 @@ import { createFileRoute } from "@tanstack/react-router";
 import { lazy, Suspense } from "react";
 import { pinnedReleaseSearch } from "@/features/learning/content/catalog";
 import { LearningPath } from "@/features/learning/LearningCatalog";
-import { learningRebuildEnabled, learningV2Enabled } from "@/features/learning/preview";
+import {
+  learningRebuildEnabled,
+  learningSqlJourneyEnabled,
+  learningV2Enabled,
+} from "@/features/learning/preview";
+import { journeyPilots } from "@/features/learning/journey-pilot/pilots";
 import { pythonStudyCourse } from "@/features/learning/v2/python-study-id";
 import { AppLoading } from "@/components/AppHeader";
 
@@ -17,6 +22,11 @@ const JourneyV2 =
 const PythonJourney =
   import.meta.env.DEV && learningRebuildEnabled
     ? lazy(() => import("@/features/learning/v2/PythonStudy"))
+    : null;
+
+const CourseJourney =
+  import.meta.env.DEV && learningSqlJourneyEnabled
+    ? lazy(() => import("@/features/learning/journey-pilot/CourseJourney"))
     : null;
 
 export const Route = createFileRoute("/learn/paths/$pathId")({
@@ -45,6 +55,12 @@ function PathRoute() {
     return (
       <Suspense fallback={<AppLoading />}>
         <JourneyV2 />
+      </Suspense>
+    );
+  if (CourseJourney && journeyPilots[pathId] && !release)
+    return (
+      <Suspense fallback={<AppLoading />}>
+        <CourseJourney pathId={pathId} current={current} />
       </Suspense>
     );
   return <LearningPath pathId={pathId} releaseId={release} current={current} />;

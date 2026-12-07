@@ -1,4 +1,3 @@
-import { useQueries } from "@tanstack/react-query";
 import { BookOpen, Clock3, LocateFixed, Route } from "lucide-react";
 import {
   lazy,
@@ -19,11 +18,11 @@ import { contentCopy } from "./content/catalog";
 import type { CourseRelease, LearningManifest, PathRelease } from "./content/schema";
 import { JourneyAction, JourneyLesson, JourneyMedallion, JourneyStamp } from "./JourneyLesson";
 import { LearningHeading, PeerAssistance } from "./LearningPrimitives";
-import { deriveJourney, journeyLane, journeyNodeKey } from "./journey-model";
+import { journeyLane, journeyNodeKey } from "./journey-model";
 import { journeySymbol } from "./journey-symbols";
 import { learningJourney3D } from "./preview";
-import { verifiedRelease } from "./persistence/publication";
-import { courseEnrollmentQuery, useLearningScope } from "./persistence/scope";
+import { useJourneyProgress } from "./persistence/journey-progress";
+import { useLearningScope } from "./persistence/scope";
 import "./journey.css";
 
 const lessonX = (index: number) => 50 + 25 * journeyLane(index);
@@ -62,33 +61,7 @@ export function LearningJourney({
   const mobile = useIsMobile();
   const { dark } = useWorkspaceTheme();
   const scope = useLearningScope();
-  const active = scope?.session?.state === "active" && !scope.closing;
-  const statuses = scope?.session?.state === "active" ? scope.session.releases : {};
-  const enrollments = useQueries({
-    queries: courses.map((course) => courseEnrollmentQuery(scope, course.releaseId)),
-  });
-  const map = deriveJourney(
-    courses,
-    courses.map((course, index) => {
-      const row = enrollments[index];
-      return {
-        publication: statuses[course.releaseId],
-        state: !verifiedRelease(course.releaseId)
-          ? "known"
-          : !scope ||
-              scope.error ||
-              scope?.closing ||
-              scope?.session?.state === "erasing" ||
-              row?.isError ||
-              row?.isPaused
-            ? "unavailable"
-            : active && row?.isSuccess
-              ? "known"
-              : "loading",
-        enrollment: active && row?.isSuccess ? row.data : undefined,
-      };
-    }),
-  );
+  const map = useJourneyProgress(courses);
   const skills = [...new Set(courses.flatMap((course) => course.skillIds))];
   const modules = map.courseRows.flatMap((row) => row.modules);
   const requiredModules = modules.filter((module) => module.required);

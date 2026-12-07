@@ -16,8 +16,9 @@ import {
 } from "lucide-react";
 import { auth } from "@/lib/firebase";
 import { LearningCode } from "../LearningCode";
-import { pythonModules } from "../content/expanded/python";
-import type { ExpansionLesson, Words } from "../content/expanded/types";
+import { courseLessons, courseQuestions, pythonCourse } from "../content/python-course/course";
+import type { CourseLesson } from "../content/course/types";
+import type { Words } from "../content/expanded/types";
 import { useLearningScope } from "../persistence/scope";
 import { draftLimit, openDraft } from "../workspace/drafts";
 import { learningInteractiveEnabled, learningRebuildEnabled } from "../preview";
@@ -30,16 +31,15 @@ import {
   useFeedbackSound,
 } from "../activities/feedback-audio";
 import PythonJourney from "./PythonJourney";
-import PythonEditor from "./PythonEditor";
+import { PythonWorkspace } from "./PythonWorkspace";
 import { local, useLanguage } from "./client";
-import { pythonPractice } from "./python-practice";
-import { advanceRecovery, readRecovery, recoveryQuestions } from "./python-recovery";
+import { advanceRecovery, readRecovery } from "./python-recovery";
 import { pythonStudyCourse, pythonStudyRelease } from "./python-study-id";
 import "./v2.css";
 import "./python-study.css";
 import "./learning-rebuild.css";
 
-const lessons = pythonModules.flatMap(({ lessons }) => lessons);
+const lessons = courseLessons;
 const lessonIds = new Set(lessons.map(({ id }) => id));
 const courseParams = { courseId: pythonStudyCourse };
 const lessonRoute = "/learn/courses/$courseId/lessons/$lessonId" as const;
@@ -75,7 +75,7 @@ type StudyOwner = { scope: NonNullable<ReturnType<typeof useLearningScope>>; gen
 const journeyLink = { to: "/learn/paths/$pathId", params: { pathId: pythonStudyCourse } } as const;
 
 function StudyPreferences() {
-  const { interfaceLanguage, setLanguage } = useTranslation();
+  const { interfaceLanguage } = useTranslation();
   const t = local(interfaceLanguage);
   const { dark, toggleTheme } = useWorkspaceTheme();
   const sound = useFeedbackSound();
@@ -93,14 +93,6 @@ function StudyPreferences() {
       >
         {sound ? <Volume2 aria-hidden="true" /> : <VolumeX aria-hidden="true" />}
       </button>
-      <select
-        aria-label={t("Interface language", "Interfeys tili")}
-        value={interfaceLanguage}
-        onChange={({ target }) => setLanguage(target.value === "en" ? "en" : "uz")}
-      >
-        <option value="uz">O‘zbekcha</option>
-        <option value="en">English</option>
-      </select>
       <button
         type="button"
         className="lr-action"
@@ -161,6 +153,9 @@ function Study({
   const [saved, setSaved] = useState(true);
   const index = lessonId ? lessons.findIndex(({ id }) => id === lessonId) : -1;
   const lesson = lessons[index];
+  const module = pythonCourse.modules.find(({ lessons: items }) =>
+    items.some(({ id }) => id === lessonId),
+  );
   const next = lessons[index + 1];
   const previous = index > 0 ? lessons[index - 1] : undefined;
   const projectLocked = learningRebuildEnabled && !practiced.has("py-combine");
@@ -193,7 +188,8 @@ function Study({
     >
       <nav className="lv2-python-nav" aria-label={t("Python navigation", "Python navigatsiyasi")}>
         <Link className={learningRebuildEnabled ? "lr-action" : undefined} to="/learn/catalog">
-          <ArrowLeft size={17} aria-hidden="true" /> {t("Learning catalog", "O‘quv katalogi")}
+          <ArrowLeft size={17} aria-hidden="true" />{" "}
+          <span className="lr-nav-label">{t("Learning catalog", "O‘quv katalogi")}</span>
         </Link>
         {lessonId && (
           <Link
@@ -202,13 +198,38 @@ function Study({
             params={courseParams}
           >
             {learningRebuildEnabled && <BookOpen aria-hidden="true" />}
-            {t("Course outline", "Kurs rejasi")}
+            <span className="lr-nav-label">{t("Course outline", "Kurs rejasi")}</span>
           </Link>
         )}
         {learningRebuildEnabled && !journey && (
           <Link className="lr-action" {...journeyLink}>
-            <Map aria-hidden="true" /> {t("Journey", "O‘quv yo‘li")}
+            <Map aria-hidden="true" />{" "}
+            <span className="lr-nav-label">{t("Journey", "O‘quv yo‘li")}</span>
           </Link>
+        )}
+        {learningRebuildEnabled && lesson && !(projectLocked && lesson.id === "py-project") && (
+          <span className="lr-lesson-order">
+            {previous && (
+              <Link
+                className="lr-action"
+                to={lessonRoute}
+                params={{ ...courseParams, lessonId: previous.id }}
+              >
+                <ArrowLeft aria-hidden="true" />
+                <span className="lr-nav-label">{t("Previous lesson", "Oldingi dars")}</span>
+              </Link>
+            )}
+            {next && !(projectLocked && next.id === "py-project") && (
+              <Link
+                className="lr-action lr-next"
+                to={lessonRoute}
+                params={{ ...courseParams, lessonId: next.id }}
+              >
+                <span className="lr-nav-label">{t("Next lesson", "Keyingi dars")}</span>
+                <ArrowRight aria-hidden="true" />
+              </Link>
+            )}
+          </span>
         )}
         {journey && (
           <Link className="lr-action" to={courseRoute} params={courseParams}>
@@ -262,30 +283,47 @@ function Study({
         </header>
       ) : lesson ? (
         <>
-          <header className="lv2-python-intro">
+          <header
+            className={learningRebuildEnabled ? "lv2-python-intro lr-ws-head" : "lv2-python-intro"}
+          >
             <p className="lv2-meta">
               Python · {t("Lesson", "Dars")} {index + 1}/{lessons.length}
+              {learningRebuildEnabled && module && <> · {module.title[locale === "uz" ? 0 : 1]}</>}
             </p>
             <h1 id="python-study-title" ref={heading} tabIndex={-1}>
               {lesson.title[locale === "uz" ? 0 : 1]}
             </h1>
-            <p>{lesson.objective[locale === "uz" ? 0 : 1]}</p>
-            <p className="lv2-python-muted">
-              {previous
-                ? t("Suggested preparation", "Tavsiya etilgan tayyorgarlik") +
-                  " · " +
-                  previous.title[locale === "uz" ? 0 : 1]
-                : t("No programming experience needed.", "Dasturlash tajribasi kerak emas.")}
-            </p>
+            {!learningRebuildEnabled && <p>{lesson.objective[locale === "uz" ? 0 : 1]}</p>}
+            {!learningRebuildEnabled && (
+              <p className="lv2-python-muted">
+                {previous
+                  ? t("Suggested preparation", "Tavsiya etilgan tayyorgarlik") +
+                    " · " +
+                    previous.title[locale === "uz" ? 0 : 1]
+                  : t("No programming experience needed.", "Dasturlash tajribasi kerak emas.")}
+              </p>
+            )}
           </header>
-          <Practice
-            key={lesson.id}
-            lesson={lesson}
-            practiced={practiced.has(lesson.id)}
-            owner={owner}
-            onPractice={() => storePractice(lesson.id)}
-            nextLessonId={next?.id === "py-project" && projectLocked ? undefined : next?.id}
-          />
+          {learningRebuildEnabled ? (
+            <PythonWorkspace
+              key={lesson.id}
+              lesson={lesson}
+              practiced={practiced.has(lesson.id)}
+              owner={owner}
+              onPractice={() => storePractice(lesson.id)}
+              nextLesson={next?.id === "py-project" && projectLocked ? undefined : next}
+              exampleOutput={lesson.exampleOutput ?? workedOutput[lesson.id]}
+            />
+          ) : (
+            <Practice
+              key={lesson.id}
+              lesson={lesson}
+              practiced={practiced.has(lesson.id)}
+              owner={owner}
+              onPractice={() => storePractice(lesson.id)}
+              nextLessonId={next?.id === "py-project" && projectLocked ? undefined : next?.id}
+            />
+          )}
           <p role="status" className="lv2-python-muted">
             {!saved &&
               t(
@@ -293,26 +331,28 @@ function Study({
                 "Mashq belgisi faqat shu tashrifda saqlanadi.",
               )}
           </p>
-          <nav className="lv2-python-nav" aria-label={t("Lesson order", "Dars ketma-ketligi")}>
-            {previous && (
-              <Link to={lessonRoute} params={{ ...courseParams, lessonId: previous.id }}>
-                <ArrowLeft size={17} aria-hidden="true" /> {t("Previous lesson", "Oldingi dars")}
-              </Link>
-            )}
-            {next && !(projectLocked && next.id === "py-project") ? (
-              <Link
-                className="lv2-button"
-                to={lessonRoute}
-                params={{ ...courseParams, lessonId: next.id }}
-              >
-                {t("Next lesson", "Keyingi dars")} <ArrowRight size={17} aria-hidden="true" />
-              </Link>
-            ) : (
-              <Link className="lv2-button" to={courseRoute} params={courseParams}>
-                {t("Review course outline", "Kurs rejasini takrorlash")}
-              </Link>
-            )}
-          </nav>
+          {!learningRebuildEnabled && (
+            <nav className="lv2-python-nav" aria-label={t("Lesson order", "Dars ketma-ketligi")}>
+              {previous && (
+                <Link to={lessonRoute} params={{ ...courseParams, lessonId: previous.id }}>
+                  <ArrowLeft size={17} aria-hidden="true" /> {t("Previous lesson", "Oldingi dars")}
+                </Link>
+              )}
+              {next && !(projectLocked && next.id === "py-project") ? (
+                <Link
+                  className="lv2-button"
+                  to={lessonRoute}
+                  params={{ ...courseParams, lessonId: next.id }}
+                >
+                  {t("Next lesson", "Keyingi dars")} <ArrowRight size={17} aria-hidden="true" />
+                </Link>
+              ) : (
+                <Link className="lv2-button" to={courseRoute} params={courseParams}>
+                  {t("Review course outline", "Kurs rejasini takrorlash")}
+                </Link>
+              )}
+            </nav>
+          )}
         </>
       ) : (
         <>
@@ -358,7 +398,7 @@ function Study({
           </header>
           <section className="lv2-python-modules" aria-labelledby="python-syllabus">
             <h2 id="python-syllabus">{t("Course outline", "Kurs rejasi")}</h2>
-            {pythonModules.map((module, i) => (
+            {pythonCourse.modules.map((module, i) => (
               <details
                 key={module.id}
                 open={i === 0 || module.lessons.some(({ id }) => id === resume?.id)}
@@ -391,7 +431,7 @@ function Practice({
   owner,
   nextLessonId,
 }: {
-  lesson: ExpansionLesson;
+  lesson: CourseLesson;
   practiced: boolean;
   onPractice: () => void;
   owner: StudyOwner | null;
@@ -400,7 +440,7 @@ function Practice({
   const locale = useLanguage();
   const t = local(locale);
   const word = (pair: Words) => pair[locale === "uz" ? 0 : 1];
-  const questions = recoveryQuestions(lesson.id);
+  const questions = courseQuestions(lesson.id);
   const questionIds = questions.map(({ id }) => id);
   const [recoveryDraft] = useState(() =>
     learningInteractiveEnabled && owner && questions.length
@@ -424,13 +464,11 @@ function Practice({
   const inReview = recovery.next >= questions.length && recovery.missed.length > 0;
   const activeQuestion =
     questions[recovery.next] ?? questions.find(({ id }) => id === recovery.missed[0]);
-  const exercise = learningInteractiveEnabled
-    ? activeQuestion?.question
-    : pythonPractice[lesson.id];
+  const exercise = learningInteractiveEnabled ? activeQuestion?.question : lesson.practice;
   const quizReady = learningInteractiveEnabled && questions.length > 0 && !activeQuestion;
   const finished = quizReady && practiced;
   const [recoverySaved, setRecoverySaved] = useState(true);
-  const exampleOutput = workedOutput[lesson.id];
+  const exampleOutput = lesson.exampleOutput ?? workedOutput[lesson.id];
   const [answer, setAnswer] = useState("");
   const [hintCount, setHintCount] = useState(0);
   const [verdict, setVerdict] = useState<boolean>();
@@ -538,7 +576,7 @@ function Practice({
           )}
           <details>
             <summary>{t("Common mistake", "Ko‘p uchraydigan xato")}</summary>
-            <p>{word(lesson.question.explanation)}</p>
+            <p>{word(lesson.mistake)}</p>
           </details>
           <p>{word(lesson.summary)}</p>
           {learningRebuildEnabled && activity === "theory" && (
@@ -740,7 +778,7 @@ function Practice({
                   ? t("Build a book loan report", "Kitob qarzlari hisobotini tuzing")
                   : t("Write your own version", "O‘z variantingizni yozing")}
               </h3>
-              <p>{word(lesson.activity)}</p>
+              {lesson.activity && <p>{word(lesson.activity)}</p>}
               {lesson.id === "py-project" && (
                 <ol className="lv2-python-steps">
                   {projectSteps.map((step) => (
@@ -773,24 +811,6 @@ function Practice({
               </p>
             </>
           )}
-        </section>
-      )}
-      {learningRebuildEnabled && activity === "code" && (
-        <section className="lv2-python-panel" aria-labelledby="python-code">
-          <h2 id="python-code" tabIndex={-1} ref={activityTitle}>
-            {lesson.id === "py-project"
-              ? t("Build a book loan report", "Kitob qarzlari hisobotini tuzing")
-              : t("Write your own version", "O‘z variantingizni yozing")}
-          </h2>
-          <p>{word(lesson.activity)}</p>
-          {lesson.id === "py-project" && (
-            <ol>
-              {projectSteps.map((step) => (
-                <li key={step[1]}>{word(step)}</li>
-              ))}
-            </ol>
-          )}
-          <PythonEditor lessonId={lesson.id} owner={owner} exampleOutput={exampleOutput} />
         </section>
       )}
     </div>

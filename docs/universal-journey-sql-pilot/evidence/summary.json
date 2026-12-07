@@ -1,0 +1,25 @@
+{
+  "checks": [
+    "ordering: partial order and verdict survive tab switches; re-check after edit; Reset",
+    "debugging: edited text, hint and verdict survive tab switches; re-run after edit; restore",
+    "lesson switch: unfinished work does not follow the learner to another lesson visit",
+    "account switch: the second learner never sees the first learner's practice",
+    "mobile: rotation, breakpoint change and tab taps keep ordering and debugging work",
+    "catalog → SQL Journey: 9 map nodes in three modules, 6 lesson links elsewhere",
+    "preview: title, one-sentence goal, authored duration, action; Enter/Escape and focus",
+    "SQL Journey loads neither Pyodide nor the SQL worker",
+    "SQL connectors join measured nodes and stay in the map at 1920/1440/1024/768/390/320",
+    "SQL Journey: Axe clean in light and dark themes",
+    "outline view lists the pilot lessons without the map",
+    "reduced motion stops the Journey cue animation",
+    "SQL workspace: SELECT title, shelf FROM books returns the 4 synthetic rows; no writes",
+    "lesson → back to its Journey module with the lesson focused",
+    "lessons outside the pilot open by link and by direct URL; deep link focuses a node",
+    "returning learner: verified nodes, Resume to sql-keys, course page → Journey",
+    "mobile: tap preview → lesson; bottom navigation visible"
+  ],
+  "metrics": {
+    "journeyMs": 900,
+    "lessonMs": 906
+  }
+}

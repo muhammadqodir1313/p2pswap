@@ -9,9 +9,11 @@ import type { CourseRelease, LessonBlock, LessonReference } from "../content/sch
 import { useLearningScope } from "../persistence/scope";
 import { draftLimit, openDraft, type DraftSaveStatus, type DraftScope } from "./drafts";
 import { previewDocument } from "./preview-document";
+import { learningRunnerEnabled } from "../runner/flags";
 
 const Monaco = lazy(() => import("./MonacoSource").catch(() => ({ default: TextSource })));
 const SqlPractice = lazy(() => import("./SqlPractice"));
+const CodeRunner = lazy(() => import("../runner/CodeRunner"));
 const htmlStarter = '<main class="lesson-card">\n  <h1>PeerSwap</h1>\n</main>';
 const cssStarter =
   ".lesson-card { padding: 1rem; border: 1px solid #a3af85; border-radius: 12px; }";
@@ -130,6 +132,7 @@ function EditorLab({
   const language = example.language;
   const web = language === "html" || language === "css";
   const sql = language === "sql";
+  const runnable = learningRunnerEnabled && language === "python";
   const mainLanguage = web ? "html" : language;
   const mainStarter = web
     ? language === "html" && example.source
@@ -174,7 +177,7 @@ function EditorLab({
   return (
     <section
       className="immersive-lab"
-      data-output={web || sql || undefined}
+      data-output={web || sql || runnable || undefined}
       aria-label={t("learning.workspace.editor")}
     >
       <div className="immersive-lab-heading">
@@ -186,7 +189,9 @@ function EditorLab({
                 ? "learning.workspace.webHelp"
                 : sql
                   ? "learning.workspace.sqlHelp"
-                  : "learning.workspace.noExecution",
+                  : runnable
+                    ? "learning.workspace.runnerHelp"
+                    : "learning.workspace.noExecution",
             )}
           </p>
         </div>
@@ -286,6 +291,11 @@ function EditorLab({
       {sql && (
         <Suspense fallback={<p role="status">{t("common.loading")}</p>}>
           <SqlPractice source={main} />
+        </Suspense>
+      )}
+      {runnable && (
+        <Suspense fallback={<p role="status">{t("common.loading")}</p>}>
+          <CodeRunner language="python" source={main} />
         </Suspense>
       )}
       <Dialog open={reset} onOpenChange={setReset}>

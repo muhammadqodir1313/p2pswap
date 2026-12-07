@@ -83,7 +83,7 @@ export default function ImmersiveLesson(props: Props) {
     next,
     origin,
   } = props;
-  const { t, i18n, interfaceLanguage, setLanguage } = useTranslation();
+  const { t, i18n, interfaceLanguage } = useTranslation();
   const { dark, toggleTheme } = useWorkspaceTheme();
   const sound = useFeedbackSound();
   const mobile = useIsMobile();
@@ -231,16 +231,6 @@ export default function ImmersiveLesson(props: Props) {
           >
             {sound ? <Volume2 aria-hidden="true" /> : <VolumeX aria-hidden="true" />}
           </Button>
-          <label>
-            <span className="sr-only">{t("redesign.language")}</span>
-            <select
-              value={interfaceLanguage}
-              onChange={(event) => setLanguage(event.target.value === "en" ? "en" : "uz")}
-            >
-              <option value="uz">O‘zbekcha</option>
-              <option value="en">English</option>
-            </select>
-          </label>
           <Button
             size="icon"
             variant="outline"

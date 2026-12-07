@@ -20,8 +20,36 @@
   .peer-landing .peer-hero-actions a {
     min-height: 48px;
   }
-  .peer-landing .peer-motion-tools {
-    padding-block: var(--ui-space-2);
-    min-height: 60px;
+}
+
+/* Motion toggle floats like the auth pages instead of reserving an empty row above the header. */
+.peer-landing .peer-motion-tools {
+  position: fixed;
+  right: 20px;
+  bottom: 18px;
+  min-height: 0;
+  padding: 0;
+  z-index: 40;
+}
+body:has(.firebase-emulator-warning) .peer-landing .peer-motion-tools {
+  bottom: 44px;
+}
+.peer-landing .peer-footer {
+  padding-bottom: 80px;
+}
+@media (max-width: 760px) {
+  /* Bottom-right would cover the full-width hero CTA; sit in the header row instead. */
+  .peer-landing {
+    position: relative;
+  }
+  .peer-landing .peer-motion-tools,
+  body:has(.firebase-emulator-warning) .peer-landing .peer-motion-tools {
+    position: absolute;
+    top: 24px;
+    right: 20px;
+    bottom: auto;
+  }
+  .peer-landing .peer-header-actions {
+    margin-right: 56px;
   }
 }

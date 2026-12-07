@@ -38,3 +38,26 @@ export const learningInteractiveEnabled =
 
 export const learningJourneyPolishEnabled =
   learningInteractiveEnabled && import.meta.env["VITE_LEARNING_JOURNEY_POLISH"] !== "false";
+
+/** Crafted Learning journey (winding path, sculpted nodes, course card). Set "false" to roll back. */
+export const learningJourneyCraftedEnabled =
+  learningJourneyPolishEnabled && import.meta.env["VITE_LEARNING_JOURNEY_CRAFTED"] !== "false";
+
+/** Learning gems wallet (docs/learning-economy/ADR.md). Emulator only, off by default. */
+export const learningGemsEnabled =
+  learningV2Enabled && import.meta.env["VITE_LEARNING_GEMS"] === "true";
+
+/** Course skeletons (docs/learning-courses-and-mechanics/COURSE_PLAN.md). DEMO, device-only. */
+export const learningCourseLabEnabled =
+  learningV2Enabled && import.meta.env["VITE_LEARNING_COURSE_LAB"] === "true";
+
+/** Lesson mechanics: bite-sized steps, field feedback, hint ladder, recap and handoff. */
+export const learningLessonMechanicsEnabled =
+  learningV2Enabled && import.meta.env["VITE_LEARNING_LESSON_MECHANICS"] === "true";
+
+/**
+ * Universal Journey SQL pilot (docs/universal-journey-sql-pilot/): the SQL path opens in the
+ * shared Crafted Journey. Set "false" to return to the existing path page.
+ */
+export const learningSqlJourneyEnabled =
+  learningJourneyCraftedEnabled && import.meta.env["VITE_LEARNING_SQL_JOURNEY"] !== "false";

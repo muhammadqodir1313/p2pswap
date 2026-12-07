@@ -1,0 +1,243 @@
+import { useEffect, useRef } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
+import { ArrowLeft, BookOpen } from "lucide-react";
+import { useTranslation } from "@/lib/i18n";
+import { catalog, contentCopy, pathCourses } from "../content/catalog";
+import { loadDisciplineModules } from "../content/expanded/load";
+import type { ExpansionLesson } from "../content/expanded/types";
+import { CraftedJourney, type JourneyUnit } from "../course-ui/CraftedJourney";
+import type { JourneyEntry } from "../course-ui/journey-entry";
+import type { NodeState } from "../course-ui/lesson-kind";
+import { LearningResourceError, LearningState } from "../LearningPrimitives";
+import { useJourneyProgress } from "../persistence/journey-progress";
+import { local, useLanguage } from "../v2/client";
+import { journeyPilots } from "./pilots";
+import "../v2/v2.css";
+import "../v2/learning-rebuild.css";
+import "./course-journey.css";
+
+const motif = (index: number) => index % 5;
+
+/**
+ * Adapter that shows a published expanded path (SQL in the pilot) in the shared Crafted Journey.
+ * Lesson ids, routes and progress are the existing ones: structure from the catalog release,
+ * objectives and durations from the authored course source, states and Resume from the
+ * server-verified enrollment (`useJourneyProgress`). It adds no content and writes nothing.
+ */
+export default function CourseJourney({
+  pathId,
+  current,
+}: {
+  pathId: string;
+  /** `releaseId:lessonId` of the lesson the learner came back from. */
+  current?: string | undefined;
+}) {
+  const { t: i18n, i18n: translator, interfaceLanguage } = useTranslation();
+  const locale = useLanguage();
+  const t = local(locale);
+  const pilot = journeyPilots[pathId];
+  const path = catalog.success
+    ? catalog.data.paths.find((item) => item.pathId === pathId && item.status === "published")
+    : undefined;
+  const courses = catalog.success && path ? pathCourses(catalog.data, path) : [];
+  const map = useJourneyProgress(courses);
+  const content = useQuery({
+    queryKey: ["learning-journey-content", pilot?.discipline],
+    enabled: Boolean(pilot),
+    queryFn: () => loadDisciplineModules(pilot!.discipline),
+    staleTime: Infinity,
+    retry: false,
+  });
+  const heading = useRef<HTMLHeadingElement>(null);
+  const returning = Boolean(current);
+  useEffect(() => {
+    if (!returning) heading.current?.focus({ preventScroll: true });
+  }, [returning]);
+
+  if (!catalog.success) return <LearningResourceError />;
+  const row = map.courseRows[0];
+  if (!pilot || !path || !row) return <LearningState title={i18n("learning.pathUnavailable")} />;
+  const { course } = row;
+  const word = (pair: readonly [string, string]) => pair[locale === "uz" ? 0 : 1];
+  const authored = new Map<string, ExpansionLesson>(
+    (content.data ?? []).flatMap((module) => module.lessons.map((lesson) => [lesson.id, lesson])),
+  );
+  const target = map.primary;
+  const resumeId = target?.course.releaseId === course.releaseId ? target.lesson.id : undefined;
+  const loading = map.state === "loading";
+  const search = course.status === "archived" ? { release: course.releaseId } : undefined;
+  const focusId = current?.startsWith(course.releaseId + ":")
+    ? current.slice(course.releaseId.length + 1)
+    : undefined;
+  let number = 0;
+
+  const units: JourneyUnit[] = row.modules.map((module, index) => {
+    const id = module.key.replace(/^module:/, "");
+    const entries = module.nodes.map(({ lesson, state: progress }): JourneyEntry => {
+      const lessonContent = authored.get(lesson.id);
+      const state: NodeState =
+        progress === "verified"
+          ? "verified"
+          : progress === "unavailable"
+            ? "locked"
+            : lesson.id === resumeId
+              ? "current"
+              : "available";
+      const stateLabel =
+        state === "verified"
+          ? i18n("learning.journey.verified")
+          : state === "current"
+            ? t("Up next", "Navbatdagi")
+            : progress === "unknown"
+              ? loading
+                ? i18n("learning.progress.loadingCourse")
+                : i18n("learning.journey.unknown")
+              : state === "locked"
+                ? t("Closed", "Yopiq")
+                : i18n("learning.journey.available");
+      const code = lessonContent ? "source" in lessonContent.example : false;
+      number += 1;
+      return {
+        id: lesson.id,
+        title: contentCopy(lesson.title, interfaceLanguage),
+        ...(lessonContent ? { objective: word(lessonContent.objective) } : {}),
+        ...(lessonContent ? { minutes: lessonContent.minutes } : {}),
+        kind: code ? "code" : "theory",
+        state,
+        stateLabel,
+        kindLabel: code
+          ? t("SQL lesson with code", "SQL kodi bilan dars")
+          : t("Concept lesson", "Tushuncha darsi"),
+        actionLabel:
+          state === "verified"
+            ? i18n("learning.journey.review")
+            : state === "current" && target?.action === "resume"
+              ? t("Continue lesson", "Darsni davom ettirish")
+              : t("Start lesson", "Darsni boshlash"),
+        lockReason: i18n("learning.journey.unavailable"),
+        reached: state === "verified" || state === "current",
+        number,
+        link: { courseId: course.courseId, lessonId: lesson.id, ...(search ? { search } : {}) },
+      };
+    });
+    const total = entries.length;
+    const done = entries.filter(({ state }) => state === "verified").length;
+    const minutes = entries.reduce((sum, entry) => sum + (entry.minutes ?? 0), 0);
+    const onMap = pilot.mapModules.includes(id);
+    return {
+      id,
+      title: contentCopy(module.title, interfaceLanguage),
+      motif: motif(index),
+      meta:
+        (module.verified === null
+          ? t("Progress loading", "Natijalar yuklanmoqda")
+          : `${done}/${total} ${t("verified", "tasdiqlangan")}`) +
+        (minutes ? ` · ${minutes} ${t("min", "daqiqa")}` : ""),
+      share: total ? Math.round((done / total) * 100) : 0,
+      done,
+      total,
+      entries,
+      mode: onMap ? "map" : "list",
+      ...(onMap
+        ? {}
+        : {
+            listNote: (
+              <p>
+                {t(
+                  "This module opens through the lesson list for now.",
+                  "Bu modul hozircha darslar ro‘yxati orqali ochiladi.",
+                )}
+              </p>
+            ),
+          }),
+    };
+  });
+  const resumeEntry = units.flatMap(({ entries }) => entries).find(({ id }) => id === resumeId);
+  const resumeLabel =
+    target?.action === "resume"
+      ? i18n("learning.journey.resume")
+      : target?.action === "start"
+        ? i18n("learning.journey.start")
+        : target?.action === "review"
+          ? i18n("learning.journey.review")
+          : i18n("learning.journey.open");
+  const verified = map.verified;
+
+  return (
+    <article
+      className="lv2 lv2-page lv2-course-journey"
+      data-rebuild="journey"
+      data-interactive=""
+      data-course={pilot.discipline}
+      aria-labelledby="course-journey-title"
+    >
+      <nav className="lv2-course-nav" aria-label={t("Course navigation", "Kurs navigatsiyasi")}>
+        <Link className="lr-action" to="/learn/catalog">
+          <ArrowLeft size={17} aria-hidden="true" />{" "}
+          <span className="lr-nav-label">{t("Learning catalog", "O‘quv katalogi")}</span>
+        </Link>
+        <Link
+          className="lr-action"
+          to="/learn/courses/$courseId"
+          params={{ courseId: course.courseId }}
+        >
+          <BookOpen aria-hidden="true" />
+          <span className="lr-nav-label">{t("Course outline", "Kurs rejasi")}</span>
+        </Link>
+      </nav>
+      <header className="lv2-course-intro lr-hero">
+        <p className="lr-kicker">{pilot.kicker}</p>
+        <h1 id="course-journey-title" ref={heading} tabIndex={-1}>
+          {contentCopy(path.title, interfaceLanguage)}
+        </h1>
+        <p>{contentCopy(path.summary, interfaceLanguage)}</p>
+      </header>
+      {content.isError ? (
+        <p role="alert">
+          {t("The course map could not load.", "Kurs xaritasi yuklanmadi.")}{" "}
+          <button className="lr-action" type="button" onClick={() => void content.refetch()}>
+            {i18n("learning.retry")}
+          </button>
+        </p>
+      ) : content.isPending ? (
+        <p role="status">{i18n("learning.progress.loadingCourse")}</p>
+      ) : (
+        <CraftedJourney
+          idPrefix={pilot.discipline + "-preview-"}
+          cardId="course-journey-card"
+          labelledBy="course-journey-title"
+          kicker={pilot.kicker}
+          title={contentCopy(course.title, interfaceLanguage)}
+          progress={
+            verified === null
+              ? map.state === "unavailable"
+                ? i18n("learning.progress.unavailable")
+                : i18n("learning.progress.loadingCourse")
+              : translator.t("learning.journey.verifiedCount", {
+                  passed: verified,
+                  total: map.required,
+                })
+          }
+          share={verified && map.required ? Math.round((verified / map.required) * 100) : 0}
+          resume={
+            target && resumeEntry
+              ? { link: resumeEntry.link, label: resumeLabel, title: resumeEntry.title }
+              : undefined
+          }
+          units={units}
+          {...(focusId ? { focus: focusId } : {})}
+          cue={
+            target?.action === "resume"
+              ? i18n("learning.journey.resumeHint")
+              : i18n("learning.journey.startHint")
+          }
+          note={t(
+            "Lessons count once their check question is verified. Queries you try in a lesson run only in your browser on sample tables and are not graded: 0 XP.",
+            "Dars oxiridagi tekshiruv savoli tasdiqlangach dars hisoblanadi. Darsda sinab ko‘rgan so‘rovlaringiz faqat brauzeringizda, namunaviy jadvallarda ishlaydi va baholanmaydi: 0 XP.",
+          )}
+        />
+      )}
+    </article>
+  );
+}

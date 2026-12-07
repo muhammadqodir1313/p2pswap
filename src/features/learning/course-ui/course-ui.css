@@ -1,0 +1,1064 @@
+/* Shared course presentation (Journey path, lesson workspace, activities, feedback).
+   Colours come only from the existing Learning tokens; palette unchanged. */
+
+.cu-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.cu-muted {
+  color: var(--lv2-muted);
+  font-size: 0.9rem;
+}
+.cu-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+/* ---------- Journey path: measured connectors ---------- */
+.lr-path {
+  position: relative;
+  min-width: 0;
+}
+.cu-connectors {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.cu-connectors path {
+  fill: none;
+  stroke: color-mix(in srgb, var(--chapter-motif, var(--lv2-ink)) 30%, var(--lv2-line));
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-dasharray: 0.1 11;
+}
+.cu-connectors path[data-reached] {
+  stroke: var(--lv2-positive);
+  stroke-dasharray: none;
+  stroke-width: 5;
+}
+.lr-path > .lr-map li {
+  z-index: 1;
+}
+/* The SVG replaces the older CSS line segments, which could cross into the sidebar. */
+.lr-path > .lr-map[data-outline="false"]::before,
+.lr-path > .lr-map[data-outline="false"] li::before,
+.lr-path > .lr-map[data-outline="false"] li::after {
+  display: none;
+}
+.lr-path > .lr-map[data-outline="false"] {
+  background-color: transparent;
+}
+.lr-path:has(> .lr-map[data-outline="false"]) {
+  border-radius: 1rem;
+}
+
+/* Module accents for all twelve modules (the five existing motifs, repeated). */
+.lr-journey[data-polished] [data-motif="1"] {
+  --chapter-motif: light-dark(#286470, #91c5d1);
+}
+.lr-journey[data-polished] [data-motif="2"] {
+  --chapter-motif: var(--lv2-amber-fg);
+}
+.lr-journey[data-polished] [data-motif="3"] {
+  --chapter-motif: light-dark(#64518a, #c8b7ec);
+}
+.lr-journey[data-polished] [data-motif="4"] {
+  --chapter-motif: light-dark(#8a4d35, #e6ad93);
+}
+
+/* ---------- Journey nodes: lit face, extruded rim, contact shadow ---------- */
+.lr-node-face {
+  display: grid;
+  place-items: center;
+}
+.lr-node-badge {
+  position: absolute;
+  inset-block-start: -0.3rem;
+  inset-inline-end: -0.3rem;
+  display: grid;
+  place-items: center;
+  width: 1.45rem;
+  height: 1.45rem;
+  border: 2px solid var(--lv2-surface);
+  border-radius: 50%;
+  background: var(--lv2-positive);
+  color: var(--lv2-surface);
+  box-shadow: 0 2px 0 color-mix(in srgb, var(--lv2-ink) 25%, transparent);
+}
+.lr-node-badge[data-badge="recommended"] {
+  background: var(--chapter-motif, var(--lr-edge));
+}
+.lv2[data-rebuild] .lr-journey .lr-node .lr-node-badge svg,
+.lv2[data-rebuild] .lr-journey[data-crafted][data-polished] .lr-node .lr-node-badge svg {
+  width: 0.8rem;
+  height: 0.8rem;
+  stroke-width: 3;
+}
+
+.lv2[data-rebuild] .lr-journey[data-crafted][data-polished] .lr-map .lr-node {
+  background:
+    radial-gradient(
+      circle at 34% 26%,
+      color-mix(in srgb, #fff 62%, var(--face)) 0 12%,
+      transparent 34%
+    ),
+    radial-gradient(
+      circle at 50% 42%,
+      var(--face) 0 58%,
+      color-mix(in srgb, var(--edge) 22%, var(--face)) 100%
+    );
+  box-shadow:
+    inset 0 2px 0 color-mix(in srgb, #fff 55%, transparent),
+    inset 0 -5px 0 color-mix(in srgb, var(--edge) 40%, transparent),
+    0 0 0 2px color-mix(in srgb, var(--edge) 55%, transparent),
+    0 7px 0 var(--edge),
+    0 16px 18px -10px rgb(0 0 0 / 45%);
+}
+.lv2[data-rebuild] .lr-journey[data-crafted][data-polished] .lr-node[data-state="recommended"] {
+  --face: color-mix(in srgb, var(--chapter-motif) 18%, var(--lv2-surface));
+  --edge: var(--chapter-motif);
+  --glyph: var(--chapter-motif);
+}
+.lv2[data-rebuild] .lr-journey[data-crafted][data-polished] .lr-node[data-state="locked"] {
+  background: var(--face);
+  box-shadow:
+    inset 0 -4px 0 var(--lv2-line),
+    0 0 0 2px var(--lv2-line),
+    0 5px 0 var(--lv2-line);
+}
+.lv2[data-rebuild] .lr-journey[data-crafted][data-polished] .lr-node[data-kind="project"] {
+  border-radius: 1.35rem;
+}
+.lr-unit-goal {
+  color: var(--lv2-muted);
+  font-size: 0.9rem;
+}
+.lr-unit-bar,
+.lr-module-progress .lr-course-bar {
+  display: block;
+  inline-size: min(14rem, 100%);
+  height: 0.45rem;
+  margin-block-start: 0.4rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--chapter-motif, var(--lv2-line)) 18%, var(--lv2-paper));
+}
+.lr-unit-bar > span,
+.lr-module-progress .lr-course-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--chapter-motif, var(--lv2-positive));
+}
+.lr-module-progress {
+  display: grid;
+  gap: 0.2rem;
+  margin: 0 0 0.75rem;
+  color: var(--lv2-muted);
+  font-size: 0.875rem;
+}
+
+/* Module select (unpolished Journey): nodes become 3D tiles with icons, rows may wrap. */
+.lv2[data-rebuild] .lr-journey:not([data-crafted]) .lr-path > .lr-map[data-outline="false"] .lr-node {
+  border-radius: 1rem;
+  border-width: 2px;
+  box-shadow:
+    inset 0 2px 0 color-mix(in srgb, #fff 45%, transparent),
+    0 4px 0 color-mix(in srgb, var(--lv2-ink) 22%, var(--lv2-line));
+}
+.lr-journey:not([data-crafted]) .lr-path > .lr-map[data-outline="false"] {
+  border: 1px solid var(--lv2-line);
+  background: var(--lv2-surface);
+}
+.lv2[data-rebuild] .lr-journey .lr-node[data-state="recommended"] {
+  border-color: var(--lr-edge);
+}
+.lr-journey-tools .lr-continue {
+  margin-inline-start: auto;
+}
+.lr-detail-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--lv2-muted);
+  font-size: 0.875rem;
+}
+.lr-detail-meta svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+/* Compact lesson preview */
+.lr-node-preview .lr-preview-goal {
+  margin: 0;
+  color: var(--lv2-muted);
+  font-size: 0.85rem;
+  line-height: 1.35;
+}
+.lr-node-preview .lr-preview-state {
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+.lr-node-preview .lr-preview-state:is([data-state="practiced"], [data-state="verified"]) {
+  color: var(--lv2-positive);
+}
+
+/* Module change: the new path slides in (rebuild module select) */
+@media (prefers-reduced-motion: no-preference) {
+  .lr-journey:not([data-continuous]):not([data-crafted]) .lr-chapters > section {
+    animation: cu-module-in 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .cu-connectors path {
+    transition: stroke 200ms ease-out;
+  }
+}
+@keyframes cu-module-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+/* ---------- Lesson workspace ---------- */
+.lv2[data-rebuild="workspace"] .lr-ws-head {
+  display: grid;
+  gap: 0.15rem;
+  width: 100%;
+  margin: 0;
+}
+.lv2[data-rebuild="workspace"] .lr-ws-head h1 {
+  margin: 0;
+  font-size: clamp(1.35rem, 2.2vw, 1.9rem);
+  line-height: 1.15;
+}
+.lv2[data-rebuild="workspace"] .lr-ws-head .lv2-meta {
+  margin: 0;
+}
+.lv2[data-rebuild="workspace"]:has(.lr-ws) {
+  display: grid;
+  gap: 0.75rem;
+}
+.lr-lesson-order {
+  display: inline-flex;
+  gap: 0.5rem;
+  margin-inline-start: auto;
+}
+.lr-lesson-order + .lr-preferences {
+  margin-inline-start: 0;
+}
+.lv2[data-rebuild] .lr-lesson-order .lr-next {
+  border-color: var(--lr-edge);
+}
+.lr-ws {
+  display: grid;
+  gap: 0.75rem;
+  min-width: 0;
+}
+/* Beats the older 52rem reading width for non-code activities: the split uses the full page. */
+.lv2[data-rebuild="workspace"] .lv2-python-workbench.lr-ws[data-activity][data-layout] {
+  grid-template-columns: minmax(0, 1fr);
+  width: 100%;
+}
+.lr-ws .lr-activities {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 3;
+  padding-block: 0.4rem;
+  background: var(--lv2-paper);
+}
+.lv2[data-rebuild] .lr-ws .lr-activities .lr-action[aria-pressed="true"] {
+  outline: none;
+  border-color: var(--lr-edge);
+  background: var(--lr-accent);
+  color: var(--lr-action-ink);
+  box-shadow: 0 var(--lr-depth) 0 var(--lr-edge);
+}
+.lr-tab-count {
+  padding: 0 0.4rem;
+  border-radius: 999px;
+  background: var(--lv2-surface);
+  color: var(--lv2-ink);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+.lr-pane-head {
+  display: grid;
+  gap: 0.35rem;
+}
+.lr-pane-head h2 {
+  margin: 0;
+}
+.lr-objective {
+  margin: 0;
+}
+.lr-guide > .lv2-python-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.85rem;
+  align-content: start;
+  min-width: 0;
+}
+.lr-code-pane {
+  min-width: 0;
+}
+.lr-reference summary,
+.lr-criteria summary {
+  cursor: pointer;
+  font-weight: 700;
+  min-height: 32px;
+}
+
+/* Split pane (desktop) */
+.cu-split {
+  display: grid;
+  grid-template-columns: minmax(0, var(--cu-split, 44%)) 0.85rem minmax(0, 1fr);
+  /* Header, tabs, page padding and the emulator notice sit outside the split. */
+  height: clamp(28rem, calc(100dvh - 17rem), 70rem);
+  min-height: 0;
+}
+.cu-pane {
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+.cu-pane-start {
+  padding-inline-end: 0.35rem;
+}
+.cu-pane-start > .lr-guide > .lv2-python-panel {
+  min-height: 100%;
+}
+.cu-pane-end {
+  padding-inline-start: 0.2rem;
+}
+.cu-divider {
+  position: relative;
+  cursor: col-resize;
+  touch-action: none;
+  border-radius: 999px;
+}
+.cu-divider::before {
+  content: "";
+  position: absolute;
+  inset-block: 1rem;
+  inset-inline-start: calc(50% - 2px);
+  width: 4px;
+  border-radius: 999px;
+  background: var(--lv2-line);
+  transition: background 120ms;
+}
+.cu-divider:hover::before,
+.cu-divider:focus-visible::before {
+  background: var(--lr-edge);
+}
+.cu-divider:focus-visible {
+  outline: 3px solid var(--lv2-focus);
+  outline-offset: -3px;
+}
+.cu-split .lr-editor :is(.immersive-monaco, textarea) {
+  min-height: clamp(12rem, 34dvh, 28rem);
+}
+.cu-split .learning-runner-console {
+  max-height: 14rem;
+}
+
+/* Stacked layout (tablet and mobile): views are shown with CSS so the editor stays mounted. */
+.lr-ws[data-layout="stack"][data-activity="theory"] .lr-stack-code,
+.lr-ws[data-layout="stack"][data-activity="check"] .lr-stack-code,
+.lr-ws[data-layout="stack"][data-activity="results"] .lr-stack-guide {
+  display: none;
+}
+.lr-ws[data-layout="stack"] .lr-stack {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+}
+.lr-ws[data-layout="stack"][data-activity="code"] [data-runner-part="tests"],
+.lr-ws[data-layout="stack"][data-activity="results"] [data-runner-part="editor"],
+.lr-ws[data-layout="stack"][data-activity="results"] .lr-save-status {
+  display: none;
+}
+.lr-ws[data-layout="stack"] .lr-editor :is(.immersive-monaco, textarea) {
+  min-height: 14rem;
+}
+.lr-ws[data-layout="stack"] .learning-runner-console {
+  max-height: 10rem;
+}
+.lr-ws[data-layout="stack"] .lr-criteria:not([open]) {
+  padding-block: 0.1rem;
+}
+.lr-to-results {
+  justify-self: start;
+}
+
+/* Compact top bar on small screens: icon buttons keep their accessible names. */
+@media (max-width: 760px) {
+  .lv2[data-rebuild="workspace"] > .lv2-python-nav {
+    flex-wrap: nowrap;
+    gap: 0.4rem;
+  }
+  .lv2[data-rebuild="workspace"] > .lv2-python-nav .lr-nav-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .lv2[data-rebuild="workspace"] > .lv2-python-nav > :is(a, .lr-lesson-order > a) {
+    min-width: 44px;
+    padding-inline: 0.55rem;
+  }
+  .lv2[data-rebuild="workspace"] .lr-preferences {
+    width: auto;
+    flex-wrap: nowrap;
+    gap: 0.4rem;
+  }
+  .lv2[data-rebuild="workspace"] .lr-preferences .lr-action {
+    padding-inline: 0.55rem;
+  }
+  /* Every view stays visible: equal columns, labels may wrap to two short lines. */
+  .lv2[data-rebuild="workspace"] .lr-ws .lr-activities {
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    gap: 0.3rem;
+  }
+  .lv2[data-rebuild="workspace"] .lr-ws .lr-activities > button {
+    justify-content: center;
+    min-width: 0;
+    padding-inline: 0.35rem;
+    font-size: 0.875rem;
+    line-height: 1.15;
+    text-align: center;
+    white-space: normal;
+  }
+}
+@media (max-width: 400px) {
+  .lv2[data-rebuild="workspace"] .lr-ws .lr-activities > button svg {
+    display: none;
+  }
+  .lv2[data-rebuild="workspace"] .lr-ws .lr-activities > button {
+    position: relative;
+    font-size: 0.8rem;
+  }
+  /* The pass count becomes a corner badge so "Natijalar" is never split. */
+  .lv2[data-rebuild="workspace"] .lr-ws .lr-activities .lr-tab-count {
+    position: absolute;
+    inset-block-start: -0.45rem;
+    inset-inline-end: -0.2rem;
+    border: 1px solid var(--lv2-line);
+    font-size: 0.7rem;
+  }
+  /* Seven 44px controls do not fit in 320px: allow a second row instead of overflowing. */
+  .lv2[data-rebuild="workspace"] > .lv2-python-nav {
+    flex-wrap: wrap;
+    row-gap: 0.4rem;
+  }
+}
+@media (max-width: 360px) {
+  /* Four views do not fit one row at 320px without splitting words: use two rows. */
+  .lv2[data-rebuild="workspace"] .lr-ws .lr-activities {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+/* Firebase's emulator notice is fixed to the bottom: keep the last controls above it. */
+body:has(.firebase-emulator-warning) .lv2[data-rebuild] {
+  padding-block-end: 4.5rem;
+}
+
+/* ---------- Activities ---------- */
+.cu-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  justify-self: start;
+  margin: 0;
+  padding: 0.15rem 0.6rem;
+  border: 1px solid var(--lv2-line);
+  border-radius: 999px;
+  background: var(--lv2-paper);
+  color: var(--lv2-ink);
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+.cu-chip svg {
+  width: 0.9rem;
+  height: 0.9rem;
+}
+.cu-chip[data-kind="debug"] {
+  border-color: color-mix(in srgb, var(--lv2-error) 45%, var(--lv2-line));
+  color: var(--lv2-error);
+}
+.cu-chip[data-kind="explore"],
+.cu-chip[data-kind="review"] {
+  border-color: color-mix(in srgb, var(--lv2-amber-fg) 45%, var(--lv2-line));
+  color: var(--lv2-amber-fg);
+}
+.cu-chip[data-kind="code"],
+.cu-chip[data-kind="project"],
+.cu-chip[data-kind="order"] {
+  border-color: var(--lr-edge);
+  /* --lr-edge is a shadow tone, too dark for text in the dark theme: text uses the ink. */
+  color: var(--lv2-ink);
+}
+.cu-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cu-steps li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.2rem 0.65rem 0.2rem 0.25rem;
+  border: 1px solid var(--lv2-line);
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 650;
+}
+.cu-steps li > span:first-child {
+  display: grid;
+  place-items: center;
+  width: 1.4rem;
+  height: 1.4rem;
+  border-radius: 50%;
+  background: var(--lv2-paper);
+  font-size: 0.75rem;
+}
+.cu-steps li[data-done] > span:first-child {
+  background: var(--lv2-positive);
+  color: var(--lv2-surface);
+}
+.cu-steps svg {
+  width: 0.85rem;
+  height: 0.85rem;
+}
+.cu-activity {
+  display: grid;
+  gap: 0.65rem;
+  min-width: 0;
+  padding: 1rem;
+  border: 1px solid var(--lv2-line);
+  border-radius: var(--lr-radius, 0.75rem);
+  background: var(--lv2-surface);
+}
+.cu-activity h3 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+.cu-activity p {
+  margin: 0;
+}
+
+/* Ordering */
+.cu-ordering-list {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cu-ordering-list li {
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 48px;
+  padding: 0.2rem 0.3rem;
+  border: 1px solid var(--lv2-line);
+  border-radius: 0.6rem;
+  background: var(--lv2-paper);
+  transition:
+    transform 160ms ease-out,
+    border-color 160ms;
+}
+.cu-ordering-list li[data-placed] {
+  border-color: var(--lv2-positive);
+  box-shadow: inset 4px 0 0 var(--lv2-positive);
+}
+.cu-ordering-list[data-verdict="correct"] li {
+  border-color: var(--lv2-positive);
+  background: var(--lv2-positive-bg);
+}
+.cu-grip {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 44px;
+  color: var(--lv2-muted);
+  cursor: grab;
+  touch-action: none;
+}
+.cu-grip svg {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+.cu-code-line {
+  overflow-x: auto;
+  font: 0.92rem/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  white-space: pre;
+}
+.cu-order-buttons {
+  display: inline-flex;
+  gap: 0.25rem;
+}
+.cu-icon-button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--lv2-line);
+  border-radius: 0.55rem;
+  background: var(--lv2-surface);
+  color: var(--lv2-ink);
+  cursor: pointer;
+}
+.cu-icon-button:disabled {
+  color: var(--lv2-muted);
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+.cu-icon-button:focus-visible {
+  outline: 3px solid var(--lv2-focus);
+  outline-offset: 2px;
+}
+.cu-icon-button svg {
+  width: 1.05rem;
+  height: 1.05rem;
+}
+
+/* Editable example / debugging */
+.cu-snippet-editor {
+  width: 100%;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid var(--lv2-line);
+  border-radius: 0.6rem;
+  background: var(--lv2-paper);
+  color: var(--lv2-ink);
+  font: 0.92rem/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  tab-size: 4;
+  resize: vertical;
+}
+.cu-snippet-editor:focus-visible {
+  outline: 3px solid var(--lv2-focus);
+  outline-offset: 2px;
+}
+.cu-compare {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: 0.6rem;
+}
+.cu-output {
+  display: grid;
+  gap: 0.3rem;
+  margin: 0;
+}
+.cu-output figcaption {
+  color: var(--lv2-muted);
+  font-size: 0.85rem;
+  font-weight: 650;
+}
+.cu-output pre,
+.cu-reveal pre {
+  margin: 0;
+  padding: 0.55rem 0.7rem;
+  overflow-x: auto;
+  border: 1px solid var(--lv2-line);
+  border-radius: 0.5rem;
+  background: var(--lv2-paper);
+  font: 0.88rem/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  white-space: pre-wrap;
+}
+.cu-output[data-match="true"] pre {
+  border-color: var(--lv2-positive);
+}
+.cu-output [data-stream="stderr"] {
+  display: block;
+  color: var(--lv2-error);
+}
+.cu-hint {
+  padding: 0.5rem 0.7rem;
+  border-inline-start: 4px solid var(--lv2-amber-fg);
+  border-radius: 0.4rem;
+  background: var(--lv2-amber-bg);
+  color: var(--lv2-ink);
+}
+.cu-reveal summary {
+  cursor: pointer;
+  font-weight: 700;
+  min-height: 32px;
+}
+
+/* Feedback: colour plus icon plus words, never colour alone. */
+.cu-feedback:empty {
+  display: none;
+}
+.cu-feedback,
+.lv2[data-rebuild] .lr-ws .lv2-python-result:not(:empty) {
+  display: grid;
+  gap: 0.4rem;
+  padding: 0.65rem 0.8rem;
+  border: 1px solid var(--lv2-line);
+  border-inline-start-width: 4px;
+  border-radius: 0.55rem;
+}
+.cu-feedback[data-verdict="correct"] {
+  border-color: var(--lv2-positive);
+  background: var(--lv2-positive-bg);
+}
+.cu-feedback[data-verdict="correct"] strong {
+  color: var(--lv2-positive);
+}
+.cu-feedback[data-verdict="retry"] {
+  border-color: var(--lv2-error);
+  background: var(--lv2-error-bg);
+}
+.cu-feedback[data-verdict="retry"] strong {
+  color: var(--lv2-error);
+}
+.cu-feedback svg {
+  display: inline;
+  width: 1.05rem;
+  height: 1.05rem;
+  margin-inline-end: 0.35rem;
+  vertical-align: -0.18em;
+}
+.cu-question[data-verdict="correct"] input:not([type="radio"]),
+.lv2-python-choice[data-verdict="correct"] {
+  border-color: var(--lv2-positive);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--lv2-positive) 35%, transparent);
+}
+.cu-question[data-verdict="retry"] input:not([type="radio"]),
+.lv2-python-choice[data-verdict="retry"] {
+  border-color: var(--lv2-error);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--lv2-error) 30%, transparent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cu-feedback[data-verdict="correct"],
+  .lv2[data-rebuild] .lr-ws .lv2-python-result[data-verdict="correct"] {
+    animation: cu-pop 360ms cubic-bezier(0.2, 0.9, 0.3, 1.25);
+  }
+  .cu-feedback[data-verdict="retry"],
+  .lv2[data-rebuild] .lr-ws .lv2-python-result[data-verdict="retry"] {
+    animation: cu-nudge 380ms ease-in-out;
+  }
+  .cu-ordering-list[data-verdict="correct"] li {
+    animation: cu-pop 360ms cubic-bezier(0.2, 0.9, 0.3, 1.25) both;
+    animation-delay: calc(var(--i, 0) * 30ms);
+  }
+}
+@keyframes cu-pop {
+  0% {
+    transform: scale(0.97);
+    opacity: 0.4;
+  }
+  60% {
+    transform: scale(1.015);
+    opacity: 1;
+  }
+}
+@keyframes cu-nudge {
+  20% {
+    transform: translateX(-5px);
+  }
+  45% {
+    transform: translateX(4px);
+  }
+  70% {
+    transform: translateX(-2px);
+  }
+}
+
+/* ---------- Public tests ---------- */
+.learning-runner-results {
+  display: grid;
+  gap: 0.5rem;
+}
+.learning-runner-progress {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 0.25rem;
+  height: 0.5rem;
+}
+.learning-runner-progress > span {
+  border-radius: 999px;
+  background: var(--lv2-line, var(--border));
+  transition: background 200ms ease-out;
+}
+.learning-runner-progress > [data-state="passed"] {
+  background: var(--lv2-positive, var(--primary));
+}
+.learning-runner-progress > [data-state="failed"] {
+  background: var(--lv2-error, var(--destructive));
+}
+.learning-runner-progress > [data-state="skipped"] {
+  background: repeating-linear-gradient(
+    45deg,
+    var(--lv2-line, var(--border)) 0 4px,
+    transparent 4px 8px
+  );
+}
+@media (prefers-reduced-motion: no-preference) {
+  .learning-runner-progress > [data-state="running"] {
+    animation: cu-pulse 900ms ease-in-out infinite;
+  }
+  .learning-runner-pending[data-state="running"] svg {
+    animation: cu-spin 900ms linear infinite;
+  }
+}
+.learning-runner-progress > [data-state="running"] {
+  background: color-mix(in srgb, var(--lr-accent, var(--primary)) 70%, var(--lv2-line, var(--border)));
+}
+@keyframes cu-pulse {
+  50% {
+    opacity: 0.45;
+  }
+}
+@keyframes cu-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+.learning-runner-tests h4 small {
+  color: var(--lv2-muted, var(--muted-foreground));
+  font-weight: 600;
+}
+.learning-runner-pending {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.5rem;
+  padding: 0.35rem 0.7rem;
+  border: 1px dashed var(--lv2-line, var(--border));
+  border-radius: 8px;
+  color: var(--lv2-muted, var(--muted-foreground));
+}
+.learning-runner-pending svg {
+  width: 1rem;
+  height: 1rem;
+}
+.learning-runner-case {
+  padding: 0;
+}
+.learning-runner-case details > summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 2.75rem;
+  padding: 0.35rem 0.7rem;
+  cursor: pointer;
+}
+.learning-runner-case details > summary svg {
+  width: 1rem;
+  height: 1rem;
+  flex: none;
+}
+.learning-runner-case[data-passed="true"] summary {
+  color: var(--lv2-positive, var(--primary));
+}
+.learning-runner-case[data-passed="false"] summary {
+  color: var(--lv2-error, var(--destructive));
+}
+.learning-runner-case summary small {
+  margin-inline-start: auto;
+  color: var(--lv2-muted, var(--muted-foreground));
+  font-weight: 600;
+}
+.learning-runner-case summary:focus-visible {
+  outline: 2px solid var(--lv2-focus, var(--ring));
+  outline-offset: -2px;
+}
+.learning-runner-case details > :not(summary) {
+  margin: 0 0.7rem 0.6rem;
+}
+.learning-runner-why {
+  color: var(--lv2-ink, var(--foreground));
+  font-weight: 600;
+}
+
+/* ---------- Completion ---------- */
+.cu-complete {
+  display: grid;
+  gap: 0.75rem;
+  justify-items: start;
+  padding: 1.1rem;
+  border: 2px solid var(--lv2-positive);
+  border-radius: 1rem;
+  background: color-mix(in srgb, var(--lv2-positive-bg) 70%, var(--lv2-surface));
+}
+.cu-complete h3 {
+  margin: 0;
+  font-size: 1.2rem;
+}
+.cu-complete-badge {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  background: var(--lv2-positive);
+  color: var(--lv2-surface);
+  box-shadow: 0 4px 0 color-mix(in srgb, var(--lv2-positive) 60%, var(--lv2-ink));
+}
+.cu-complete .cu-complete-badge svg {
+  width: 1.6rem;
+  height: 1.6rem;
+  stroke-width: 3;
+}
+.cu-complete-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+  width: 100%;
+  margin: 0;
+}
+.cu-complete-stats > div {
+  padding: 0.5rem 0.65rem;
+  border: 1px solid var(--lv2-line);
+  border-radius: 0.6rem;
+  background: var(--lv2-surface);
+}
+.cu-complete-stats dt {
+  color: var(--lv2-muted);
+  font-size: 0.8rem;
+}
+.cu-complete-stats dd {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.cu-complete-list,
+.cu-complete-sources {
+  display: grid;
+  gap: 0.3rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cu-complete-list li,
+.cu-complete-sources li {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+.cu-complete-list li[data-done] svg {
+  color: var(--lv2-positive);
+}
+.cu-complete-sources {
+  color: var(--lv2-muted);
+  font-size: 0.85rem;
+}
+.cu-complete svg {
+  width: 1rem;
+  height: 1rem;
+  flex: none;
+}
+.cu-complete .cu-next {
+  flex-basis: 100%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cu-complete {
+    animation: cu-pop 420ms cubic-bezier(0.2, 0.9, 0.3, 1.2);
+  }
+  .cu-complete-badge {
+    animation: cu-pop 520ms 120ms cubic-bezier(0.2, 0.9, 0.3, 1.4) both;
+  }
+}
+@media (max-width: 520px) {
+  .cu-complete-stats {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (forced-colors: active) {
+  .cu-connectors path {
+    stroke: CanvasText;
+  }
+  .cu-feedback,
+  .cu-complete,
+  .cu-ordering-list li {
+    border-color: CanvasText;
+  }
+}
+
+/* The course card already shows numbered badges; a page-level `ol` style would add a second number. */
+.lv2 .lr-course-units {
+  padding-inline-start: 0;
+  list-style: none;
+}
+.lv2 .lr-course-units li + li {
+  margin-block-start: 0;
+}
+
+/* A module that is not on the Crafted map yet: plain links to the existing lesson route. */
+.cu-unit-list {
+  display: grid;
+  gap: 0.6rem;
+  min-width: 0;
+}
+.cu-unit-list > p {
+  margin: 0;
+  color: var(--lv2-muted);
+}
+.cu-unit-list ol {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cu-unit-link {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.15rem 0.75rem;
+  min-height: 44px;
+  padding: 0.6rem 0.85rem;
+  border: 1px solid var(--lv2-line);
+  border-radius: 0.75rem;
+  background: var(--lv2-surface, var(--lv2-paper));
+  color: inherit;
+  text-decoration: none;
+}
+.cu-unit-link > span {
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+.cu-unit-link > small {
+  grid-column: 1;
+  color: var(--lv2-muted);
+}
+.cu-unit-link > svg {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  width: 1.1rem;
+  height: 1.1rem;
+}
+.cu-unit-link:hover {
+  border-color: var(--lr-accent);
+}
+.cu-unit-link:focus-visible {
+  outline: 3px solid var(--lv2-focus);
+  outline-offset: 2px;
+}
+li[data-state="verified"] > .cu-unit-link > small {
+  color: var(--lv2-positive);
+}

@@ -24,6 +24,7 @@ import { db } from "@/lib/firebase";
 import { useAuth, useRequireAuth } from "@/lib/auth";
 import { fetchProfile } from "@/lib/peerswap";
 import { normalizeSkill, normalizeSkills, SKILL_OPTIONS, MAX_SKILLS } from "@/lib/skills";
+import { takeLearnIntent } from "@/lib/learn-intent";
 import { signupIntentKey } from "@/lib/profile-provisioning";
 
 export const Route = createFileRoute("/onboarding")({
@@ -65,7 +66,8 @@ function OnboardingPage() {
     }
     try {
       setTeach(normalizeSkills(draft.teach ?? profile.data.teach));
-      setLearn(normalizeSkills(draft.learn ?? profile.data.learn));
+      const intent = !draft.learn && profile.data.learn.length === 0 ? takeLearnIntent() : null;
+      setLearn(normalizeSkills(draft.learn ?? (intent ? [intent] : profile.data.learn)));
       setStep(draft.step === 1 ? 1 : 0);
       setSearch(typeof draft.search === "string" ? draft.search.slice(0, 80) : "");
     } catch {

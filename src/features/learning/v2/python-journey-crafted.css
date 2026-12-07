@@ -1,0 +1,609 @@
+/* Crafted Learning journey: one winding path of sculpted lesson nodes beside a course card.
+   Colours come only from the existing Learning tokens (palette unchanged). */
+
+.lr-journey[data-crafted][data-polished] {
+  --node: 4.25rem;
+  --step: 4.4rem;
+  --path-x: 34%;
+}
+
+.lr-journey[data-crafted][data-polished] .lr-journey-grid {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "card" "path";
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.lr-journey[data-crafted][data-polished] .lr-chapters {
+  grid-area: path;
+  display: grid;
+  gap: 2.75rem;
+}
+
+/* Unit banner */
+.lr-journey[data-crafted][data-polished] .lr-unit {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-block-end: 1.25rem;
+  padding: 1rem 1.25rem;
+  border: 1px solid color-mix(in srgb, var(--chapter-motif) 28%, var(--lv2-line));
+  border-radius: 1rem;
+  background: color-mix(in srgb, var(--chapter-motif) 9%, var(--lv2-surface));
+  box-shadow: 0 4px 0 color-mix(in srgb, var(--chapter-motif) 30%, var(--lv2-line));
+}
+
+.lr-journey[data-crafted][data-polished] .lr-unit h2 {
+  display: block;
+  margin: 0.1rem 0 0.2rem;
+  padding: 0;
+  border: 0;
+  font-size: 1.3rem;
+  line-height: 1.2;
+  scroll-margin-block-start: 5rem;
+}
+
+.lr-unit-index {
+  color: var(--chapter-motif);
+  font-size: 0.8rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.lr-unit-meta {
+  color: var(--lv2-muted);
+  font-size: 0.875rem;
+}
+
+.lr-unit-art {
+  flex: none;
+  width: 3.5rem;
+  height: 3.5rem;
+  color: var(--chapter-motif);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.75;
+}
+
+/* The winding path */
+.lv2 .lr-journey[data-crafted][data-polished] .lr-map[data-outline="false"] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-height: 0;
+  margin: 0;
+  gap: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.lr-journey[data-crafted][data-polished] .lr-map[data-outline="false"]::before,
+.lr-journey[data-crafted][data-polished] .lr-map[data-outline="false"] li::before,
+.lr-journey[data-crafted][data-polished] .lr-map[data-outline="false"] li::after {
+  display: none;
+}
+
+.lr-journey[data-crafted][data-polished] .lr-map[data-outline="false"] li {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--node) minmax(0, 15rem);
+  align-items: center;
+  justify-content: start;
+  justify-items: start;
+  column-gap: 1rem;
+  top: auto;
+  min-height: 0;
+  padding-block: 0.7rem;
+  padding-inline-start: calc(var(--path-x) - var(--node) / 2 + var(--shift, 0) * var(--step));
+}
+
+.lr-journey[data-crafted][data-polished] .lr-map[data-outline="false"] li:has(.lr-node-cue) {
+  padding-block-start: 2.6rem;
+}
+
+/* Sculpted node: lit face, extruded lower edge, soft contact shadow */
+.lv2[data-rebuild] .lr-journey[data-crafted][data-polished] .lr-map .lr-node {
+  --face: var(--lv2-surface);
+  --edge: color-mix(in srgb, var(--lv2-ink) 24%, var(--lv2-line));
+  --glyph: var(--lv2-ink);
+  width: var(--node);
+  height: var(--node);
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: var(--glyph);
+  background: radial-gradient(
+    circle at 36% 28%,
+    color-mix(in srgb, #fff 50%, var(--face)) 0 16%,
+    var(--face) 64%
+  );
+  box-shadow:
+    inset 0 -4px 0 color-mix(in srgb, var(--edge) 35%, transparent),
+    0 6px 0 var(--edge),
+    0 14px 16px -10px rgb(0 0 0 / 40%);
+  transition:
+    transform 120ms ease-out,
+    box-shadow 120ms ease-out;
+}
+
+.lv2[data-rebuild] .lr-journey[data-crafted][data-polished] .lr-node svg {
+  width: 1.65rem;
+  height: 1.65rem;
+  stroke-width: 2.4;
+}
+
+.lr-journey[data-crafted][data-polished] .lr-node-number {
+  display: none;
+}
+
+.lv2[data-rebuild] .lr-journey[data-crafted][data-polished] .lr-node[data-state="available"] {
+  --face: color-mix(in srgb, var(--chapter-motif) 10%, var(--lv2-surface));
+  --edge: color-mix(in srgb, var(--chapter-motif) 55%, var(--lv2-line));
+  --glyph: var(--chapter-motif);
+}
+
+.lv2[data-rebuild] .lr-journey[data-crafted][data-polished] .lr-node[data-state="current"] {
+  --face: var(--lr-accent);
+  --edge: var(--lr-edge);
+  --glyph: var(--lr-action-ink);
+  outline: none;
+}
+
+.lv2[data-rebuild]
+  .lr-journey[data-crafted][data-polished]
+  .lr-node:is([data-state="practiced"], [data-state="verified"]) {
+  --face: var(--lv2-positive-bg);
+  --edge: var(--lv2-positive);
+  --glyph: var(--lv2-positive);
+}
+
+.lv2[data-rebuild] .lr-journey[data-crafted][data-polished] .lr-node[data-state="locked"] {
+  --face: var(--lv2-paper);
+  --edge: var(--lv2-line);
+  --glyph: var(--lv2-muted);
+  background: var(--face);
+}
+
+.lv2[data-rebuild] .lr-journey[data-crafted][data-polished] .lr-node[data-project] {
+  border-radius: 1.35rem;
+}
+
+/* Halo around the next lesson */
+.lr-journey[data-crafted][data-polished] .lr-node[data-state="current"]::after {
+  content: "";
+  position: absolute;
+  inset: -0.5rem;
+  border: 3px solid color-mix(in srgb, var(--lr-accent) 75%, transparent);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.lv2[data-rebuild] .lr-journey[data-crafted][data-polished] li:has(> :popover-open) > .lr-node {
+  outline: 3px solid var(--lv2-focus);
+  outline-offset: 6px;
+}
+
+.lv2[data-rebuild] .lr-journey[data-crafted][data-polished] .lr-node:active:not(:disabled) {
+  transform: translateY(5px);
+  box-shadow:
+    inset 0 -2px 0 color-mix(in srgb, var(--edge) 35%, transparent),
+    0 1px 0 var(--edge),
+    0 4px 8px -6px rgb(0 0 0 / 40%);
+}
+
+/* "Start" speech bubble above the next lesson */
+.lr-node-cue {
+  position: absolute;
+  inset-block-start: 0.1rem;
+  inset-inline-start: calc(var(--path-x) + var(--shift, 0) * var(--step));
+  translate: -50% 0;
+  padding: 0.3rem 0.7rem;
+  border: 2px solid var(--lr-edge);
+  border-radius: 0.6rem;
+  background: var(--lv2-surface);
+  color: var(--lv2-ink);
+  font-size: 0.8rem;
+  font-weight: 800;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.lr-node-cue::after {
+  content: "";
+  position: absolute;
+  inset-block-start: 100%;
+  inset-inline-start: 50%;
+  width: 0.6rem;
+  height: 0.6rem;
+  translate: -50% -50%;
+  rotate: 45deg;
+  border: solid var(--lr-edge);
+  border-width: 0 2px 2px 0;
+  background: var(--lv2-surface);
+}
+
+/* Lesson name beside each node */
+.lr-node-label {
+  display: grid;
+  gap: 0.1rem;
+  color: var(--lv2-ink);
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.lr-node-label small {
+  color: var(--lv2-muted);
+  font-size: 0.8rem;
+  font-weight: 500;
+}
+
+.lr-journey[data-crafted][data-polished] li:has(> .lr-node[data-state="locked"]) .lr-node-label {
+  color: var(--lv2-muted);
+}
+
+/* Outline view keeps the same nodes, smaller and in a plain list */
+.lv2 .lr-journey[data-crafted][data-polished] .lr-map[data-outline="true"] {
+  grid-template-columns: minmax(0, 1fr);
+  margin: 0;
+  padding: 0.5rem 0;
+  border: 0;
+  background: none;
+}
+
+.lr-journey[data-crafted][data-polished] .lr-map[data-outline="true"] {
+  --node: 3rem;
+}
+
+.lv2 .lr-journey[data-crafted][data-polished] .lr-map[data-outline="true"] li {
+  grid-template-columns: var(--node) minmax(0, 1fr);
+}
+
+/* Course card */
+.lr-course {
+  grid-area: card;
+  display: grid;
+  gap: 1rem;
+  padding: 1.25rem;
+  border: 1px solid var(--lv2-line);
+  border-radius: 1.25rem;
+  background: var(--lv2-surface);
+  box-shadow: 0 4px 0 var(--lv2-line);
+}
+
+.lv2 .lr-course h2 {
+  margin: -0.6rem 0 0;
+  font-size: 1.35rem;
+}
+
+.lr-course-progress {
+  display: grid;
+  gap: 0.45rem;
+  color: var(--lv2-muted);
+  font-size: 0.875rem;
+}
+
+.lr-course-bar {
+  display: block;
+  height: 0.7rem;
+  overflow: hidden;
+  border: 1px solid var(--lv2-line);
+  border-radius: 999px;
+  background: var(--lv2-paper);
+}
+
+.lr-course-bar > span {
+  display: block;
+  min-inline-size: 0.7rem;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--lr-accent);
+}
+
+.lv2[data-rebuild] .lr-course-continue {
+  justify-content: flex-start;
+  width: 100%;
+  min-height: 3.4rem;
+  text-align: start;
+  --lr-depth: 4px;
+}
+
+.lr-course-continue > span {
+  display: grid;
+  min-width: 0;
+}
+
+.lr-course-continue small {
+  overflow: hidden;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lr-course-units {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lr-course-units button {
+  display: grid;
+  grid-template-columns: 1.75rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.65rem;
+  width: 100%;
+  min-height: 44px;
+  padding: 0.35rem 0.5rem;
+  border: 0;
+  border-radius: 0.7rem;
+  background: none;
+  color: var(--lv2-ink);
+  font: inherit;
+  font-size: 0.9rem;
+  text-align: start;
+  cursor: pointer;
+}
+
+.lr-course-units button[aria-current] {
+  background: color-mix(in srgb, var(--lr-accent) 22%, var(--lv2-surface));
+  font-weight: 700;
+}
+
+.lr-course-units button:focus-visible {
+  outline: 3px solid var(--lv2-focus);
+  outline-offset: 2px;
+}
+
+.lr-course-units small {
+  color: var(--lv2-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.lr-course-unit-index {
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 1px solid var(--lv2-line);
+  border-radius: 50%;
+  background: var(--lv2-paper);
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+
+.lr-course-unit-index svg {
+  width: 1rem;
+  height: 1rem;
+  color: var(--lv2-positive);
+}
+
+.lr-course .lr-action {
+  justify-self: start;
+}
+
+.lr-course-note {
+  color: var(--lv2-muted);
+  font-size: 0.8rem;
+  line-height: 1.4;
+}
+
+@media (min-width: 1100px) {
+  .lr-journey[data-crafted][data-polished] .lr-journey-grid {
+    grid-template-columns: minmax(0, 1fr) 19.5rem;
+    grid-template-areas: "path card";
+    gap: 2rem;
+  }
+
+  .lr-course {
+    position: sticky;
+    inset-block-start: 1rem;
+  }
+}
+
+/* Narrow screens: the unit list becomes one row of scrollable chips, so learners can still jump
+   between modules without the full sidebar list. */
+@media (max-width: 1099px) {
+  .lr-course nav {
+    margin-inline: -1.25rem;
+    padding: 0.15rem 1.25rem 0.35rem;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    scroll-padding-inline: 1.25rem;
+    scrollbar-width: thin;
+  }
+
+  .lr-course-units {
+    grid-auto-columns: max-content;
+    grid-auto-flow: column;
+    gap: 0.45rem;
+  }
+
+  .lr-course-units button {
+    grid-template-columns: 1.75rem auto;
+    gap: 0.45rem;
+    padding: 0.3rem 0.9rem 0.3rem 0.35rem;
+    border: 1px solid var(--lv2-line);
+    border-radius: 999px;
+    background: var(--lv2-paper);
+    white-space: nowrap;
+    scroll-snap-align: start;
+  }
+
+  .lr-course-units small {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .lr-journey[data-crafted][data-polished] {
+    --node: 3.75rem;
+    --step: 2.4rem;
+    --path-x: 22%;
+  }
+
+  .lr-journey[data-crafted][data-polished] .lr-map[data-outline="false"] li {
+    grid-template-columns: var(--node) minmax(0, 1fr);
+    padding-inline-end: 0.5rem;
+  }
+
+  .lr-journey[data-crafted][data-polished] .lr-unit {
+    padding: 0.85rem 1rem;
+  }
+
+  .lr-unit-art {
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .lr-node-cue {
+    animation: crafted-cue-bob 1.8s ease-in-out infinite;
+  }
+
+  .lr-journey[data-crafted][data-polished] .lr-node[data-state="current"]::after {
+    animation: crafted-halo 2.2s ease-out infinite;
+  }
+
+  @media (hover: hover) {
+    .lv2[data-rebuild] .lr-journey[data-crafted][data-polished] .lr-node:hover:not(:active) {
+      transform: translateY(-2px);
+      box-shadow:
+        inset 0 -4px 0 color-mix(in srgb, var(--edge) 35%, transparent),
+        0 8px 0 var(--edge),
+        0 16px 18px -10px rgb(0 0 0 / 40%);
+    }
+  }
+}
+
+@keyframes crafted-cue-bob {
+  50% {
+    translate: -50% -4px;
+  }
+}
+
+@keyframes crafted-halo {
+  from {
+    opacity: 0.9;
+    scale: 0.92;
+  }
+  to {
+    opacity: 0;
+    scale: 1.18;
+  }
+}
+
+@media (forced-colors: active) {
+  .lv2[data-rebuild] .lr-journey[data-crafted][data-polished] .lr-map .lr-node {
+    border: 2px solid ButtonText;
+    background: ButtonFace;
+    box-shadow: none;
+  }
+
+  .lr-course-bar > span {
+    background: Highlight;
+  }
+}
+
+/* Side placement only on wide screens; at 600px and below the polish rule places the preview
+   above or below the node so it never covers it. */
+@supports (position-area: inline-end) {
+  @media (min-width: 601px) {
+    .lr-journey[data-crafted][data-polished] .lr-map[data-outline="false"] li > .lr-node-preview {
+      margin: 0 1rem;
+      position-area: inline-end;
+      position-try-fallbacks: --journey-below, --journey-above;
+    }
+  }
+}
+
+/* Gem wallet inside the course card */
+.lr-gems {
+  display: grid;
+  gap: 0.4rem;
+  padding: 0.85rem;
+  border: 1px solid var(--lv2-line);
+  border-radius: 0.9rem;
+  background: var(--lv2-paper);
+}
+
+.lv2 .lr-gems h3 {
+  display: flex;
+  gap: 0.4rem;
+  align-items: center;
+  font-size: 0.95rem;
+}
+
+.lr-gems h3 svg {
+  width: 1.1rem;
+  height: 1.1rem;
+  color: var(--lr-edge);
+}
+
+.lr-gems-balance strong {
+  font-size: 1.5rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.lr-gems-cap {
+  color: var(--lv2-muted);
+  font-size: 0.85rem;
+}
+
+.lr-gems .lr-action {
+  justify-self: start;
+}
+
+.lr-gems-habits {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lr-gems-habits li {
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr);
+  align-items: center;
+  gap: 0.6rem;
+  color: var(--lv2-muted);
+  font-size: 0.875rem;
+}
+
+.lr-gems-habits li > svg {
+  box-sizing: border-box;
+  width: 2rem;
+  height: 2rem;
+  padding: 0.4rem;
+  border: 1px solid var(--lv2-line);
+  border-radius: 50%;
+  background: var(--lv2-paper);
+}
+
+.lr-gems-habits li[data-active] > svg {
+  border-color: var(--lr-edge);
+  background: var(--lr-accent);
+  color: var(--lr-action-ink);
+}
+
+.lr-gems-habits li > span {
+  display: grid;
+}
+
+.lr-gems-habits strong {
+  color: var(--lv2-ink);
+}
+
+.lr-gems-habits small {
+  font-size: 0.78rem;
+}

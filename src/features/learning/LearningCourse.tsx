@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Map } from "lucide-react";
 import {
   Accordion,
   AccordionContent,
@@ -11,6 +11,8 @@ import { useTranslation } from "@/lib/i18n";
 import { catalog, contentCopy, publishedCourse } from "./content/catalog";
 import { courseLessons, type CourseRelease, type OutlineNode } from "./content/schema";
 import { VerifiedCoursePanel } from "./persistence/ProgressPanels";
+import { journeyPilots } from "./journey-pilot/pilots";
+import { learningSqlJourneyEnabled } from "./preview";
 import { useCourseEnrollment } from "./persistence/scope";
 import { lessonProgress, nextRequired } from "./persistence/publication";
 import {
@@ -43,6 +45,15 @@ export function LearningCourse({
   if (!course) return <LearningState title={t("learning.courseUnavailable")} />;
 
   const first = courseLessons(course)[0];
+  // Universal Journey pilot: a published course whose path opens in the Crafted Journey.
+  const journeyPath = learningSqlJourneyEnabled
+    ? manifest.paths.find(
+        (path) =>
+          path.status === "published" &&
+          journeyPilots[path.pathId] &&
+          path.courseReleaseIds.includes(course.releaseId),
+      )
+    : undefined;
   return (
     <>
       <Link className="learning-back" to="/learn/catalog" search={{}}>
@@ -63,6 +74,14 @@ export function LearningCourse({
             >
               {t("learning.openLesson")}
               <ArrowRight aria-hidden="true" />
+            </Link>
+          </Button>
+        )}
+        {journeyPath && (
+          <Button asChild variant="outline">
+            <Link to="/learn/paths/$pathId" params={{ pathId: journeyPath.pathId }}>
+              <Map aria-hidden="true" />
+              {t("learning.journey.title")}
             </Link>
           </Button>
         )}
