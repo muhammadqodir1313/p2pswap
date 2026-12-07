@@ -45,7 +45,8 @@ const unavailable = () => learningError("failed-precondition", "release");
 const capped = () => learningError("resource-exhausted", "quota");
 export const opaqueId = () => randomBytes(16).toString("hex");
 
-export function actorOf(auth: Request["auth"]): Identity {
+/** `requirePilot` is false only for Classroom (CLAIMS_PLAN.md option 3). */
+export function actorOf(auth: Request["auth"], requirePilot = true): Identity {
   if (!auth) throw learningError("unauthenticated", "identity");
   const token = auth.token;
   if (
@@ -53,7 +54,7 @@ export function actorOf(auth: Request["auth"]): Identity {
     token.sub !== auth.uid ||
     token.aud !== learningProject ||
     token.iss !== `https://securetoken.google.com/${learningProject}` ||
-    token.learningPilot !== true ||
+    (requirePilot && token.learningPilot !== true) ||
     !token.firebase ||
     !["password", "google.com", "custom"].includes(token.firebase.sign_in_provider) ||
     "tenant" in token.firebase

@@ -4,6 +4,19 @@ Status: **a plan only.** No code, Rules, Auth setting or account is changed. Eac
 
 It follows [REPORT.md](REPORT.md), which built the production binding and left "who gets in" open.
 
+## Update, 7 December 2026: option 3 chosen and built (emulator only)
+The founder chose **option 3**. Build steps 1, 2, 3 and 5 of section 5 are done; step 4 (the Rules fix) is **not**, because it needs its own authorization.
+- `functions/src/learning/claims.ts`: `setClaim` (merge, revoke refresh tokens on removal, audit in `claims_audit`, the `learning_access` list), `resolveUser` (user ID or email), `learningAccess` (admin only: grant, revoke, list) and `eraseClaims` (for the account-deletion flow, which is still not built).
+- Classroom callables call `actorOf(auth, false)`: same project, provider and tenant checks, without `learningPilot`. Learning callables are unchanged.
+- New callable `classroomLearningAccess`. `/groups/admin` gets an **"O‘rganish ruxsati"** list: a user ID or email, "Ruxsat berish", and "Ruxsatni olish" with a confirmation.
+- A student without access sees "O‘rganish darsi hali ochilmagan…" on an assigned Learning lesson instead of the "Darsni ochish" link. The client reads a fresh token, so a grant shows after a reload.
+- `scripts/learning-claims.mjs`: grant or revoke `learningPilot` or `admin`, with `--dry-run`. It refuses anything but local Auth and Firestore emulators with a `demo-` project. A production run needs its own authorization, and the guard has to be lifted deliberately for it.
+- `claims_audit` and `learning_access` have no Rules match, so clients are denied by default. Both paths were added to the Rules denial test.
+- Tests:
+  - a functions unit test: Classroom identity accepts a token without the claim, and Learning still refuses it;
+  - an emulator test with a fake Auth: merge, keeping `admin`, revoke, audit, email lookup and admin-only access;
+  - browser step 20e: a user without the claim opens Guruhlar, and the moderator grants and then revokes access by email.
+
 ## 1. What the claims gate today
 | Claim | Checked by | Effect |
 | --- | --- | --- |

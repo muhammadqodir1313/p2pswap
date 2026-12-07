@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import { z } from "zod";
 import { learningApi, persistenceRequested } from "@/features/learning/persistence/api";
+import { auth } from "@/lib/firebase";
 
 /**
  * Classroom ("Guruh", docs/classroom/). Emulator-only and off by default: it rides the verified
@@ -54,6 +55,11 @@ const teacherRequests = z.object({
   ),
 });
 export type TeacherRequest = z.infer<typeof teacherRequests>["items"][number];
+const learningAccessList = z.object({
+  items: z.array(
+    z.object({ uid: z.string(), displayName: z.string(), grantedAt: z.number().nullable() }),
+  ),
+});
 const created = z.object({
   classId: z.string(),
   code: z.string().optional(),
@@ -515,6 +521,13 @@ export function useClassroomApi() {
         call("classroomTeacherRequests", { status }, teacherRequests),
       setTeacher: (uid: string, status: "eligible" | "suspended" | "rejected") =>
         call("classroomSetTeacher", { uid, status }, any),
+      learningAccessList: () =>
+        call("classroomLearningAccess", { action: "list" }, learningAccessList),
+      setLearningAccess: (user: string, grant: boolean) =>
+        call("classroomLearningAccess", { action: grant ? "grant" : "revoke", user }, any),
+      /** Reads a fresh token, so a grant shows without signing in again. */
+      hasLearningAccess: async () =>
+        (await auth.currentUser?.getIdTokenResult(true))?.claims["learningPilot"] === true,
       adminReports: (status: "open" | "all") =>
         call("classroomAdminReports", { status }, z.object({ reports: z.array(report) })),
       adminFreeze: (classId: string, frozen: boolean) =>
@@ -602,6 +615,8 @@ const messages: Record<string, string> = {
   details: "Shikoyat tafsilotini yozing (eng ko‘pi 1000 belgi).",
   reason: "Shikoyat sababini tanlang.",
   admin: "Bu sahifa faqat moderatorlar uchun.",
+  user: "Bunday foydalanuvchi topilmadi. ID yoki emailni tekshiring.",
+  action: "So‘rovni bajarib bo‘lmadi.",
   date: "Bugungi yoki o‘tgan sanani tanlang (eng ko‘pi bir yil oldingi).",
   marks: "Davomat belgilari noto‘g‘ri.",
   student: "Faqat guruhning faol o‘quvchilarini belgilash mumkin.",

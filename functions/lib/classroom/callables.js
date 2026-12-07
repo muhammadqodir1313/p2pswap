@@ -1,7 +1,7 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.classroomAdminFreeze = exports.classroomAdminReports = exports.classroomEraseMine = exports.classroomReport = exports.classroomDeleteCancel = exports.classroomDelete = exports.classroomFileDiscard = exports.classroomFileGet = exports.classroomFileUpload = exports.classroomTemplateDelete = exports.classroomTemplateList = exports.classroomTemplateSave = exports.classroomNotificationsRead = exports.classroomNotifications = exports.classroomPostList = exports.classroomPostDelete = exports.classroomPostSave = exports.classroomAssignmentCopy = exports.classroomExportCsv = exports.classroomGradebook = exports.classroomComment = exports.classroomReview = exports.classroomReviewQueue = exports.classroomSubmissionGet = exports.classroomUnsubmit = exports.classroomTurnIn = exports.classroomDraftSave = exports.classroomAssignmentGet = exports.classroomAssignmentList = exports.classroomAssignmentState = exports.classroomAssignmentSave = exports.classroomTeacherRequests = exports.classroomTeacherRequest = exports.classroomSetTeacher = exports.classroomInviteCoteacher = exports.classroomGet = exports.classroomListMine = exports.classroomSimilarity = exports.classroomAttendanceList = exports.classroomAttendanceSave = exports.classroomSetClassOnly = exports.classroomMemberAction = exports.classroomLeave = exports.classroomJoin = exports.classroomPreviewJoin = exports.classroomRestore = exports.classroomArchive = exports.classroomRotateCode = exports.classroomUpdate = exports.classroomCreate = void 0;
-exports.classroomPurge = exports.classroomAdminAudit = exports.classroomAdminResolve = void 0;
+exports.classroomAdminReports = exports.classroomEraseMine = exports.classroomReport = exports.classroomDeleteCancel = exports.classroomDelete = exports.classroomFileDiscard = exports.classroomFileGet = exports.classroomFileUpload = exports.classroomTemplateDelete = exports.classroomTemplateList = exports.classroomTemplateSave = exports.classroomNotificationsRead = exports.classroomNotifications = exports.classroomPostList = exports.classroomPostDelete = exports.classroomPostSave = exports.classroomAssignmentCopy = exports.classroomExportCsv = exports.classroomGradebook = exports.classroomComment = exports.classroomReview = exports.classroomReviewQueue = exports.classroomSubmissionGet = exports.classroomUnsubmit = exports.classroomTurnIn = exports.classroomDraftSave = exports.classroomAssignmentGet = exports.classroomAssignmentList = exports.classroomAssignmentState = exports.classroomAssignmentSave = exports.classroomLearningAccess = exports.classroomTeacherRequests = exports.classroomTeacherRequest = exports.classroomSetTeacher = exports.classroomInviteCoteacher = exports.classroomGet = exports.classroomListMine = exports.classroomSimilarity = exports.classroomAttendanceList = exports.classroomAttendanceSave = exports.classroomSetClassOnly = exports.classroomMemberAction = exports.classroomLeave = exports.classroomJoin = exports.classroomPreviewJoin = exports.classroomRestore = exports.classroomArchive = exports.classroomRotateCode = exports.classroomUpdate = exports.classroomCreate = void 0;
+exports.classroomPurge = exports.classroomAdminAudit = exports.classroomAdminResolve = exports.classroomAdminFreeze = void 0;
 exports.assertClassroomEnvironment = assertClassroomEnvironment;
 const https_1 = require("firebase-functions/v2/https");
 const scheduler_1 = require("firebase-functions/v2/scheduler");
@@ -16,6 +16,7 @@ const safety_1 = require("./safety");
 const class_only_1 = require("./class-only");
 const attendance_1 = require("./attendance");
 const similarity_1 = require("./similarity");
+const claims_1 = require("../learning/claims");
 /** Runs a Classroom action, then refreshes class-only protection for the group it touched. */
 async function guarded(data, action) {
     const result = await action;
@@ -34,7 +35,7 @@ function classroomCallable(run) {
     return (0, https_1.onCall)({ region: environment_1.learningTarget.region, cors: environment_1.learningCors }, async (request) => {
         try {
             assertClassroomEnvironment(process.env);
-            const { uid } = (0, service_1.actorOf)(request.auth);
+            const { uid } = (0, service_1.actorOf)(request.auth, false);
             return await run((0, service_2.createClassroomService)((0, environment_1.learningDatabase)()), uid, request.data, request);
         }
         catch (error) {
@@ -67,11 +68,13 @@ exports.classroomSetTeacher = classroomCallable((s, uid, data, request) => s.set
 /** Pilot readiness: a user asks to teach; admins list the requests and decide with setTeacher. */
 exports.classroomTeacherRequest = classroomCallable((s, uid, data) => s.requestTeacher(uid, data));
 exports.classroomTeacherRequests = classroomCallable((s, _uid, data, request) => s.teacherRequests({ isAdmin: request.auth?.token.admin === true }, data));
+/** CLAIMS_PLAN.md option 3: moderators grant, revoke and list Learning access (`learningPilot`). */
+exports.classroomLearningAccess = classroomCallable((_s, uid, data, request) => (0, claims_1.learningAccess)((0, environment_1.learningAuth)(), (0, environment_1.learningDatabase)(), { uid, isAdmin: request.auth?.token.admin === true }, data));
 function workCallable(run) {
     return (0, https_1.onCall)({ region: environment_1.learningTarget.region, cors: environment_1.learningCors }, async (request) => {
         try {
             assertClassroomEnvironment(process.env);
-            const { uid } = (0, service_1.actorOf)(request.auth);
+            const { uid } = (0, service_1.actorOf)(request.auth, false);
             return await run((0, work_1.createClassroomWorkService)((0, environment_1.learningDatabase)()), uid, request.data);
         }
         catch (error) {
@@ -101,7 +104,7 @@ function extrasCallable(run) {
     return (0, https_1.onCall)({ region: environment_1.learningTarget.region, cors: environment_1.learningCors }, async (request) => {
         try {
             assertClassroomEnvironment(process.env);
-            const { uid } = (0, service_1.actorOf)(request.auth);
+            const { uid } = (0, service_1.actorOf)(request.auth, false);
             return await run((0, extras_1.createClassroomExtrasService)((0, environment_1.learningDatabase)()), uid, request.data);
         }
         catch (error) {
@@ -124,7 +127,7 @@ function fileCallable(run) {
     return (0, https_1.onCall)({ region: environment_1.learningTarget.region, cors: environment_1.learningCors }, async (request) => {
         try {
             assertClassroomEnvironment(process.env);
-            const { uid } = (0, service_1.actorOf)(request.auth);
+            const { uid } = (0, service_1.actorOf)(request.auth, false);
             return await run((0, files_1.createClassroomFileService)((0, environment_1.learningDatabase)()), uid, request.data);
         }
         catch (error) {
@@ -142,7 +145,7 @@ function safetyCallable(run) {
     return (0, https_1.onCall)({ region: environment_1.learningTarget.region, cors: environment_1.learningCors }, async (request) => {
         try {
             assertClassroomEnvironment(process.env);
-            const { uid } = (0, service_1.actorOf)(request.auth);
+            const { uid } = (0, service_1.actorOf)(request.auth, false);
             return await run((0, safety_1.createClassroomSafetyService)((0, environment_1.learningDatabase)()), uid, request.data, request);
         }
         catch (error) {

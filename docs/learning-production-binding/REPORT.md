@@ -59,7 +59,7 @@ The production branch has never run against a real project. It is covered only b
 ## Still needed before anything ships (each a separate decision or authorization)
 1. **Who gets in:**
    - `actorOf` still requires the `learningPilot` custom claim, for Learning **and** Classroom;
-   - no UI sets it. **[decision]** who holds it and how it is set (the same applies to the `admin` claim for moderators). Options are in [CLAIMS_PLAN.md](CLAIMS_PLAN.md).
+   - no UI sets it. **[decision]** who holds it and how it is set (the same applies to the `admin` claim for moderators). Option 3 was chosen and built: Classroom no longer needs the claim, and moderators grant Learning access on `/groups/admin` ([CLAIMS_PLAN.md](CLAIMS_PLAN.md)). Still open: who the first `admin` accounts are.
 2. **Course releases in production:**
    - `learning_releases` and `learning_v2_releases` are written by the emulator seed today;
    - a reviewed way to write them to the named database is needed.

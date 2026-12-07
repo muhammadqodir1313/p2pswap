@@ -17,7 +17,7 @@ import {
 } from "./api";
 import { Empty, Loading, Notice } from "./ClassroomUI";
 import { formatSize } from "./tabs";
-import { TeacherRequests } from "./Teachers";
+import { LearningAccess, TeacherRequests } from "./Teachers";
 
 // Classroom phase 5: the group's state banner, deletion with a 30-day restore window, reports
 // to moderators, the moderator queue, and erasing one's own Classroom data.
@@ -364,6 +364,7 @@ export function AdminReports() {
         description="Ustoz arizalarini tasdiqlang. Shikoyatni ko‘rib chiqing, kerak bo‘lsa guruhni vaqtincha to‘xtating."
       />
       <TeacherRequests api={api} />
+      <LearningAccess api={api} />
       <div className="cls-toolbar">
         <Button
           size="sm"

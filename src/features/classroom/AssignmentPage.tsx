@@ -70,7 +70,7 @@ export function AssignmentPage({ classId, assignmentId, student }: Props) {
       {data.role === "teacher" ? (
         <TeacherAssignment api={api} classId={classId} data={data} student={student} />
       ) : assignment.learning ? (
-        <StudentLesson data={data} />
+        <StudentLesson api={api} data={data} />
       ) : (
         <StudentAssignment api={api} classId={classId} data={data} />
       )}
@@ -79,7 +79,7 @@ export function AssignmentPage({ classId, assignmentId, student }: Props) {
 }
 
 /** The pinned Learning lesson, opened in the Crafted Journey. */
-function LessonCard({ assignment }: { assignment: Assignment }) {
+function LessonCard({ assignment, canOpen = true }: { assignment: Assignment; canOpen?: boolean }) {
   const ref = assignment.learning!;
   const titles = lessonTitle(ref.releaseId, ref.lessonId);
   return (
@@ -90,17 +90,24 @@ function LessonCard({ assignment }: { assignment: Assignment }) {
         <p className="cls-meta">{titles.course || ref.courseId}</p>
       </div>
       {assignment.instructions && <p className="cls-instructions">{assignment.instructions}</p>}
-      <div>
-        <Button asChild>
-          <Link
-            to="/learn/courses/$courseId/lessons/$lessonId"
-            params={{ courseId: ref.courseId, lessonId: ref.lessonId }}
-            search={{ release: ref.releaseId }}
-          >
-            <BookOpen aria-hidden="true" /> Darsni ochish
-          </Link>
-        </Button>
-      </div>
+      {canOpen ? (
+        <div>
+          <Button asChild>
+            <Link
+              to="/learn/courses/$courseId/lessons/$lessonId"
+              params={{ courseId: ref.courseId, lessonId: ref.lessonId }}
+              search={{ release: ref.releaseId }}
+            >
+              <BookOpen aria-hidden="true" /> Darsni ochish
+            </Link>
+          </Button>
+        </div>
+      ) : (
+        <Notice tone="info">
+          O‘rganish darsi hali ochilmagan. Bu darsni bajarish uchun moderator sizga O‘rganish
+          bo‘limiga ruxsat berishi kerak.
+        </Notice>
+      )}
       <p className="cls-meta">
         {ref.formative
           ? "Holat darsdagi tasdiqlangan savollardan olinadi. Python kodi baholanmaydi: bu natija faqat formativ."
@@ -765,11 +772,17 @@ function Thread({ comments }: { comments: SubmissionThread["comments"] }) {
 
 // ---- Student -----------------------------------------------------------------------------------
 
-function StudentLesson({ data }: { data: StudentDetail }) {
+function StudentLesson({ api, data }: { api: ClassroomApi; data: StudentDetail }) {
   const { assignment, progress } = data;
+  // CLAIMS_PLAN.md option 3: Classroom works without Learning access; the lesson itself needs it.
+  const access = useQuery({
+    queryKey: ["classroom", api.key, "learning-access-mine"],
+    retry: false,
+    queryFn: () => api.hasLearningAccess(),
+  });
   return (
     <div className="cls-split">
-      <LessonCard assignment={assignment} />
+      <LessonCard assignment={assignment} canOpen={access.data !== false} />
       <section className="cls-panel" aria-labelledby="cls-work-title">
         <div className="cls-toolbar justify-between">
           <h2 id="cls-work-title">Mening natijam</h2>

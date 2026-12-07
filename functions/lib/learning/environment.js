@@ -6,7 +6,9 @@ exports.learningError = learningError;
 exports.assertLearningEnvironment = assertLearningEnvironment;
 exports.learningXpActivation = learningXpActivation;
 exports.learningDatabase = learningDatabase;
+exports.learningAuth = learningAuth;
 const app_1 = require("firebase-admin/app");
+const auth_1 = require("firebase-admin/auth");
 const firestore_1 = require("firebase-admin/firestore");
 const https_1 = require("firebase-functions/v2/https");
 exports.learningTarget = {
@@ -156,5 +158,14 @@ function learningDatabase() {
     if (db.databaseId !== exports.learningTarget.database)
         throw learningError("failed-precondition", "binding");
     return db;
+}
+/** Admin Auth on the same app as `learningDatabase()` (the emulator app or the default app). */
+function learningAuth() {
+    learningDatabase();
+    const name = loaded === "production" ? "[DEFAULT]" : exports.learningTarget.app;
+    const app = (0, app_1.getApps)().find((candidate) => candidate.name === name);
+    if (!app)
+        throw learningError("failed-precondition", "binding");
+    return (0, auth_1.getAuth)(app);
 }
 //# sourceMappingURL=environment.js.map

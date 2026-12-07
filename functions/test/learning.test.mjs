@@ -51,6 +51,23 @@ test("Learning binding requires every emulator component and no credential file"
     });
 });
 
+test("Classroom identity does not need learningPilot; Learning still does", () => {
+  const auth = {
+    uid: "alice",
+    token: {
+      sub: "alice",
+      aud: target.project,
+      iss: `https://securetoken.google.com/${target.project}`,
+      firebase: { sign_in_provider: "password" },
+    },
+  };
+  assert.throws(() => actorOf(auth), { code: "permission-denied" });
+  assert.equal(actorOf(auth, false).uid, "alice");
+  assert.throws(() => actorOf({ ...auth, token: { ...auth.token, aud: "other" } }, false), {
+    code: "permission-denied",
+  });
+});
+
 test("identity capability and eligible profile require independent checks", () => {
   const token = {
     sub: "alice",

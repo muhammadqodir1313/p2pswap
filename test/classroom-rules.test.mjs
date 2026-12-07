@@ -37,6 +37,7 @@ const classOnly = await import("../functions/lib/classroom/class-only.js");
 const attendance = await import("../functions/lib/classroom/attendance.js");
 const { checkSimilarity } = await import("../functions/lib/classroom/similarity.js");
 const { backfillClassOnly } = await import("../functions/lib/classroom/backfill.js");
+const claims = await import("../functions/lib/learning/claims.js");
 const { createChatService } = await import("../functions/lib/chat.js");
 const { FieldValue, Timestamp } = createRequire(
   new URL("../functions/package.json", import.meta.url),
@@ -1353,6 +1354,78 @@ describe("classroom pilot readiness: teacher requests", () => {
   });
 });
 
+describe("who gets in: learningPilot and admin claims (CLAIMS_PLAN.md option 3)", () => {
+  // A fake Auth: the emulator suite runs Firestore only.
+  function fakeAuth(users) {
+    const calls = { set: [], revoked: [] };
+    return {
+      calls,
+      async getUser(uid) {
+        if (!users[uid]) throw new Error("auth/user-not-found");
+        return { uid, ...users[uid] };
+      },
+      async getUserByEmail(email) {
+        const hit = Object.entries(users).find(([, u]) => u.email === email);
+        if (!hit) throw new Error("auth/user-not-found");
+        return { uid: hit[0] };
+      },
+      async setCustomUserClaims(uid, value) {
+        calls.set.push([uid, value]);
+        users[uid].customClaims = value ?? undefined;
+      },
+      async revokeRefreshTokens(uid) {
+        calls.revoked.push(uid);
+      },
+    };
+  }
+
+  it("grants merge existing claims, revokes end sessions, and both are audited", async () => {
+    const uid = `claim-${randomUUID().slice(0, 8)}`;
+    await adminDb.doc(`profiles/${uid}`).set({ id: uid, first_name: "Lola" });
+    const auth = fakeAuth({ [uid]: { email: "lola@example.test", customClaims: { admin: true } } });
+    const moderator = { uid: "mod", isAdmin: true };
+
+    await assert.rejects(
+      claims.learningAccess(auth, adminDb, { uid: "x", isAdmin: false }, { action: "list" }),
+      { code: "permission-denied" },
+    );
+    await assert.rejects(
+      claims.learningAccess(auth, adminDb, moderator, { action: "grant", user: "nobody@x.test" }),
+      { code: "not-found" },
+    );
+    await assert.rejects(
+      claims.learningAccess(auth, adminDb, moderator, { action: "grant", user: "a b" }),
+      { code: "invalid-argument" },
+    );
+
+    const granted = await claims.learningAccess(auth, adminDb, moderator, {
+      action: "grant",
+      user: "Lola@example.test",
+    });
+    assert.deepEqual(granted, { uid, claim: "learningPilot", value: true, changed: true });
+    assert.deepEqual(auth.calls.set.at(-1), [uid, { admin: true, learningPilot: true }]);
+    const list = await claims.learningAccess(auth, adminDb, moderator, { action: "list" });
+    assert.ok(list.items.some((item) => item.uid === uid && item.displayName === "Lola"));
+
+    // A repeat grant changes nothing but is still audited.
+    assert.equal(
+      (await claims.learningAccess(auth, adminDb, moderator, { action: "grant", user: uid }))
+        .changed,
+      false,
+    );
+    await claims.learningAccess(auth, adminDb, moderator, { action: "revoke", user: uid });
+    assert.deepEqual(auth.calls.set.at(-1), [uid, { admin: true }], "admin survives");
+    assert.deepEqual(auth.calls.revoked, [uid]);
+    assert.equal((await adminDb.doc(`learning_access/${uid}`).get()).exists, false);
+
+    await claims.eraseClaims(auth, adminDb, uid);
+    assert.deepEqual(auth.calls.set.at(-1), [uid, null]);
+    const audit = await adminDb.collection("claims_audit").where("uid", "==", uid).get();
+    assert.equal(audit.size, 5);
+    assert.ok(audit.docs.every((d) => d.get("at") && typeof d.get("actor") === "string"));
+  });
+});
+
 describe("classroom rules evaluated by the Firestore emulator", () => {
   it("denies every client read and write, even to the owner and members", async () => {
     const { classId, code } = await groupWith("open");
@@ -1380,6 +1453,8 @@ describe("classroom rules evaluated by the Firestore emulator", () => {
         `classrooms/${classId}/file_blobs/f_0`,
         `classroom_reports/r`,
         `classrooms/${classId}/attendance/2026-12-07`,
+        `claims_audit/x`,
+        `learning_access/${uid}`,
       ]) {
         await assertFails(getDoc(doc(db, path)));
         await assertFails(setDoc(doc(db, path), { state: "active" }));

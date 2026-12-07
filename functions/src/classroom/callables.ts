@@ -2,6 +2,7 @@ import { type CallableRequest, HttpsError, onCall } from "firebase-functions/v2/
 import { onSchedule } from "firebase-functions/v2/scheduler";
 import {
   assertLearningEnvironment,
+  learningAuth,
   learningDatabase,
   learningCors,
   learningTarget,
@@ -16,6 +17,7 @@ import { createClassroomSafetyService, type ClassroomSafetyService } from "./saf
 import { setClassOnly, syncIfShielded } from "./class-only";
 import { listAttendance, saveAttendance } from "./attendance";
 import { checkSimilarity } from "./similarity";
+import { learningAccess } from "../learning/claims";
 
 /** Runs a Classroom action, then refreshes class-only protection for the group it touched. */
 async function guarded<T>(data: unknown, action: Promise<T>): Promise<T> {
@@ -45,7 +47,7 @@ function classroomCallable(run: Run) {
   return onCall({ region: learningTarget.region, cors: learningCors }, async (request) => {
     try {
       assertClassroomEnvironment(process.env);
-      const { uid } = actorOf(request.auth);
+      const { uid } = actorOf(request.auth, false);
       return await run(createClassroomService(learningDatabase()), uid, request.data, request);
     } catch (error) {
       if (error instanceof HttpsError) throw error;
@@ -101,6 +103,15 @@ export const classroomTeacherRequest = classroomCallable((s, uid, data) =>
 export const classroomTeacherRequests = classroomCallable((s, _uid, data, request) =>
   s.teacherRequests({ isAdmin: request.auth?.token.admin === true }, data),
 );
+/** CLAIMS_PLAN.md option 3: moderators grant, revoke and list Learning access (`learningPilot`). */
+export const classroomLearningAccess = classroomCallable((_s, uid, data, request) =>
+  learningAccess(
+    learningAuth(),
+    learningDatabase(),
+    { uid, isAdmin: request.auth?.token.admin === true },
+    data,
+  ),
+);
 
 type WorkRun = (service: ClassroomWorkService, uid: string, data: unknown) => Promise<unknown>;
 
@@ -108,7 +119,7 @@ function workCallable(run: WorkRun) {
   return onCall({ region: learningTarget.region, cors: learningCors }, async (request) => {
     try {
       assertClassroomEnvironment(process.env);
-      const { uid } = actorOf(request.auth);
+      const { uid } = actorOf(request.auth, false);
       return await run(createClassroomWorkService(learningDatabase()), uid, request.data);
     } catch (error) {
       if (error instanceof HttpsError) throw error;
@@ -141,7 +152,7 @@ function extrasCallable(run: ExtrasRun) {
   return onCall({ region: learningTarget.region, cors: learningCors }, async (request) => {
     try {
       assertClassroomEnvironment(process.env);
-      const { uid } = actorOf(request.auth);
+      const { uid } = actorOf(request.auth, false);
       return await run(createClassroomExtrasService(learningDatabase()), uid, request.data);
     } catch (error) {
       if (error instanceof HttpsError) throw error;
@@ -168,7 +179,7 @@ function fileCallable(run: FileRun) {
   return onCall({ region: learningTarget.region, cors: learningCors }, async (request) => {
     try {
       assertClassroomEnvironment(process.env);
-      const { uid } = actorOf(request.auth);
+      const { uid } = actorOf(request.auth, false);
       return await run(createClassroomFileService(learningDatabase()), uid, request.data);
     } catch (error) {
       if (error instanceof HttpsError) throw error;
@@ -193,7 +204,7 @@ function safetyCallable(run: SafetyRun) {
   return onCall({ region: learningTarget.region, cors: learningCors }, async (request) => {
     try {
       assertClassroomEnvironment(process.env);
-      const { uid } = actorOf(request.auth);
+      const { uid } = actorOf(request.auth, false);
       return await run(
         createClassroomSafetyService(learningDatabase()),
         uid,

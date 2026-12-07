@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { classroomMessage, formatDate, type ClassroomApi, type TeacherStatus } from "./api";
@@ -147,6 +148,79 @@ export function TeacherRequests({ api }: { api: ClassroomApi }) {
                   </Button>
                 )}
               </div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
+/**
+ * Moderators only (CLAIMS_PLAN.md option 3): who may use the O‘rganish section. Classroom itself
+ * does not need this; only assigned Learning lessons do.
+ */
+export function LearningAccess({ api }: { api: ClassroomApi }) {
+  const client = useQueryClient();
+  const [user, setUser] = useState("");
+  const query = useQuery({
+    queryKey: ["classroom", api.key, "learning-access"],
+    retry: false,
+    queryFn: () => api.learningAccessList(),
+  });
+  const change = useMutation({
+    mutationFn: ({ who, grant }: { who: string; grant: boolean }) =>
+      api.setLearningAccess(who, grant),
+    onSuccess: (_data, { grant }) => {
+      if (grant) setUser("");
+      return client.invalidateQueries({ queryKey: ["classroom", api.key, "learning-access"] });
+    },
+  });
+  if (query.isError) return null;
+  return (
+    <section className="cls-panel" aria-labelledby="cls-access-title">
+      <h2 id="cls-access-title">O‘rganish ruxsati</h2>
+      <p className="cls-meta">
+        Guruhlar ruxsatsiz ishlaydi. O‘rganish bo‘limi va guruhdagi O‘rganish darslari faqat shu
+        ro‘yxatdagilarga ochiq. Ruxsat olgan foydalanuvchi sahifani yangilashi kerak.
+      </p>
+      <Label htmlFor="cls-access-user">Foydalanuvchi ID yoki email</Label>
+      <div className="cls-toolbar">
+        <Input
+          id="cls-access-user"
+          value={user}
+          maxLength={260}
+          onChange={(e) => setUser(e.target.value)}
+        />
+        <Button
+          disabled={change.isPending || !user.trim()}
+          onClick={() => change.mutate({ who: user.trim(), grant: true })}
+        >
+          Ruxsat berish
+        </Button>
+      </div>
+      {change.isError && <Notice>{classroomMessage(change.error)}</Notice>}
+      {!query.data ? null : query.data.items.length === 0 ? (
+        <p className="cls-meta">Hali hech kimga ruxsat berilmagan.</p>
+      ) : (
+        <ul className="grid gap-2">
+          {query.data.items.map((item) => (
+            <li key={item.uid} className="flex flex-wrap items-center gap-3">
+              <strong>{item.displayName || "Ismi yo‘q"}</strong>
+              {item.grantedAt !== null && (
+                <small className="cls-meta">{formatDate(item.grantedAt)}</small>
+              )}
+              <Button
+                size="sm"
+                variant="outline"
+                disabled={change.isPending}
+                onClick={() => {
+                  if (window.confirm("O‘rganish ruxsati olib qo‘yilsinmi?"))
+                    change.mutate({ who: item.uid, grant: false });
+                }}
+              >
+                Ruxsatni olish
+              </Button>
             </li>
           ))}
         </ul>

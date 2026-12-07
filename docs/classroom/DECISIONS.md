@@ -86,6 +86,10 @@ After phase 6 the founder kept class-only mode and said "Yaxshi, qoldiramiz, key
 
 Auto-grading stays gated. Nothing is deployed.
 
+## 7 December 2026: production binding and who gets in
+- Learning and Classroom go to production together (option A of `docs/learning-production-binding/PLAN.md`). Only the binding is built; nothing is deployed.
+- Who gets in: option 3 of `docs/learning-production-binding/CLAIMS_PLAN.md` ("Option 3"). Classroom no longer needs `learningPilot`; moderators grant Learning access; `admin` comes only from the operator script.
+
 ## What this does not authorize
 These approvals cover the spec and the decisions only. Each of the following still needs its own explicit go-ahead:
 - shipping the screens beyond the emulator flag (production needs a separate decision);

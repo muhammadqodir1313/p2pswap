@@ -64,6 +64,7 @@ export {
   classroomGet,
   classroomJoin,
   classroomLeave,
+  classroomLearningAccess,
   classroomListMine,
   classroomMemberAction,
   classroomPreviewJoin,

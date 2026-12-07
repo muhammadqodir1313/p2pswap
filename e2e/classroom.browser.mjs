@@ -591,6 +591,30 @@ test("Guruh: create, join by code, assign, turn in, return, resubmit, accept", a
   });
   await shot(stranger, "39-new-teacher-can-create");
 
+  // 20e. Who gets in (CLAIMS_PLAN.md option 3): Groups work without the learningPilot claim; a
+  // moderator grants and then revokes Learning access by email on /groups/admin.
+  const newcomer = await fixture.learner({
+    capability: false,
+    profile: { first_name: "Yangi", last_name: "DEMO" },
+  });
+  const np = await session(newcomer);
+  await np.goto(origin + "/groups");
+  await expect(np.getByRole("heading", { name: "Ustoz bo‘lmoqchimisiz?" })).toBeVisible({
+    timeout: 15000,
+  });
+  await mp.goto(origin + "/groups/admin");
+  const access = mp.getByRole("region", { name: "O‘rganish ruxsati" });
+  await access.getByLabel("Foydalanuvchi ID yoki email").fill(newcomer.email);
+  await access.getByRole("button", { name: "Ruxsat berish" }).click();
+  const granted = access.getByRole("listitem").filter({ hasText: "Yangi" });
+  await expect(granted).toBeVisible({ timeout: 15000 });
+  await shot(mp, "40-moderator-learning-access");
+  expect((await fixture.auth.getUser(newcomer.uid)).customClaims).toEqual({ learningPilot: true });
+  mp.once("dialog", (dialog) => dialog.accept());
+  await granted.getByRole("button", { name: "Ruxsatni olish" }).click();
+  await expect(granted).toHaveCount(0, { timeout: 15000 });
+  expect((await fixture.auth.getUser(newcomer.uid)).customClaims ?? {}).toEqual({});
+
   // 21. The student erases their Classroom data (fresh sign-in); the roster shows them anonymized.
   await plain.goto(origin + "/groups");
   await plain.getByText("Guruhlardagi ma’lumotlarimni o‘chirish").click();
