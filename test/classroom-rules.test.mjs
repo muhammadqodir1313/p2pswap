@@ -1,0 +1,256 @@
+import { after, before, beforeEach, describe, it } from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { initializeTestEnvironment, assertFails } from "@firebase/rules-unit-testing";
+import { collection, doc, getDoc, getDocs, setDoc } from "firebase/firestore";
+
+// Classroom phase 1 (docs/classroom/): the service against the Firestore emulator, and Rules
+// that keep every Classroom document closed to clients. Never run against a real project.
+if (process.env.FIRESTORE_EMULATOR_HOST !== "127.0.0.1:8080") {
+  throw new Error("These tests require the loopback Firestore emulator at 127.0.0.1:8080.");
+}
+process.env.GCLOUD_PROJECT = "demo-peerswap";
+process.env.FIRESTORE_DATABASE_ID = "(default)";
+const backend = await import("../functions/lib/index.js");
+const { createClassroomService } = await import("../functions/lib/classroom/service.js");
+const adminDb = backend.getDb();
+
+let env;
+let now = Date.UTC(2026, 11, 7, 6);
+let seq = 0;
+const ids = () => (++seq).toString(16).padStart(32, "0");
+// Deterministic codes: each call walks the alphabet so codes are unique and predictable.
+let pickSeq = 0;
+const service = createClassroomService(adminDb, {
+  clock: () => now,
+  newId: ids,
+  pick: (max) => pickSeq++ % max,
+});
+
+const people = ["tina", "tom", "sam", "sue", "kid", "eve"];
+const reason = (expected) => (error) => error?.details?.reason === expected;
+const admin = { uid: "root", isAdmin: true };
+
+before(async () => {
+  env = await initializeTestEnvironment({
+    projectId: "demo-peerswap",
+    firestore: {
+      host: "127.0.0.1",
+      port: 8080,
+      rules: await readFile(new URL("../firestore.rules", import.meta.url), "utf8"),
+    },
+  });
+});
+beforeEach(async () => {
+  await env.clearFirestore();
+  now = Date.UTC(2026, 11, 7, 6);
+  for (const uid of people)
+    await adminDb.doc(`profiles/${uid}`).set({
+      id: uid,
+      first_name: uid[0].toUpperCase() + uid.slice(1),
+      is_active: true,
+      onboarding_status: "completed",
+      plan: "free",
+      peercoins: 10,
+    });
+});
+after(async () => {
+  await env?.cleanup();
+  await adminDb.terminate();
+});
+
+async function groupWith(policy = "approval") {
+  await service.setTeacher(admin, { uid: "tina", status: "eligible" });
+  return service.create("tina", {
+    requestId: "req-" + ids().slice(-8),
+    title: "Python amaliyot 1-guruh",
+    level: "university",
+    joinPolicy: policy,
+    birthYear: 1990,
+  });
+}
+
+describe("classroom service on the Firestore emulator", () => {
+  it("D1: only an admin approves teachers, and only approved adults create groups", async () => {
+    await assert.rejects(
+      service.setTeacher({ uid: "tina", isAdmin: false }, { uid: "tina", status: "eligible" }),
+      reason("admin"),
+    );
+    const input = { requestId: "req-00000001", title: "Guruh A", birthYear: 1990 };
+    await assert.rejects(service.create("tina", input), reason("teacher"));
+    await service.setTeacher(admin, { uid: "tom", status: "eligible" });
+    await assert.rejects(
+      service.create("tom", { ...input, birthYear: 2010 }),
+      reason("teacher_age"),
+    );
+    await service.setTeacher(admin, { uid: "tina", status: "eligible" });
+    const made = await service.create("tina", input);
+    assert.match(made.code, /^[A-HJKMNP-Z2-9]{8}$/);
+    const again = await service.create("tina", input);
+    assert.deepEqual(again, { classId: made.classId, replayed: true }, "requestId is idempotent");
+  });
+
+  it("joins by code with teacher approval, and keeps students apart from teacher data", async () => {
+    const { classId, code } = await groupWith("approval");
+    const preview = await service.previewJoin("sam", { code: code.toLowerCase() });
+    assert.equal(preview.title, "Python amaliyot 1-guruh");
+    assert.equal(preview.teacherName, "Tina");
+    assert.equal(preview.needsBirthYear, true);
+    await assert.rejects(service.join("sam", { code, birthYear: 2004 }), reason("consent"));
+    const joined = await service.join("sam", { code, birthYear: 2004, consent: true });
+    assert.equal(joined.state, "pending");
+    assert.equal((await service.get("sam", { classId })).membership, "pending");
+
+    await service.memberAction("tina", { classId, uid: "sam", action: "approve" });
+    const teacherView = await service.get("tina", { classId });
+    assert.equal(teacherView.group.code, code);
+    assert.deepEqual(teacherView.group.counts, { students: 1, pending: 0, coTeachers: 0 });
+    assert.deepEqual(
+      teacherView.members.map((m) => [m.uid, m.role, m.state]),
+      [
+        ["tina", "owner", "active"],
+        ["sam", "student", "active"],
+      ],
+    );
+    const studentView = await service.get("sam", { classId });
+    assert.equal(studentView.group.code, undefined, "students never see the code");
+    assert.equal(studentView.roster, undefined, "the roster is hidden by default");
+    await assert.rejects(service.get("eve", { classId }), reason("classroom"));
+    await assert.rejects(
+      service.memberAction("sam", { classId, uid: "tina", action: "remove" }),
+      reason("role"),
+    );
+    const mine = await service.listMine("sam");
+    assert.deepEqual(
+      mine.groups.map((g) => [g.classId, g.role, g.membership]),
+      [[classId, "student", "active"]],
+    );
+  });
+
+  it("D4: students must be 16+, and the declared year cannot be retried", async () => {
+    const { code } = await groupWith("open");
+    await assert.rejects(
+      service.join("kid", { code, birthYear: 2012, consent: true }),
+      reason("age"),
+    );
+    await assert.rejects(
+      service.join("kid", { code, birthYear: 2000, consent: true }),
+      reason("age"),
+    );
+    const stored = await adminDb.doc("profiles/kid/classroom_private/age").get();
+    assert.equal(stored.get("birthYear"), 2012);
+  });
+
+  it("rotating the code retires the old one, and wrong codes are rate-limited", async () => {
+    const { classId, code } = await groupWith("open");
+    const { code: fresh } = await service.rotateCode("tina", { classId });
+    assert.notEqual(fresh, code);
+    await assert.rejects(service.previewJoin("sam", { code }), reason("code_replaced"));
+    assert.equal(
+      (await service.join("sam", { code: fresh, birthYear: 2000, consent: true })).state,
+      "active",
+    );
+    for (let i = 0; i < 9; i++)
+      await assert.rejects(service.previewJoin("eve", { code: "ZZZZZZZZ" }), reason("not_found"));
+    await assert.rejects(service.previewJoin("eve", { code: "bad" }), reason("not_found"));
+    await assert.rejects(service.previewJoin("eve", { code: fresh }), reason("rate_limit"));
+    now += 3_600_000;
+    assert.equal((await service.previewJoin("eve", { code: fresh })).classId, classId);
+  });
+
+  it("removal ends access, blocks rejoining, and a restore brings the student back", async () => {
+    const { classId, code } = await groupWith("open");
+    await service.join("sam", { code, birthYear: 2000, consent: true });
+    await service.memberAction("tina", { classId, uid: "sam", action: "remove" });
+    await assert.rejects(service.get("sam", { classId }), reason("classroom"));
+    await assert.rejects(service.join("sam", { code, consent: true }), reason("removed"));
+    assert.equal((await service.listMine("sam")).groups.length, 0);
+    await service.memberAction("tina", { classId, uid: "sam", action: "restore" });
+    assert.equal((await service.get("sam", { classId })).membership, "active");
+    await service.leave("sam", { classId });
+    const room = await adminDb.doc(`classrooms/${classId}`).get();
+    assert.deepEqual(room.get("counts"), { students: 0, pending: 0, coTeachers: 0 });
+    const audit = (await adminDb.collection(`classrooms/${classId}/audit`).get()).docs
+      .map((d) => d.get("type"))
+      .sort();
+    assert.deepEqual(audit, ["created", "joined", "left", "member_remove", "member_restore"]);
+  });
+
+  it("D2: free teachers own two active groups, and full groups refuse joins", async () => {
+    const first = await groupWith("open");
+    await service.create("tina", { requestId: "req-second", title: "Guruh B" });
+    await assert.rejects(
+      service.create("tina", { requestId: "req-third", title: "Guruh C" }),
+      reason("group_limit"),
+    );
+    await service.archive("tina", { classId: first.classId });
+    await service.create("tina", { requestId: "req-third", title: "Guruh C" });
+    await assert.rejects(
+      service.restore("tina", { classId: first.classId }),
+      reason("group_limit"),
+    );
+    await assert.rejects(service.previewJoin("sam", { code: first.code }), reason("not_joinable"));
+
+    const open = await service
+      .create("tom", { requestId: "req-tom-1", title: "Guruh X" })
+      .catch((e) => e);
+    assert.equal(open.details.reason, "teacher");
+    const third = (await service.listMine("tina")).groups.find((g) => g.title === "Guruh C");
+    await adminDb.doc(`classrooms/${third.classId}`).update({ "limits.maxStudents": 1 });
+    const { group } = await service.get("tina", { classId: third.classId });
+    await service.update("tina", { classId: third.classId, joinPolicy: "open" });
+    await service.join("sam", { code: group.code, birthYear: 2000, consent: true });
+    await assert.rejects(
+      service.join("sue", { code: group.code, birthYear: 2000, consent: true }),
+      reason("class_full"),
+    );
+  });
+
+  it("writes nothing to PeerPoints, XP, gems or public profile fields", async () => {
+    const { code } = await groupWith("open");
+    await service.join("sam", { code, birthYear: 2000, consent: true });
+    for (const uid of ["tina", "sam"]) {
+      const profile = await adminDb.doc(`profiles/${uid}`).get();
+      assert.equal(profile.get("peercoins"), 10);
+      assert.deepEqual(Object.keys(profile.data()).sort(), [
+        "first_name",
+        "id",
+        "is_active",
+        "onboarding_status",
+        "peercoins",
+        "plan",
+      ]);
+      const sub = (await adminDb.doc(`profiles/${uid}`).listCollections()).map((c) => c.id);
+      assert.ok(
+        sub.every((name) => name.startsWith("classroom_")),
+        sub.join(","),
+      );
+    }
+  });
+});
+
+describe("classroom rules evaluated by the Firestore emulator", () => {
+  it("denies every client read and write, even to the owner and members", async () => {
+    const { classId, code } = await groupWith("open");
+    await service.join("sam", { code, birthYear: 2000, consent: true });
+    for (const uid of ["tina", "sam", "eve"]) {
+      const db = env.authenticatedContext(uid, { admin: true }).firestore();
+      for (const path of [
+        `classrooms/${classId}`,
+        `classrooms/${classId}/members/${uid}`,
+        `classrooms/${classId}/audit/x`,
+        `classroom_codes/${code}`,
+        `classroom_teachers/${uid}`,
+        `profiles/${uid}/classroom_index/${classId}`,
+        `profiles/${uid}/classroom_limits/join_failures`,
+        `profiles/${uid}/classroom_operations/x`,
+        `profiles/${uid}/classroom_private/age`,
+      ]) {
+        await assertFails(getDoc(doc(db, path)));
+        await assertFails(setDoc(doc(db, path), { state: "active" }));
+      }
+      await assertFails(getDocs(collection(db, `classrooms/${classId}/members`)));
+      await assertFails(getDocs(collection(db, "classrooms")));
+    }
+  });
+});

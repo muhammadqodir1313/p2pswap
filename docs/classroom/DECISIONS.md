@@ -14,9 +14,11 @@
 ## 7 December 2026, later: no Figma
 The founder said "figma kerak emas" (Figma is not needed). **Phase 0 drops the Figma page.** The screens will be designed directly in code, behind `VITE_CLASSROOM` on the emulator, and the founder will review them in the browser. That review takes the place of the design approval.
 
+## 7 December 2026: phase 1 authorized
+The founder said "Ha, boshla" to building the backend and the Rules change on the emulator (phase 1). See `PHASE1_REPORT.md`.
+
 ## What this does not authorize
 These approvals cover the spec and the decisions only. Each of the following still needs its own explicit go-ahead:
-- backend implementation and the `firestore.rules` change (phase 1);
 - frontend implementation of the screens, after the founder approves the design (phase 2);
 - the Discover and chat changes for class-only mode (phase 5);
 - any deploy.

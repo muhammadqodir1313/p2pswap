@@ -1,6 +1,7 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.adminResolveSession = exports.adminSetUserPlan = exports.cancelSubscription = exports.requestSubscriptionUpgrade = exports.autoResolveStaleSessions = exports.weeklyReset = exports.reportUser = exports.confirmSessionAttendance = exports.createSwapRequest = exports.completeSession = exports.PLAN_LIMITS = exports.confirmCalendarSessionAttendance = exports.getMyActivityCounts = exports.reportChatRequest = exports.acknowledgeChatNotification = exports.unblockChatUser = exports.blockChatUser = exports.cancelChatRequest = exports.rejectChatRequest = exports.acceptChatRequest = exports.createChatRequest = exports.sendPrivateMessage = exports.initializeConversationReads = exports.markConversationRead = exports.exchangeSessionSignal = exports.spendLearningGems = exports.getLearningGems = exports.exchangeLearningGems = exports.claimLearningGems = exports.markLearningV2 = exports.cancelLearningV2 = exports.submitLearningV2 = exports.beginLearningV2 = exports.enrollLearningV2 = exports.getLearningV2 = exports.repairLearningXpSummary = exports.reconcileLearningXp = exports.getLearningXpSummary = exports.requestLearningErase = exports.submitVerifiedLearningAttempt = exports.beginVerifiedLearningAttempt = exports.enrollLearningCourse = exports.getLearningSession = void 0;
+exports.weeklyReset = exports.reportUser = exports.confirmSessionAttendance = exports.createSwapRequest = exports.completeSession = exports.PLAN_LIMITS = exports.confirmCalendarSessionAttendance = exports.getMyActivityCounts = exports.reportChatRequest = exports.acknowledgeChatNotification = exports.unblockChatUser = exports.blockChatUser = exports.cancelChatRequest = exports.rejectChatRequest = exports.acceptChatRequest = exports.createChatRequest = exports.sendPrivateMessage = exports.initializeConversationReads = exports.markConversationRead = exports.exchangeSessionSignal = exports.classroomUpdate = exports.classroomSetTeacher = exports.classroomRotateCode = exports.classroomRestore = exports.classroomPreviewJoin = exports.classroomMemberAction = exports.classroomListMine = exports.classroomLeave = exports.classroomJoin = exports.classroomGet = exports.classroomCreate = exports.classroomArchive = exports.spendLearningGems = exports.getLearningGems = exports.exchangeLearningGems = exports.claimLearningGems = exports.markLearningV2 = exports.cancelLearningV2 = exports.submitLearningV2 = exports.beginLearningV2 = exports.enrollLearningV2 = exports.getLearningV2 = exports.repairLearningXpSummary = exports.reconcileLearningXp = exports.getLearningXpSummary = exports.requestLearningErase = exports.submitVerifiedLearningAttempt = exports.beginVerifiedLearningAttempt = exports.enrollLearningCourse = exports.getLearningSession = void 0;
+exports.adminResolveSession = exports.adminSetUserPlan = exports.cancelSubscription = exports.requestSubscriptionUpgrade = exports.autoResolveStaleSessions = void 0;
 exports.getChatDb = getChatDb;
 exports.getDb = getDb;
 exports.isCallerAdmin = isCallerAdmin;
@@ -40,6 +41,19 @@ Object.defineProperty(exports, "claimLearningGems", { enumerable: true, get: fun
 Object.defineProperty(exports, "exchangeLearningGems", { enumerable: true, get: function () { return gem_callables_1.exchangeLearningGems; } });
 Object.defineProperty(exports, "getLearningGems", { enumerable: true, get: function () { return gem_callables_1.getLearningGems; } });
 Object.defineProperty(exports, "spendLearningGems", { enumerable: true, get: function () { return gem_callables_1.spendLearningGems; } });
+var callables_2 = require("./classroom/callables");
+Object.defineProperty(exports, "classroomArchive", { enumerable: true, get: function () { return callables_2.classroomArchive; } });
+Object.defineProperty(exports, "classroomCreate", { enumerable: true, get: function () { return callables_2.classroomCreate; } });
+Object.defineProperty(exports, "classroomGet", { enumerable: true, get: function () { return callables_2.classroomGet; } });
+Object.defineProperty(exports, "classroomJoin", { enumerable: true, get: function () { return callables_2.classroomJoin; } });
+Object.defineProperty(exports, "classroomLeave", { enumerable: true, get: function () { return callables_2.classroomLeave; } });
+Object.defineProperty(exports, "classroomListMine", { enumerable: true, get: function () { return callables_2.classroomListMine; } });
+Object.defineProperty(exports, "classroomMemberAction", { enumerable: true, get: function () { return callables_2.classroomMemberAction; } });
+Object.defineProperty(exports, "classroomPreviewJoin", { enumerable: true, get: function () { return callables_2.classroomPreviewJoin; } });
+Object.defineProperty(exports, "classroomRestore", { enumerable: true, get: function () { return callables_2.classroomRestore; } });
+Object.defineProperty(exports, "classroomRotateCode", { enumerable: true, get: function () { return callables_2.classroomRotateCode; } });
+Object.defineProperty(exports, "classroomSetTeacher", { enumerable: true, get: function () { return callables_2.classroomSetTeacher; } });
+Object.defineProperty(exports, "classroomUpdate", { enumerable: true, get: function () { return callables_2.classroomUpdate; } });
 const d4Qa = (0, d4_qa_1.d4QaEnvironment)(process.env);
 const app = d4Qa
     ? (0, app_1.initializeApp)({

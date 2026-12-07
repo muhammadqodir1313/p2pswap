@@ -18,7 +18,7 @@
     "test": "npm --prefix functions test && npm run test:unit",
     "test:unit": "node --experimental-strip-types --test test/weekly-points.test.mjs test/*.unit.test.mjs",
     "test:chat": "npm --prefix functions run build && node scripts/test-chat-consent.mjs",
-    "test:rules": "npm --prefix functions run build && node --experimental-strip-types --test --test-concurrency=1 test/firestore-rules.test.mjs test/onboarding-rules.test.mjs test/qa-privacy.test.mjs test/qa-idempotency.test.mjs",
+    "test:rules": "npm --prefix functions run build && node --experimental-strip-types --test --test-concurrency=1 test/firestore-rules.test.mjs test/onboarding-rules.test.mjs test/qa-privacy.test.mjs test/qa-idempotency.test.mjs test/classroom-rules.test.mjs",
     "test:emulator": "node node_modules/firebase-tools/lib/bin/firebase.js emulators:exec --config firebase.test.json --project demo-peerswap --only firestore \"npm run test:rules\"",
     "test:e2e": "node e2e/run.mjs",
     "test:workers": "npm run build && node e2e/run-workers.mjs",

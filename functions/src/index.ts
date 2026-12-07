@@ -45,6 +45,20 @@ export {
   getLearningGems,
   spendLearningGems,
 } from "./learning/gem-callables";
+export {
+  classroomArchive,
+  classroomCreate,
+  classroomGet,
+  classroomJoin,
+  classroomLeave,
+  classroomListMine,
+  classroomMemberAction,
+  classroomPreviewJoin,
+  classroomRestore,
+  classroomRotateCode,
+  classroomSetTeacher,
+  classroomUpdate,
+} from "./classroom/callables";
 
 const d4Qa = d4QaEnvironment(process.env);
 const app = d4Qa

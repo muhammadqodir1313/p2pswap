@@ -25,6 +25,7 @@ classroom_teachers/{uid}                          teacher eligibility (decision 
 profiles/{uid}/classroom_index/{classId}          "my groups" list (role, state, title snapshot)
 profiles/{uid}/classroom_limits/{bucket}          rate-limit windows
 profiles/{uid}/classroom_operations/{opId}        idempotency receipts
+profiles/{uid}/classroom_private/age              declared birth year (D4), backend-only
 ```
 
 ### `classrooms/{classId}`
@@ -76,7 +77,7 @@ The same content fields as a version, plus `updatedAt`. Only the student, throug
 `classId` · `codeVersion` · `active` · `expiresAt`. Codes use an **unambiguous alphabet** (`ABCDEFGHJKMNPQRSTUVWXYZ23456789`, 31 symbols) and are **8 characters** (31⁸ ≈ 8.5 × 10¹¹), generated with `crypto.randomInt` and created with a conflict check in a transaction. Rotation marks the old code `active: false` and keeps it for 30 days so that "this code was replaced" can be answered without revealing the new code.
 
 ### `classroom_teachers/{uid}` (decision D1)
-`status: eligible | suspended` · `source: admin | self_declared` · `grantedBy` · `grantedAt`. Read only by the server.
+`status: eligible | suspended` · `source: admin | self_declared` · `grantedBy` · `grantedAt` · `ownedGroups` (the D2 counter of active groups). Read only by the server. In phase 1 it is set by `classroomSetTeacher`, which needs the `admin` custom claim.
 
 ## Callables
 

@@ -44,6 +44,14 @@ service cloud.firestore {
     match /learning_xp_epochs/{userId} { allow read, write: if false; }
     match /learning_v2_releases/{releaseId} { allow read, write: if false; }
     match /learning_releases/{releaseId} { allow read, write: if false; }
+    // Classroom ("Guruh", docs/classroom/DATA_MODEL.md) is backend-owned; callables return
+    // role-scoped projections. Explicit so that no future broad rule can open it.
+    match /classrooms/{classId} {
+      allow read, write: if false;
+      match /{document=**} { allow read, write: if false; }
+    }
+    match /classroom_codes/{code} { allow read, write: if false; }
+    match /classroom_teachers/{teacherId} { allow read, write: if false; }
 
     function isAdmin() {
       return isSignedIn() && (
@@ -264,6 +272,10 @@ service cloud.firestore {
       match /learning_v2_enrollments/{releaseId} { allow read, write: if false; }
       match /learning_v2_attempts/{attemptId} { allow read, write: if false; }
       match /learning_v2_limits/{limitId} { allow read, write: if false; }
+      match /classroom_index/{classId} { allow read, write: if false; }
+      match /classroom_limits/{bucketId} { allow read, write: if false; }
+      match /classroom_operations/{operationId} { allow read, write: if false; }
+      match /classroom_private/{docId} { allow read, write: if false; }
       match /calendar_v2_notifications/{eventId} {
         allow get: if isOwner(userId) && resource.data.schemaVersion == 2 && resource.data.source == 'calendar-v2' && resource.data.recipientId == userId;
         allow list: if isOwner(userId) && request.query.limit <= 50 && resource.data.schemaVersion == 2 && resource.data.source == 'calendar-v2' && resource.data.recipientId == userId;
