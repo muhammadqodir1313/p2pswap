@@ -11,9 +11,11 @@
 | D4 | **Age:** the pilot admits **16+ only**, using a self-declared birth year at join that is stored backend-only. Under-16 waits for a legal review and class-only mode |
 | D5 | **Interface name:** "Guruh" / "Guruhlar" |
 
+## 7 December 2026, later: no Figma
+The founder said "figma kerak emas" (Figma is not needed). **Phase 0 drops the Figma page.** The screens will be designed directly in code, behind `VITE_CLASSROOM` on the emulator, and the founder will review them in the browser. That review takes the place of the design approval.
+
 ## What this does not authorize
 These approvals cover the spec and the decisions only. Each of the following still needs its own explicit go-ahead:
-- the Figma design page in V2 (phase 0);
 - backend implementation and the `firestore.rules` change (phase 1);
 - frontend implementation of the screens, after the founder approves the design (phase 2);
 - the Discover and chat changes for class-only mode (phase 5);
