@@ -6,7 +6,7 @@ const attempt_token_1 = require("./attempt-token");
 const environment_1 = require("./environment");
 const service_1 = require("./service");
 function learningCallable(operation) {
-    return (0, https_1.onCall)({ region: environment_1.learningTarget.region, cors: /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/ }, async (request) => {
+    return (0, https_1.onCall)({ region: environment_1.learningTarget.region, cors: environment_1.learningCors }, async (request) => {
         try {
             (0, environment_1.assertLearningEnvironment)(process.env);
             (0, service_1.actorOf)(request.auth);

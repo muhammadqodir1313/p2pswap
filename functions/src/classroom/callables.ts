@@ -3,6 +3,7 @@ import { onSchedule } from "firebase-functions/v2/scheduler";
 import {
   assertLearningEnvironment,
   learningDatabase,
+  learningCors,
   learningTarget,
 } from "../learning/environment";
 import { actorOf } from "../learning/service";
@@ -41,19 +42,16 @@ type Run = (
 ) => Promise<unknown>;
 
 function classroomCallable(run: Run) {
-  return onCall(
-    { region: learningTarget.region, cors: /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/ },
-    async (request) => {
-      try {
-        assertClassroomEnvironment(process.env);
-        const { uid } = actorOf(request.auth);
-        return await run(createClassroomService(learningDatabase()), uid, request.data, request);
-      } catch (error) {
-        if (error instanceof HttpsError) throw error;
-        throw classroomError("unavailable", "backend");
-      }
-    },
-  );
+  return onCall({ region: learningTarget.region, cors: learningCors }, async (request) => {
+    try {
+      assertClassroomEnvironment(process.env);
+      const { uid } = actorOf(request.auth);
+      return await run(createClassroomService(learningDatabase()), uid, request.data, request);
+    } catch (error) {
+      if (error instanceof HttpsError) throw error;
+      throw classroomError("unavailable", "backend");
+    }
+  });
 }
 
 export const classroomCreate = classroomCallable((s, uid, data) => s.create(uid, data));
@@ -107,19 +105,16 @@ export const classroomTeacherRequests = classroomCallable((s, _uid, data, reques
 type WorkRun = (service: ClassroomWorkService, uid: string, data: unknown) => Promise<unknown>;
 
 function workCallable(run: WorkRun) {
-  return onCall(
-    { region: learningTarget.region, cors: /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/ },
-    async (request) => {
-      try {
-        assertClassroomEnvironment(process.env);
-        const { uid } = actorOf(request.auth);
-        return await run(createClassroomWorkService(learningDatabase()), uid, request.data);
-      } catch (error) {
-        if (error instanceof HttpsError) throw error;
-        throw classroomError("unavailable", "backend");
-      }
-    },
-  );
+  return onCall({ region: learningTarget.region, cors: learningCors }, async (request) => {
+    try {
+      assertClassroomEnvironment(process.env);
+      const { uid } = actorOf(request.auth);
+      return await run(createClassroomWorkService(learningDatabase()), uid, request.data);
+    } catch (error) {
+      if (error instanceof HttpsError) throw error;
+      throw classroomError("unavailable", "backend");
+    }
+  });
 }
 
 // Phase 2: practical tasks, student work and human review.
@@ -143,19 +138,16 @@ export const classroomAssignmentCopy = workCallable((s, uid, data) => s.copy(uid
 type ExtrasRun = (service: ClassroomExtrasService, uid: string, data: unknown) => Promise<unknown>;
 
 function extrasCallable(run: ExtrasRun) {
-  return onCall(
-    { region: learningTarget.region, cors: /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/ },
-    async (request) => {
-      try {
-        assertClassroomEnvironment(process.env);
-        const { uid } = actorOf(request.auth);
-        return await run(createClassroomExtrasService(learningDatabase()), uid, request.data);
-      } catch (error) {
-        if (error instanceof HttpsError) throw error;
-        throw classroomError("unavailable", "backend");
-      }
-    },
-  );
+  return onCall({ region: learningTarget.region, cors: learningCors }, async (request) => {
+    try {
+      assertClassroomEnvironment(process.env);
+      const { uid } = actorOf(request.auth);
+      return await run(createClassroomExtrasService(learningDatabase()), uid, request.data);
+    } catch (error) {
+      if (error instanceof HttpsError) throw error;
+      throw classroomError("unavailable", "backend");
+    }
+  });
 }
 
 // Phase 4: announcements and materials, the Classroom notification inbox, and templates.
@@ -173,19 +165,16 @@ export const classroomTemplateDelete = extrasCallable((s, uid, data) =>
 type FileRun = (service: ClassroomFileService, uid: string, data: unknown) => Promise<unknown>;
 
 function fileCallable(run: FileRun) {
-  return onCall(
-    { region: learningTarget.region, cors: /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/ },
-    async (request) => {
-      try {
-        assertClassroomEnvironment(process.env);
-        const { uid } = actorOf(request.auth);
-        return await run(createClassroomFileService(learningDatabase()), uid, request.data);
-      } catch (error) {
-        if (error instanceof HttpsError) throw error;
-        throw classroomError("unavailable", "backend");
-      }
-    },
-  );
+  return onCall({ region: learningTarget.region, cors: learningCors }, async (request) => {
+    try {
+      assertClassroomEnvironment(process.env);
+      const { uid } = actorOf(request.auth);
+      return await run(createClassroomFileService(learningDatabase()), uid, request.data);
+    } catch (error) {
+      if (error instanceof HttpsError) throw error;
+      throw classroomError("unavailable", "backend");
+    }
+  });
 }
 
 // Phase 5: file attachments (backend-only storage, download through a checked callable).
@@ -201,24 +190,21 @@ type SafetyRun = (
 ) => Promise<unknown>;
 
 function safetyCallable(run: SafetyRun) {
-  return onCall(
-    { region: learningTarget.region, cors: /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/ },
-    async (request) => {
-      try {
-        assertClassroomEnvironment(process.env);
-        const { uid } = actorOf(request.auth);
-        return await run(
-          createClassroomSafetyService(learningDatabase()),
-          uid,
-          request.data,
-          request,
-        );
-      } catch (error) {
-        if (error instanceof HttpsError) throw error;
-        throw classroomError("unavailable", "backend");
-      }
-    },
-  );
+  return onCall({ region: learningTarget.region, cors: learningCors }, async (request) => {
+    try {
+      assertClassroomEnvironment(process.env);
+      const { uid } = actorOf(request.auth);
+      return await run(
+        createClassroomSafetyService(learningDatabase()),
+        uid,
+        request.data,
+        request,
+      );
+    } catch (error) {
+      if (error instanceof HttpsError) throw error;
+      throw classroomError("unavailable", "backend");
+    }
+  });
 }
 
 const adminOf = (uid: string, request: CallableRequest) => ({

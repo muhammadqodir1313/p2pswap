@@ -7,7 +7,7 @@ const gems_1 = require("./gems");
 const service_1 = require("./service");
 // Emulator-only Learning gem callables (docs/learning-economy/ADR.md).
 function gemCallable(run) {
-    return (0, https_1.onCall)({ region: environment_1.learningTarget.region, cors: /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/ }, async (request) => {
+    return (0, https_1.onCall)({ region: environment_1.learningTarget.region, cors: environment_1.learningCors }, async (request) => {
         try {
             (0, environment_1.assertLearningEnvironment)(process.env);
             const { uid } = (0, service_1.actorOf)(request.auth);

@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { expandedPublications } from "./expanded";
-import { learningError, learningTarget } from "./environment";
+import { learningError, learningProject } from "./environment";
 
 export const learningPolicy = {
   version: 1,
@@ -201,7 +201,7 @@ export function buildRegistry(publications: readonly Publication[]) {
           throw new Error("Invalid private choice rubric.");
       }
       const digest = createHash("sha256")
-        .update(JSON.stringify([learningTarget.project, learningPolicy.version, release]))
+        .update(JSON.stringify([learningProject, learningPolicy.version, release]))
         .digest("hex");
       return [release.id, { ...release, required, digest }] as const;
     }),

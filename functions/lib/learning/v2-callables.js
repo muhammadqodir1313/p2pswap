@@ -7,7 +7,7 @@ const environment_1 = require("./environment");
 const service_1 = require("./service");
 const v2_service_1 = require("./v2-service");
 function v2Callable(operation) {
-    return (0, https_1.onCall)({ region: environment_1.learningTarget.region, cors: /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/ }, async (request) => {
+    return (0, https_1.onCall)({ region: environment_1.learningTarget.region, cors: environment_1.learningCors }, async (request) => {
         try {
             (0, environment_1.assertLearningEnvironment)(process.env);
             if (process.env.PEERSWAP_LEARNING_V2 !== "true")

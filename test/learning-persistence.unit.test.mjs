@@ -44,6 +44,27 @@ test("browser binding rejects an unpaired emulator, a mismatched app and a remot
     assert.equal(verifiedBinding(...args), null);
 });
 
+test("production binding needs the production app and no emulator setting", () => {
+  const prod = {
+    name: "[DEFAULT]",
+    options: {
+      projectId: "beaming-multiplexer-qsmzh",
+      apiKey: "key",
+      authDomain: "beaming-multiplexer-qsmzh.firebaseapp.com",
+    },
+  };
+  const ok = [true, "peerswap.example", undefined, prod, null, undefined, true];
+  assert.equal(verifiedBinding(...ok).endpoint, "us-central1");
+  for (const index of [0, 1, 2, 3, 4, 5]) {
+    const bad = [...ok];
+    bad[index] = [false, "localhost", settings, app, auth, endpoint][index];
+    assert.equal(verifiedBinding(...bad), null, `argument ${index}`);
+  }
+  // The emulator app is never accepted as production, and production never as the emulator.
+  assert.equal(verifiedBinding(true, "127.0.0.1", settings, app, auth, endpoint, true), null);
+  assert.equal(verifiedBinding(true, "peerswap.example", undefined, prod, null, undefined), null);
+});
+
 test("public verified activities pin existing authored revisions without evaluator fields", () => {
   for (const course of learningManifest.courses.filter((item) => item.status === "published")) {
     const release = verifiedRelease(course.releaseId);

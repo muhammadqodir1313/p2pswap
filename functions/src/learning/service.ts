@@ -16,7 +16,7 @@ import {
   safeMacEqual,
   signAttempt,
 } from "./attempt-token";
-import { learningError, learningTarget } from "./environment";
+import { learningError, learningProject } from "./environment";
 import {
   advanceProgress,
   canonicalAnswer,
@@ -51,8 +51,8 @@ export function actorOf(auth: Request["auth"]): Identity {
   if (
     !idPattern.test(auth.uid) ||
     token.sub !== auth.uid ||
-    token.aud !== learningTarget.project ||
-    token.iss !== `https://securetoken.google.com/${learningTarget.project}` ||
+    token.aud !== learningProject ||
+    token.iss !== `https://securetoken.google.com/${learningProject}` ||
     token.learningPilot !== true ||
     !token.firebase ||
     !["password", "google.com", "custom"].includes(token.firebase.sign_in_provider) ||

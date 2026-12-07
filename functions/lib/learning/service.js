@@ -27,8 +27,8 @@ function actorOf(auth) {
     const token = auth.token;
     if (!publication_1.idPattern.test(auth.uid) ||
         token.sub !== auth.uid ||
-        token.aud !== environment_1.learningTarget.project ||
-        token.iss !== `https://securetoken.google.com/${environment_1.learningTarget.project}` ||
+        token.aud !== environment_1.learningProject ||
+        token.iss !== `https://securetoken.google.com/${environment_1.learningProject}` ||
         token.learningPilot !== true ||
         !token.firebase ||
         !["password", "google.com", "custom"].includes(token.firebase.sign_in_provider) ||

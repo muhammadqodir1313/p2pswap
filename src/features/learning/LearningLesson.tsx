@@ -22,11 +22,11 @@ import { LearningCode } from "./LearningCode";
 import { LessonCurriculum } from "./LessonCurriculum";
 import { useCourseEnrollment, useLearningJourneyAccess } from "./persistence/scope";
 import { lessonProgress } from "./persistence/publication";
-import { learningWorkspaceEnabled } from "./preview";
+import { learningProductionBuild, learningWorkspaceEnabled } from "./preview";
 import "./activities/activity.css";
 
 const ImmersiveLesson =
-  import.meta.env.DEV && learningWorkspaceEnabled
+  (import.meta.env.DEV || learningProductionBuild) && learningWorkspaceEnabled
     ? lazy(() => import("./workspace/ImmersiveLesson"))
     : null;
 

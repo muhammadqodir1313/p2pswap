@@ -15,7 +15,7 @@ import {
 import { getFunctions, httpsCallable } from "firebase/functions";
 import { z } from "zod";
 import { app, auth, db, emulatorSettings, firestoreEmulatorEndpoint } from "@/lib/firebase";
-import { learningPreviewEnabled } from "../preview";
+import { learningPreviewEnabled, learningProductionBuild } from "../preview";
 import { verifiedBinding } from "./binding";
 
 export const persistenceRequested =
@@ -123,6 +123,7 @@ export function learningApi() {
     app,
     auth.emulatorConfig,
     firestoreEmulatorEndpoint,
+    learningProductionBuild,
   );
   if (!binding) return null;
   const functions = getFunctions(app, binding.endpoint);

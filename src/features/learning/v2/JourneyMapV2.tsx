@@ -22,7 +22,7 @@ import {
 import { useWorkspaceTheme } from "@/components/workspace/useWorkspaceTheme";
 import type { Surface } from "../journey-assets";
 import type { JourneySymbol } from "../journey-symbols";
-import { learningV2RefinementEnabled } from "../preview";
+import { learningProductionBuild, learningV2RefinementEnabled } from "../preview";
 import {
   canStart,
   local,
@@ -45,7 +45,7 @@ function SceneUnavailable({ map }: SceneProps) {
 }
 
 const Scene =
-  import.meta.env.DEV &&
+  (import.meta.env.DEV || learningProductionBuild) &&
   learningV2RefinementEnabled &&
   import.meta.env["VITE_LEARNING_JOURNEY_3D"] !== "false"
     ? lazy<ComponentType<SceneProps>>(() =>

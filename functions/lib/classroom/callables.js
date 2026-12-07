@@ -31,7 +31,7 @@ function assertClassroomEnvironment(env) {
         throw (0, policy_1.classroomError)("failed-precondition", "disabled");
 }
 function classroomCallable(run) {
-    return (0, https_1.onCall)({ region: environment_1.learningTarget.region, cors: /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/ }, async (request) => {
+    return (0, https_1.onCall)({ region: environment_1.learningTarget.region, cors: environment_1.learningCors }, async (request) => {
         try {
             assertClassroomEnvironment(process.env);
             const { uid } = (0, service_1.actorOf)(request.auth);
@@ -68,7 +68,7 @@ exports.classroomSetTeacher = classroomCallable((s, uid, data, request) => s.set
 exports.classroomTeacherRequest = classroomCallable((s, uid, data) => s.requestTeacher(uid, data));
 exports.classroomTeacherRequests = classroomCallable((s, _uid, data, request) => s.teacherRequests({ isAdmin: request.auth?.token.admin === true }, data));
 function workCallable(run) {
-    return (0, https_1.onCall)({ region: environment_1.learningTarget.region, cors: /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/ }, async (request) => {
+    return (0, https_1.onCall)({ region: environment_1.learningTarget.region, cors: environment_1.learningCors }, async (request) => {
         try {
             assertClassroomEnvironment(process.env);
             const { uid } = (0, service_1.actorOf)(request.auth);
@@ -98,7 +98,7 @@ exports.classroomGradebook = workCallable((s, uid, data) => s.gradebook(uid, dat
 exports.classroomExportCsv = workCallable((s, uid, data) => s.exportCsv(uid, data));
 exports.classroomAssignmentCopy = workCallable((s, uid, data) => s.copy(uid, data));
 function extrasCallable(run) {
-    return (0, https_1.onCall)({ region: environment_1.learningTarget.region, cors: /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/ }, async (request) => {
+    return (0, https_1.onCall)({ region: environment_1.learningTarget.region, cors: environment_1.learningCors }, async (request) => {
         try {
             assertClassroomEnvironment(process.env);
             const { uid } = (0, service_1.actorOf)(request.auth);
@@ -121,7 +121,7 @@ exports.classroomTemplateSave = extrasCallable((s, uid, data) => s.saveTemplate(
 exports.classroomTemplateList = extrasCallable((s, uid) => s.listTemplates(uid));
 exports.classroomTemplateDelete = extrasCallable((s, uid, data) => s.deleteTemplate(uid, data));
 function fileCallable(run) {
-    return (0, https_1.onCall)({ region: environment_1.learningTarget.region, cors: /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/ }, async (request) => {
+    return (0, https_1.onCall)({ region: environment_1.learningTarget.region, cors: environment_1.learningCors }, async (request) => {
         try {
             assertClassroomEnvironment(process.env);
             const { uid } = (0, service_1.actorOf)(request.auth);
@@ -139,7 +139,7 @@ exports.classroomFileUpload = fileCallable((s, uid, data) => s.upload(uid, data)
 exports.classroomFileGet = fileCallable((s, uid, data) => s.read(uid, data));
 exports.classroomFileDiscard = fileCallable((s, uid, data) => s.discard(uid, data));
 function safetyCallable(run) {
-    return (0, https_1.onCall)({ region: environment_1.learningTarget.region, cors: /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/ }, async (request) => {
+    return (0, https_1.onCall)({ region: environment_1.learningTarget.region, cors: environment_1.learningCors }, async (request) => {
         try {
             assertClassroomEnvironment(process.env);
             const { uid } = (0, service_1.actorOf)(request.auth);

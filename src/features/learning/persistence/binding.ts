@@ -8,6 +8,13 @@ const target = {
   region: "us-central1",
 } as const;
 
+/** The production app (firebase-applet-config.json); profiles live in its named database. */
+const productionTarget = {
+  projectId: "beaming-multiplexer-qsmzh",
+  authDomain: "beaming-multiplexer-qsmzh.firebaseapp.com",
+  region: "us-central1",
+} as const;
+
 export function verifiedBinding(
   enabled: boolean,
   hostname: string,
@@ -27,7 +34,26 @@ export function verifiedBinding(
   },
   authEmulator: { host: string; port: number | null; protocol: string } | null,
   firestoreEndpoint: string | undefined,
+  production = false,
 ) {
+  if (production) {
+    // A production build must not carry a single emulator setting or run on a loopback host.
+    if (
+      !enabled ||
+      ["127.0.0.1", "localhost"].includes(hostname) ||
+      settings ||
+      authEmulator ||
+      firestoreEndpoint !== undefined ||
+      application.name !== "[DEFAULT]" ||
+      application.options.projectId !== productionTarget.projectId ||
+      application.options.authDomain !== productionTarget.authDomain
+    )
+      return null;
+    return {
+      cacheKey: Object.values(productionTarget).join("|"),
+      endpoint: productionTarget.region,
+    };
+  }
   if (
     !enabled ||
     !["127.0.0.1", "localhost"].includes(hostname) ||

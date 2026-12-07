@@ -124,7 +124,8 @@ function balanceOf(data) {
 }
 function createGemService(db, clock = Date.now) {
     function enabled() {
-        if (process.env.PEERSWAP_LEARNING_GEMS !== "true")
+        // Gems stay emulator-only until production gets its own decision (docs/learning-economy/ADR.md).
+        if (process.env.PEERSWAP_LEARNING_GEMS !== "true" || environment_1.learningTargetLoaded !== "emulator")
             throw (0, exports.gemsUnavailable)("gems_disabled");
     }
     async function get(uid) {

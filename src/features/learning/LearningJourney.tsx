@@ -20,7 +20,7 @@ import { JourneyAction, JourneyLesson, JourneyMedallion, JourneyStamp } from "./
 import { LearningHeading, PeerAssistance } from "./LearningPrimitives";
 import { journeyLane, journeyNodeKey } from "./journey-model";
 import { journeySymbol } from "./journey-symbols";
-import { learningJourney3D } from "./preview";
+import { learningJourney3D, learningProductionBuild } from "./preview";
 import { useJourneyProgress } from "./persistence/journey-progress";
 import { useLearningScope } from "./persistence/scope";
 import "./journey.css";
@@ -36,7 +36,7 @@ function JourneyImportFallback({ map }: SceneProps) {
 }
 
 const JourneyScene =
-  import.meta.env.DEV && learningJourney3D
+  (import.meta.env.DEV || learningProductionBuild) && learningJourney3D
     ? lazy<ComponentType<SceneProps>>(() =>
         import("./JourneyScene").catch(() => ({ default: JourneyImportFallback })),
       )

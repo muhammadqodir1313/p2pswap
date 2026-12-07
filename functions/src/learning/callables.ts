@@ -4,6 +4,7 @@ import {
   assertLearningEnvironment,
   learningDatabase,
   learningError,
+  learningCors,
   learningTarget,
   learningXpActivation,
 } from "./environment";
@@ -12,25 +13,22 @@ import { actorOf, createLearningService } from "./service";
 type Operation = keyof ReturnType<typeof createLearningService>;
 
 function learningCallable(operation: Operation) {
-  return onCall(
-    { region: learningTarget.region, cors: /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/ },
-    async (request) => {
-      try {
-        assertLearningEnvironment(process.env);
-        actorOf(request.auth);
-        const keys = learningKeys(
-          process.env.PEERSWAP_LEARNING_ACTIVE_KEY,
-          process.env.PEERSWAP_LEARNING_KEYS,
-        );
-        return await createLearningService(learningDatabase(), keys, {
-          xpActivation: learningXpActivation(process.env),
-        })[operation](request);
-      } catch (error) {
-        if (error instanceof HttpsError) throw error;
-        throw learningError("unavailable", "backend");
-      }
-    },
-  );
+  return onCall({ region: learningTarget.region, cors: learningCors }, async (request) => {
+    try {
+      assertLearningEnvironment(process.env);
+      actorOf(request.auth);
+      const keys = learningKeys(
+        process.env.PEERSWAP_LEARNING_ACTIVE_KEY,
+        process.env.PEERSWAP_LEARNING_KEYS,
+      );
+      return await createLearningService(learningDatabase(), keys, {
+        xpActivation: learningXpActivation(process.env),
+      })[operation](request);
+    } catch (error) {
+      if (error instanceof HttpsError) throw error;
+      throw learningError("unavailable", "backend");
+    }
+  });
 }
 
 export const getLearningSession = learningCallable("getSession");

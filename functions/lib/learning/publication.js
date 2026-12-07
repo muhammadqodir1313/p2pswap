@@ -174,7 +174,7 @@ function buildRegistry(publications) {
                 throw new Error("Invalid private choice rubric.");
         }
         const digest = (0, node_crypto_1.createHash)("sha256")
-            .update(JSON.stringify([environment_1.learningTarget.project, exports.learningPolicy.version, release]))
+            .update(JSON.stringify([environment_1.learningProject, exports.learningPolicy.version, release]))
             .digest("hex");
         return [release.id, { ...release, required, digest }];
     }));

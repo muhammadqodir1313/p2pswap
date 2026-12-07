@@ -3,6 +3,7 @@ import {
   assertLearningEnvironment,
   learningDatabase,
   learningError,
+  learningCors,
   learningTarget,
 } from "./environment";
 import { createGemService } from "./gems";
@@ -14,20 +15,17 @@ type Body = { points?: unknown; kind?: unknown; requestId?: unknown };
 function gemCallable(
   run: (service: ReturnType<typeof createGemService>, uid: string, data: Body) => Promise<unknown>,
 ) {
-  return onCall(
-    { region: learningTarget.region, cors: /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/ },
-    async (request) => {
-      try {
-        assertLearningEnvironment(process.env);
-        const { uid } = actorOf(request.auth);
-        const data = (request.data ?? {}) as Body;
-        return await run(createGemService(learningDatabase()), uid, data);
-      } catch (error) {
-        if (error instanceof HttpsError) throw error;
-        throw learningError("unavailable", "backend");
-      }
-    },
-  );
+  return onCall({ region: learningTarget.region, cors: learningCors }, async (request) => {
+    try {
+      assertLearningEnvironment(process.env);
+      const { uid } = actorOf(request.auth);
+      const data = (request.data ?? {}) as Body;
+      return await run(createGemService(learningDatabase()), uid, data);
+    } catch (error) {
+      if (error instanceof HttpsError) throw error;
+      throw learningError("unavailable", "backend");
+    }
+  });
 }
 
 export const getLearningGems = gemCallable((service, uid) => service.get(uid));

@@ -2,11 +2,11 @@ import { createFileRoute } from "@tanstack/react-router";
 import { lazy, Suspense } from "react";
 import { LearningCatalog } from "@/features/learning/LearningCatalog";
 import { readCatalogFilters } from "@/features/learning/content/catalog";
-import { learningV2Enabled } from "@/features/learning/preview";
+import { learningProductionBuild, learningV2Enabled } from "@/features/learning/preview";
 import { AppLoading } from "@/components/AppHeader";
 
 const CatalogV2 =
-  import.meta.env.DEV && learningV2Enabled
+  (import.meta.env.DEV || learningProductionBuild) && learningV2Enabled
     ? lazy(() =>
         import("@/features/learning/v2/LearningV2").then((module) => ({
           default: module.CatalogV2,

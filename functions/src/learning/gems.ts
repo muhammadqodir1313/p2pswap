@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { type DocumentData, type Firestore, Timestamp } from "firebase-admin/firestore";
-import { learningError } from "./environment";
+import { learningError, learningTargetLoaded } from "./environment";
 import { learningRefs, readAccess, type LearningRefs } from "./service";
 import { pilot } from "./v2-pilot";
 
@@ -127,7 +127,9 @@ function balanceOf(data: DocumentData | undefined) {
 
 export function createGemService(db: Firestore, clock = Date.now) {
   function enabled() {
-    if (process.env.PEERSWAP_LEARNING_GEMS !== "true") throw gemsUnavailable("gems_disabled");
+    // Gems stay emulator-only until production gets its own decision (docs/learning-economy/ADR.md).
+    if (process.env.PEERSWAP_LEARNING_GEMS !== "true" || learningTargetLoaded !== "emulator")
+      throw gemsUnavailable("gems_disabled");
   }
 
   async function get(uid: string) {

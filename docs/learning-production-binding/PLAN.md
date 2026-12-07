@@ -2,6 +2,8 @@
 
 Status: **a plan only.** No code, config or data is changed by this document. Choosing an option is a founder decision, and building it is a separate go-ahead. Any deploy needs its own authorization. The `production` alias (`beaming-multiplexer-qsmzh`) is not touched.
 
+**Update, 7 December 2026:** the founder chose **option A**, and its binding layer is built (nothing deployed). See [REPORT.md](REPORT.md).
+
 The founder asked for this after [PRODUCTION_PLAN.md](../classroom/PRODUCTION_PLAN.md) named the Learning emulator binding as the first blocker for a Classroom pilot.
 
 ## 1. What "the binding" is today
