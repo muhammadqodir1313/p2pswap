@@ -8,140 +8,140 @@
   "measurements": [
     {
       "name": "landing-390",
-      "time": "2026-11-17T15:32:35.504Z",
+      "time": "2026-12-07T06:05:39.120Z",
       "scrollY": 0,
       "width": 390
     },
     {
       "name": "landing-scroll-390",
-      "time": "2026-11-17T15:32:35.934Z",
-      "scrollY": 3457,
+      "time": "2026-12-07T06:05:39.528Z",
+      "scrollY": 3397,
       "width": 390
     },
     {
       "name": "dashboard-390",
-      "time": "2026-11-17T15:32:36.997Z",
+      "time": "2026-12-07T06:05:42.384Z",
       "scrollY": 0,
       "width": 390,
       "theme": "app-light"
     },
     {
       "name": "calendar-light-390",
-      "time": "2026-11-17T15:32:37.279Z",
+      "time": "2026-12-07T06:05:42.746Z",
       "scrollY": 0,
       "width": 390,
       "theme": "app-light"
     },
     {
       "name": "calendar-dark-390",
-      "time": "2026-11-17T15:32:37.455Z",
+      "time": "2026-12-07T06:05:42.913Z",
       "scrollY": 0,
       "width": 390,
       "theme": "app-dark"
     },
     {
       "name": "landing-768",
-      "time": "2026-11-17T15:32:38.913Z",
+      "time": "2026-12-07T06:05:44.426Z",
       "scrollY": 0,
       "width": 768
     },
     {
       "name": "landing-scroll-768",
-      "time": "2026-11-17T15:32:39.459Z",
-      "scrollY": 2114,
+      "time": "2026-12-07T06:05:44.918Z",
+      "scrollY": 2046,
       "width": 768
     },
     {
       "name": "dashboard-768",
-      "time": "2026-11-17T15:32:40.510Z",
+      "time": "2026-12-07T06:05:47.707Z",
       "scrollY": 0,
       "width": 768,
       "theme": "app-light"
     },
     {
       "name": "calendar-light-768",
-      "time": "2026-11-17T15:32:40.738Z",
+      "time": "2026-12-07T06:05:48.039Z",
       "scrollY": 0,
       "width": 768,
       "theme": "app-light"
     },
     {
       "name": "calendar-dark-768",
-      "time": "2026-11-17T15:32:40.871Z",
+      "time": "2026-12-07T06:05:48.155Z",
       "scrollY": 0,
       "width": 768,
       "theme": "app-dark"
     },
     {
       "name": "landing-1024",
-      "time": "2026-11-17T15:32:42.361Z",
+      "time": "2026-12-07T06:05:49.823Z",
       "scrollY": 0,
       "width": 1024
     },
     {
       "name": "landing-scroll-1024",
-      "time": "2026-11-17T15:32:42.846Z",
-      "scrollY": 1895,
+      "time": "2026-12-07T06:05:50.348Z",
+      "scrollY": 1846,
       "width": 1024
     },
     {
       "name": "dashboard-1024",
-      "time": "2026-11-17T15:32:43.861Z",
+      "time": "2026-12-07T06:05:53.197Z",
       "scrollY": 0,
       "width": 1024,
       "theme": "app-light"
     },
     {
       "name": "calendar-light-1024",
-      "time": "2026-11-17T15:32:44.093Z",
+      "time": "2026-12-07T06:05:53.497Z",
       "scrollY": 0,
       "width": 1024,
       "theme": "app-light"
     },
     {
       "name": "calendar-dark-1024",
-      "time": "2026-11-17T15:32:44.260Z",
+      "time": "2026-12-07T06:05:53.610Z",
       "scrollY": 0,
       "width": 1024,
       "theme": "app-dark"
     },
     {
       "name": "landing-1440",
-      "time": "2026-11-17T15:32:45.833Z",
+      "time": "2026-12-07T06:05:55.231Z",
       "scrollY": 0,
       "width": 1440
     },
     {
       "name": "landing-scroll-1440",
-      "time": "2026-11-17T15:32:46.334Z",
-      "scrollY": 1894,
+      "time": "2026-12-07T06:05:55.713Z",
+      "scrollY": 1845,
       "width": 1440
     },
     {
       "name": "dashboard-1440",
-      "time": "2026-11-17T15:32:47.361Z",
+      "time": "2026-12-07T06:05:58.456Z",
       "scrollY": 0,
       "width": 1440,
       "theme": "app-light"
     },
     {
       "name": "calendar-light-1440",
-      "time": "2026-11-17T15:32:47.603Z",
+      "time": "2026-12-07T06:05:58.775Z",
       "scrollY": 0,
       "width": 1440,
       "theme": "app-light"
     },
     {
       "name": "calendar-dark-1440",
-      "time": "2026-11-17T15:32:47.792Z",
+      "time": "2026-12-07T06:05:58.925Z",
       "scrollY": 0,
       "width": 1440,
       "theme": "app-dark"
     },
     {
       "name": "dashboard-cta-hover",
-      "time": "2026-11-17T15:32:49.554Z",
-      "scrollY": 0,
+      "time": "2026-12-07T06:06:01.087Z",
+      "scrollY": 115,
       "width": 1440,
       "theme": "app-light"
     },
@@ -161,7 +161,7 @@
     },
     {
       "name": "calendar-uz-light-dialog",
-      "time": "2026-11-17T15:32:51.798Z",
+      "time": "2026-12-07T06:06:03.731Z",
       "scrollY": 0,
       "width": 1440,
       "theme": "app-light"
@@ -188,7 +188,7 @@
     },
     {
       "name": "calendar-uz-dark-dialog",
-      "time": "2026-11-17T15:32:54.130Z",
+      "time": "2026-12-07T06:06:06.310Z",
       "scrollY": 0,
       "width": 1440,
       "theme": "app-dark"
@@ -200,60 +200,6 @@
     },
     {
       "language": "uz",
-      "dark": true,
-      "colors": {
-        "background": "rgb(23, 23, 24)",
-        "color": "rgb(250, 250, 250)",
-        "scheme": "dark"
-      },
-      "persistence": true
-    },
-    {
-      "calendarAxe": [],
-      "language": "en",
-      "dark": false
-    },
-    {
-      "name": "calendar-en-light-dialog",
-      "time": "2026-11-17T15:32:56.636Z",
-      "scrollY": 0,
-      "width": 1440,
-      "theme": "app-light"
-    },
-    {
-      "dialogAxe": [],
-      "language": "en",
-      "dark": false
-    },
-    {
-      "language": "en",
-      "dark": false,
-      "colors": {
-        "background": "rgb(255, 255, 255)",
-        "color": "rgb(11, 11, 12)",
-        "scheme": "light"
-      },
-      "persistence": true
-    },
-    {
-      "calendarAxe": [],
-      "language": "en",
-      "dark": true
-    },
-    {
-      "name": "calendar-en-dark-dialog",
-      "time": "2026-11-17T15:32:58.982Z",
-      "scrollY": 0,
-      "width": 1440,
-      "theme": "app-dark"
-    },
-    {
-      "dialogAxe": [],
-      "language": "en",
-      "dark": true
-    },
-    {
-      "language": "en",
       "dark": true,
       "colors": {
         "background": "rgb(23, 23, 24)",
@@ -264,31 +210,31 @@
     },
     {
       "name": "progress-1",
-      "time": "2026-11-17T15:33:01.333Z",
+      "time": "2026-12-07T06:06:08.881Z",
       "scrollY": 0,
       "width": 1440
     },
     {
       "name": "progress-2",
-      "time": "2026-11-17T15:33:01.601Z",
+      "time": "2026-12-07T06:06:09.170Z",
       "scrollY": 200,
       "width": 1440
     },
     {
       "name": "progress-3",
-      "time": "2026-11-17T15:33:01.884Z",
+      "time": "2026-12-07T06:06:09.452Z",
       "scrollY": 400,
       "width": 1440
     },
     {
       "name": "progress-4",
-      "time": "2026-11-17T15:33:02.150Z",
+      "time": "2026-12-07T06:06:09.721Z",
       "scrollY": 200,
       "width": 1440
     },
     {
       "name": "progress-5",
-      "time": "2026-11-17T15:33:02.417Z",
+      "time": "2026-12-07T06:06:09.993Z",
       "scrollY": 0,
       "width": 1440
     },
@@ -296,23 +242,23 @@
       "reversible": [
         {
           "y": 0,
-          "translate": "0px -1.055px"
+          "translate": "0px -0.294px"
         },
         {
           "y": 200,
-          "translate": "0px 1.527px"
+          "translate": "0px 2.262px"
         },
         {
           "y": 400,
-          "translate": "0px 4.108px"
+          "translate": "0px 4.817px"
         },
         {
           "y": 200,
-          "translate": "0px 1.527px"
+          "translate": "0px 2.262px"
         },
         {
           "y": 0,
-          "translate": "0px -1.055px"
+          "translate": "0px -0.294px"
         }
       ]
     },
@@ -320,10 +266,10 @@
       "scrollFrames": {
         "cpuThrottle": 4,
         "samples": 60,
-        "p50": 18.5,
-        "p95": 34.19999999925494,
-        "max": 40.80000000074506,
-        "over25ms": 10
+        "p50": 18.799999952316284,
+        "p95": 44.800000071525574,
+        "max": 48.299999952316284,
+        "over25ms": 19
       }
     },
     {
@@ -348,7 +294,7 @@
             "easing": "cubic-bezier(0.22, 1, 0.36, 1)",
             "fill": "backwards"
           },
-          "time": 5542.60000000149
+          "time": 5943.300000071526
         },
         {
           "classes": null,
@@ -370,7 +316,7 @@
             "easing": "cubic-bezier(0.22, 1, 0.36, 1)",
             "fill": "backwards"
           },
-          "time": 5542.800000000745
+          "time": 5943.5
         },
         {
           "classes": null,
@@ -392,7 +338,7 @@
             "easing": "cubic-bezier(0.22, 1, 0.36, 1)",
             "fill": "backwards"
           },
-          "time": 5542.800000000745
+          "time": 5943.5
         },
         {
           "classes": null,
@@ -414,7 +360,7 @@
             "easing": "cubic-bezier(0.22, 1, 0.36, 1)",
             "fill": "backwards"
           },
-          "time": 5542.900000002235
+          "time": 5943.5
         },
         {
           "classes": "peer-button peer-button-primary",
@@ -436,7 +382,7 @@
             "easing": "cubic-bezier(0.22, 1, 0.36, 1)",
             "fill": "backwards"
           },
-          "time": 5542.900000002235
+          "time": 5943.5
         },
         {
           "classes": "peer-skill-card",
@@ -458,7 +404,7 @@
             "easing": "cubic-bezier(0.22, 1, 0.36, 1)",
             "fill": "backwards"
           },
-          "time": 5709.300000000745
+          "time": 6092.100000023842
         },
         {
           "classes": "peer-section-heading",
@@ -480,7 +426,7 @@
             "easing": "cubic-bezier(0.22, 1, 0.36, 1)",
             "fill": "backwards"
           },
-          "time": 5709.400000002235
+          "time": 6092.200000047684
         },
         {
           "classes": "peer-step",
@@ -502,7 +448,7 @@
             "easing": "cubic-bezier(0.22, 1, 0.36, 1)",
             "fill": "backwards"
           },
-          "time": 5709.400000002235
+          "time": 6092.300000071526
         },
         {
           "classes": "peer-step",
@@ -524,7 +470,7 @@
             "easing": "cubic-bezier(0.22, 1, 0.36, 1)",
             "fill": "backwards"
           },
-          "time": 5709.400000002235
+          "time": 6092.300000071526
         },
         {
           "classes": "peer-step",
@@ -546,7 +492,7 @@
             "easing": "cubic-bezier(0.22, 1, 0.36, 1)",
             "fill": "backwards"
           },
-          "time": 5709.400000002235
+          "time": 6092.399999976158
         },
         {
           "classes": null,
@@ -568,7 +514,7 @@
             "easing": "cubic-bezier(0.22, 1, 0.36, 1)",
             "fill": "backwards"
           },
-          "time": 5709.400000002235
+          "time": 6092.399999976158
         },
         {
           "classes": null,
@@ -590,13 +536,13 @@
             "easing": "cubic-bezier(0.22, 1, 0.36, 1)",
             "fill": "backwards"
           },
-          "time": 5709.5
+          "time": 6092.600000023842
         }
       ]
     },
     {
       "name": "landing-reduced-keyboard",
-      "time": "2026-11-17T15:33:05.904Z",
+      "time": "2026-12-07T06:06:13.829Z",
       "scrollY": 0,
       "width": 1440
     },

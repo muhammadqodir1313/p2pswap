@@ -32,14 +32,15 @@
   ],
   "frameProbe": {
     "cpuThrottle": 4,
-    "samples": 43,
-    "p50": 16.699999999999932,
-    "p95": 16.799999999999955,
-    "max": 416.69999999999993,
-    "over25ms": 2,
+    "samples": 35,
+    "p50": 16.700000000000045,
+    "p95": 200,
+    "max": 449.9,
+    "over25ms": 3,
     "longTasks": [
-      410,
-      90
+      429,
+      135,
+      52
     ]
   },
   "cardAnimationCount": 12,
@@ -106,8 +107,8 @@
     }
   ],
   "dialogTiming": {
-    "duration": "0.3s",
-    "easing": "cubic-bezier(0.2, 0.75, 0.2, 1)",
+    "duration": "0.32s",
+    "easing": "cubic-bezier(0.16, 1, 0.3, 1)",
     "scale": "0.97"
   },
   "loadingGeometry": {
