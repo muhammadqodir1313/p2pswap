@@ -1,6 +1,6 @@
 # Guruhlar (Classroom) — asoschi uchun qisqacha
 
-**Holat:** faqat loyiha hujjati. Kod yozilmagan. Sizning tasdig'ingizni kutadi.
+**Holat:** 2026-yil 7-dekabrda tavsiyalar bilan tasdiqlandi (`DECISIONS.md`). Kod hali yozilmagan.
 
 ## Nima qilinadi
 1. **Ustoz guruh yaratadi**: nomi, fani va darajasini kiritadi.

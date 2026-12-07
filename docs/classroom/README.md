@@ -1,9 +1,10 @@
 # Classroom ("Guruhlar") — design package
 
-Status, 7 December 2026: **spec drafted; stopped for founder approval.** No app code, Rules or Functions were changed.
+Status, 7 December 2026: **the founder approved the spec, accepting the recommendations** (see [DECISIONS.md](DECISIONS.md)). No app code, Rules or Functions were changed. The design (phase 0) and implementation still need their own go-ahead.
 
 | File | Contents |
 | --- | --- |
+| [DECISIONS.md](DECISIONS.md) | Founder decisions D1–D5 (approved 7 December 2026) |
 | [FOUNDER_SUMMARY_UZ.md](FOUNDER_SUMMARY_UZ.md) | Short Uzbek summary and the decisions D1–D5 |
 | [SPEC.md](SPEC.md) | Roles, flows, statuses, screens, limits, acceptance criteria |
 | [MECHANISMS.md](MECHANISMS.md) | 25 extra mechanisms, ranked, with what is deliberately excluded |
