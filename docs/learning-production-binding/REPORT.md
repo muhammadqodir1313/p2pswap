@@ -59,7 +59,7 @@ The production branch has never run against a real project. It is covered only b
 ## Still needed before anything ships (each a separate decision or authorization)
 1. **Who gets in:**
    - `actorOf` still requires the `learningPilot` custom claim, for Learning **and** Classroom;
-   - no UI sets it. **[decision]** who holds it and how it is set (the same applies to the `admin` claim for moderators).
+   - no UI sets it. **[decision]** who holds it and how it is set (the same applies to the `admin` claim for moderators). Options are in [CLAIMS_PLAN.md](CLAIMS_PLAN.md).
 2. **Course releases in production:**
    - `learning_releases` and `learning_v2_releases` are written by the emulator seed today;
    - a reviewed way to write them to the named database is needed.
@@ -71,7 +71,7 @@ The production branch has never run against a real project. It is covered only b
    - `PEERSWAP_LEARNING_V2` and `PEERSWAP_CLASSROOM` as decided.
 5. **Client build:** `VITE_LEARNING_PRODUCTION=true`, `VITE_LEARNING_PREVIEW=true`, `VITE_LEARNING_PERSISTENCE=true`, and `VITE_LEARNING_V2` / `VITE_CLASSROOM` as decided.
 6. **Rules:**
-   - `firestore.rules` already has the Learning paths (owner reads gated on `learningPilot`, backend collections `if false`);
+   - `firestore.rules` has the Learning paths (backend collections `if false`), **but** `canReadLearning` pins the token to the demo project, so the client's enrollment reads fail in production until that Rules change is authorized (see [CLAIMS_PLAN.md](CLAIMS_PLAN.md) §1);
    - deploying them follows the order in [../classroom/PRODUCTION_PLAN.md](../classroom/PRODUCTION_PLAN.md) §3 (the `class_only` backfill first).
 7. **Staging:** a separate Firebase project. **[decision]** None exists.
 8. **XP and gems in production:** separate decisions. Both are locked off in code until then.
