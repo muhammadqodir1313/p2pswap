@@ -4,6 +4,7 @@ import {
   doc,
   getDoc,
   getDocs,
+  limit,
   query,
   where,
   setDoc,
@@ -152,11 +153,11 @@ export async function seedDemoDataIfEmpty() {
   if (isSeedingDone) return;
   try {
     const colRef = collection(db, "profiles");
-    const snapshot = await getDocs(colRef);
+    const snapshot = await getDocs(query(colRef, where("class_only", "==", false), limit(1)));
     if (snapshot.size === 0) {
       console.log("[PeerSwap] Firestore profiles collection is empty. Seeding demo data...");
       for (const p of DEMO_PROFILES) {
-        await setDoc(doc(db, "profiles", p.id), p);
+        await setDoc(doc(db, "profiles", p.id), { ...p, class_only: false });
       }
 
       // Also seed sample swap sessions
@@ -238,7 +239,7 @@ export async function seedDemoDataIfEmpty() {
 
 export async function fetchProfiles(): Promise<ProfileWithSkills[]> {
   const colPath = "profiles";
-  const snap = await getDocs(collection(db, colPath));
+  const snap = await getDocs(query(collection(db, colPath), where("class_only", "==", false)));
   const list: ProfileWithSkills[] = [];
   snap.forEach((d) => {
     const data = d.data();

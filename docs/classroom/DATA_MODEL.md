@@ -25,6 +25,7 @@ classrooms/{classId}                              group
 classroom_codes/{code}                            code → classId lookup
 classroom_teachers/{uid}                          teacher eligibility (decision D1)
 classroom_reports/{reportId}                      reports to moderators, phase 5
+classroom_guard/{uid}                             class-only protection: groups and allowed teachers, phase 6
 profiles/{uid}/classroom_index/{classId}          "my groups" list (role, state, title snapshot)
 profiles/{uid}/classroom_limits/{bucket}          rate-limit windows
 profiles/{uid}/classroom_operations/{opId}        idempotency receipts
@@ -136,6 +137,13 @@ These are already covered by the global default-deny. They are listed **explicit
 - `classroom_reports/{reportId}`: `classId`, `classTitle`, `reporterUid`, `reporterRole`, `reason`, `details`, `status` (`open | closed`), `resolution`, `note`, `resolvedBy`.
 - Callables: `classroomFileUpload`, `classroomFileGet`, `classroomFileDiscard`, `classroomDelete`, `classroomDeleteCancel`, `classroomReport`, `classroomEraseMine`, `classroomAdminReports`, `classroomAdminFreeze`, `classroomAdminResolve`, `classroomAdminAudit`; scheduled `classroomPurge`.
 - Rules: `classroom_reports` is an explicit `if false`. The file paths sit under `classrooms/{id}`, which is already closed.
+
+## Phase 6 additions (class-only mode)
+- `classrooms/{id}.settings.classOnlyMode` (bool, owner only, through `classroomSetClassOnly`).
+- `classroom_guard/{uid}`: `classIds` and `allowed` (owner and active co-teacher uids), backend only (`if false`), recomputed from memberships.
+- `profiles/{uid}.class_only` (bool): server-set mirror. A client may create it only as `false` and may add `false` once to an older profile; it can never change it.
+- Rules for `profiles/{uid}`: `get` is allowed unless `class_only` is true (then only the owner, admins, and uids in the guard's `allowed`); `list` requires `class_only == false` (or an admin). The Discover query filters on it.
+- Chat: `create` and `accept` (chat.ts), `send` (private-message.ts) and `read` (chat-read.ts) refuse contact between a protected student and anyone not in their guard.
 
 ## Indexes
 Phase 5 added these to `firestore.indexes.json`: `classroom_index (role, state)`, `classrooms (state, purgeAfter)`, `files (binding, stagedAt)` as a collection group, `files (ownerUid, binding)`, `classroom_reports (status, createdAt desc)` and `classroom_notifications (classId, createdAt desc)`, plus a collection-group field override on `comments.authorUid`. The earlier proposals:

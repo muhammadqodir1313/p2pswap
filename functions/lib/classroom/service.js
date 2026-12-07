@@ -673,6 +673,7 @@ function createClassroomService(db, options = {}) {
             membership: state,
             displayName: member.get("displayName"),
             group: base,
+            classOnlyMode: room.get("settings.classOnlyMode") === true,
             ...(showRoster ? { roster: await roster(false) } : {}),
         };
     }

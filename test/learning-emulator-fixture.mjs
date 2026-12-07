@@ -38,6 +38,7 @@ export async function learningFixture() {
         last_name: "O‘quvchi",
         is_active: true,
         is_demo: false,
+        class_only: false,
         onboarding_status: "completed",
         plan: "free",
         peercoins: 10,

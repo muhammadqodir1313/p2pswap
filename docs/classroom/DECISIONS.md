@@ -71,8 +71,15 @@ Still not chosen, so these stay gated:
 
 **How uploads were built (an implementation choice, not a new decision).** Storage Rules and the Firebase config were **not** changed after all. Files are stored behind a small file service in backend-only Firestore paths (`classrooms/{id}/files` and `file_blobs`, 900 KB chunks, 3 MB per file), are read and written only through callables, and are always downloaded, never rendered. This keeps the emulator harness, its fixed ports and `firebase.json` untouched. A production release would move the bytes to Cloud Storage behind the same interface, with deny-all `storage.rules`. That move needs its own decision. See [PHASE5_REPORT.md](PHASE5_REPORT.md).
 
+## 7 December 2026: class-only mode chosen
+After phase 5 the founder picked **class-only mode** and asked why minors need restrictions. They were answered in Uzbek; the reasons are in [PHASE6_REPORT.md](PHASE6_REPORT.md). The founder then decided:
+- **Who:** the **teacher switches it on per group** ("Ustoz guruh bo‘yicha yoqadi"). It is not automatic by age.
+- **Depth:** **server level, in full** ("Server level, full"). This authorizes the Discover and chat changes, including the `profiles` Firestore Rules change, for this feature.
+
+Still unchanged: D4 admits 16+ only. Admitting under-16s still needs the legal review. Nothing is deployed.
+
 ## What this does not authorize
 These approvals cover the spec and the decisions only. Each of the following still needs its own explicit go-ahead:
 - shipping the screens beyond the emulator flag (production needs a separate decision);
-- the Discover and chat changes for class-only mode (phase 5);
+- Discover or chat changes beyond class-only mode;
 - any deploy.

@@ -162,6 +162,7 @@ async function readOperation(db, actor, operation, raw) {
     const ref = db.doc(`private_conversations/${conversationId}`);
     return db.runTransaction(async (tx) => {
         const { c, members, peer } = await (0, chat_access_1.authorizeConversation)(db, tx, ref, actor);
+        await (0, chat_access_1.assertClassOnlyPeer)(db, tx, actor, peer);
         if (operation === "initialize")
             return initializeBatch(db, tx, ref, c, members);
         if (typeof clientRequestId !== "string" ||

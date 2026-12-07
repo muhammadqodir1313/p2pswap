@@ -52,6 +52,7 @@ async function makeActor(name) {
     bio: "Synthetic activity fixture",
     is_active: true,
     is_demo: false,
+    class_only: false,
     onboarding_status: "completed",
     plan: "free",
     peercoins: 10,

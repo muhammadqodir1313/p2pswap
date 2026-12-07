@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.classroomPurge = exports.classroomAdminAudit = exports.classroomAdminResolve = exports.classroomAdminFreeze = exports.classroomAdminReports = exports.classroomEraseMine = exports.classroomReport = exports.classroomDeleteCancel = exports.classroomDelete = exports.classroomFileDiscard = exports.classroomFileGet = exports.classroomFileUpload = exports.classroomTemplateDelete = exports.classroomTemplateList = exports.classroomTemplateSave = exports.classroomNotificationsRead = exports.classroomNotifications = exports.classroomPostList = exports.classroomPostDelete = exports.classroomPostSave = exports.classroomAssignmentCopy = exports.classroomExportCsv = exports.classroomGradebook = exports.classroomComment = exports.classroomReview = exports.classroomReviewQueue = exports.classroomSubmissionGet = exports.classroomUnsubmit = exports.classroomTurnIn = exports.classroomDraftSave = exports.classroomAssignmentGet = exports.classroomAssignmentList = exports.classroomAssignmentState = exports.classroomAssignmentSave = exports.classroomSetTeacher = exports.classroomInviteCoteacher = exports.classroomGet = exports.classroomListMine = exports.classroomMemberAction = exports.classroomLeave = exports.classroomJoin = exports.classroomPreviewJoin = exports.classroomRestore = exports.classroomArchive = exports.classroomRotateCode = exports.classroomUpdate = exports.classroomCreate = void 0;
+exports.classroomPurge = exports.classroomAdminAudit = exports.classroomAdminResolve = exports.classroomAdminFreeze = exports.classroomAdminReports = exports.classroomEraseMine = exports.classroomReport = exports.classroomDeleteCancel = exports.classroomDelete = exports.classroomFileDiscard = exports.classroomFileGet = exports.classroomFileUpload = exports.classroomTemplateDelete = exports.classroomTemplateList = exports.classroomTemplateSave = exports.classroomNotificationsRead = exports.classroomNotifications = exports.classroomPostList = exports.classroomPostDelete = exports.classroomPostSave = exports.classroomAssignmentCopy = exports.classroomExportCsv = exports.classroomGradebook = exports.classroomComment = exports.classroomReview = exports.classroomReviewQueue = exports.classroomSubmissionGet = exports.classroomUnsubmit = exports.classroomTurnIn = exports.classroomDraftSave = exports.classroomAssignmentGet = exports.classroomAssignmentList = exports.classroomAssignmentState = exports.classroomAssignmentSave = exports.classroomSetTeacher = exports.classroomInviteCoteacher = exports.classroomGet = exports.classroomListMine = exports.classroomSetClassOnly = exports.classroomMemberAction = exports.classroomLeave = exports.classroomJoin = exports.classroomPreviewJoin = exports.classroomRestore = exports.classroomArchive = exports.classroomRotateCode = exports.classroomUpdate = exports.classroomCreate = void 0;
 exports.assertClassroomEnvironment = assertClassroomEnvironment;
 const https_1 = require("firebase-functions/v2/https");
 const scheduler_1 = require("firebase-functions/v2/scheduler");
@@ -12,6 +12,14 @@ const work_1 = require("./work");
 const extras_1 = require("./extras");
 const files_1 = require("./files");
 const safety_1 = require("./safety");
+const class_only_1 = require("./class-only");
+/** Runs a Classroom action, then refreshes class-only protection for the group it touched. */
+async function guarded(data, action) {
+    const result = await action;
+    const classId = result?.classId ?? data?.classId;
+    await (0, class_only_1.syncIfShielded)((0, environment_1.learningDatabase)(), { classId });
+    return result;
+}
 // Classroom ("Guruh") callables, phase 1. Emulator-only: the exact Learning emulator binding
 // plus the server flag PEERSWAP_CLASSROOM=true. Production needs a separate decision.
 function assertClassroomEnvironment(env) {
@@ -36,12 +44,14 @@ function classroomCallable(run) {
 exports.classroomCreate = classroomCallable((s, uid, data) => s.create(uid, data));
 exports.classroomUpdate = classroomCallable((s, uid, data) => s.update(uid, data));
 exports.classroomRotateCode = classroomCallable((s, uid, data) => s.rotateCode(uid, data));
-exports.classroomArchive = classroomCallable((s, uid, data) => s.archive(uid, data));
-exports.classroomRestore = classroomCallable((s, uid, data) => s.restore(uid, data));
+exports.classroomArchive = classroomCallable((s, uid, data) => guarded(data, s.archive(uid, data)));
+exports.classroomRestore = classroomCallable((s, uid, data) => guarded(data, s.restore(uid, data)));
 exports.classroomPreviewJoin = classroomCallable((s, uid, data) => s.previewJoin(uid, data));
-exports.classroomJoin = classroomCallable((s, uid, data) => s.join(uid, data));
-exports.classroomLeave = classroomCallable((s, uid, data) => s.leave(uid, data));
-exports.classroomMemberAction = classroomCallable((s, uid, data) => s.memberAction(uid, data));
+exports.classroomJoin = classroomCallable((s, uid, data) => guarded(data, s.join(uid, data)));
+exports.classroomLeave = classroomCallable((s, uid, data) => guarded(data, s.leave(uid, data)));
+exports.classroomMemberAction = classroomCallable((s, uid, data) => guarded(data, s.memberAction(uid, data)));
+/** Phase 6: class-only mode (owner only); students are re-synced inside. */
+exports.classroomSetClassOnly = classroomCallable((_s, uid, data) => (0, class_only_1.setClassOnly)((0, environment_1.learningDatabase)(), uid, data));
 exports.classroomListMine = classroomCallable((s, uid) => s.listMine(uid));
 exports.classroomGet = classroomCallable((s, uid, data) => s.get(uid, data));
 exports.classroomInviteCoteacher = classroomCallable((s, uid, data) => s.inviteCoteacher(uid, data));
@@ -137,12 +147,12 @@ const adminOf = (uid, request) => ({
     isAdmin: request.auth?.token.admin === true,
 });
 // Phase 5: delete and restore, reporting, the admin freeze and audit read, and erasure.
-exports.classroomDelete = safetyCallable((s, uid, data, request) => s.deleteGroup(uid, data, request.auth?.token.auth_time));
-exports.classroomDeleteCancel = safetyCallable((s, uid, data) => s.cancelDelete(uid, data));
+exports.classroomDelete = safetyCallable((s, uid, data, request) => guarded(data, s.deleteGroup(uid, data, request.auth?.token.auth_time)));
+exports.classroomDeleteCancel = safetyCallable((s, uid, data) => guarded(data, s.cancelDelete(uid, data)));
 exports.classroomReport = safetyCallable((s, uid, data) => s.report(uid, data));
 exports.classroomEraseMine = safetyCallable((s, uid, data, request) => s.eraseMine(uid, data, request.auth?.token.auth_time));
 exports.classroomAdminReports = safetyCallable((s, uid, data, request) => s.adminReports(adminOf(uid, request).isAdmin, data));
-exports.classroomAdminFreeze = safetyCallable((s, uid, data, request) => s.adminFreeze(adminOf(uid, request), data));
+exports.classroomAdminFreeze = safetyCallable((s, uid, data, request) => guarded(data, s.adminFreeze(adminOf(uid, request), data)));
 exports.classroomAdminResolve = safetyCallable((s, uid, data, request) => s.adminResolve(adminOf(uid, request), data));
 exports.classroomAdminAudit = safetyCallable((s, uid, data, request) => s.adminAudit(adminOf(uid, request).isAdmin, data));
 /**

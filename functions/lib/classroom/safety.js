@@ -4,6 +4,7 @@ exports.createClassroomSafetyService = createClassroomSafetyService;
 const node_crypto_1 = require("node:crypto");
 const firestore_1 = require("firebase-admin/firestore");
 const files_1 = require("./files");
+const class_only_1 = require("./class-only");
 const policy_1 = require("./policy");
 const day = 24 * 3_600_000;
 const missing = (what = "classroom") => (0, policy_1.classroomError)("not-found", what);
@@ -262,6 +263,8 @@ function createClassroomSafetyService(db, options = {}) {
         }
         await deleteAll(db, db.collection("classroom_codes").where("classId", "==", id));
         await db.recursiveDelete(classRef(id));
+        // Class-only mode: students lose this group's protection only once the group is gone.
+        await (0, class_only_1.syncUids)(db, members.docs.filter((doc) => doc.get("role") === "student").map((doc) => doc.id), clock());
     }
     /**
      * The scheduled purge: groups whose 30 days have passed, and uploads left unattached for more
@@ -423,6 +426,7 @@ function createClassroomSafetyService(db, options = {}) {
         const teacher = await teacherRef(uid).get();
         if (teacher.exists && !(teacher.get("ownedGroups") ?? 0))
             await teacher.ref.delete();
+        await (0, class_only_1.syncStudent)(db, uid, clock());
         return { groups };
     }
     /** The person's own request: fresh sign-in (5 minutes) and an explicit confirmation. */

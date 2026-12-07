@@ -523,6 +523,35 @@ test("Guruh: create, join by code, assign, turn in, return, resubmit, accept", a
     timeout: 15000,
   });
 
+  // 20b. Phase 6 class-only mode: the owner switches it on; the student disappears from Discover
+  // and their profile page for a stranger, and sees why on the group page.
+  // A plain synthetic stranger: the moderator above is an admin, and admins may still read.
+  const stranger = await session(
+    await fixture.learner({ profile: { first_name: "Begona", last_name: "DEMO" } }),
+  );
+  const discover = async () => {
+    await stranger.goto(origin + "/matches");
+    await stranger.getByRole("textbox", { name: "O‘rgatiladigan ko‘nikma" }).fill("Dizayn");
+    return stranger.getByRole("article").filter({ hasText: "Aziza" });
+  };
+  await expect(await discover()).toHaveCount(1, { timeout: 15000 });
+  await tp.goto(classUrl + "?tab=settings");
+  // The checkbox follows the saved state, so it flips only after the server answers.
+  await tp.getByLabel("Faqat sinf rejimini yoqish").click();
+  await expect(tp.getByText(/Yoqilgan: o‘quvchilar/)).toBeVisible({ timeout: 15000 });
+  await shot(tp, "32-owner-class-only");
+  assert.equal((await fixture.db.doc(`profiles/${student.uid}`).get()).get("class_only"), true);
+  await expect(await discover()).toHaveCount(0, { timeout: 15000 });
+  await stranger.goto(origin + "/partner?user=" + student.uid);
+  await expect(stranger.getByText("Bu profil hozircha mavjud emas.")).toBeVisible({
+    timeout: 15000,
+  });
+  await expect(stranger.getByRole("alert")).toHaveCount(0);
+  await shot(stranger, "33-stranger-profile-hidden");
+  await sp.goto(classUrl);
+  await expect(sp.getByText(/“faqat sinf” rejimida/)).toBeVisible({ timeout: 15000 });
+  await shot(sp, "34-student-class-only");
+
   // 21. The student erases their Classroom data (fresh sign-in); the roster shows them anonymized.
   await plain.goto(origin + "/groups");
   await plain.getByText("Guruhlardagi ma’lumotlarimni o‘chirish").click();

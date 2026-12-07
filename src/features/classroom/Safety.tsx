@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Flag, ShieldAlert, Trash2 } from "lucide-react";
+import { Flag, Lock, ShieldAlert, Trash2 } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -119,6 +119,61 @@ export function DeleteGroup({ api, data }: { api: ClassroomApi; data: TeacherDat
         </div>
       </form>
     </section>
+  );
+}
+
+/**
+ * Owner only. Class-only mode hides the group's students from Discover and limits their chat
+ * to this group's teachers (the server keeps it in step with the roster).
+ */
+export function ClassOnlyMode({ api, data }: { api: ClassroomApi; data: TeacherData }) {
+  const client = useQueryClient();
+  const { group } = data;
+  const on = group.settings.classOnlyMode;
+  const toggle = useMutation({
+    mutationFn: (enabled: boolean) => api.setClassOnly(group.classId, enabled),
+    onSuccess: () => client.invalidateQueries({ queryKey: ["classroom"] }),
+  });
+  if (data.role !== "owner" || group.state !== "active") return null;
+  return (
+    <section className="cls-panel" aria-labelledby="cls-class-only-title">
+      <h2 id="cls-class-only-title" className="inline-flex items-center gap-2">
+        <Lock aria-hidden="true" size={18} /> Faqat sinf rejimi
+      </h2>
+      <p className="cls-meta">
+        Yoqilganda bu guruhning o‘quvchilari “Hamkorlar” bo‘limida ko‘rinmaydi. Ularga faqat shu
+        guruhning ustozlari chat so‘rovi yubora oladi, suhbat esa o‘quvchi rozi bo‘lgandagina
+        ochiladi. Boshqa odamlar bilan yangi xabar almashib bo‘lmaydi. O‘quvchi guruhdan chiqsa,
+        cheklov boshqa sinf rejimidagi guruhlari qolmagan bo‘lsa o‘chadi.
+      </p>
+      <label className="flex items-center gap-2">
+        <input
+          type="checkbox"
+          checked={on}
+          disabled={toggle.isPending}
+          onChange={(e) => toggle.mutate(e.target.checked)}
+        />
+        Faqat sinf rejimini yoqish
+      </label>
+      <p className="cls-meta" role="status">
+        {toggle.isPending
+          ? "Saqlanmoqda…"
+          : on
+            ? "Yoqilgan: o‘quvchilar “Hamkorlar” bo‘limidan yashirilgan."
+            : "O‘chirilgan."}
+      </p>
+      {toggle.isError && <Notice>{classroomMessage(toggle.error)}</Notice>}
+    </section>
+  );
+}
+
+/** What a student in a class-only group is told. */
+export function ClassOnlyNotice() {
+  return (
+    <Notice tone="info">
+      Bu guruh “faqat sinf” rejimida: siz “Hamkorlar” bo‘limida ko‘rinmaysiz va chatda faqat guruh
+      ustozlari bilan yozisha olasiz.
+    </Notice>
   );
 }
 

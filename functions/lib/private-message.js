@@ -38,6 +38,7 @@ async function sendMessage(db, actor, raw, clock = Date.now) {
     const payloadHash = (0, chat_keys_1.hash)([conversationId, text]);
     return db.runTransaction(async (tx) => {
         const { c, members, peer } = await (0, chat_access_1.authorizeConversation)(db, tx, conversation, actor);
+        await (0, chat_access_1.assertClassOnlyPeer)(db, tx, actor, peer);
         const [previous, stored, quota] = await tx.getAll(receipt, message, limiter);
         if (previous.exists) {
             if (previous.get("payloadHash") !== payloadHash)

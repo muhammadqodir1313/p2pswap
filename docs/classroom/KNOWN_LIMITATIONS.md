@@ -1,4 +1,4 @@
-# Classroom — known limitations (after phase 5)
+# Classroom — known limitations (after phase 6)
 
 - **Emulator only.** The screens work only on the Learning emulator stack with `VITE_LEARNING_V2`, `VITE_LEARNING_PERSISTENCE` and `VITE_CLASSROOM` on (`node scripts/learning-demo/verify-profiles.mjs classroom`). Teachers are approved by writing `classroom_teachers/{uid}`, or by `classroomSetTeacher` with an `admin` claim. There is no admin screen for this yet.
 - **Audience** is the whole group or a list of students chosen from the active roster. A student who joins later is not added to a "selected" task. Removed students drop out of every view.
@@ -24,7 +24,7 @@
 - **Teacher approval is an `admin` custom claim only.** It does not use the `ADMIN_EMAILS` / `admins/{uid}` path in `index.ts`, which avoids an import cycle. Setting the claim is a manual emulator step.
 - **Group limits** are counted on `classroom_teachers/{uid}.ownedGroups`. A downgrade from Pro to Free does not archive existing groups; it only blocks new ones.
 - **The `maxStudents` snapshot** is taken when the group is created. A later plan change does not resize existing groups.
-- **Not yet built:** attendance, similarity hints, auto-grading and class-only mode. Each needs its own decision (see DECISIONS.md).
+- **Not yet built:** attendance, similarity hints and auto-grading. Each needs its own decision (see DECISIONS.md).
 - **Retired codes** of a live group are still kept indefinitely; the purge job removes a group's codes only when the group itself is purged.
 - **Files are stored in Firestore, not Cloud Storage** (see DECISIONS.md, phase 5). Each file is at most 3 MB, in 900 KB chunks; it travels as base64 through a callable. That suits the emulator and small class files, but it is not a production storage design. Allowed kinds: PDF, PNG, JPEG, WebP, DOCX, XLSX, PPTX, and UTF-8 text or code (txt, md, csv, json, py, js, html, css, sql). Binary kinds are checked by their magic bytes, and text kinds must be valid UTF-8 with no NUL byte. **There is no virus scanning**, and Office files are only checked to be ZIP archives. Files are always downloaded as `application/octet-stream` and never opened or previewed in the app.
 - **File limits:** 3 files per item, 10 unattached uploads per person per group, 20 uploads per 10 minutes. Group storage is 100 MB on Free and 1 GB on Pro, by the **owner's** plan. Unattached uploads are removed after 24 hours by the daily job. Files on a deleted post are removed at once. Removed task or answer files return to "unattached" and expire the same way. Turned-in versions keep their files.
@@ -34,5 +34,15 @@
 - **Reports** go to `classroom_reports` (backend only): any member, 5 a day, with a reason and optional details ("other" needs details). The moderator queue shows the latest 50. Moderators are users with the `admin` custom claim; the `admins/{uid}` path is not used (the same limit as teacher approval). There are no notifications to moderators and no appeal flow.
 - **Freeze** makes a group read-only and blocks joins. Unfreezing restores the earlier state. The moderator sees the group's audit log only while handling a report about it.
 - **Data erasure** ("Guruhlardagi ma’lumotlarimni o‘chirish") deletes the person's work, drafts, comments and files in every group, and replaces their name with "O‘chirilgan o‘quvchi" or "Sobiq ustoz". It is refused while the person still owns a live group. It stands in for an account-deletion hook: `eraseUser` is exported for that, but nothing calls it automatically yet, because there is no account-deletion flow in the app.
+- **Class-only mode** (phase 6) is a per-group switch for the owner; it is not tied to age. Its effects:
+  - The protected students carry `profiles/{uid}.class_only = true` and are hidden from Discover and from strangers' profile reads.
+  - New chat contact is allowed only with the owner and active co-teachers of their class-only groups, and only after the student accepts.
+  - Sending and reading through the chat callables is refused for any other existing conversation.
+  - **Older message history** of such a conversation can still be read through the existing Firestore Rules for accepted conversations. Pending requests from others cannot be accepted, but they still show until they expire or are declined.
+  - The protection is recomputed after the toggle and after join, leave, member actions, archive and restore, delete and cancel, freeze, purge and erasure.
+  - Direct database edits are not watched: the sync runs only after Classroom callables. Each sync is a separate step after the action's own transaction, so a crash in between leaves the old state until the next sync for that group.
+- **Discover now needs `class_only: false` on every profile.** New profiles get it at sign-up. Older profiles get it at their owner's next sign-in, and until then they are not listed in Discover (their direct profile pages still work). A production release would need a one-off backfill of every profile; that is not written yet. Admin lists are unaffected.
+- **The Firestore emulator is laxer than production for list rules.** A probe showed that the emulator allows an unfiltered list under a `get(field, default)` rule. So the rule uses the strict form `resource.data.class_only == false`, which both the emulator and production enforce.
+- **Pre-existing chat test failures:** `npm run test:chat` (run inside `firebase.chat-test.json`) has 10 failures out of 50 on this machine with **both** the old and the new Rules, so they are not caused by class-only mode. They were not investigated here.
 - **Reports outlive erasure.** A report someone filed keeps their uid and role for moderation, even after they erase their Classroom data or the group is purged. A retention period for reports is not set yet; it belongs to the legal review.
 - The roster read is capped at 260 documents. That is within the 250-member ceiling, but it is not paginated.

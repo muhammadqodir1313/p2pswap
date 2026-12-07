@@ -93,6 +93,7 @@ export {
   classroomAdminResolve,
   classroomAdminAudit,
   classroomPurge,
+  classroomSetClassOnly,
 } from "./classroom/callables";
 
 const d4Qa = d4QaEnvironment(process.env);

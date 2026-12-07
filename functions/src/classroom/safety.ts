@@ -1,6 +1,7 @@
 import { randomBytes } from "node:crypto";
 import { type Firestore, type Query, Timestamp } from "firebase-admin/firestore";
 import { deleteFileData } from "./files";
+import { syncGroup, syncStudent, syncUids } from "./class-only";
 import {
   assertFreshAuth,
   classId as parseClassId,
@@ -290,6 +291,12 @@ export function createClassroomSafetyService(db: Firestore, options: Options = {
     }
     await deleteAll(db, db.collection("classroom_codes").where("classId", "==", id));
     await db.recursiveDelete(classRef(id));
+    // Class-only mode: students lose this group's protection only once the group is gone.
+    await syncUids(
+      db,
+      members.docs.filter((doc) => doc.get("role") === "student").map((doc) => doc.id),
+      clock(),
+    );
   }
 
   /**
@@ -454,6 +461,7 @@ export function createClassroomSafetyService(db: Firestore, options: Options = {
     const teacher = await teacherRef(uid).get();
     if (teacher.exists && !((teacher.get("ownedGroups") as number | undefined) ?? 0))
       await teacher.ref.delete();
+    await syncStudent(db, uid, clock());
     return { groups };
   }
 

@@ -6,7 +6,12 @@ import {
   type DocumentData,
 } from "firebase-admin/firestore";
 import { HttpsError } from "firebase-functions/v2/https";
-import { authorizeConversation, unavailable, type ChatReader } from "./chat-access";
+import {
+  assertClassOnlyPeer,
+  authorizeConversation,
+  unavailable,
+  type ChatReader,
+} from "./chat-access";
 import { hash } from "./chat-keys";
 
 const BATCH = 32;
@@ -240,6 +245,7 @@ export async function readOperation(
   const ref = db.doc(`private_conversations/${conversationId}`);
   return db.runTransaction(async (tx) => {
     const { c, members, peer } = await authorizeConversation(db, tx, ref, actor);
+    await assertClassOnlyPeer(db, tx, actor, peer);
     if (operation === "initialize") return initializeBatch(db, tx, ref, c, members);
     if (
       typeof clientRequestId !== "string" ||

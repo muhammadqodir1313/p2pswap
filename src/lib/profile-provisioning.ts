@@ -33,6 +33,11 @@ export async function provisionProfile(
         tx.update(ref, { onboarding_status: "pending" });
         return { ...data, onboarding_status: "pending" };
       }
+      // Profiles from before Classroom class-only mode gain the Discover flag once.
+      if (!("class_only" in data)) {
+        tx.update(ref, { class_only: false });
+        return { ...data, class_only: false };
+      }
       return data;
     }
     const parts = (user.displayName || "").trim().split(/\s+/);
@@ -48,6 +53,7 @@ export async function provisionProfile(
       weekly_lessons_used: 0,
       is_active: true,
       is_demo: false,
+      class_only: false,
       created_at: new Date().toISOString(),
       updated_at: new Date().toISOString(),
       ...(pending ? { onboarding_status: "pending" } : {}),

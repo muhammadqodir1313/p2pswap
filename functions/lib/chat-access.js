@@ -1,6 +1,8 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.eligibleChatProfile = exports.isChatUid = exports.unavailable = void 0;
+exports.assertClassOnlyContact = assertClassOnlyContact;
+exports.assertClassOnlyPeer = assertClassOnlyPeer;
 exports.authorizeConversation = authorizeConversation;
 const https_1 = require("firebase-functions/v2/https");
 const chat_keys_1 = require("./chat-keys");
@@ -10,6 +12,29 @@ const isChatUid = (value) => typeof value === "string" && /^[a-zA-Z0-9_-]{1,128}
 exports.isChatUid = isChatUid;
 const eligibleChatProfile = (profile, uid) => profile?.id === uid && profile.is_active === true && profile.is_demo !== true;
 exports.eligibleChatProfile = eligibleChatProfile;
+/**
+ * Classroom class-only mode: a protected student may only be in contact with the teachers
+ * listed in their backend-only `classroom_guard/{uid}`. Both directions are checked.
+ */
+async function assertClassOnlyContact(db, tx, people) {
+    for (const [uid, profile] of people) {
+        if (profile?.class_only !== true)
+            continue;
+        const other = people.find(([peer]) => peer !== uid)?.[0];
+        const guard = (await tx.get(db.doc(`classroom_guard/${uid}`))).data();
+        const allowed = guard?.allowed;
+        if (!other || !Array.isArray(allowed) || !allowed.includes(other))
+            throw (0, exports.unavailable)();
+    }
+}
+/** The same check for an existing conversation (send and read), from the two profiles. */
+async function assertClassOnlyPeer(db, tx, actor, peer) {
+    const [self, other] = await tx.getAll(db.doc(`profiles/${actor}`), db.doc(`profiles/${peer}`));
+    await assertClassOnlyContact(db, tx, [
+        [actor, self.data()],
+        [peer, other.data()],
+    ]);
+}
 async function authorizeConversation(db, tx, conversation, actor) {
     const conversationId = conversation.id;
     const messages = conversation.collection("messages");

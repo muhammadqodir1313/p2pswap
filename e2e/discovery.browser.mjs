@@ -52,6 +52,7 @@ test("MVP discovery, profile persistence, partner navigation and excluded routes
       spokenLanguages: ["English"],
       is_active: true,
       is_demo: false,
+      class_only: false,
       onboarding_status: "completed",
       plan: "free",
       peercoins: 10,

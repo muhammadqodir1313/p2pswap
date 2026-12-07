@@ -142,6 +142,12 @@ function createChatService(db, options) {
             const peerProfile = await t.get(db.doc(`profiles/${peer}`));
             if (!(0, chat_access_1.eligibleChatProfile)(peerProfile.data(), peer))
                 throw unavailable();
+            // Classroom class-only mode: new contact only between a student and their group teachers.
+            if (operation === "create" || operation === "accept")
+                await (0, chat_access_1.assertClassOnlyContact)(db, t, [
+                    [actor, actorProfile.data()],
+                    [peer, peerProfile.data()],
+                ]);
             const pairKey = (0, chat_keys_1.chatPairKey)(actor, peer);
             const pairRef = db.doc(`chat_pairs/${pairKey}`);
             const pairSnap = await t.get(pairRef);

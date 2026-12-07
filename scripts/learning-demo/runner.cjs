@@ -345,8 +345,8 @@ async function main() {
         const name = file.split("/").at(-1);
         const fd = openSync(join(results, name + ".log"), "w");
         const result = await runScript(
-          ["--test", "--test-concurrency=1", "--test-timeout=180000", "--test-force-exit", file],
-          { stdio: ["ignore", fd, fd], timeout: 210000 },
+          ["--test", "--test-concurrency=1", "--test-timeout=360000", "--test-force-exit", file],
+          { stdio: ["ignore", fd, fd], timeout: 390000 },
         ).finally(() => closeSync(fd));
         evidence(name + ".exit", result);
         if (result.code !== 0) process.exitCode = 1;

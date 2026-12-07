@@ -53,6 +53,7 @@ service cloud.firestore {
     match /classroom_codes/{code} { allow read, write: if false; }
     match /classroom_teachers/{teacherId} { allow read, write: if false; }
     match /classroom_reports/{reportId} { allow read, write: if false; }
+    match /classroom_guard/{uid} { allow read, write: if false; }
 
     function isAdmin() {
       return isSignedIn() && (
@@ -307,12 +308,23 @@ service cloud.firestore {
       match /chat_limits/{limiterId} {
         allow read, write: if false;
       }
-      allow read: if isSignedIn();
+      // Classroom class-only mode: `class_only` is server-set. A protected student's profile is
+      // readable only by the student, the teachers in their backend-only classroom_guard, and
+      // admins. Lists must ask for `class_only == false`, so they can never include one.
+      allow get: if isSignedIn() && (
+        resource == null ||
+        resource.data.get('class_only', false) != true ||
+        isOwner(userId) ||
+        isAdmin() ||
+        request.auth.uid in get(/databases/$(database)/documents/classroom_guard/$(userId)).data.get('allowed', [])
+      );
+      allow list: if isSignedIn() && (resource.data.class_only == false || isAdmin());
       
       allow create: if isValidId(userId) && isOwner(userId) &&
         incoming().id == userId &&
         (
-          incoming().keys().hasOnly(['id','first_name','last_name','bio','teach','learn','plan','peercoins','weekly_lessons_used','weekly_points_used','is_active','is_demo','created_at','updated_at','spokenLanguages','learningLanguages','avatar_url','offeredLevels','onboarding_status','onboarding_prompt_dismissed']) &&
+          incoming().keys().hasOnly(['id','first_name','last_name','bio','teach','learn','plan','peercoins','weekly_lessons_used','weekly_points_used','is_active','is_demo','created_at','updated_at','spokenLanguages','learningLanguages','avatar_url','offeredLevels','onboarding_status','onboarding_prompt_dismissed','class_only']) &&
+          incoming().get('class_only', false) == false &&
           validSkills(incoming().teach) && validSkills(incoming().learn) && validOnboarding(incoming()) && validOfferedLevels(incoming()) &&
           incoming().plan == 'free' &&
           incoming().peercoins == 10 &&
@@ -321,6 +333,11 @@ service cloud.firestore {
         );
 
       // MVP-1: even privileged clients cannot edit financial state or delete balances.
+      // A profile created before class-only mode may gain `class_only: false` once, from its owner.
+      allow update: if isValidId(userId) && isOwner(userId) &&
+        !('class_only' in existing()) &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['class_only']) &&
+        incoming().class_only == false;
       allow update: if isValidId(userId) && isSignedIn() &&
         incoming().id == existing().id &&
         incoming().diff(existing()).affectedKeys().hasOnly(['first_name','last_name','bio','teach','learn','spokenLanguages','learningLanguages','avatar_url','offeredLevels','updated_at','onboarding_status','onboarding_prompt_dismissed','is_active','is_demo']) &&

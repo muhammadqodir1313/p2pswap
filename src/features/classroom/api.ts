@@ -83,7 +83,10 @@ const group = z.union([
       usageBytes: z.number().default(0),
       coteacherCode: z.string().nullable().optional(),
       coteacherCodeExpiresAt: millis.optional(),
-      settings: z.object({ rosterVisibleToStudents: z.boolean() }),
+      settings: z.object({
+        rosterVisibleToStudents: z.boolean(),
+        classOnlyMode: z.boolean().default(false),
+      }),
       limits: z.object({ maxStudents: z.number() }),
       counts,
       createdAt: millis,
@@ -95,6 +98,7 @@ const group = z.union([
     membership,
     displayName: z.string().optional(),
     group: base,
+    classOnlyMode: z.boolean().default(false),
     roster: z.array(z.object({ displayName: z.string(), role })).optional(),
   }),
 ]);
@@ -463,6 +467,12 @@ export function useClassroomApi() {
       adminResolve: (reportId: string, resolution: "resolved" | "dismissed", note: string) =>
         call("classroomAdminResolve", { reportId, resolution, note }, any),
       adminAudit: (reportId: string) => call("classroomAdminAudit", { reportId }, audit),
+      setClassOnly: (classId: string, enabled: boolean) =>
+        call(
+          "classroomSetClassOnly",
+          { classId, enabled },
+          z.object({ classOnlyMode: z.boolean(), students: z.number() }).passthrough(),
+        ),
     };
   }, []);
 }

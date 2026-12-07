@@ -12,6 +12,16 @@ import { createClassroomWorkService, type ClassroomWorkService } from "./work";
 import { createClassroomExtrasService, type ClassroomExtrasService } from "./extras";
 import { createClassroomFileService, type ClassroomFileService } from "./files";
 import { createClassroomSafetyService, type ClassroomSafetyService } from "./safety";
+import { setClassOnly, syncIfShielded } from "./class-only";
+
+/** Runs a Classroom action, then refreshes class-only protection for the group it touched. */
+async function guarded<T>(data: unknown, action: Promise<T>): Promise<T> {
+  const result = await action;
+  const classId =
+    (result as { classId?: unknown } | null)?.classId ?? (data as { classId?: unknown })?.classId;
+  await syncIfShielded(learningDatabase(), { classId });
+  return result;
+}
 
 // Classroom ("Guruh") callables, phase 1. Emulator-only: the exact Learning emulator binding
 // plus the server flag PEERSWAP_CLASSROOM=true. Production needs a separate decision.
@@ -47,12 +57,24 @@ function classroomCallable(run: Run) {
 export const classroomCreate = classroomCallable((s, uid, data) => s.create(uid, data));
 export const classroomUpdate = classroomCallable((s, uid, data) => s.update(uid, data));
 export const classroomRotateCode = classroomCallable((s, uid, data) => s.rotateCode(uid, data));
-export const classroomArchive = classroomCallable((s, uid, data) => s.archive(uid, data));
-export const classroomRestore = classroomCallable((s, uid, data) => s.restore(uid, data));
+export const classroomArchive = classroomCallable((s, uid, data) =>
+  guarded(data, s.archive(uid, data)),
+);
+export const classroomRestore = classroomCallable((s, uid, data) =>
+  guarded(data, s.restore(uid, data)),
+);
 export const classroomPreviewJoin = classroomCallable((s, uid, data) => s.previewJoin(uid, data));
-export const classroomJoin = classroomCallable((s, uid, data) => s.join(uid, data));
-export const classroomLeave = classroomCallable((s, uid, data) => s.leave(uid, data));
-export const classroomMemberAction = classroomCallable((s, uid, data) => s.memberAction(uid, data));
+export const classroomJoin = classroomCallable((s, uid, data) => guarded(data, s.join(uid, data)));
+export const classroomLeave = classroomCallable((s, uid, data) =>
+  guarded(data, s.leave(uid, data)),
+);
+export const classroomMemberAction = classroomCallable((s, uid, data) =>
+  guarded(data, s.memberAction(uid, data)),
+);
+/** Phase 6: class-only mode (owner only); students are re-synced inside. */
+export const classroomSetClassOnly = classroomCallable((_s, uid, data) =>
+  setClassOnly(learningDatabase(), uid, data),
+);
 export const classroomListMine = classroomCallable((s, uid) => s.listMine(uid));
 export const classroomGet = classroomCallable((s, uid, data) => s.get(uid, data));
 export const classroomInviteCoteacher = classroomCallable((s, uid, data) =>
@@ -187,9 +209,11 @@ const adminOf = (uid: string, request: CallableRequest) => ({
 
 // Phase 5: delete and restore, reporting, the admin freeze and audit read, and erasure.
 export const classroomDelete = safetyCallable((s, uid, data, request) =>
-  s.deleteGroup(uid, data, request.auth?.token.auth_time),
+  guarded(data, s.deleteGroup(uid, data, request.auth?.token.auth_time)),
 );
-export const classroomDeleteCancel = safetyCallable((s, uid, data) => s.cancelDelete(uid, data));
+export const classroomDeleteCancel = safetyCallable((s, uid, data) =>
+  guarded(data, s.cancelDelete(uid, data)),
+);
 export const classroomReport = safetyCallable((s, uid, data) => s.report(uid, data));
 export const classroomEraseMine = safetyCallable((s, uid, data, request) =>
   s.eraseMine(uid, data, request.auth?.token.auth_time),
@@ -198,7 +222,7 @@ export const classroomAdminReports = safetyCallable((s, uid, data, request) =>
   s.adminReports(adminOf(uid, request).isAdmin, data),
 );
 export const classroomAdminFreeze = safetyCallable((s, uid, data, request) =>
-  s.adminFreeze(adminOf(uid, request), data),
+  guarded(data, s.adminFreeze(adminOf(uid, request), data)),
 );
 export const classroomAdminResolve = safetyCallable((s, uid, data, request) =>
   s.adminResolve(adminOf(uid, request), data),

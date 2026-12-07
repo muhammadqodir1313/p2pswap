@@ -1,9 +1,23 @@
 import { after, before, beforeEach, describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { initializeTestEnvironment, assertFails } from "@firebase/rules-unit-testing";
-import { collection, doc, getDoc, getDocs, setDoc } from "firebase/firestore";
+import {
+  initializeTestEnvironment,
+  assertFails,
+  assertSucceeds,
+} from "@firebase/rules-unit-testing";
+import {
+  collection,
+  doc,
+  getDoc,
+  getDocs,
+  query,
+  setDoc,
+  updateDoc,
+  where,
+} from "firebase/firestore";
 import { createRequire } from "node:module";
+import { randomUUID } from "node:crypto";
 
 // Classroom phase 1 (docs/classroom/): the service against the Firestore emulator, and Rules
 // that keep every Classroom document closed to clients. Never run against a real project.
@@ -19,6 +33,8 @@ const { createClassroomExtrasService } = await import("../functions/lib/classroo
 const { createClassroomFileService } = await import("../functions/lib/classroom/files.js");
 const { createClassroomSafetyService } = await import("../functions/lib/classroom/safety.js");
 const { registry } = await import("../functions/lib/learning/publication.js");
+const classOnly = await import("../functions/lib/classroom/class-only.js");
+const { createChatService } = await import("../functions/lib/chat.js");
 const { Timestamp } = createRequire(new URL("../functions/package.json", import.meta.url))(
   "firebase-admin/firestore",
 );
@@ -1082,6 +1098,118 @@ describe("classroom phase 5: files, delete and purge, reports, freeze and erasur
     assert.equal(thread.comments[0].authorName, "Sobiq ustoz");
     assert.equal((await service.get("tina", { classId })).group.counts.coTeachers, 0);
     assert.equal((await adminDb.doc("classroom_teachers/tom").get()).exists, false);
+  });
+});
+
+describe("classroom phase 6: class-only mode (Discover and chat)", () => {
+  const chat = createChatService(adminDb, { enabled: true, now: () => now });
+  const say = (op, actor, payload) =>
+    chat(op, {
+      auth: { uid: actor, token: {} },
+      data: { ...payload, clientRequestId: randomUUID() },
+    });
+  const refused = (error) => error?.code === "failed-precondition";
+  const client = (uid) => env.authenticatedContext(uid).firestore();
+  const visible = async (uid) =>
+    (
+      await getDocs(query(collection(client(uid), "profiles"), where("class_only", "==", false)))
+    ).docs.map((d) => d.id);
+
+  it("hides the group's students from lists and strangers and limits chat to its teachers", async () => {
+    for (const uid of people) await adminDb.doc(`profiles/${uid}`).update({ class_only: false });
+    const { classId, code } = await groupWith("open");
+    for (const uid of ["sam", "sue"])
+      await service.join(uid, { code, birthYear: 2000, consent: true });
+    await assert.rejects(
+      classOnly.setClassOnly(adminDb, "sam", { classId, enabled: true }, now),
+      reason("role"),
+    );
+    const on = await classOnly.setClassOnly(adminDb, "tina", { classId, enabled: true }, now);
+    assert.deepEqual([on.classOnlyMode, on.students], [true, 2]);
+    assert.equal((await adminDb.doc("profiles/sam").get()).get("class_only"), true);
+    assert.deepEqual((await adminDb.doc("classroom_guard/sam").get()).get("allowed"), ["tina"]);
+    assert.equal((await service.get("sam", { classId })).classOnlyMode, true);
+
+    // Discover: the filtered list leaves them out; an unfiltered list is refused outright.
+    const list = await visible("eve");
+    assert.ok(list.includes("eve") && list.includes("tom"));
+    assert.ok(!list.includes("sam") && !list.includes("sue"));
+    await assertFails(getDocs(collection(client("eve"), "profiles")));
+    await assertFails(getDoc(doc(client("eve"), "profiles/sam")));
+    await assertSucceeds(getDoc(doc(client("tina"), "profiles/sam")));
+    await assertSucceeds(getDoc(doc(client("sam"), "profiles/sam")));
+    await assertSucceeds(getDoc(doc(client("eve"), "profiles/nobody")));
+    // The flag is server-owned: the student cannot clear it, nobody can create it as true.
+    await assertFails(updateDoc(doc(client("sam"), "profiles/sam"), { class_only: false }));
+    await assertFails(
+      setDoc(doc(client("newbie"), "profiles/newbie"), {
+        id: "newbie",
+        first_name: "Yangi",
+        plan: "free",
+        peercoins: 10,
+        class_only: true,
+      }),
+    );
+    // A profile from before this mode may add `class_only: false` once, and only that.
+    await adminDb.doc("profiles/kid").set({ id: "kid", first_name: "Kid", is_active: true });
+    await assertSucceeds(updateDoc(doc(client("kid"), "profiles/kid"), { class_only: false }));
+    await assertFails(updateDoc(doc(client("kid"), "profiles/kid"), { class_only: true }));
+
+    // Chat: strangers cannot reach the student, nor the student them; the teacher can, once accepted.
+    await assert.rejects(
+      say("create", "eve", { recipientUid: "sam", introduction: "salom" }),
+      refused,
+    );
+    await assert.rejects(
+      say("create", "sam", { recipientUid: "eve", introduction: "salom" }),
+      refused,
+    );
+    const ask = await say("create", "tina", {
+      recipientUid: "sam",
+      introduction: "Salom, dars haqida",
+    });
+    await say("accept", "sam", { requestId: ask.requestId });
+
+    // A co-teacher joins the allowed list; leaving the group lifts the protection.
+    const invite = await service.inviteCoteacher("tina", { classId });
+    await service.setTeacher(admin, { uid: "tom", status: "eligible" });
+    await service.join("tom", { code: invite.code, birthYear: 1985, consent: true });
+    await classOnly.syncIfShielded(adminDb, { classId }, now);
+    assert.deepEqual((await adminDb.doc("classroom_guard/sue").get()).get("allowed"), [
+      "tina",
+      "tom",
+    ]);
+    await assertSucceeds(getDoc(doc(client("tom"), "profiles/sue")));
+    await service.leave("sam", { classId });
+    await classOnly.syncIfShielded(adminDb, { classId }, now);
+    assert.equal((await adminDb.doc("profiles/sam").get()).get("class_only"), false);
+    assert.equal((await adminDb.doc("classroom_guard/sam").get()).exists, false);
+    assert.ok((await visible("eve")).includes("sam"));
+    await say("create", "eve", { recipientUid: "sam", introduction: "salom" });
+
+    // Switching it off releases everyone; the guard collection stays closed to clients.
+    await classOnly.setClassOnly(adminDb, "tina", { classId, enabled: false }, now);
+    assert.equal((await adminDb.doc("profiles/sue").get()).get("class_only"), false);
+    await assertFails(getDoc(doc(client("sue"), "classroom_guard/sue")));
+  });
+
+  it("a deleted group stops shielding, a restored one shields again, erasure clears it", async () => {
+    const { classId, code } = await groupWith("open");
+    await service.join("sam", { code, birthYear: 2000, consent: true });
+    await classOnly.setClassOnly(adminDb, "tina", { classId, enabled: true }, now);
+    assert.equal((await adminDb.doc("profiles/sam").get()).get("class_only"), true);
+    await safety.deleteGroup(
+      "tina",
+      { classId, confirmTitle: "Python amaliyot 1-guruh" },
+      Math.floor(now / 1000),
+    );
+    await classOnly.syncIfShielded(adminDb, { classId }, now);
+    assert.equal((await adminDb.doc("profiles/sam").get()).get("class_only"), false);
+    await safety.cancelDelete("tina", { classId });
+    await classOnly.syncIfShielded(adminDb, { classId }, now);
+    assert.equal((await adminDb.doc("profiles/sam").get()).get("class_only"), true);
+    await safety.eraseUser("sam");
+    assert.equal((await adminDb.doc("profiles/sam").get()).get("class_only"), false);
   });
 });
 

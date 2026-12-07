@@ -19,6 +19,38 @@ export const isChatUid = (value: unknown): value is string =>
 export const eligibleChatProfile = (profile: DocumentData | undefined, uid: string) =>
   profile?.id === uid && profile.is_active === true && profile.is_demo !== true;
 
+/**
+ * Classroom class-only mode: a protected student may only be in contact with the teachers
+ * listed in their backend-only `classroom_guard/{uid}`. Both directions are checked.
+ */
+export async function assertClassOnlyContact(
+  db: Firestore,
+  tx: ChatReader,
+  people: [string, DocumentData | undefined][],
+) {
+  for (const [uid, profile] of people) {
+    if (profile?.class_only !== true) continue;
+    const other = people.find(([peer]) => peer !== uid)?.[0];
+    const guard = (await tx.get(db.doc(`classroom_guard/${uid}`))).data();
+    const allowed: unknown = guard?.allowed;
+    if (!other || !Array.isArray(allowed) || !allowed.includes(other)) throw unavailable();
+  }
+}
+
+/** The same check for an existing conversation (send and read), from the two profiles. */
+export async function assertClassOnlyPeer(
+  db: Firestore,
+  tx: ChatReader,
+  actor: string,
+  peer: string,
+) {
+  const [self, other] = await tx.getAll(db.doc(`profiles/${actor}`), db.doc(`profiles/${peer}`));
+  await assertClassOnlyContact(db, tx, [
+    [actor, self.data()],
+    [peer, other.data()],
+  ]);
+}
+
 export async function authorizeConversation(
   db: Firestore,
   tx: ChatReader,

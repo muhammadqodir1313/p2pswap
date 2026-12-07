@@ -8,13 +8,19 @@ import {
   orderBy,
   query,
   startAfter,
+  where,
   type QueryDocumentSnapshot,
 } from "firebase/firestore";
 import { db } from "./firebase";
 import { parseDirectoryProfile } from "./discovery";
 export const DIRECTORY_PAGE_SIZE = 24;
 export async function directoryPage(cursor?: QueryDocumentSnapshot) {
-  const base = [orderBy(documentId()), limit(DIRECTORY_PAGE_SIZE)];
+  // Class-only students (Classroom) carry `class_only: true`; Rules allow only this filter.
+  const base = [
+    where("class_only", "==", false),
+    orderBy(documentId()),
+    limit(DIRECTORY_PAGE_SIZE),
+  ];
   const snapshot = await getDocsFromServer(
     query(collection(db, "profiles"), ...base, ...(cursor ? [startAfter(cursor)] : [])),
   );
@@ -45,6 +51,12 @@ export async function ownBlockedPeers(uid: string) {
 }
 export async function publicPartner(id: string) {
   if (!/^[a-zA-Z0-9_-]{1,128}$/.test(id)) return null;
-  const snapshot = await getDocFromServer(doc(db, "profiles", id));
-  return snapshot.exists() ? parseDirectoryProfile(snapshot.id, snapshot.data()) : null;
+  try {
+    const snapshot = await getDocFromServer(doc(db, "profiles", id));
+    return snapshot.exists() ? parseDirectoryProfile(snapshot.id, snapshot.data()) : null;
+  } catch (error) {
+    // A Classroom class-only student is hidden by Rules: show "unavailable", not a network error.
+    if ((error as { code?: string }).code === "permission-denied") return null;
+    throw error;
+  }
 }

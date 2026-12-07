@@ -1,6 +1,6 @@
 import { Timestamp, type Firestore } from "firebase-admin/firestore";
 import { HttpsError } from "firebase-functions/v2/https";
-import { authorizeConversation } from "./chat-access";
+import { assertClassOnlyPeer, authorizeConversation } from "./chat-access";
 import { requireReadyState, appendOrdinal, inboxProjection, notifyMessage } from "./chat-read";
 import { hash } from "./chat-keys";
 import { normalizePrivateMessage } from "./chat-text";
@@ -43,6 +43,7 @@ export async function sendMessage(db: Firestore, actor: string, raw: unknown, cl
 
   return db.runTransaction(async (tx) => {
     const { c, members, peer } = await authorizeConversation(db, tx, conversation, actor);
+    await assertClassOnlyPeer(db, tx, actor, peer);
     const [previous, stored, quota] = await tx.getAll(receipt, message, limiter);
     if (previous.exists) {
       if (previous.get("payloadHash") !== payloadHash) throw invalid();

@@ -757,6 +757,7 @@ export function createClassroomService(db: Firestore, options: Options = {}) {
       membership: state,
       displayName: member.get("displayName") as string,
       group: base,
+      classOnlyMode: room.get("settings.classOnlyMode") === true,
       ...(showRoster ? { roster: await roster(false) } : {}),
     };
   }

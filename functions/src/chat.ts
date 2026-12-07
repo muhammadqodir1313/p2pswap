@@ -2,7 +2,7 @@ import { hash, chatPairKey } from "./chat-keys";
 export { chatPairKey } from "./chat-keys";
 import { Timestamp, type Firestore, type DocumentData } from "firebase-admin/firestore";
 import { HttpsError, type CallableRequest } from "firebase-functions/v2/https";
-import { eligibleChatProfile } from "./chat-access";
+import { assertClassOnlyContact, eligibleChatProfile } from "./chat-access";
 import {
   readOperation,
   newState,
@@ -155,6 +155,12 @@ export function createChatService(
       if (peer === actor) throw invalid();
       const peerProfile = await t.get(db.doc(`profiles/${peer}`));
       if (!eligibleChatProfile(peerProfile.data(), peer)) throw unavailable();
+      // Classroom class-only mode: new contact only between a student and their group teachers.
+      if (operation === "create" || operation === "accept")
+        await assertClassOnlyContact(db, t, [
+          [actor, actorProfile.data()],
+          [peer, peerProfile.data()],
+        ]);
       const pairKey = chatPairKey(actor, peer);
       const pairRef = db.doc(`chat_pairs/${pairKey}`);
       const pairSnap = await t.get(pairRef);

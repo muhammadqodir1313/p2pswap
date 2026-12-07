@@ -18,7 +18,7 @@ import { CodeExpiry, Coteachers, Gradebook, NotificationBell, PostsPanel } from 
 import { Empty, Loading, Notice, StatusBadge } from "./ClassroomUI";
 import { lessonStatus, workStatus } from "./status";
 import { lessonTitle } from "./lessons";
-import { DeleteGroup, ReportGroup, StateBanner } from "./Safety";
+import { ClassOnlyMode, ClassOnlyNotice, DeleteGroup, ReportGroup, StateBanner } from "./Safety";
 import type { GroupTab } from "./tabs";
 
 export type { GroupTab } from "./tabs";
@@ -73,6 +73,7 @@ export function GroupPage({
           </Notice>
         ) : (
           <>
+            {data.classOnlyMode && <ClassOnlyNotice />}
             <PostsPanel api={api} classId={classId} active={group.state === "active"} />
             <StudentTasks api={api} classId={classId} roster={data.roster} />
             <ReportGroup api={api} classId={classId} />
@@ -643,6 +644,7 @@ function Settings({ api, data }: { api: ClassroomApi; data: TeacherData }) {
           </div>
         </section>
       )}
+      <ClassOnlyMode api={api} data={data} />
       <DeleteGroup api={api} data={data} />
       {!owner && <ReportGroup api={api} classId={group.classId} />}
     </>
