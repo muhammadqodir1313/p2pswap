@@ -5,7 +5,7 @@ Status: **a plan only.** No code, Rules, Auth setting or account is changed. Eac
 It follows [REPORT.md](REPORT.md), which built the production binding and left "who gets in" open.
 
 ## Update, 7 December 2026: option 3 chosen and built (emulator only)
-The founder chose **option 3**. Build steps 1, 2, 3 and 5 of section 5 are done; step 4 (the Rules fix) is **not**, because it needs its own authorization.
+The founder chose **option 3**. Build steps 1, 2, 3 and 5 of section 5 are done. Step 4, the Rules fix, was authorized separately ("Yes, fix Rules") and is done too. `canReadLearning` now accepts only the two reviewed projects (`demo-peerswap-chat-ui` and `beaming-multiplexer-qsmzh`) and requires the issuer to match the audience. `test/learning-rules.test.mjs` covers both projects and a mismatched issuer. The Rules are **not deployed**.
 - `functions/src/learning/claims.ts`: `setClaim` (merge, revoke refresh tokens on removal, audit in `claims_audit`, the `learning_access` list), `resolveUser` (user ID or email), `learningAccess` (admin only: grant, revoke, list) and `eraseClaims` (for the account-deletion flow, which is still not built).
 - Classroom callables call `actorOf(auth, false)`: same project, provider and tenant checks, without `learningPilot`. Learning callables are unchanged.
 - New callable `classroomLearningAccess`. `/groups/admin` gets an **"O‘rganish ruxsati"** list: a user ID or email, "Ruxsat berish", and "Ruxsatni olish" with a confirmation.

@@ -71,7 +71,7 @@ The production branch has never run against a real project. It is covered only b
    - `PEERSWAP_LEARNING_V2` and `PEERSWAP_CLASSROOM` as decided.
 5. **Client build:** `VITE_LEARNING_PRODUCTION=true`, `VITE_LEARNING_PREVIEW=true`, `VITE_LEARNING_PERSISTENCE=true`, and `VITE_LEARNING_V2` / `VITE_CLASSROOM` as decided.
 6. **Rules:**
-   - `firestore.rules` has the Learning paths (backend collections `if false`), **but** `canReadLearning` pins the token to the demo project, so the client's enrollment reads fail in production until that Rules change is authorized (see [CLAIMS_PLAN.md](CLAIMS_PLAN.md) §1);
+   - `firestore.rules` has the Learning paths (backend collections `if false`). `canReadLearning` now accepts the emulator and production projects, with a matching issuer (authorized and changed on 7 December 2026, not deployed; see [CLAIMS_PLAN.md](CLAIMS_PLAN.md));
    - deploying them follows the order in [../classroom/PRODUCTION_PLAN.md](../classroom/PRODUCTION_PLAN.md) §3 (the `class_only` backfill first).
 7. **Staging:** a separate Firebase project. **[decision]** None exists.
 8. **XP and gems in production:** separate decisions. Both are locked off in code until then.

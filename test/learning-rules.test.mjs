@@ -89,6 +89,8 @@ test("Learning Rules enforce owner reads, bounded pagination and unconditional c
     env.authenticatedContext(a, token({ learningPilot: false })).firestore(),
     env.authenticatedContext(a, token({ firebase: { sign_in_provider: "anonymous" } })).firestore(),
     env.authenticatedContext(a, token({ aud: "ordinary-live" })).firestore(),
+    // The issuer must match the audience, even for the other reviewed project.
+    env.authenticatedContext(a, token({ aud: "beaming-multiplexer-qsmzh" })).firestore(),
   ];
   for (const db of unauthorized) {
     await assertFails(getDocFromServer(doc(db, enrollment)));
@@ -97,6 +99,21 @@ test("Learning Rules enforce owner reads, bounded pagination and unconditional c
   }
   await assertSucceeds(
     getDocFromServer(doc(ordinaryAdmin, `profiles/${admin}/learning_enrollments/admin-course`)),
+  );
+  // The production binding: its own audience and matching issuer are accepted.
+  const production = "beaming-multiplexer-qsmzh";
+  await assertSucceeds(
+    getDocFromServer(
+      doc(
+        env
+          .authenticatedContext(
+            a,
+            token({ aud: production, iss: `https://securetoken.google.com/${production}` }),
+          )
+          .firestore(),
+        enrollment,
+      ),
+    ),
   );
   await assertSucceeds(getDocFromServer(doc(owner, enrollment)));
   await assertSucceeds(getDocFromServer(doc(owner, result)));

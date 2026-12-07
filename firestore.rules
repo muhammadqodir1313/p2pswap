@@ -15,10 +15,16 @@ service cloud.firestore {
       return isSignedIn() && request.auth.uid == userId;
     }
 
+    // The two reviewed Learning bindings (functions/src/learning/environment.ts): the emulator
+    // pilot and production. Founder authorized this Rules change on 7 December 2026.
+    function isLearningProject(aud) {
+      return aud in ['demo-peerswap-chat-ui', 'beaming-multiplexer-qsmzh'];
+    }
+
     function canReadLearning(userId) {
       return isOwner(userId) &&
-        request.auth.token.get('aud', '') == 'demo-peerswap-chat-ui' &&
-        request.auth.token.get('iss', '') == 'https://securetoken.google.com/demo-peerswap-chat-ui' &&
+        isLearningProject(request.auth.token.get('aud', '')) &&
+        request.auth.token.get('iss', '') == 'https://securetoken.google.com/' + request.auth.token.get('aud', '') &&
         request.auth.token.get('learningPilot', false) == true &&
         request.auth.token.firebase.get('sign_in_provider', '') in ['password', 'google.com', 'custom'] &&
         !('tenant' in request.auth.token.firebase) &&
