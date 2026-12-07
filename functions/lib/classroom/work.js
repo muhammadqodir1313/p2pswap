@@ -4,6 +4,7 @@ exports.createClassroomWorkService = createClassroomWorkService;
 const node_crypto_1 = require("node:crypto");
 const firestore_1 = require("firebase-admin/firestore");
 const policy_1 = require("./policy");
+const lessons_1 = require("./lessons");
 const minute = 60_000;
 const assignmentIdPattern = /^[a-f0-9]{32}$/;
 const denied = (reason = "role") => (0, policy_1.classroomError)("permission-denied", reason);
@@ -26,6 +27,8 @@ const contentOf = (data) => ({
     code: typeof data?.code === "string" ? data.code : "",
     link: typeof data?.link === "string" ? data.link : "",
 });
+const kinds = ["practical_task", "learning_lesson"];
+const kindOf = (data) => data?.kind === "learning_lesson" ? "learning_lesson" : "practical_task";
 function createClassroomWorkService(db, options = {}) {
     const clock = options.clock ?? Date.now;
     const newId = options.newId ?? (() => (0, node_crypto_1.randomBytes)(16).toString("hex"));
@@ -55,9 +58,28 @@ function createClassroomWorkService(db, options = {}) {
         if (room.state !== "active")
             throw (0, policy_1.classroomError)("failed-precondition", "class_state");
     }
+    async function activeStudents(id) {
+        const members = await classRef(id)
+            .collection("members")
+            .where("state", "==", "active")
+            .limit(260)
+            .get();
+        return members.docs.filter((doc) => doc.get("role") === "student");
+    }
     function assignmentView(id, data) {
+        const ref = (0, lessons_1.lessonRefOf)(data);
         return {
             assignmentId: id,
+            kind: kindOf(data),
+            learning: ref
+                ? {
+                    releaseId: ref.releaseId,
+                    courseId: ref.courseId,
+                    lessonId: ref.lessonId,
+                    lessonRevision: ref.lessonRevision,
+                    formative: (0, lessons_1.formativeCourse)(ref.courseId),
+                }
+                : null,
             title: data.title,
             instructions: data.instructions,
             language: data.language,
@@ -81,6 +103,8 @@ function createClassroomWorkService(db, options = {}) {
         const data = body(raw);
         const id = (0, policy_1.classId)(data.classId);
         const existing = data.assignmentId === undefined ? null : assignmentId(data.assignmentId);
+        const kind = (0, policy_1.oneOf)(data.kind ?? "practical_task", kinds, "kind");
+        const learning = kind === "learning_lesson" ? (0, lessons_1.resolveLessonRef)(data.learning) : null;
         const fields = {
             title: (0, policy_1.text)(data.title, "title", 3, 120),
             instructions: (0, policy_1.multiline)(data.instructions, "instructions", policy_1.workPolicy.instructions).trim(),
@@ -98,6 +122,10 @@ function createClassroomWorkService(db, options = {}) {
         fields.maxResubmissions = resubmits;
         const due = (0, policy_1.dueAt)(data.dueAt, clock());
         fields.dueAt = due === null ? null : firestore_1.Timestamp.fromMillis(due);
+        if (learning) {
+            // A lesson has no editor or turn-in: progress comes from the Learning enrollment.
+            Object.assign(fields, { language: "text", starterCode: "", maxResubmissions: 0, learning });
+        }
         return db.runTransaction(async (tx) => {
             const { room, teacher } = await access(tx, id, uid);
             if (!teacher)
@@ -108,13 +136,16 @@ function createClassroomWorkService(db, options = {}) {
                 const current = await tx.get(assignmentRef(id, existing));
                 if (!current.exists || current.get("state") === "deleted")
                     throw missing("assignment");
-                // After publishing, the task's language and starter code are fixed for fairness.
+                if (kindOf(current.data()) !== kind)
+                    throw (0, policy_1.invalid)("kind");
+                // After publishing, the language, starter code and pinned lesson are fixed for fairness.
                 const patch = current.get("state") === "draft"
                     ? fields
                     : {
                         ...fields,
                         language: current.get("language"),
                         starterCode: current.get("starterCode"),
+                        ...(learning ? { learning: current.get("learning") } : {}),
                     };
                 tx.update(assignmentRef(id, existing), { ...patch, updatedAt: now });
                 audit(tx, id, { type: "assignment_updated", actorUid: uid, assignmentId: existing });
@@ -123,7 +154,7 @@ function createClassroomWorkService(db, options = {}) {
             const created = newId();
             tx.create(assignmentRef(id, created), {
                 schemaVersion: 1,
-                kind: "practical_task",
+                kind,
                 ...fields,
                 state: "draft",
                 counts: { turnedIn: 0, returned: 0, accepted: 0 },
@@ -176,17 +207,54 @@ function createClassroomWorkService(db, options = {}) {
             .limit(policy_1.workPolicy.listPage)
             .get();
         const visible = snap.docs.filter((doc) => teacher ? doc.get("state") !== "deleted" : ["published", "closed"].includes(doc.get("state")));
-        if (teacher)
-            return {
-                role: "teacher",
-                assignments: visible.map((doc) => ({
-                    ...assignmentView(doc.id, doc.data()),
-                    counts: doc.get("counts"),
-                })),
-            };
+        if (teacher) {
+            const students = await activeStudents(id);
+            const uids = students.map((doc) => doc.id);
+            const now = clock();
+            const assignments = await Promise.all(visible.map(async (doc) => {
+                const view = assignmentView(doc.id, doc.data());
+                const counts = doc.get("counts");
+                const ref = (0, lessons_1.lessonRefOf)(doc.data());
+                if (ref && view.state !== "draft") {
+                    const progress = [...(await (0, lessons_1.readLessonProgress)(db, ref, uids)).values()];
+                    const tally = (state) => progress.filter((p) => p.state === state).length;
+                    return {
+                        ...view,
+                        counts,
+                        summary: {
+                            students: uids.length,
+                            completed: tally("completed"),
+                            inProgress: tally("in_progress"),
+                            notStarted: tally("not_started"),
+                            needsReview: 0,
+                            overdue: view.dueAt !== null && now > view.dueAt ? uids.length - tally("completed") : 0,
+                        },
+                    };
+                }
+                const handedIn = counts.turnedIn + counts.returned + counts.accepted;
+                const notTurnedIn = Math.max(0, uids.length - handedIn);
+                return {
+                    ...view,
+                    counts,
+                    summary: {
+                        students: uids.length,
+                        completed: counts.accepted,
+                        inProgress: counts.returned,
+                        notStarted: notTurnedIn,
+                        needsReview: counts.turnedIn,
+                        overdue: view.dueAt !== null && now > view.dueAt ? notTurnedIn : 0,
+                    },
+                };
+            }));
+            return { role: "teacher", assignments };
+        }
         const subs = visible.length
             ? await db.getAll(...visible.map((doc) => submissionRef(id, doc.id, uid)))
             : [];
+        const progress = await Promise.all(visible.map(async (doc) => {
+            const ref = (0, lessons_1.lessonRefOf)(doc.data());
+            return ref ? ((await (0, lessons_1.readLessonProgress)(db, ref, [uid])).get(uid) ?? null) : null;
+        }));
         const now = clock();
         return {
             role: "student",
@@ -194,13 +262,16 @@ function createClassroomWorkService(db, options = {}) {
                 const view = assignmentView(doc.id, doc.data());
                 const sub = subs[i];
                 const state = sub?.exists ? sub.get("state") : null;
+                const lesson = progress[i] ?? null;
+                const done = lesson ? lesson.state === "completed" : state !== null && state !== "draft";
                 return {
                     ...view,
                     instructions: "",
                     starterCode: "",
                     submission: state,
+                    progress: lesson,
                     late: sub?.exists ? sub.get("late") === true : false,
-                    missing: (state === null || state === "draft") && view.dueAt !== null && now > view.dueAt,
+                    missing: !done && view.dueAt !== null && now > view.dueAt,
                 };
             }),
         };
@@ -252,29 +323,30 @@ function createClassroomWorkService(db, options = {}) {
             throw missing("assignment");
         const assignment = assignmentView(aid, snap.data());
         const now = clock();
+        const ref = (0, lessons_1.lessonRefOf)(snap.data());
         if (teacher) {
-            const members = await classRef(id)
-                .collection("members")
-                .where("state", "==", "active")
-                .limit(260)
-                .get();
-            const students = members.docs.filter((doc) => doc.get("role") === "student");
+            const students = await activeStudents(id);
             const subs = students.length
                 ? await db.getAll(...students.map((doc) => submissionRef(id, aid, doc.id)))
                 : [];
+            // Progress is read only for active students and only for this assignment's lesson.
+            const progress = ref
+                ? await (0, lessons_1.readLessonProgress)(db, ref, students.map((doc) => doc.id))
+                : null;
             return {
                 role: "teacher",
                 assignment: { ...assignment, counts: snap.get("counts") },
                 students: students
                     .map((doc, i) => {
                     const sub = submissionView(subs[i]?.data());
+                    const lesson = progress?.get(doc.id) ?? null;
+                    const done = lesson ? lesson.state === "completed" : !!sub && sub.state !== "draft";
                     return {
                         uid: doc.id,
                         displayName: doc.get("displayName"),
                         submission: sub,
-                        missing: (!sub || sub.state === "draft") &&
-                            assignment.dueAt !== null &&
-                            now > assignment.dueAt,
+                        progress: lesson,
+                        missing: !done && assignment.dueAt !== null && now > assignment.dueAt,
                     };
                 })
                     .sort((a, b) => a.displayName.localeCompare(b.displayName, "uz")),
@@ -282,14 +354,18 @@ function createClassroomWorkService(db, options = {}) {
         }
         const [sub, draft] = await db.getAll(submissionRef(id, aid, uid), draftRef(id, aid, uid));
         const view = submissionView(sub?.data());
+        const lesson = ref ? ((await (0, lessons_1.readLessonProgress)(db, ref, [uid])).get(uid) ?? null) : null;
         return {
             role: "student",
             assignment,
             submission: view,
+            progress: lesson,
             draft: draft?.exists
                 ? { ...contentOf(draft.data()), savedAt: millis(draft.get("updatedAt")) }
                 : null,
-            missing: (!view || view.state === "draft") && assignment.dueAt !== null && now > assignment.dueAt,
+            missing: !(lesson ? lesson.state === "completed" : !!view && view.state !== "draft") &&
+                assignment.dueAt !== null &&
+                now > assignment.dueAt,
             ...(await threadOf(id, aid, uid)),
         };
     }
@@ -307,6 +383,8 @@ function createClassroomWorkService(db, options = {}) {
             const [assignment, sub, window] = await tx.getAll(assignmentRef(id, aid), submissionRef(id, aid, uid), limitRef(uid, "draft"));
             if (!assignment.exists || assignment.get("state") !== "published")
                 throw (0, policy_1.classroomError)("failed-precondition", "assignment_state");
+            if (kindOf(assignment.data()) !== "practical_task")
+                throw (0, policy_1.classroomError)("failed-precondition", "kind");
             const state = sub.exists ? sub.get("state") : null;
             if (state === "turned_in" || state === "accepted")
                 throw (0, policy_1.classroomError)("failed-precondition", "submission_state");
@@ -332,6 +410,8 @@ function createClassroomWorkService(db, options = {}) {
             const [assignment, sub] = await tx.getAll(assignmentRef(id, aid), submissionRef(id, aid, uid));
             if (!assignment.exists)
                 throw missing("assignment");
+            if (kindOf(assignment.data()) !== "practical_task")
+                throw (0, policy_1.classroomError)("failed-precondition", "kind");
             const rules = assignmentRules(assignment.data());
             const from = sub.exists ? sub.get("state") : null;
             const resubmissions = sub.exists ? sub.get("resubmissions") : 0;

@@ -1,13 +1,15 @@
 // Classroom ("Guruh", docs/classroom/) on the local Learning emulator stack, through the real UI:
 // teacher creates a group → student joins with the code → teacher approves → teacher publishes a
 // practical task → student drafts and turns in → teacher returns with a comment → student
-// resubmits → teacher accepts. Flags: VITE_LEARNING_V2 + VITE_CLASSROOM (profiles.mjs "classroom").
+// resubmits → teacher accepts → teacher assigns a Learning lesson → the student's verified progress
+// shows in the teacher's view without touching XP (phase 3). Flags: VITE_LEARNING_V2 + VITE_CLASSROOM (profiles.mjs "classroom").
 import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
 import { test } from "node:test";
 import { chromium, expect } from "@playwright/test";
-import { learningFixture } from "../test/learning-emulator-fixture.mjs";
+import { invokeLearning, learningFixture } from "../test/learning-emulator-fixture.mjs";
+import { pythonAnswers } from "../functions/lib/learning/expanded/python.js";
 
 const origin = "http://127.0.0.1:3000";
 
@@ -180,5 +182,91 @@ test("Guruh: create, join by code, assign, turn in, return, resubmit, accept", a
     const gems = await fixture.db.collection(`profiles/${actor.uid}/learning_gem_events`).get();
     assert.equal(xp.size + gems.size, 0);
   }
+
+  // 10. Phase 3: the teacher assigns a Learning lesson (Python, so the view is formative).
+  await tp.goto(classUrl);
+  await tp.getByRole("button", { name: "Yangi topshiriq" }).click();
+  await tp.getByRole("radio", { name: /O‘rganish darsi/ }).check();
+  await tp.getByLabel("Kurs").selectOption("python-fundamentals-v1");
+  await tp.getByLabel("Dars", { exact: true }).selectOption("py-print");
+  await tp.getByLabel("Ko‘rsatma").fill("Darsni oxirigacha bajaring (DEMO).");
+  await tp.getByRole("button", { name: "Qoralama sifatida saqlash" }).click();
+  await tp.getByRole("button", { name: "E’lon qilish" }).click();
+  await expect(tp.getByRole("button", { name: "Qabulni yopish" })).toBeVisible({ timeout: 15000 });
+  const lessonUrl = tp.url();
+  await expect(tp.getByText("Boshlanmagan").first()).toBeVisible();
+
+  // The student sees the lesson card with a link into the Crafted Journey.
+  await sp.goto(lessonUrl);
+  const open = sp.getByRole("link", { name: "Darsni ochish" });
+  await expect(open).toBeVisible({ timeout: 15000 });
+  assert.match(
+    await open.getAttribute("href"),
+    /\/learn\/courses\/python-fundamentals\/lessons\/py-print\?release=python-fundamentals-v1/,
+  );
+  await expect(sp.getByText("Boshlanmagan")).toBeVisible();
+  await shot(sp, "10-student-lesson");
+
+  // The student passes the lesson's verified check through the real Learning callables.
+  const { generation } = (await invokeLearning("getLearningSession", {}, student)).result;
+  await invokeLearning(
+    "enrollLearningCourse",
+    { generation, courseReleaseId: "python-fundamentals-v1" },
+    student,
+  );
+  const { attemptToken } = (
+    await invokeLearning(
+      "beginVerifiedLearningAttempt",
+      {
+        generation,
+        courseReleaseId: "python-fundamentals-v1",
+        activityId: "py-print-check",
+        activityVersionId: "py-print-check-v1",
+        lessonRevisionId: "py-print-v1",
+      },
+      student,
+    )
+  ).result;
+  const passed = await invokeLearning(
+    "submitVerifiedLearningAttempt",
+    { attemptToken, answer: pythonAnswers["py-print"] },
+    student,
+  );
+  assert.equal(passed.result.outcome, "passed");
+  // Snapshot the student's Learning and reward data; Classroom reads must not change it.
+  const learningPaths = [
+    "learning_enrollments",
+    "learning_attempts",
+    "learning_xp_events",
+    "learning_xp_v2_events",
+    "learning_gem_events",
+  ];
+  const snapshot = async () =>
+    Promise.all(
+      learningPaths.map(async (path) =>
+        (await fixture.db.collection(`profiles/${student.uid}/${path}`).get()).docs
+          .map((doc) => doc.id + JSON.stringify(doc.data()))
+          .sort()
+          .join("|"),
+      ),
+    );
+  const before = await snapshot();
+
+  await tp.reload();
+  await expect(tp.getByText("Tugatildi (formativ)")).toBeVisible({ timeout: 15000 });
+  await expect(tp.getByText("1 / 1 tekshiruv")).toBeVisible();
+  await shot(tp, "11-teacher-lesson-progress");
+  await sp.reload();
+  await expect(sp.getByText("Dars tugatildi. Ustoz buni guruhda ko‘radi.")).toBeVisible({
+    timeout: 15000,
+  });
+  await tp.goto(classUrl);
+  await expect(tp.getByRole("definition").first()).toBeVisible({ timeout: 15000 });
+  await expect(tp.getByText("1 / 1 o‘quvchi darsni tugatgan")).toBeVisible();
+  await shot(tp, "12-teacher-dashboard");
+  assert.deepEqual(await snapshot(), before);
+  const profile = await fixture.db.doc(`profiles/${student.uid}`).get();
+  assert.equal(profile.get("peercoins"), 10);
+
   assert.deepEqual(errors, []);
 });

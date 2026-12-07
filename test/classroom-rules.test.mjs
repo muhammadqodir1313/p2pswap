@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { initializeTestEnvironment, assertFails } from "@firebase/rules-unit-testing";
 import { collection, doc, getDoc, getDocs, setDoc } from "firebase/firestore";
+import { createRequire } from "node:module";
 
 // Classroom phase 1 (docs/classroom/): the service against the Firestore emulator, and Rules
 // that keep every Classroom document closed to clients. Never run against a real project.
@@ -14,6 +15,10 @@ process.env.FIRESTORE_DATABASE_ID = "(default)";
 const backend = await import("../functions/lib/index.js");
 const { createClassroomService } = await import("../functions/lib/classroom/service.js");
 const { createClassroomWorkService } = await import("../functions/lib/classroom/work.js");
+const { registry } = await import("../functions/lib/learning/publication.js");
+const { Timestamp } = createRequire(new URL("../functions/package.json", import.meta.url))(
+  "firebase-admin/firestore",
+);
 const adminDb = backend.getDb();
 
 let env;
@@ -388,6 +393,154 @@ describe("classroom work: practical tasks, turn-in and human review", () => {
     await assert.rejects(work.comment("sue", { ...ref, body: "Salom" }), reason("classroom"));
     // The teacher keeps the record of the removed student's work.
     assert.equal((await work.submission("tina", { ...ref, studentUid: "sue" })).versions.length, 1);
+  });
+});
+
+describe("classroom phase 3: Learning lessons and the teacher summary", () => {
+  const release = registry.get("python-fundamentals-v1");
+  const generation = "a".repeat(32);
+  const lesson = { releaseId: release.id, lessonId: "py-print", lessonRevision: "py-print-v1" };
+  async function learner(uid, verifiedActivityIds, extra = {}) {
+    await adminDb.doc(`learning_lifecycle/${uid}`).set({
+      schemaVersion: 1,
+      generation,
+      state: "active",
+    });
+    await adminDb.doc(`profiles/${uid}/learning_enrollments/${release.id}`).set({
+      schemaVersion: 1,
+      generation,
+      courseId: release.courseId,
+      courseReleaseId: release.id,
+      manifestDigest: release.digest,
+      enrolledAt: Timestamp.fromMillis(now),
+      completedAt: null,
+      verifiedActivityIds,
+      ...extra,
+    });
+  }
+
+  it("pins a registry lesson and reports progress only for active students", async () => {
+    const room = await groupWith("open");
+    const classId = room.classId;
+    for (const uid of ["sam", "sue", "eve"])
+      await service.join(uid, { code: room.code, birthYear: 2000, consent: true });
+    await assert.rejects(
+      work.save("tina", {
+        classId,
+        kind: "learning_lesson",
+        title: "Print darsi",
+        learning: { ...lesson, lessonRevision: "not-a-lesson-v1" },
+      }),
+      reason("learning"),
+    );
+    await assert.rejects(
+      work.save("tina", {
+        classId,
+        kind: "learning_lesson",
+        title: "Print darsi",
+        learning: { ...lesson, releaseId: "made-up-v1" },
+      }),
+      reason("learning"),
+    );
+    const { assignmentId } = await work.save("tina", {
+      classId,
+      kind: "learning_lesson",
+      title: "Print darsi",
+      instructions: "Darsni oxirigacha bajaring.",
+      learning: lesson,
+      dueAt: now + 86_400_000,
+    });
+    const ref = { classId, assignmentId };
+    await work.setState("tina", { ...ref, state: "published" });
+
+    await learner("sam", ["py-print-check", "py-basics-check"]); // completed this lesson
+    await learner("sue", ["py-basics-check"]); // enrolled, this lesson not yet verified
+    await learner("eve", ["py-print-check"], { generation: "b".repeat(32) }); // stale generation
+    const teacherView = await work.get("tina", ref);
+    assert.equal(teacherView.assignment.kind, "learning_lesson");
+    assert.equal(teacherView.assignment.learning.formative, true);
+    const byName = Object.fromEntries(teacherView.students.map((s) => [s.uid, s.progress.state]));
+    assert.deepEqual(byName, { sam: "completed", sue: "in_progress", eve: "not_started" });
+    // The view carries only the lesson's state, never the student's other activities or XP.
+    assert.deepEqual(teacherView.students.find((s) => s.uid === "sam").progress, {
+      state: "completed",
+      verified: 1,
+      total: 1,
+    });
+
+    const summary = (await work.list("tina", { classId })).assignments[0].summary;
+    assert.deepEqual(summary, {
+      students: 3,
+      completed: 1,
+      inProgress: 1,
+      notStarted: 1,
+      needsReview: 0,
+      overdue: 0,
+    });
+    now += 2 * 86_400_000;
+    assert.equal((await work.list("tina", { classId })).assignments[0].summary.overdue, 2);
+    const mine = (await work.list("sam", { classId })).assignments[0];
+    assert.equal(mine.progress.state, "completed");
+    assert.equal(mine.missing, false);
+    assert.equal((await work.list("sue", { classId })).assignments[0].missing, true);
+
+    // Lessons have no editor or turn-in.
+    await assert.rejects(work.turnIn("sue", { ...ref, content: { text: "x" } }), reason("kind"));
+    await assert.rejects(work.saveDraft("sue", { ...ref, content: { text: "x" } }), reason("kind"));
+    // Removed students drop out of the teacher's progress view.
+    await service.memberAction("tina", { classId, uid: "sue", action: "remove" });
+    assert.deepEqual((await work.get("tina", ref)).students.map((s) => s.uid).sort(), [
+      "eve",
+      "sam",
+    ]);
+    // An erased or closed Learning account reads as not started.
+    await adminDb
+      .doc("learning_lifecycle/sam")
+      .set({ schemaVersion: 1, generation, state: "erasing" });
+    assert.equal(
+      (await work.get("tina", ref)).students.find((s) => s.uid === "sam").progress.state,
+      "not_started",
+    );
+    // The bridge wrote nothing to the students' Learning or reward data.
+    const enrollment = await adminDb.doc(`profiles/sue/learning_enrollments/${release.id}`).get();
+    assert.deepEqual(enrollment.get("verifiedActivityIds"), ["py-basics-check"]);
+    for (const uid of ["sam", "sue", "eve"]) {
+      const profile = await adminDb.doc(`profiles/${uid}`).get();
+      assert.equal(profile.get("peercoins"), 10);
+      for (const sub of ["learning_xp_v2_events", "learning_gem_events", "learning_attempts"])
+        assert.equal((await adminDb.collection(`profiles/${uid}/${sub}`).get()).size, 0, sub);
+    }
+  });
+
+  it("summarizes practical tasks: needs review, accepted and overdue", async () => {
+    const room = await groupWith("open");
+    const classId = room.classId;
+    for (const uid of ["sam", "sue"])
+      await service.join(uid, { code: room.code, birthYear: 2000, consent: true });
+    const { assignmentId } = await work.save("tina", {
+      classId,
+      title: "Amaliy ish",
+      language: "text",
+      dueAt: now + 3_600_000,
+    });
+    const ref = { classId, assignmentId };
+    await work.setState("tina", { ...ref, state: "published" });
+    await work.turnIn("sam", { ...ref, content: { text: "Javob" } });
+    now += 2 * 3_600_000;
+    const summary = (await work.list("tina", { classId })).assignments[0].summary;
+    assert.deepEqual(summary, {
+      students: 2,
+      completed: 0,
+      inProgress: 0,
+      notStarted: 1,
+      needsReview: 1,
+      overdue: 1,
+    });
+    // A practical task cannot be turned into a lesson after creation.
+    await assert.rejects(
+      work.save("tina", { ...ref, kind: "learning_lesson", title: "Amaliy ish", learning: lesson }),
+      reason("kind"),
+    );
   });
 });
 

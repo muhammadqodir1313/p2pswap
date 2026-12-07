@@ -84,8 +84,34 @@ const group = z.union([
     roster: z.array(z.object({ displayName: z.string(), role })).optional(),
   }),
 ]);
+const learningRef = z
+  .object({
+    releaseId: z.string(),
+    courseId: z.string(),
+    lessonId: z.string(),
+    lessonRevision: z.string(),
+    formative: z.boolean(),
+  })
+  .nullable();
+const progress = z
+  .object({
+    state: z.enum(["not_started", "in_progress", "completed"]),
+    verified: z.number(),
+    total: z.number(),
+  })
+  .nullable();
+const summary = z.object({
+  students: z.number(),
+  completed: z.number(),
+  inProgress: z.number(),
+  notStarted: z.number(),
+  needsReview: z.number(),
+  overdue: z.number(),
+});
 const assignment = z.object({
   assignmentId: z.string(),
+  kind: z.enum(["practical_task", "learning_lesson"]),
+  learning: learningRef,
   title: z.string(),
   instructions: z.string(),
   language,
@@ -100,13 +126,14 @@ const assignment = z.object({
 const assignmentList = z.union([
   z.object({
     role: z.literal("teacher"),
-    assignments: z.array(assignment.extend({ counts: workCounts })),
+    assignments: z.array(assignment.extend({ counts: workCounts, summary })),
   }),
   z.object({
     role: z.literal("student"),
     assignments: z.array(
       assignment.extend({
         submission: submissionState.nullable(),
+        progress,
         late: z.boolean(),
         missing: z.boolean(),
       }),
@@ -143,6 +170,7 @@ const assignmentDetail = z.union([
         uid: z.string(),
         displayName: z.string(),
         submission,
+        progress,
         missing: z.boolean(),
       }),
     ),
@@ -151,6 +179,7 @@ const assignmentDetail = z.union([
     role: z.literal("student"),
     assignment,
     submission,
+    progress,
     draft: z.object({ ...content, savedAt: millis }).nullable(),
     missing: z.boolean(),
     versions: z.array(version),
@@ -188,6 +217,8 @@ export type SubmissionThread = z.infer<typeof thread>;
 export type Content = { text: string; code: string; link: string };
 export type Language = z.infer<typeof language>;
 export type SubmissionState = z.infer<typeof submissionState>;
+export type LessonProgress = z.infer<typeof progress>;
+export type Summary = z.infer<typeof summary>;
 
 export function useClassroomApi() {
   return useMemo(() => {
@@ -257,6 +288,8 @@ const messages: Record<string, string> = {
   link: "Havola https:// bilan boshlanishi kerak.",
   class_state: "Guruh arxivlangan yoki to‘xtatilgan.",
   disabled: "Guruhlar bu muhitda yoqilmagan.",
+  learning: "Bu darsni biriktirib bo‘lmaydi. Ro‘yxatdan boshqa darsni tanlang.",
+  kind: "Bu dars topshiriq sifatida yuborilmaydi: uni O‘rganish bo‘limida bajaring.",
 };
 
 export function classroomMessage(error: unknown) {

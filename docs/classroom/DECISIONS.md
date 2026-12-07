@@ -23,9 +23,12 @@ The founder said "Ha, boshla" to phase 2: screens in code plus assignments, turn
 ## 7 December 2026: phase 2 screens approved as the design
 After reviewing the phase 2 screens (`PHASE2_REPORT.md`), the founder said "dizayn yaxshi". The Guruh screens as built in commit 5e6fd6a are the approved design. This approves the design only. Phase 3 (lesson assignments and progress) still needs its own go-ahead.
 
+## 7 December 2026: phase 3 authorized
+The founder said "Ha, boshla" to phase 3: Learning lesson assignments, the teacher's progress view and the group summary, on the emulator only. See `PHASE3_REPORT.md`.
+
 ## What this does not authorize
 These approvals cover the spec and the decisions only. Each of the following still needs its own explicit go-ahead:
 - shipping the screens beyond the emulator flag (production needs a separate decision);
-- phase 3 (lesson assignments and progress) and phase 4;
+- phase 4 (teaching extras: the founder picks which ones);
 - the Discover and chat changes for class-only mode (phase 5);
 - any deploy.

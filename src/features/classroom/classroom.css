@@ -306,3 +306,56 @@ a.cls-card:focus-visible,
     transition: none;
   }
 }
+
+/* Phase 3: group summary and per-task completion meter. */
+.cls-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: 0.75rem;
+}
+.cls-stats > div {
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  background: var(--card);
+  padding: 0.875rem 1rem;
+}
+.cls-stats dt {
+  font-size: 0.8125rem;
+  color: var(--muted-foreground);
+}
+.cls-stats dd {
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+.cls-stats > div[data-tone="info"] dd {
+  color: var(--cls-info);
+}
+.cls-stats > div[data-tone="danger"] dd {
+  color: var(--destructive);
+}
+.cls-meter-wrap {
+  display: grid;
+  gap: 0.375rem;
+}
+.cls-meter-wrap small {
+  color: var(--muted-foreground);
+}
+.cls-meter {
+  display: block;
+  height: 0.375rem;
+  border-radius: 999px;
+  background: var(--muted);
+  overflow: hidden;
+}
+.cls-meter > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--primary);
+}
+.cls-lesson-card {
+  display: grid;
+  gap: 0.75rem;
+}

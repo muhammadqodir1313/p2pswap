@@ -1,9 +1,10 @@
 # Classroom ("Guruhlar") — design package
 
-Status, 7 December 2026: **the founder approved the spec, accepting the recommendations** (see [DECISIONS.md](DECISIONS.md)). **Phase 1 (backend core) and phase 2 (screens, assignments, turn-in, review) are built and verified on the emulator**; see [PHASE1_REPORT.md](PHASE1_REPORT.md) and [PHASE2_REPORT.md](PHASE2_REPORT.md). Figma was dropped by founder decision: the founder approved the screens as the design on 7 December 2026 ("dizayn yaxshi"). Phase 3 needs its own go-ahead.
+Status, 7 December 2026: **the founder approved the spec, accepting the recommendations** (see [DECISIONS.md](DECISIONS.md)). **Phases 1–3 are built and verified on the emulator**: backend core; screens, assignments, turn-in and review; Learning lessons, progress and the group summary. See [PHASE1_REPORT.md](PHASE1_REPORT.md), [PHASE2_REPORT.md](PHASE2_REPORT.md) and [PHASE3_REPORT.md](PHASE3_REPORT.md). Figma was dropped by founder decision: the founder approved the screens as the design on 7 December 2026 ("dizayn yaxshi"). Phase 4 (teaching extras) needs the founder to pick which extras.
 
 | File | Contents |
 | --- | --- |
+| [PHASE3_REPORT.md](PHASE3_REPORT.md) | Phase 3 Learning lesson bridge, progress view and summary |
 | [PHASE2_REPORT.md](PHASE2_REPORT.md) | Phase 2 screens and assignment workflow: what was built, verification, rollback |
 | [PHASE1_REPORT.md](PHASE1_REPORT.md) | Phase 1 backend: what was built, verification, rollback |
 | [KNOWN_LIMITATIONS.md](KNOWN_LIMITATIONS.md) | Current gaps |

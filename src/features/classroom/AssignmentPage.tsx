@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, BookOpen } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -20,7 +20,8 @@ import {
 } from "./api";
 import { AssignmentForm } from "./AssignmentForm";
 import { CodeView, Empty, HtmlPreview, Loading, Notice, StatusBadge } from "./ClassroomUI";
-import { workStatus } from "./status";
+import { lessonStatus, workStatus } from "./status";
+import { lessonTitle } from "./lessons";
 
 type Props = { classId: string; assignmentId: string; student?: string | undefined };
 
@@ -56,13 +57,15 @@ export function AssignmentPage({ classId, assignmentId, student }: Props) {
     <div className="cls">
       {back}
       <PageHeading
-        eyebrow={`${languageLabel[assignment.language]} · ${
-          assignment.dueAt ? `Muddat: ${formatDate(assignment.dueAt)}` : "Muddatsiz"
-        }`}
+        eyebrow={`${
+          assignment.learning ? "O‘rganish darsi" : languageLabel[assignment.language]
+        } · ${assignment.dueAt ? `Muddat: ${formatDate(assignment.dueAt)}` : "Muddatsiz"}`}
         title={assignment.title}
       />
       {data.role === "teacher" ? (
         <TeacherAssignment api={api} classId={classId} data={data} student={student} />
+      ) : assignment.learning ? (
+        <StudentLesson data={data} />
       ) : (
         <StudentAssignment api={api} classId={classId} data={data} />
       )}
@@ -70,7 +73,40 @@ export function AssignmentPage({ classId, assignmentId, student }: Props) {
   );
 }
 
+/** The pinned Learning lesson, opened in the Crafted Journey. */
+function LessonCard({ assignment }: { assignment: Assignment }) {
+  const ref = assignment.learning!;
+  const titles = lessonTitle(ref.releaseId, ref.lessonId);
+  return (
+    <section className="cls-panel cls-lesson-card" aria-labelledby="cls-lesson">
+      <h2 id="cls-lesson">Biriktirilgan dars</h2>
+      <div>
+        <p className="text-lg font-semibold">{titles.lesson || ref.lessonId}</p>
+        <p className="cls-meta">{titles.course || ref.courseId}</p>
+      </div>
+      {assignment.instructions && <p className="cls-instructions">{assignment.instructions}</p>}
+      <div>
+        <Button asChild>
+          <Link
+            to="/learn/courses/$courseId/lessons/$lessonId"
+            params={{ courseId: ref.courseId, lessonId: ref.lessonId }}
+            search={{ release: ref.releaseId }}
+          >
+            <BookOpen aria-hidden="true" /> Darsni ochish
+          </Link>
+        </Button>
+      </div>
+      <p className="cls-meta">
+        {ref.formative
+          ? "Holat darsdagi tasdiqlangan savollardan olinadi. Python kodi baholanmaydi: bu natija faqat formativ."
+          : "Holat darsdagi tasdiqlangan javoblardan olinadi."}
+      </p>
+    </section>
+  );
+}
+
 function Instructions({ assignment }: { assignment: Assignment }) {
+  if (assignment.learning) return <LessonCard assignment={assignment} />;
   return (
     <section className="cls-panel" aria-labelledby="cls-instr">
       <h2 id="cls-instr">Ko‘rsatma</h2>
@@ -125,6 +161,8 @@ function TeacherAssignment({
       replace: true,
     });
   const turnedIn = data.students.filter((s) => s.submission?.state === "turned_in").length;
+  const lesson = assignment.learning;
+  const completed = data.students.filter((s) => s.progress?.state === "completed").length;
   return (
     <>
       <div className="cls-toolbar">
@@ -192,9 +230,11 @@ function TeacherAssignment({
       <div className={student ? "cls-split" : "cls"}>
         <section className="cls-panel" aria-labelledby="cls-students-title">
           <h2 id="cls-students-title">
-            O‘quvchilar ishi{" "}
+            {lesson ? "O‘quvchilar natijasi" : "O‘quvchilar ishi"}{" "}
             <span className="cls-meta inline">
-              · {turnedIn} ta tekshirish kerak · {assignment.counts.accepted} ta qabul qilingan
+              {lesson
+                ? `· ${completed} / ${data.students.length} tugatgan`
+                : `· ${turnedIn} ta tekshirish kerak · ${assignment.counts.accepted} ta qabul qilingan`}
             </span>
           </h2>
           {data.students.length === 0 ? (
@@ -217,11 +257,18 @@ function TeacherAssignment({
                     <td>{s.displayName}</td>
                     <td>
                       <StatusBadge
-                        status={workStatus(s.submission?.state, {
-                          teacher: true,
-                          missing: s.missing,
-                          late: s.submission?.late,
-                        })}
+                        status={
+                          lesson
+                            ? lessonStatus(s.progress, {
+                                missing: s.missing,
+                                formative: lesson.formative,
+                              })
+                            : workStatus(s.submission?.state, {
+                                teacher: true,
+                                missing: s.missing,
+                                late: s.submission?.late,
+                              })
+                        }
                       />
                       {s.submission?.late && s.submission.state === "turned_in" && (
                         <span className="cls-status ml-1" data-tone="warning">
@@ -230,7 +277,13 @@ function TeacherAssignment({
                       )}
                     </td>
                     <td>
-                      {s.submission && s.submission.version > 0 ? (
+                      {lesson ? (
+                        <span className="cls-meta">
+                          {s.progress
+                            ? `${s.progress.verified} / ${s.progress.total} tekshiruv`
+                            : ""}
+                        </span>
+                      ) : s.submission && s.submission.version > 0 ? (
                         <Button size="sm" variant="outline" onClick={() => select(s.uid)}>
                           Ishni ko‘rish
                         </Button>
@@ -444,6 +497,32 @@ function Thread({ comments }: { comments: SubmissionThread["comments"] }) {
 }
 
 // ---- Student -----------------------------------------------------------------------------------
+
+function StudentLesson({ data }: { data: StudentDetail }) {
+  const { assignment, progress } = data;
+  return (
+    <div className="cls-split">
+      <LessonCard assignment={assignment} />
+      <section className="cls-panel" aria-labelledby="cls-work-title">
+        <div className="cls-toolbar justify-between">
+          <h2 id="cls-work-title">Mening natijam</h2>
+          <StatusBadge status={lessonStatus(progress, { missing: data.missing })} />
+        </div>
+        {progress?.state === "completed" ? (
+          <Notice tone="success">Dars tugatildi. Ustoz buni guruhda ko‘radi.</Notice>
+        ) : (
+          <p className="cls-meta">
+            Darsni O‘rganish bo‘limida bajaring. Tekshiruv savollarini to‘g‘ri yechganingizdan keyin
+            holat shu yerda avtomatik yangilanadi.
+          </p>
+        )}
+        <p className="cls-meta">
+          Ustoz faqat shu darsning holatini ko‘radi. XP, ballar va boshqa darslaringiz ko‘rinmaydi.
+        </p>
+      </section>
+    </div>
+  );
+}
 
 type StudentDetail = Extract<AssignmentDetail, { role: "student" }>;
 

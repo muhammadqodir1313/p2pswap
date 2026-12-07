@@ -11,10 +11,12 @@ import {
   useClassroomApi,
   type ClassroomApi,
   type GroupDetail,
+  type Summary,
 } from "./api";
 import { AssignmentForm } from "./AssignmentForm";
 import { Empty, Loading, Notice, StatusBadge } from "./ClassroomUI";
-import { workStatus } from "./status";
+import { lessonStatus, workStatus } from "./status";
+import { lessonTitle } from "./lessons";
 
 export type GroupTab = "tasks" | "review" | "students" | "settings";
 const tabs: [GroupTab, string][] = [
@@ -151,8 +153,30 @@ function TeacherTasks({
     queryFn: () => api.assignments(classId),
   });
   const list = query.data?.role === "teacher" ? query.data.assignments : null;
+  const live = list?.filter((task) => task.state !== "draft") ?? [];
+  const totals = {
+    needsReview: live.reduce((sum, task) => sum + task.summary.needsReview, 0),
+    overdue: live.reduce((sum, task) => sum + task.summary.overdue, 0),
+    open: live.filter((task) => task.state === "published").length,
+  };
   return (
     <>
+      {list && live.length > 0 && (
+        <dl className="cls-stats" aria-label="Guruh holati">
+          <div>
+            <dt>Ochiq topshiriqlar</dt>
+            <dd>{totals.open}</dd>
+          </div>
+          <div data-tone={totals.needsReview ? "info" : undefined}>
+            <dt>Tekshirish kerak</dt>
+            <dd>{totals.needsReview}</dd>
+          </div>
+          <div data-tone={totals.overdue ? "danger" : undefined}>
+            <dt>Muddati o‘tgan, bajarilmagan</dt>
+            <dd>{totals.overdue}</dd>
+          </div>
+        </dl>
+      )}
       {active && (
         <div className="cls-toolbar">
           <Button onClick={() => setCreating((open) => !open)} aria-expanded={creating}>
@@ -191,27 +215,57 @@ function TeacherTasks({
             >
               <h3>{task.title}</h3>
               <div className="cls-meta">
-                <span>{languageLabel[task.language]}</span>
+                <span>{kindLabel(task)}</span>
                 <span>{task.dueAt ? `Muddat: ${formatDate(task.dueAt)}` : "Muddatsiz"}</span>
               </div>
+              {task.state !== "draft" && <Meter summary={task.summary} lesson={!!task.learning} />}
               <div className="cls-meta">
                 {task.state === "draft" ? (
                   <span className="cls-status">Qoralama</span>
                 ) : task.state === "closed" ? (
                   <span className="cls-status">Yopilgan</span>
                 ) : null}
-                {task.counts.turnedIn > 0 && (
+                {task.summary.needsReview > 0 && (
                   <span className="cls-status" data-tone="info">
-                    {task.counts.turnedIn} ta tekshirish kerak
+                    {task.summary.needsReview} ta tekshirish kerak
                   </span>
                 )}
-                <span>{task.counts.accepted} ta qabul qilingan</span>
+                {task.summary.overdue > 0 && (
+                  <span className="cls-status" data-tone="danger">
+                    {task.summary.overdue} ta muddati o‘tgan
+                  </span>
+                )}
               </div>
             </Link>
           ))}
         </div>
       )}
     </>
+  );
+}
+
+function kindLabel(task: {
+  learning: { releaseId: string; lessonId: string } | null;
+  language: keyof typeof languageLabel;
+}) {
+  if (!task.learning) return languageLabel[task.language];
+  const { course } = lessonTitle(task.learning.releaseId, task.learning.lessonId);
+  return course ? `O‘rganish darsi · ${course}` : "O‘rganish darsi";
+}
+
+/** Share of active students who finished (accepted, or completed the lesson). */
+function Meter({ summary, lesson }: { summary: Summary; lesson: boolean }) {
+  const { students, completed } = summary;
+  const label = lesson
+    ? `${completed} / ${students} o‘quvchi darsni tugatgan${summary.inProgress ? `, ${summary.inProgress} tasi jarayonda` : ""}`
+    : `${completed} / ${students} ishi qabul qilingan`;
+  return (
+    <div className="cls-meter-wrap">
+      <span className="cls-meter" aria-hidden="true">
+        <span style={{ width: students ? `${Math.round((completed / students) * 100)}%` : "0%" }} />
+      </span>
+      <small>{label}</small>
+    </div>
   );
 }
 
@@ -533,10 +587,18 @@ function StudentTasks({
   const list = query.data?.role === "student" ? query.data.assignments : null;
   const groups = list
     ? ([
-        ["Bajarilishi kerak", list.filter((a) => !a.submission || a.submission === "draft")],
+        [
+          "Bajarilishi kerak",
+          list.filter((a) =>
+            a.learning
+              ? a.progress?.state !== "completed"
+              : !a.submission || a.submission === "draft",
+          ),
+        ],
         ["Qayta ishlash kerak", list.filter((a) => a.submission === "returned")],
         ["Topshirilgan", list.filter((a) => a.submission === "turned_in")],
         ["Qabul qilingan", list.filter((a) => a.submission === "accepted")],
+        ["Tugatilgan darslar", list.filter((a) => a.learning && a.progress?.state === "completed")],
       ] as const)
     : [];
   return (
@@ -565,14 +627,15 @@ function StudentTasks({
                   >
                     <h3>{task.title}</h3>
                     <div className="cls-meta">
-                      <span>{languageLabel[task.language]}</span>
+                      <span>{kindLabel(task)}</span>
                       <span>{task.dueAt ? `Muddat: ${formatDate(task.dueAt)}` : "Muddatsiz"}</span>
                     </div>
                     <StatusBadge
-                      status={workStatus(task.submission, {
-                        late: task.late,
-                        missing: task.missing,
-                      })}
+                      status={
+                        task.learning
+                          ? lessonStatus(task.progress, { missing: task.missing })
+                          : workStatus(task.submission, { late: task.late, missing: task.missing })
+                      }
                     />
                   </Link>
                 ))}

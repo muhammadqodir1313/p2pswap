@@ -1,5 +1,13 @@
-import { CircleAlert, CircleCheck, Clock3, Hourglass, RotateCcw, Send } from "lucide-react";
-import type { SubmissionState } from "./api";
+import {
+  BookOpen,
+  CircleAlert,
+  CircleCheck,
+  Clock3,
+  Hourglass,
+  RotateCcw,
+  Send,
+} from "lucide-react";
+import type { LessonProgress, SubmissionState } from "./api";
 
 export type Tone = "neutral" | "info" | "success" | "warning" | "danger";
 export type Status = { label: string; tone: Tone; icon: typeof Clock3 };
@@ -34,4 +42,22 @@ export function workStatus(
     tone: "neutral",
     icon: Clock3,
   };
+}
+
+/** Status of an assigned Learning lesson, read from the student's verified progress. */
+export function lessonStatus(
+  progress: LessonProgress | undefined,
+  options: { missing?: boolean | undefined; formative?: boolean | undefined } = {},
+): Status {
+  if (progress?.state === "completed")
+    return {
+      label: options.formative ? "Tugatildi (formativ)" : "Tugatildi",
+      tone: "success",
+      icon: CircleCheck,
+    };
+  if (options.missing)
+    return { label: "Muddatida tugatilmagan", tone: "danger", icon: CircleAlert };
+  if (progress?.state === "in_progress")
+    return { label: "Jarayonda", tone: "info", icon: BookOpen };
+  return { label: "Boshlanmagan", tone: "neutral", icon: Clock3 };
 }

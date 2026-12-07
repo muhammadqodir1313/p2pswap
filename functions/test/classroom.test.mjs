@@ -164,3 +164,29 @@ test("phase 2: review transitions and counters", async () => {
   assert.deepEqual(workDelta("returned", "turned_in"), { turnedIn: 1, returned: -1, accepted: 0 });
   assert.deepEqual(workDelta("turned_in", "draft"), { turnedIn: -1, returned: 0, accepted: 0 });
 });
+
+test("phase 3: lesson refs resolve only against the server registry", async () => {
+  const { resolveLessonRef, formativeCourse } = await import("../lib/classroom/lessons.js");
+  const ref = resolveLessonRef({
+    releaseId: "python-fundamentals-v1",
+    lessonId: "py-print",
+    lessonRevision: "py-print-v1",
+  });
+  assert.deepEqual(ref, {
+    releaseId: "python-fundamentals-v1",
+    courseId: "python-fundamentals",
+    lessonId: "py-print",
+    lessonRevision: "py-print-v1",
+    activityIds: ["py-print-check"],
+  });
+  assert.equal(formativeCourse(ref.courseId), true);
+  assert.equal(formativeCourse("sql-fundamentals"), false);
+  for (const bad of [
+    null,
+    "python-fundamentals-v1",
+    { releaseId: "nope-v1", lessonId: "py-print", lessonRevision: "py-print-v1" },
+    { releaseId: "python-fundamentals-v1", lessonId: "py-print", lessonRevision: "py-print-v9" },
+    { releaseId: "python-fundamentals-v1", lessonId: "../x", lessonRevision: "py-print-v1" },
+  ])
+    assert.throws(() => resolveLessonRef(bad), reason("learning"));
+});
