@@ -11,6 +11,14 @@ import { pilot } from "../functions/lib/learning/v2-pilot.js";
 const origin = "http://127.0.0.1:3000";
 const enabled = process.env.VITE_LEARNING_V2 === "true";
 const refined = enabled && process.env.VITE_LEARNING_V2_REFINEMENT !== "false";
+// With the crafted Journey on, the HTML va CSS path opens in the shared Crafted Journey.
+const craftedPath =
+  refined &&
+  process.env.VITE_LEARNING_REBUILD !== "false" &&
+  process.env.VITE_LEARNING_INTERACTIVE === "true" &&
+  process.env.VITE_LEARNING_JOURNEY_POLISH !== "false" &&
+  process.env.VITE_LEARNING_JOURNEY_CRAFTED !== "false" &&
+  process.env.VITE_LEARNING_HTML_CSS_JOURNEY !== "false";
 const courseId = "web-layout-v2-pilot";
 const workspace = (id) =>
   origin + "/learn/courses/" + courseId + "/lessons/" + id + "?release=web-layout-v2-pilot-r1";
@@ -152,8 +160,14 @@ test("Learning V2 owned pilot proves browser mastery, award states, accessibilit
   await page.getByRole("button", { name: "Kursni boshlash" }).click();
   const journeyStart = performance.now();
   await page.getByRole("link", { name: "O‘quv yo‘lini ochish" }).click();
-  await expect(page.getByRole("heading", { name: "Sizning o‘quv yo‘lingiz" })).toBeVisible();
-  await expect(page.getByText(/Yopiq · Talab/)).toBeVisible();
+  if (craftedPath) {
+    await expect(page.locator("#pilot-journey-title")).toBeVisible();
+    await expect(page.getByRole("button", { name: /· Navbatdagi$/ })).toHaveCount(1);
+    await expect(page.getByRole("button", { name: /· Yopiq · Talab/ })).toHaveCount(1);
+  } else {
+    await expect(page.getByRole("heading", { name: "Sizning o‘quv yo‘lingiz" })).toBeVisible();
+    await expect(page.getByText(/Yopiq · Talab/)).toBeVisible();
+  }
   timings.journeyMs = Math.round(performance.now() - journeyStart);
   await capture("03-v2-journey");
   await page.goto(workspace("flex"));

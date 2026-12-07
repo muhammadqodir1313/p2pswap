@@ -191,6 +191,7 @@ function launchEnvironment({ stage, evidence, mode, headed, node22, node24, java
     VITE_LEARNING_JOURNEY_POLISH: String(process.env.VITE_LEARNING_JOURNEY_POLISH !== "false"),
     VITE_LEARNING_JOURNEY_CRAFTED: String(process.env.VITE_LEARNING_JOURNEY_CRAFTED !== "false"),
     VITE_LEARNING_SQL_JOURNEY: String(process.env.VITE_LEARNING_SQL_JOURNEY !== "false"),
+    VITE_LEARNING_HTML_CSS_JOURNEY: String(process.env.VITE_LEARNING_HTML_CSS_JOURNEY !== "false"),
     PEERSWAP_LEARNING_V2: String(process.env.VITE_LEARNING_V2 === "true"),
     PEERSWAP_LEARNING_XP: String(process.env.VITE_LEARNING_XP === "true"),
     PEERSWAP_LEARNING_GEMS: String(process.env.VITE_LEARNING_GEMS === "true"),

@@ -3,6 +3,7 @@ import { lazy, Suspense } from "react";
 import { pinnedReleaseSearch } from "@/features/learning/content/catalog";
 import { LearningPath } from "@/features/learning/LearningCatalog";
 import {
+  learningHtmlCssJourneyEnabled,
   learningRebuildEnabled,
   learningSqlJourneyEnabled,
   learningV2Enabled,
@@ -22,6 +23,11 @@ const JourneyV2 =
 const PythonJourney =
   import.meta.env.DEV && learningRebuildEnabled
     ? lazy(() => import("@/features/learning/v2/PythonStudy"))
+    : null;
+
+const PilotJourney =
+  import.meta.env.DEV && learningHtmlCssJourneyEnabled
+    ? lazy(() => import("@/features/learning/v2/PilotJourney"))
     : null;
 
 const CourseJourney =
@@ -49,6 +55,12 @@ function PathRoute() {
     return (
       <Suspense fallback={<AppLoading />}>
         <PythonJourney journey />
+      </Suspense>
+    );
+  if (PilotJourney && pathId === "html-css" && (!release || release === "web-layout-v2-pilot-r1"))
+    return (
+      <Suspense fallback={<AppLoading />}>
+        <PilotJourney />
       </Suspense>
     );
   if (JourneyV2 && pathId === "html-css" && (!release || release === "web-layout-v2-pilot-r1"))

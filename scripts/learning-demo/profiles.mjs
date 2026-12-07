@@ -14,9 +14,19 @@ export const profiles = {
       "e2e/learning-v2.browser.mjs",
       "e2e/journey-polish.browser.mjs",
       "e2e/learning-interactive.browser.mjs",
-      "e2e/learning-v2-3d.browser.mjs",
       "e2e/learning-v2-refinement-performance.browser.mjs",
     ],
+  },
+  // Rollback path: the HTML va CSS path on the earlier V2 journey map with its 3D renderer.
+  "html-css-map": {
+    flags: {
+      VITE_LEARNING_V2: "true",
+      VITE_LEARNING_XP: "true",
+      VITE_LEARNING_INTERACTIVE: "true",
+      VITE_LEARNING_JOURNEY: "true",
+      VITE_LEARNING_HTML_CSS_JOURNEY: "false",
+    },
+    suites: ["e2e/learning-v2-3d.browser.mjs"],
   },
   // Learning Rebuild without the interactive layer: the unpolished Journey with the module select.
   rebuild: {

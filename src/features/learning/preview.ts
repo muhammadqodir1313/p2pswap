@@ -59,5 +59,12 @@ export const learningLessonMechanicsEnabled =
  * Universal Journey SQL pilot (docs/universal-journey-sql-pilot/): the SQL path opens in the
  * shared Crafted Journey. Set "false" to return to the existing path page.
  */
+/**
+ * The HTML va CSS path opens in the shared Crafted Journey, like Python and SQL. Set "false" to
+ * return to the earlier V2 journey map.
+ */
+export const learningHtmlCssJourneyEnabled =
+  learningJourneyCraftedEnabled && import.meta.env["VITE_LEARNING_HTML_CSS_JOURNEY"] !== "false";
+
 export const learningSqlJourneyEnabled =
   learningJourneyCraftedEnabled && import.meta.env["VITE_LEARNING_SQL_JOURNEY"] !== "false";

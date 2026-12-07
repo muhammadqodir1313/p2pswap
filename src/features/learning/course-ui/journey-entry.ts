@@ -2,7 +2,11 @@ import { BookOpen, Bug, Code2, Flag, Lightbulb, ListOrdered } from "lucide-react
 import type { LessonKind, NodeState } from "./lesson-kind";
 
 /** A lesson in the existing route: `/learn/courses/$courseId/lessons/$lessonId`. */
-export type LessonLink = { courseId: string; lessonId: string; search?: { release?: string } };
+export type LessonLink = {
+  courseId: string;
+  lessonId: string;
+  search?: { release?: string; edition?: "web-layout-study-r2" };
+};
 
 /**
  * What the shared Journey renders for one lesson. Each course adapter builds these from its own
