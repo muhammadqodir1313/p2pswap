@@ -14,6 +14,8 @@ These are not settings. The code itself refuses to run outside the emulator toda
 | **Files are stored in Firestore** (900 KB chunks) | `functions/src/classroom/files.ts` | Move the bytes to Cloud Storage behind the same interface, with deny-all `storage.rules` (only callables touch files). **[decision]** (accepted in principle in phase 5, not built) |
 | **No virus scanning** of uploads | phase 5 | A scanning step before a file can be downloaded, or keep uploads off in the pilot. **[decision]** |
 
+The options for the first blocker (Learning and Classroom together, Classroom first on its own binding, or wait) are in [../learning-production-binding/PLAN.md](../learning-production-binding/PLAN.md).
+
 ## 2. Data and Rules changes that ship with Classroom
 - **Firestore Rules** (`firestore.rules`):
   - `classrooms/**`, `classroom_codes`, `classroom_teachers`, `classroom_reports` and `classroom_guard` are all `if false`.
