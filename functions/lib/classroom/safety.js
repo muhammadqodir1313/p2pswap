@@ -332,6 +332,13 @@ function createClassroomSafetyService(db, options = {}) {
         const assignments = await classRef(id).collection("assignments").select().get();
         for (const assignment of assignments.docs)
             await classRef(id).collection("drafts").doc(`${assignment.id}__${uid}`).delete();
+        // Phase 7: the student's attendance marks go too; the days stay for the rest of the group.
+        const days = await classRef(id).collection("attendance").get();
+        const batch = db.batch();
+        for (const day of days.docs)
+            if (day.get(`marks.${uid}`) !== undefined)
+                batch.update(day.ref, { [`marks.${uid}`]: firestore_1.FieldValue.delete() });
+        await batch.commit();
     }
     async function eraseFilesIn(id, uid) {
         const files = await classRef(id).collection("files").where("ownerUid", "==", uid).get();

@@ -47,6 +47,8 @@ export {
 } from "./learning/gem-callables";
 export {
   classroomArchive,
+  classroomAttendanceList,
+  classroomAttendanceSave,
   classroomAssignmentGet,
   classroomAssignmentList,
   classroomAssignmentSave,
@@ -94,6 +96,7 @@ export {
   classroomAdminAudit,
   classroomPurge,
   classroomSetClassOnly,
+  classroomSimilarity,
 } from "./classroom/callables";
 
 const d4Qa = d4QaEnvironment(process.env);

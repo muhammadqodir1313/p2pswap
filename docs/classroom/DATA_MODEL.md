@@ -20,6 +20,7 @@ classrooms/{classId}                              group
   invites/{tokenHash}                             co-teacher invites, phase 4
   files/{fileId}                                  file metadata and binding, phase 5
   file_blobs/{fileId}_{n}                         900 KB byte chunks, phase 5
+  attendance/{YYYY-MM-DD}                         one lesson day's marks, phase 7
   audit/{eventId}                                 append-only log
   stats/summary                                   server-maintained counters for the dashboard
 classroom_codes/{code}                            code → classId lookup
@@ -144,6 +145,11 @@ These are already covered by the global default-deny. They are listed **explicit
 - `profiles/{uid}.class_only` (bool): server-set mirror. A client may create it only as `false` and may add `false` once to an older profile; it can never change it.
 - Rules for `profiles/{uid}`: `get` is allowed unless `class_only` is true (then only the owner, admins, and uids in the guard's `allowed`); `list` requires `class_only == false` (or an admin). The Discover query filters on it.
 - Chat: `create` and `accept` (chat.ts), `send` (private-message.ts) and `read` (chat-read.ts) refuse contact between a protected student and anyone not in their guard.
+
+## Phase 7 additions (attendance, similarity hints, backfill)
+- `classrooms/{id}/attendance/{YYYY-MM-DD}`: `date`, `note` (up to 120 characters), `marks` (`{uid: present | late | absent | excused}`, active students only), `updatedAt`, `updatedBy`. Backend only. Saving replaces the day's marks; saving no marks deletes the day. Audited as `attendance_saved` / `attendance_cleared`. Erasure removes the student's mark from every day.
+- Similarity hints store nothing: `classroomSimilarity` reads the latest turned-in version of each student's work on one practical task and returns pairs with a score.
+- The backfill (`functions/src/classroom/backfill.ts`, `scripts/classroom-backfill-class-only.mjs`) writes `profiles/{uid}.class_only` where it is missing: `true` if a guard exists, otherwise `false`.
 
 ## Indexes
 Phase 5 added these to `firestore.indexes.json`: `classroom_index (role, state)`, `classrooms (state, purgeAfter)`, `files (binding, stagedAt)` as a collection group, `files (ownerUid, binding)`, `classroom_reports (status, createdAt desc)` and `classroom_notifications (classId, createdAt desc)`, plus a collection-group field override on `comments.authorUid`. The earlier proposals:

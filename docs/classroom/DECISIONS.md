@@ -78,6 +78,14 @@ After phase 5 the founder picked **class-only mode** and asked why minors need r
 
 Still unchanged: D4 admits 16+ only. Admitting under-16s still needs the legal review. Nothing is deployed.
 
+## 7 December 2026: phase 7 chosen
+After phase 6 the founder kept class-only mode and said "Yaxshi, qoldiramiz, keyingi bosqichga o‘t". Offered a backfill script, attendance, similarity hints and auto-grading, they answered "hammasini faqat avtobaholashdan tashqari" (everything except auto-grading). So phase 7 is:
+- **A `class_only` backfill script** for existing profiles, verified on the emulator only. Running it against production needs its own decision.
+- **Attendance** inside the group only: the teacher marks each lesson day. Calendar code and data are not touched.
+- **Similarity hints** for the teacher: near-identical turned-in work on the same task is flagged as a hint, never as an automatic penalty.
+
+Auto-grading stays gated. Nothing is deployed.
+
 ## What this does not authorize
 These approvals cover the spec and the decisions only. Each of the following still needs its own explicit go-ahead:
 - shipping the screens beyond the emulator flag (production needs a separate decision);

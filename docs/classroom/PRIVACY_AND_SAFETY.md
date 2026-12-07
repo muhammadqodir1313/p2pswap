@@ -30,6 +30,7 @@ The consent text shown at join lists exactly the teacher column (see the spec, Â
 
 ## 4. Minor protections (required before options B or C)
 - **Class-only mode** (built on 7 December 2026, phase 6; founder choice: a per-group switch for the owner): the group's students are hidden from Discover. They can receive chat requests only from their groups' teachers, and only after the student accepts. See PHASE6_REPORT.md.
+- **Attendance and similarity hints** (phase 7): a student sees only their own attendance marks, never the group's. Similarity hints are shown to teachers only, store nothing and are never a penalty; the screen tells the teacher to talk to the student first. Erasure removes a student's attendance marks. See PHASE7_REPORT.md.
 - No public sharing of classroom work; there is no public page in v1 anyway.
 - No student-to-student messaging inside groups.
 - Teachers are adults: owner and co-teacher eligibility requires an 18+ declaration, and under D1 admin approval in the pilot.

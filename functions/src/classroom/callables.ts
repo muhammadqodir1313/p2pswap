@@ -13,6 +13,8 @@ import { createClassroomExtrasService, type ClassroomExtrasService } from "./ext
 import { createClassroomFileService, type ClassroomFileService } from "./files";
 import { createClassroomSafetyService, type ClassroomSafetyService } from "./safety";
 import { setClassOnly, syncIfShielded } from "./class-only";
+import { listAttendance, saveAttendance } from "./attendance";
+import { checkSimilarity } from "./similarity";
 
 /** Runs a Classroom action, then refreshes class-only protection for the group it touched. */
 async function guarded<T>(data: unknown, action: Promise<T>): Promise<T> {
@@ -74,6 +76,16 @@ export const classroomMemberAction = classroomCallable((s, uid, data) =>
 /** Phase 6: class-only mode (owner only); students are re-synced inside. */
 export const classroomSetClassOnly = classroomCallable((_s, uid, data) =>
   setClassOnly(learningDatabase(), uid, data),
+);
+/** Phase 7: attendance (teachers save; everyone lists) and similarity hints (teachers). */
+export const classroomAttendanceSave = classroomCallable((_s, uid, data) =>
+  saveAttendance(learningDatabase(), uid, data),
+);
+export const classroomAttendanceList = classroomCallable((_s, uid, data) =>
+  listAttendance(learningDatabase(), uid, data),
+);
+export const classroomSimilarity = classroomCallable((_s, uid, data) =>
+  checkSimilarity(learningDatabase(), uid, data),
 );
 export const classroomListMine = classroomCallable((s, uid) => s.listMine(uid));
 export const classroomGet = classroomCallable((s, uid, data) => s.get(uid, data));

@@ -345,3 +345,27 @@ test("phase 5: file names, kinds, sizes, ids and fresh sign-in", async () => {
   assert.throws(() => assertFreshAuth(undefined, now), reason("fresh_auth"));
   assert.throws(() => assertFreshAuth(now / 1000 + 60, now), reason("fresh_auth"));
 });
+
+test("phase 7: attendance dates and marks, similarity scores", async () => {
+  const { attendanceDate, parseMarks } = await import("../lib/classroom/attendance.js");
+  const { jaccard, shingles, similarPairs } = await import("../lib/classroom/similarity.js");
+  const now = Date.UTC(2026, 11, 6, 20); // 7 December, 01:00 in Tashkent
+  assert.equal(attendanceDate("2026-12-07", now), "2026-12-07");
+  for (const bad of ["2026-12-08", "2026-02-30", "2025-12-01", "7.12.2026", 20261207])
+    assert.throws(() => attendanceDate(bad, now), reason("date"));
+  assert.deepEqual(parseMarks({ a: "present", b: "excused" }), { a: "present", b: "excused" });
+  assert.throws(() => parseMarks({ a: "maybe" }), reason("marks"));
+  assert.throws(() => parseMarks({ "a/b": "present" }), reason("uid"));
+  assert.throws(() => parseMarks([]), reason("marks"));
+
+  assert.equal(jaccard(shingles("a b c d e f"), shingles("A  b c d e f")), 1);
+  const long = "for i in range(10): print(i * i) # kvadratlar";
+  const { compared, pairs } = similarPairs([
+    { uid: "x", text: long },
+    { uid: "y", text: long.toUpperCase() },
+    { uid: "z", text: "print('salom dunyo') va boshqa butunlay farqli matn bu yerda" },
+    { uid: "short", text: "ok" },
+  ]);
+  assert.equal(compared, 3);
+  assert.deepEqual(pairs, [{ a: "x", b: "y", score: 1 }]);
+});

@@ -1,5 +1,5 @@
 import { randomBytes } from "node:crypto";
-import { type Firestore, type Query, Timestamp } from "firebase-admin/firestore";
+import { FieldValue, type Firestore, type Query, Timestamp } from "firebase-admin/firestore";
 import { deleteFileData } from "./files";
 import { syncGroup, syncStudent, syncUids } from "./class-only";
 import {
@@ -366,6 +366,13 @@ export function createClassroomSafetyService(db: Firestore, options: Options = {
     const assignments = await classRef(id).collection("assignments").select().get();
     for (const assignment of assignments.docs)
       await classRef(id).collection("drafts").doc(`${assignment.id}__${uid}`).delete();
+    // Phase 7: the student's attendance marks go too; the days stay for the rest of the group.
+    const days = await classRef(id).collection("attendance").get();
+    const batch = db.batch();
+    for (const day of days.docs)
+      if (day.get(`marks.${uid}`) !== undefined)
+        batch.update(day.ref, { [`marks.${uid}`]: FieldValue.delete() });
+    await batch.commit();
   }
 
   async function eraseFilesIn(id: string, uid: string) {

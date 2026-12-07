@@ -20,6 +20,7 @@ import { lessonStatus, workStatus } from "./status";
 import { lessonTitle } from "./lessons";
 import { ClassOnlyMode, ClassOnlyNotice, DeleteGroup, ReportGroup, StateBanner } from "./Safety";
 import type { GroupTab } from "./tabs";
+import { AttendancePanel, MyAttendance } from "./Attendance";
 
 export type { GroupTab } from "./tabs";
 const tabs: [GroupTab, string][] = [
@@ -27,6 +28,7 @@ const tabs: [GroupTab, string][] = [
   ["posts", "E’lonlar"],
   ["review", "Tekshirish"],
   ["gradebook", "Jurnal"],
+  ["attendance", "Davomat"],
   ["students", "O‘quvchilar"],
   ["settings", "Guruh kodi va sozlamalar"],
 ];
@@ -76,6 +78,7 @@ export function GroupPage({
             {data.classOnlyMode && <ClassOnlyNotice />}
             <PostsPanel api={api} classId={classId} active={group.state === "active"} />
             <StudentTasks api={api} classId={classId} roster={data.roster} />
+            <MyAttendance api={api} classId={classId} />
             <ReportGroup api={api} classId={classId} />
           </>
         )
@@ -149,6 +152,9 @@ function TeacherGroup({ api, data, tab }: { api: ClassroomApi; data: TeacherData
         )}
         {tab === "review" && <ReviewQueue api={api} classId={classId} />}
         {tab === "gradebook" && <Gradebook api={api} classId={classId} />}
+        {tab === "attendance" && (
+          <AttendancePanel api={api} classId={classId} editable={data.group.state === "active"} />
+        )}
         {tab === "students" && <Roster api={api} data={data} />}
         {tab === "settings" && <Settings api={api} data={data} />}
       </div>

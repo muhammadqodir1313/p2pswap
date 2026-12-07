@@ -358,6 +358,38 @@ export type ClassroomNotification = z.infer<typeof notification>;
 export type Gradebook = z.infer<typeof gradebook>;
 export type Template = z.infer<typeof template>;
 
+// Phase 7: attendance (inside the group only) and similarity hints for teachers.
+export const attendanceStatuses = ["present", "late", "absent", "excused"] as const;
+export type AttendanceStatus = (typeof attendanceStatuses)[number];
+const attendanceStatus = z.enum(attendanceStatuses);
+const attendance = z.discriminatedUnion("role", [
+  z.object({
+    role: z.literal("teacher"),
+    roster: z.array(z.object({ uid: z.string(), displayName: z.string() })),
+    days: z.array(
+      z.object({
+        date: z.string(),
+        note: z.string(),
+        marks: z.record(z.string(), attendanceStatus),
+      }),
+    ),
+  }),
+  z.object({
+    role: z.literal("student"),
+    days: z.array(
+      z.object({ date: z.string(), note: z.string(), status: attendanceStatus.nullable() }),
+    ),
+  }),
+]);
+export type Attendance = z.infer<typeof attendance>;
+const person = z.object({ uid: z.string(), displayName: z.string() });
+const similarity = z.object({
+  turnedIn: z.number(),
+  compared: z.number(),
+  pairs: z.array(z.object({ a: person, b: person, score: z.number() })),
+});
+export type Similarity = z.infer<typeof similarity>;
+
 export function useClassroomApi() {
   return useMemo(() => {
     const api = classroomEnabled ? learningApi() : null;
@@ -473,6 +505,15 @@ export function useClassroomApi() {
           { classId, enabled },
           z.object({ classOnlyMode: z.boolean(), students: z.number() }).passthrough(),
         ),
+      attendance: (classId: string) => call("classroomAttendanceList", { classId }, attendance),
+      saveAttendance: (
+        classId: string,
+        date: string,
+        marks: Record<string, AttendanceStatus>,
+        note: string,
+      ) => call("classroomAttendanceSave", { classId, date, marks, note }, any),
+      similarity: (classId: string, assignmentId: string) =>
+        call("classroomSimilarity", { classId, assignmentId }, similarity),
     };
   }, []);
 }
@@ -538,6 +579,10 @@ const messages: Record<string, string> = {
   details: "Shikoyat tafsilotini yozing (eng ko‘pi 1000 belgi).",
   reason: "Shikoyat sababini tanlang.",
   admin: "Bu sahifa faqat moderatorlar uchun.",
+  date: "Bugungi yoki o‘tgan sanani tanlang (eng ko‘pi bir yil oldingi).",
+  marks: "Davomat belgilari noto‘g‘ri.",
+  student: "Faqat guruhning faol o‘quvchilarini belgilash mumkin.",
+  note: "Izoh 120 belgidan oshmasin.",
 };
 
 export function classroomMessage(error: unknown) {
@@ -568,6 +613,12 @@ const months = [
   "noyabr",
   "dekabr",
 ];
+
+/** "7-dekabr" for a YYYY-MM-DD day (attendance). */
+export function formatDay(day: string) {
+  const [, month, date] = day.split("-").map(Number);
+  return `${date}-${months[(month ?? 1) - 1] ?? ""}`;
+}
 
 /** "7-dekabr, 15:36" in Tashkent time; built by hand because browsers' uz-UZ data is uneven. */
 export function formatDate(ms: number | null) {

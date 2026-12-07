@@ -1,10 +1,12 @@
-export type GroupTab = "tasks" | "posts" | "review" | "gradebook" | "students" | "settings";
+export type GroupTab =
+  "tasks" | "posts" | "review" | "gradebook" | "attendance" | "students" | "settings";
 
 export const groupTabs: readonly GroupTab[] = [
   "tasks",
   "posts",
   "review",
   "gradebook",
+  "attendance",
   "students",
   "settings",
 ];

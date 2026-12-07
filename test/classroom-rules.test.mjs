@@ -34,10 +34,13 @@ const { createClassroomFileService } = await import("../functions/lib/classroom/
 const { createClassroomSafetyService } = await import("../functions/lib/classroom/safety.js");
 const { registry } = await import("../functions/lib/learning/publication.js");
 const classOnly = await import("../functions/lib/classroom/class-only.js");
+const attendance = await import("../functions/lib/classroom/attendance.js");
+const { checkSimilarity } = await import("../functions/lib/classroom/similarity.js");
+const { backfillClassOnly } = await import("../functions/lib/classroom/backfill.js");
 const { createChatService } = await import("../functions/lib/chat.js");
-const { Timestamp } = createRequire(new URL("../functions/package.json", import.meta.url))(
-  "firebase-admin/firestore",
-);
+const { FieldValue, Timestamp } = createRequire(
+  new URL("../functions/package.json", import.meta.url),
+)("firebase-admin/firestore");
 const adminDb = backend.getDb();
 
 let env;
@@ -1213,6 +1216,113 @@ describe("classroom phase 6: class-only mode (Discover and chat)", () => {
   });
 });
 
+describe("classroom phase 7: backfill, attendance and similarity hints", () => {
+  it("backfills class_only once: false for most, true for a guarded student", async () => {
+    const { classId, code } = await groupWith("open");
+    await service.join("sam", { code, birthYear: 2000, consent: true });
+    await classOnly.setClassOnly(adminDb, "tina", { classId, enabled: true }, now);
+    // Older profiles without the field, one of them guarded (as if written before phase 6).
+    await adminDb.doc("profiles/old1").set({ id: "old1", first_name: "Old" });
+    await adminDb.doc("profiles/sam").update({ class_only: FieldValue.delete() });
+    const dry = await backfillClassOnly(adminDb, { pageSize: 2, dryRun: true });
+    assert.ok(dry.written >= 2 && dry.dryRun);
+    assert.equal((await adminDb.doc("profiles/old1").get()).get("class_only"), undefined);
+    const run = await backfillClassOnly(adminDb, { pageSize: 2 });
+    assert.equal(run.shielded, 1);
+    assert.equal((await adminDb.doc("profiles/old1").get()).get("class_only"), false);
+    assert.equal((await adminDb.doc("profiles/sam").get()).get("class_only"), true);
+    assert.equal((await backfillClassOnly(adminDb)).written, 0);
+  });
+
+  it("attendance: teachers mark active students, students see only their own, erasure drops marks", async () => {
+    const { classId, code } = await groupWith("open");
+    for (const uid of ["sam", "sue"])
+      await service.join(uid, { code, birthYear: 2000, consent: true });
+    const save = (uid, extra) =>
+      attendance.saveAttendance(adminDb, uid, { classId, date: "2026-12-07", ...extra }, now);
+    await assert.rejects(save("sam", { marks: { sam: "present" } }), reason("role"));
+    await assert.rejects(save("tina", { marks: { eve: "present" } }), reason("student"));
+    await assert.rejects(save("tina", { marks: { sam: "maybe" } }), reason("marks"));
+    await assert.rejects(save("tina", { date: "2026-12-08", marks: {} }), reason("date"));
+    await assert.rejects(save("tina", { date: "2026-02-30", marks: {} }), reason("date"));
+    await save("tina", { note: "1-dars", marks: { sam: "present", sue: "late" } });
+    await attendance.saveAttendance(
+      adminDb,
+      "tina",
+      { classId, date: "2026-12-05", marks: { sam: "absent" } },
+      now,
+    );
+    const teacher = await attendance.listAttendance(adminDb, "tina", { classId });
+    assert.deepEqual(
+      teacher.days.map((d) => [d.date, d.marks]),
+      [
+        ["2026-12-07", { sam: "present", sue: "late" }],
+        ["2026-12-05", { sam: "absent" }],
+      ],
+    );
+    assert.deepEqual(teacher.roster.map((r) => r.uid).sort(), ["sam", "sue"]);
+    const sue = await attendance.listAttendance(adminDb, "sue", { classId });
+    assert.deepEqual(
+      sue.days.map((d) => [d.date, d.status, d.marks]),
+      [
+        ["2026-12-07", "late", undefined],
+        ["2026-12-05", null, undefined],
+      ],
+    );
+    await assert.rejects(
+      attendance.listAttendance(adminDb, "eve", { classId }),
+      reason("classroom"),
+    );
+    // Saving no marks clears the day; an archived group is read-only.
+    await attendance.saveAttendance(
+      adminDb,
+      "tina",
+      { classId, date: "2026-12-05", marks: {} },
+      now,
+    );
+    assert.equal((await attendance.listAttendance(adminDb, "tina", { classId })).days.length, 1);
+    await safety.eraseUser("sue");
+    const day = await adminDb.doc(`classrooms/${classId}/attendance/2026-12-07`).get();
+    assert.deepEqual(day.get("marks"), { sam: "present" });
+    await service.archive("tina", { classId });
+    await assert.rejects(save("tina", { marks: {} }), reason("class_state"));
+  });
+
+  it("similarity: near-identical turned-in work is a teacher-only hint", async () => {
+    const { classId, code } = await groupWith("open");
+    for (const uid of ["sam", "sue", "eve"])
+      await service.join(uid, { code, birthYear: 2000, consent: true });
+    const { assignmentId } = await work.save("tina", {
+      classId,
+      title: "Yig‘indi",
+      instructions: "Ro‘yxat yig‘indisini toping.",
+      language: "python",
+      dueAt: now + 86_400_000,
+    });
+    const ref = { classId, assignmentId };
+    await work.setState("tina", { ...ref, state: "published" });
+    const shared =
+      "sonlar = [3, 5, 8, 13]\njami = 0\nfor son in sonlar:\n    jami = jami + son\nprint(jami)";
+    await work.turnIn("sam", { ...ref, content: { code: shared } });
+    await work.turnIn("sue", {
+      ...ref,
+      content: { code: shared.replace("jami = 0", "jami  =  0") },
+    });
+    await work.turnIn("eve", {
+      ...ref,
+      content: {
+        code: "def kvadrat(x):\n    return x * x\n\nnatija = [kvadrat(n) for n in range(10)]\nprint(natija)",
+      },
+    });
+    await assert.rejects(checkSimilarity(adminDb, "sam", ref), reason("role"));
+    const hints = await checkSimilarity(adminDb, "tina", ref);
+    assert.deepEqual([hints.turnedIn, hints.compared, hints.pairs.length], [3, 3, 1]);
+    const [pair] = hints.pairs;
+    assert.deepEqual([pair.a.uid, pair.b.uid].sort(), ["sam", "sue"]);
+    assert.equal(pair.score, 1);
+  });
+});
+
 describe("classroom rules evaluated by the Firestore emulator", () => {
   it("denies every client read and write, even to the owner and members", async () => {
     const { classId, code } = await groupWith("open");
@@ -1239,6 +1349,7 @@ describe("classroom rules evaluated by the Firestore emulator", () => {
         `classrooms/${classId}/files/f`,
         `classrooms/${classId}/file_blobs/f_0`,
         `classroom_reports/r`,
+        `classrooms/${classId}/attendance/2026-12-07`,
       ]) {
         await assertFails(getDoc(doc(db, path)));
         await assertFails(setDoc(doc(db, path), { state: "active" }));

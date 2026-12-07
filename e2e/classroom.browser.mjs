@@ -552,6 +552,24 @@ test("Guruh: create, join by code, assign, turn in, return, resubmit, accept", a
   await expect(sp.getByText(/“faqat sinf” rejimida/)).toBeVisible({ timeout: 15000 });
   await shot(sp, "34-student-class-only");
 
+  // 20c. Phase 7: the teacher marks attendance; the student sees only their own mark. The
+  // similarity check runs on a turned-in task (one student here, so it finds no pairs).
+  await tp.goto(classUrl + "?tab=attendance");
+  await tp.getByLabel("Aziza davomati").selectOption("late");
+  await tp.getByLabel("Izoh (ixtiyoriy)").fill("1-dars");
+  await tp.getByRole("button", { name: "Davomatni saqlash" }).click();
+  await expect(tp.getByText(/davomati saqlandi/)).toBeVisible({ timeout: 15000 });
+  await expect(tp.getByText("Kechikdi: 1")).toBeVisible();
+  await shot(tp, "35-teacher-attendance");
+  await sp.goto(classUrl);
+  await expect(sp.getByRole("heading", { name: "Davomatim" })).toBeVisible({ timeout: 15000 });
+  await expect(sp.getByText("Kechikdi: 1")).toBeVisible();
+  await shot(sp, "36-student-attendance");
+  await tp.goto(taskUrl);
+  await tp.getByRole("button", { name: "O‘xshash ishlarni tekshirish" }).click();
+  await expect(tp.getByText("Juda o‘xshash ishlar topilmadi.")).toBeVisible({ timeout: 15000 });
+  await shot(tp, "37-teacher-similarity");
+
   // 21. The student erases their Classroom data (fresh sign-in); the roster shows them anonymized.
   await plain.goto(origin + "/groups");
   await plain.getByText("Guruhlardagi ma’lumotlarimni o‘chirish").click();

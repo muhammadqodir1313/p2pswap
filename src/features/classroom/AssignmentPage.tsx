@@ -20,6 +20,7 @@ import {
   type Grading,
   type SubmissionThread,
 } from "./api";
+import { SimilarityHints } from "./Similarity";
 import { AssignmentForm } from "./AssignmentForm";
 import { localInput } from "./tabs";
 import { CodeView, Empty, HtmlPreview, Loading, Notice, StatusBadge } from "./ClassroomUI";
@@ -481,6 +482,9 @@ function TeacherAssignment({
           />
         )}
       </div>
+      {!lesson && (
+        <SimilarityHints api={api} classId={classId} assignmentId={assignment.assignmentId} />
+      )}
     </>
   );
 }
