@@ -2,9 +2,10 @@
 // teacher creates a group → student joins with the code → teacher approves → teacher publishes a
 // practical task → student drafts and turns in → teacher returns with a comment → student
 // resubmits → teacher accepts → teacher assigns a Learning lesson → the student's verified progress
-// shows in the teacher's view without touching XP (phase 3). Flags: VITE_LEARNING_V2 + VITE_CLASSROOM (profiles.mjs "classroom").
+// shows in the teacher's view without touching XP (phase 3) → announcements, the Classroom inbox,
+// rubric grading, the gradebook and Pro CSV, a co-teacher and a scheduled task (phase 4). Flags: VITE_LEARNING_V2 + VITE_CLASSROOM (profiles.mjs "classroom").
 import assert from "node:assert/strict";
-import { mkdir } from "node:fs/promises";
+import { mkdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { test } from "node:test";
 import { chromium, expect } from "@playwright/test";
@@ -267,6 +268,135 @@ test("Guruh: create, join by code, assign, turn in, return, resubmit, accept", a
   assert.deepEqual(await snapshot(), before);
   const profile = await fixture.db.doc(`profiles/${student.uid}`).get();
   assert.equal(profile.get("peercoins"), 10);
+
+  // 13. Phase 4: the teacher posts an announcement; the student sees it and an inbox item.
+  await tp.goto(classUrl + "?tab=posts");
+  await expect(tp.getByRole("heading", { name: "E’lonlar va materiallar" })).toBeVisible({
+    timeout: 15000,
+  });
+  await tp.getByLabel("Matn", { exact: true }).fill("Ertaga dars 10:00 da boshlanadi (DEMO).");
+  await tp.getByRole("button", { name: "E’lon qilish", exact: true }).click();
+  await expect(tp.locator(".cls-post", { hasText: "Ertaga dars 10:00" })).toBeVisible({
+    timeout: 15000,
+  });
+  await shot(tp, "13-teacher-announcement");
+  await sp.goto(classUrl);
+  await expect(sp.locator(".cls-post", { hasText: "Ertaga dars 10:00" })).toBeVisible({
+    timeout: 15000,
+  });
+  await sp.getByRole("button", { name: /Bildirishnomalar/ }).click();
+  const inbox = sp.getByRole("region", { name: "Bildirishnomalar" });
+  await expect(inbox.getByText("Yangi e’lon")).toBeVisible({ timeout: 15000 });
+  await shot(sp, "14-student-inbox");
+
+  // 14. A points task with a two-criterion rubric; the student turns in, the teacher grades.
+  await tp.goto(classUrl);
+  await tp.getByRole("button", { name: "Yangi topshiriq" }).click();
+  await tp.getByLabel("Nomi", { exact: true }).fill("Funksiya yozish (baholanadi)");
+  await tp.getByLabel("Ko‘rsatma").fill("Ikki sonni qo‘shadigan funksiya yozing (DEMO).");
+  await tp.getByRole("radio", { name: /Ball bilan/ }).check();
+  await tp.getByRole("button", { name: "Mezon qo‘shish" }).click();
+  await tp.getByRole("button", { name: "Mezon qo‘shish" }).click();
+  await tp.getByLabel("1-mezon nomi").fill("To‘g‘ri natija");
+  await tp.getByLabel("1-mezon bali").fill("6");
+  await tp.getByLabel("2-mezon nomi").fill("Kod o‘qilishi");
+  await tp.getByLabel("2-mezon bali").fill("4");
+  await expect(tp.getByText("Jami: 10 ball")).toBeVisible();
+  await shot(tp, "15-teacher-rubric-form");
+  await tp.getByRole("button", { name: "Qoralama sifatida saqlash" }).click();
+  await tp.getByRole("button", { name: "E’lon qilish", exact: true }).click();
+  await expect(tp.getByRole("button", { name: "Qabulni yopish" })).toBeVisible({ timeout: 15000 });
+  const gradedUrl = tp.url();
+  await sp.goto(gradedUrl);
+  await expect(sp.getByText("Baholash: 10 ball")).toBeVisible({ timeout: 15000 });
+  await sp.getByLabel("Python kodi").fill("def qosh(a, b):\n    return a + b");
+  await sp.getByRole("button", { name: "Topshirish", exact: true }).click();
+  await expect(sp.getByRole("button", { name: "Qaytarib olish" })).toBeVisible({ timeout: 15000 });
+  await tp.reload();
+  await tp.getByRole("button", { name: "Ishni ko‘rish" }).click();
+  await expect(tp.getByRole("heading", { name: "Aziza" })).toBeVisible({ timeout: 15000 });
+  const accept = tp.getByRole("button", { name: "Baholab qabul qilish" });
+  await expect(accept).toBeDisabled();
+  await tp.getByLabel("To‘g‘ri natija").fill("5");
+  await tp.getByLabel("Kod o‘qilishi").fill("4");
+  await accept.click();
+  await expect(tp.locator(".cls-grade")).toContainText("9", { timeout: 15000 });
+  await shot(tp, "16-teacher-graded");
+  await sp.reload();
+  await expect(sp.locator(".cls-grade")).toContainText("Baho: 9 / 10 ball", { timeout: 15000 });
+  await expect(sp.locator(".cls-grade")).toContainText("To‘g‘ri natija");
+  await shot(sp, "17-student-grade");
+
+  // 15. Gradebook; CSV is Pro only, then works for a Pro teacher with names only.
+  await tp.goto(classUrl + "?tab=gradebook");
+  const book = tp.getByRole("region", { name: "Baholar jurnali" });
+  await expect(book).toBeVisible({ timeout: 15000 });
+  await expect(book.getByText("9 / 10")).toBeVisible();
+  await tp.getByRole("button", { name: /CSV yuklab olish/ }).click();
+  await expect(tp.getByText("CSV eksport faqat Pro tarifida mavjud.")).toBeVisible({
+    timeout: 15000,
+  });
+  await shot(tp, "18-teacher-gradebook");
+  await fixture.db.doc(`profiles/${teacher.uid}`).update({ plan: "pro" });
+  const [download] = await Promise.all([
+    tp.waitForEvent("download"),
+    tp.getByRole("button", { name: /CSV yuklab olish/ }).click(),
+  ]);
+  const csvPath = join(output, "gradebook.csv");
+  await download.saveAs(csvPath);
+  const csvText = await readFile(csvPath, "utf8");
+  assert.match(csvText, /Aziza/);
+  assert.match(csvText, /Funksiya yozish \(baholanadi\) \(ball \/ 10\)/);
+  assert.doesNotMatch(csvText, /@/);
+  await fixture.db.doc(`profiles/${teacher.uid}`).update({ plan: "free" });
+
+  // 16. Co-teacher: the owner invites, an approved adult teacher joins with the invite code.
+  const helper = await fixture.learner({ profile: { first_name: "Yordamchi", last_name: "DEMO" } });
+  await fixture.db.doc(`classroom_teachers/${helper.uid}`).set({
+    schemaVersion: 1,
+    status: "eligible",
+    source: "admin",
+    grantedBy: "synthetic-admin",
+    ownedGroups: 0,
+  });
+  await tp.goto(classUrl + "?tab=settings");
+  await tp.getByRole("button", { name: "Yordamchi ustozni taklif qilish" }).click();
+  const inviteBox = tp.getByRole("region", { name: "Yordamchi ustoz taklif kodi" });
+  await expect(inviteBox).toBeVisible({ timeout: 15000 });
+  const inviteCode = (await inviteBox.locator("strong").textContent()).trim();
+  assert.notEqual(inviteCode, code);
+  await shot(tp, "19-owner-invite");
+  const hp = await session(helper);
+  await hp.goto(origin + "/groups/join?code=" + inviteCode);
+  await hp.getByRole("button", { name: "Davom etish" }).click();
+  await expect(hp.getByText(/Bu yordamchi ustoz taklif kodi/)).toBeVisible({ timeout: 15000 });
+  await hp.getByLabel("Tug‘ilgan yilingiz").fill("1985");
+  await hp.getByLabel("Tushundim va roziman").check();
+  await hp.getByRole("button", { name: "Yordamchi ustoz bo‘lib qo‘shilish" }).click();
+  await expect(hp.getByRole("tab", { name: "Tekshirish" })).toBeVisible({ timeout: 15000 });
+  await hp.goto(classUrl + "?tab=gradebook");
+  await expect(hp.getByRole("region", { name: "Baholar jurnali" })).toBeVisible({
+    timeout: 15000,
+  });
+  await shot(hp, "20-coteacher-gradebook");
+  await tp.goto(classUrl + "?tab=settings");
+  await expect(tp.locator(".cls-people", { hasText: "yordamchi ustoz" })).toBeVisible({
+    timeout: 15000,
+  });
+
+  // 17. Scheduled publish: the task stays hidden from the student until its time.
+  await tp.goto(classUrl);
+  await tp.getByRole("button", { name: "Yangi topshiriq" }).click();
+  await tp.getByLabel("Nomi", { exact: true }).fill("Ertangi mashq (rejalashtirilgan)");
+  await tp.getByRole("button", { name: "Qoralama sifatida saqlash" }).click();
+  await tp.getByRole("button", { name: "Rejalashtirish" }).click();
+  await expect(tp.getByText(/Rejalashtirilgan:/)).toBeVisible({ timeout: 15000 });
+  await shot(tp, "21-teacher-scheduled");
+  await sp.goto(classUrl);
+  await expect(sp.getByRole("link", { name: /Funksiya yozish/ })).toBeVisible({ timeout: 15000 });
+  await expect(sp.getByText("Ertangi mashq (rejalashtirilgan)")).toHaveCount(0);
+  const after = await fixture.db.doc(`profiles/${student.uid}`).get();
+  assert.equal(after.get("peercoins"), 10);
 
   assert.deepEqual(errors, []);
 });

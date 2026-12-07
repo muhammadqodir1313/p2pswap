@@ -16,9 +16,12 @@ import {
   type AssignmentDetail,
   type ClassroomApi,
   type Content,
+  type Grade,
+  type Grading,
   type SubmissionThread,
 } from "./api";
 import { AssignmentForm } from "./AssignmentForm";
+import { localInput } from "./tabs";
 import { CodeView, Empty, HtmlPreview, Loading, Notice, StatusBadge } from "./ClassroomUI";
 import { lessonStatus, workStatus } from "./status";
 import { lessonTitle } from "./lessons";
@@ -122,8 +125,50 @@ function Instructions({ assignment }: { assignment: Assignment }) {
           : "Muddatdan keyin qabul qilinmaydi"}
         {" · "}
         Qayta topshirish: {assignment.maxResubmissions} marta
+        {" · "}
+        {gradingLabel(assignment.grading)}
       </p>
+      {assignment.grading.mode === "points" && assignment.grading.rubric.length > 0 && (
+        <ul className="cls-rubric-view" aria-label="Baholash mezonlari">
+          {assignment.grading.rubric.map((item) => (
+            <li key={item.id}>
+              <span>{item.label}</span>
+              <span className="cls-meta">{item.maxPoints} ball</span>
+            </li>
+          ))}
+        </ul>
+      )}
     </section>
+  );
+}
+
+function gradingLabel(grading: Grading) {
+  if (grading.mode === "points") return `Baholash: ${grading.maxPoints} ball`;
+  if (grading.mode === "done") return "Baholash: bajarildi / bajarilmadi";
+  return "Bahosiz";
+}
+
+/** A grade as the student and teacher see it: total and, with a rubric, each criterion. */
+function GradeView({ grading, grade }: { grading: Grading; grade: Grade }) {
+  if (grading.mode !== "points" || !grade || grade.points === null) return null;
+  return (
+    <div className="cls-grade" aria-label="Baho">
+      <p>
+        Baho: <strong>{grade.points}</strong> / {grading.maxPoints} ball
+      </p>
+      {grading.rubric.length > 0 && grade.rubricScores && (
+        <ul className="cls-rubric-view">
+          {grading.rubric.map((item) => (
+            <li key={item.id}>
+              <span>{item.label}</span>
+              <span>
+                {grade.rubricScores?.[item.id] ?? 0} / {item.maxPoints}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
   );
 }
 
@@ -145,14 +190,44 @@ function TeacherAssignment({
   const client = useQueryClient();
   const navigate = useNavigate();
   const [editing, setEditing] = useState(false);
+  const [scheduleAt, setScheduleAt] = useState(localInput(Date.now() + 86_400_000));
+  const [target, setTarget] = useState("");
   const { assignment } = data;
   const setState = useMutation({
-    mutationFn: (state: string) => api.setAssignmentState(classId, assignment.assignmentId, state),
-    onSuccess: async (_, state) => {
+    mutationFn: ({ state, publishAt }: { state: string; publishAt?: number }) =>
+      api.setAssignmentState(classId, assignment.assignmentId, state, publishAt),
+    onSuccess: async (_, { state }) => {
       await client.invalidateQueries({ queryKey: ["classroom"] });
       if (state === "deleted") navigate({ to: "/groups/$classId", params: { classId } });
     },
   });
+  const group = useQuery({
+    queryKey: ["classroom", api.key, "group", classId],
+    retry: false,
+    queryFn: () => api.get(classId),
+  });
+  const mine = useQuery({
+    queryKey: ["classroom", api.key, "mine"],
+    retry: false,
+    queryFn: () => api.listMine(),
+  });
+  const activeStudents =
+    group.data && group.data.role !== "student"
+      ? group.data.members.filter((m) => m.role === "student" && m.state === "active")
+      : [];
+  const otherGroups =
+    mine.data?.groups.filter(
+      (g) => g.role !== "student" && g.state === "active" && g.classId !== classId,
+    ) ?? [];
+  const copy = useMutation({
+    mutationFn: () => api.copyAssignment(classId, assignment.assignmentId, target),
+    onSuccess: () => client.invalidateQueries({ queryKey: ["classroom"] }),
+  });
+  const template = useMutation({
+    mutationFn: () => api.saveTemplate(classId, assignment.assignmentId),
+    onSuccess: () => client.invalidateQueries({ queryKey: ["classroom", api.key, "templates"] }),
+  });
+  const extraError = copy.error ?? template.error;
   const select = (uid?: string) =>
     navigate({
       to: "/groups/$classId/tasks/$assignmentId",
@@ -169,8 +244,50 @@ function TeacherAssignment({
         {assignment.state === "draft" && (
           <>
             <span className="cls-status">Qoralama: o‘quvchilar hali ko‘rmaydi</span>
-            <Button disabled={setState.isPending} onClick={() => setState.mutate("published")}>
+            <Button
+              disabled={setState.isPending}
+              onClick={() => setState.mutate({ state: "published" })}
+            >
               E’lon qilish
+            </Button>
+            <label htmlFor="cls-schedule" className="sr-only">
+              E’lon vaqti
+            </label>
+            <Input
+              id="cls-schedule"
+              type="datetime-local"
+              className="w-fit"
+              value={scheduleAt}
+              onChange={(e) => setScheduleAt(e.target.value)}
+            />
+            <Button
+              variant="outline"
+              disabled={setState.isPending || !scheduleAt}
+              onClick={() =>
+                setState.mutate({ state: "scheduled", publishAt: new Date(scheduleAt).getTime() })
+              }
+            >
+              Rejalashtirish
+            </Button>
+          </>
+        )}
+        {assignment.state === "scheduled" && (
+          <>
+            <span className="cls-status" data-tone="info">
+              Rejalashtirilgan: {formatDate(assignment.publishAt)} da o‘quvchilarga ochiladi
+            </span>
+            <Button
+              disabled={setState.isPending}
+              onClick={() => setState.mutate({ state: "published" })}
+            >
+              Hozir e’lon qilish
+            </Button>
+            <Button
+              variant="outline"
+              disabled={setState.isPending}
+              onClick={() => setState.mutate({ state: "draft" })}
+            >
+              Qoralamaga qaytarish
             </Button>
           </>
         )}
@@ -180,7 +297,7 @@ function TeacherAssignment({
             disabled={setState.isPending}
             onClick={() => {
               if (window.confirm("Topshiriq yopilsinmi? Yangi ishlar qabul qilinmaydi."))
-                setState.mutate("closed");
+                setState.mutate({ state: "closed" });
             }}
           >
             Qabulni yopish
@@ -192,7 +309,7 @@ function TeacherAssignment({
             <Button
               variant="outline"
               disabled={setState.isPending}
-              onClick={() => setState.mutate("published")}
+              onClick={() => setState.mutate({ state: "published" })}
             >
               Qayta ochish
             </Button>
@@ -210,18 +327,73 @@ function TeacherAssignment({
           disabled={setState.isPending}
           onClick={() => {
             if (window.confirm("Topshiriq o‘chirilsinmi? O‘quvchilar uni endi ko‘rmaydi."))
-              setState.mutate("deleted");
+              setState.mutate({ state: "deleted" });
           }}
         >
           O‘chirish
         </Button>
       </div>
       {setState.isError && <Notice>{classroomMessage(setState.error)}</Notice>}
+      <details className="cls-more">
+        <summary>Nusxalash va shablon</summary>
+        <div className="cls-toolbar">
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={template.isPending}
+            onClick={() => template.mutate()}
+          >
+            Shablon sifatida saqlash
+          </Button>
+          {otherGroups.length > 0 && (
+            <>
+              <label htmlFor="cls-copy-target" className="sr-only">
+                Qaysi guruhga nusxalash
+              </label>
+              <select
+                id="cls-copy-target"
+                className="cls-select"
+                value={target}
+                onChange={(e) => setTarget(e.target.value)}
+              >
+                <option value="">Boshqa guruhni tanlang</option>
+                {otherGroups.map((g) => (
+                  <option key={g.classId} value={g.classId}>
+                    {g.title}
+                  </option>
+                ))}
+              </select>
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={!target || copy.isPending}
+                onClick={() => copy.mutate()}
+              >
+                Qoralama sifatida nusxalash
+              </Button>
+            </>
+          )}
+          <span role="status" className="cls-meta">
+            {template.isSuccess
+              ? "Shablon saqlandi: “Yangi topshiriq” ochilganda tanlash mumkin."
+              : copy.isSuccess
+                ? "Nusxa o‘sha guruhda qoralama sifatida yaratildi (muddatsiz)."
+                : ""}
+          </span>
+        </div>
+        {extraError && <Notice>{classroomMessage(extraError)}</Notice>}
+      </details>
+      {assignment.audience.mode === "selected" && (
+        <Notice tone="info">
+          Bu topshiriq faqat {assignment.audience.uids.length} ta tanlangan o‘quvchiga berilgan.
+        </Notice>
+      )}
       {editing ? (
         <AssignmentForm
           api={api}
           classId={classId}
           existing={assignment}
+          students={activeStudents}
           onDone={() => setEditing(false)}
         />
       ) : (
@@ -332,6 +504,7 @@ function ReviewPanel({
     queryFn: () => api.submission(classId, assignmentId, student),
   });
   const [comment, setComment] = useState("");
+  const [points, setPoints] = useState<Record<string, string>>({});
   // The automatic "start" call must settle before a return or accept, so the two never race.
   const starting = useRef<Promise<unknown> | null>(null);
   const review = useMutation({
@@ -343,14 +516,42 @@ function ReviewPanel({
         studentUid: student,
         action,
         ...(comment.trim() ? { comment } : {}),
+        ...((action === "accept" || action === "grade") && gradeInput ? { grade: gradeInput } : {}),
       });
     },
     onSuccess: async () => {
       setComment("");
+      setPoints({});
       await client.invalidateQueries({ queryKey: ["classroom"] });
     },
   });
   const data = query.data;
+  const grading: Grading = data?.assignment.grading ?? { mode: "none" };
+  const current = data?.submission?.grade ?? null;
+  const fieldValue = (field: string) =>
+    points[field] ??
+    (field === "total"
+      ? current?.points !== null && current?.points !== undefined
+        ? String(current.points)
+        : ""
+      : current?.rubricScores?.[field] !== undefined
+        ? String(current.rubricScores[field])
+        : "");
+  const gradeInput =
+    grading.mode !== "points"
+      ? null
+      : grading.rubric.length
+        ? {
+            rubricScores: Object.fromEntries(
+              grading.rubric.map((item) => [item.id, Number(fieldValue(item.id))]),
+            ),
+          }
+        : { points: Number(fieldValue("total")) };
+  const gradeReady =
+    grading.mode !== "points" ||
+    (grading.rubric.length
+      ? grading.rubric.every((item) => fieldValue(item.id) !== "")
+      : fieldValue("total") !== "");
   // Opening turned-in work marks review as started, so the student can no longer unsubmit it.
   useEffect(() => {
     if (
@@ -406,8 +607,52 @@ function ReviewPanel({
         </details>
       )}
       <Thread comments={data.comments} />
+      {state === "accepted" && <GradeView grading={grading} grade={current} />}
       {(state === "turned_in" || state === "returned" || state === "accepted") && (
         <div className="cls-form">
+          {grading.mode === "points" && (
+            <fieldset className="cls-field">
+              <legend className="text-sm font-medium">
+                Baho ({grading.maxPoints} ball){state === "accepted" ? ": o‘zgartirish" : ""}
+              </legend>
+              {grading.rubric.length ? (
+                <ul className="cls-rubric-view">
+                  {grading.rubric.map((item) => (
+                    <li key={item.id}>
+                      <label htmlFor={`cls-grade-${item.id}`}>{item.label}</label>
+                      <span className="inline-flex items-center gap-2">
+                        <Input
+                          id={`cls-grade-${item.id}`}
+                          type="number"
+                          min={0}
+                          max={item.maxPoints}
+                          className="w-24"
+                          value={fieldValue(item.id)}
+                          onChange={(e) => setPoints({ ...points, [item.id]: e.target.value })}
+                        />
+                        / {item.maxPoints}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <span className="inline-flex items-center gap-2">
+                  <Input
+                    id="cls-grade-total"
+                    aria-label="Ball"
+                    type="number"
+                    min={0}
+                    max={grading.maxPoints}
+                    className="w-24"
+                    value={fieldValue("total")}
+                    onChange={(e) => setPoints({ ...points, total: e.target.value })}
+                  />
+                  / {grading.maxPoints}
+                </span>
+              )}
+              <small>Baho faqat shu guruhda ko‘rinadi: XP, PeerPoints va profilga o‘tmaydi.</small>
+            </fieldset>
+          )}
           <div className="cls-field">
             <Label htmlFor="cls-review-comment">Izoh o‘quvchiga</Label>
             <Textarea
@@ -431,8 +676,19 @@ function ReviewPanel({
               </Button>
             )}
             {(state === "turned_in" || state === "returned") && (
-              <Button disabled={review.isPending} onClick={() => review.mutate("accept")}>
-                Qabul qilish
+              <Button
+                disabled={review.isPending || !gradeReady}
+                onClick={() => review.mutate("accept")}
+              >
+                {grading.mode === "points" ? "Baholab qabul qilish" : "Qabul qilish"}
+              </Button>
+            )}
+            {state === "accepted" && grading.mode === "points" && (
+              <Button
+                disabled={review.isPending || !gradeReady}
+                onClick={() => review.mutate("grade")}
+              >
+                Bahoni saqlash
               </Button>
             )}
             {state === "accepted" && (
@@ -637,7 +893,14 @@ function StudentAssignment({
           </Notice>
         )}
         {submission?.state === "accepted" && (
-          <Notice tone="success">Ishingiz qabul qilindi.</Notice>
+          <Notice tone="success">
+            {assignment.grading.mode === "done"
+              ? "Ishingiz qabul qilindi: bajarildi."
+              : "Ishingiz qabul qilindi."}
+          </Notice>
+        )}
+        {submission?.state === "accepted" && (
+          <GradeView grading={assignment.grading} grade={submission.grade} />
         )}
         {assignment.state === "closed" && !editable && submission?.state !== "accepted" && (
           <Notice tone="warning">Ustoz bu topshiriq uchun qabulni yopgan.</Notice>

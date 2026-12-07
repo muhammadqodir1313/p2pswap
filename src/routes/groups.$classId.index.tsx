@@ -1,7 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { GroupPage, type GroupTab } from "@/features/classroom/GroupPage";
-
-const tabs: readonly GroupTab[] = ["tasks", "review", "students", "settings"];
+import { GroupPage } from "@/features/classroom/GroupPage";
+import { groupTabs as tabs, type GroupTab } from "@/features/classroom/tabs";
 
 export const Route = createFileRoute("/groups/$classId/")({
   validateSearch: (input: Record<string, unknown>): { tab?: GroupTab } =>

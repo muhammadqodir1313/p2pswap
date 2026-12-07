@@ -33,6 +33,7 @@ export function JoinGroup({ initialCode = "" }: { initialCode?: string }) {
   });
   if (!api) return <Notice>Guruhlar bu muhitda yoqilmagan.</Notice>;
   const found = preview.data;
+  const asTeacher = found?.joinAs === "coteacher";
   const lookUp = (event: FormEvent) => {
     event.preventDefault();
     join.reset();
@@ -81,6 +82,12 @@ export function JoinGroup({ initialCode = "" }: { initialCode?: string }) {
         <form className="cls-panel cls-form" onSubmit={confirm} aria-labelledby="cls-join-title">
           <h2 id="cls-join-title">{found.title}</h2>
           <p className="cls-meta">Ustoz: {found.teacherName}</p>
+          {asTeacher && (
+            <Notice tone="info">
+              Bu yordamchi ustoz taklif kodi. Siz guruhga ustoz sifatida qo‘shilasiz: topshiriq
+              berasiz, ishlarni tekshirasiz va baholaysiz.
+            </Notice>
+          )}
           {found.membership === "active" || found.membership === "pending" ? (
             <Notice tone="info">
               Siz bu guruhdasiz.{" "}
@@ -107,7 +114,11 @@ export function JoinGroup({ initialCode = "" }: { initialCode?: string }) {
                     onChange={(e) => setDisplayName(e.target.value)}
                     placeholder="Bo‘sh qoldirsangiz, profil ismingiz olinadi"
                   />
-                  <small>Bu ismni faqat ustoz va siz ko‘rasiz.</small>
+                  <small>
+                    {asTeacher
+                      ? "Bu ismni guruh o‘quvchilari va ustozlari ko‘radi."
+                      : "Bu ismni faqat ustoz va siz ko‘rasiz."}
+                  </small>
                 </div>
                 {found.needsBirthYear && (
                   <div className="cls-field">
@@ -120,16 +131,18 @@ export function JoinGroup({ initialCode = "" }: { initialCode?: string }) {
                       onChange={(e) => setBirthYear(e.target.value.replace(/\D/g, "").slice(0, 4))}
                     />
                     <small>
-                      Guruhlar hozircha 16 yoshdan kattalar uchun. Yil bir marta so‘raladi va
-                      boshqalarga ko‘rsatilmaydi.
+                      {asTeacher
+                        ? "Ustozlar 18 yoshdan katta bo‘lishi kerak."
+                        : "Guruhlar hozircha 16 yoshdan kattalar uchun."}{" "}
+                      Yil bir marta so‘raladi va boshqalarga ko‘rsatilmaydi.
                     </small>
                   </div>
                 )}
               </div>
               <Notice tone="neutral">
-                Ustoz sizning shu guruhdagi topshiriqlaringizni, yuborgan ishlaringizni va guruhga
-                biriktirilgan darslardagi yutuqlaringizni ko‘radi. Boshqa ma’lumotlaringizni
-                ko‘rmaydi.
+                {asTeacher
+                  ? "Guruh egasi sizni istalgan vaqtda yordamchi ustozlikdan chiqarishi mumkin. Siz o‘quvchilarning faqat shu guruhdagi ishlarini ko‘rasiz."
+                  : "Ustoz sizning shu guruhdagi topshiriqlaringizni, yuborgan ishlaringizni va guruhga biriktirilgan darslardagi yutuqlaringizni ko‘radi. Boshqa ma’lumotlaringizni ko‘rmaydi."}
               </Notice>
               <label className="flex items-start gap-2">
                 <input
@@ -140,7 +153,7 @@ export function JoinGroup({ initialCode = "" }: { initialCode?: string }) {
                 />
                 <span>Tushundim va roziman</span>
               </label>
-              {found.joinPolicy === "approval" && (
+              {!asTeacher && found.joinPolicy === "approval" && (
                 <small className="cls-meta">Bu guruhga ustoz tasdiqlaganidan keyin kirasiz.</small>
               )}
               {join.isError && <Notice>{classroomMessage(join.error)}</Notice>}
@@ -151,7 +164,11 @@ export function JoinGroup({ initialCode = "" }: { initialCode?: string }) {
                     !consent || join.isPending || (found.needsBirthYear && birthYear.length !== 4)
                   }
                 >
-                  {join.isPending ? "Qo‘shilmoqda…" : "Guruhga qo‘shilish"}
+                  {join.isPending
+                    ? "Qo‘shilmoqda…"
+                    : asTeacher
+                      ? "Yordamchi ustoz bo‘lib qo‘shilish"
+                      : "Guruhga qo‘shilish"}
                 </Button>
               </div>
             </>

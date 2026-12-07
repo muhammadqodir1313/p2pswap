@@ -8,6 +8,7 @@ import { actorOf } from "../learning/service";
 import { classroomError } from "./policy";
 import { createClassroomService, type ClassroomService } from "./service";
 import { createClassroomWorkService, type ClassroomWorkService } from "./work";
+import { createClassroomExtrasService, type ClassroomExtrasService } from "./extras";
 
 // Classroom ("Guruh") callables, phase 1. Emulator-only: the exact Learning emulator binding
 // plus the server flag PEERSWAP_CLASSROOM=true. Production needs a separate decision.
@@ -51,6 +52,9 @@ export const classroomLeave = classroomCallable((s, uid, data) => s.leave(uid, d
 export const classroomMemberAction = classroomCallable((s, uid, data) => s.memberAction(uid, data));
 export const classroomListMine = classroomCallable((s, uid) => s.listMine(uid));
 export const classroomGet = classroomCallable((s, uid, data) => s.get(uid, data));
+export const classroomInviteCoteacher = classroomCallable((s, uid, data) =>
+  s.inviteCoteacher(uid, data),
+);
 /** D1: only a server-set `admin` custom claim may approve teachers in the pilot. */
 export const classroomSetTeacher = classroomCallable((s, uid, data, request) =>
   s.setTeacher({ uid, isAdmin: request.auth?.token.admin === true }, data),
@@ -86,3 +90,38 @@ export const classroomSubmissionGet = workCallable((s, uid, data) => s.submissio
 export const classroomReviewQueue = workCallable((s, uid, data) => s.queue(uid, data));
 export const classroomReview = workCallable((s, uid, data) => s.review(uid, data));
 export const classroomComment = workCallable((s, uid, data) => s.comment(uid, data));
+
+// Phase 4: grading, gradebook, CSV export (Pro) and copying tasks.
+export const classroomGradebook = workCallable((s, uid, data) => s.gradebook(uid, data));
+export const classroomExportCsv = workCallable((s, uid, data) => s.exportCsv(uid, data));
+export const classroomAssignmentCopy = workCallable((s, uid, data) => s.copy(uid, data));
+
+type ExtrasRun = (service: ClassroomExtrasService, uid: string, data: unknown) => Promise<unknown>;
+
+function extrasCallable(run: ExtrasRun) {
+  return onCall(
+    { region: learningTarget.region, cors: /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/ },
+    async (request) => {
+      try {
+        assertClassroomEnvironment(process.env);
+        const { uid } = actorOf(request.auth);
+        return await run(createClassroomExtrasService(learningDatabase()), uid, request.data);
+      } catch (error) {
+        if (error instanceof HttpsError) throw error;
+        throw classroomError("unavailable", "backend");
+      }
+    },
+  );
+}
+
+// Phase 4: announcements and materials, the Classroom notification inbox, and templates.
+export const classroomPostSave = extrasCallable((s, uid, data) => s.savePost(uid, data));
+export const classroomPostDelete = extrasCallable((s, uid, data) => s.deletePost(uid, data));
+export const classroomPostList = extrasCallable((s, uid, data) => s.listPosts(uid, data));
+export const classroomNotifications = extrasCallable((s, uid) => s.notifications(uid));
+export const classroomNotificationsRead = extrasCallable((s, uid, data) => s.markRead(uid, data));
+export const classroomTemplateSave = extrasCallable((s, uid, data) => s.saveTemplate(uid, data));
+export const classroomTemplateList = extrasCallable((s, uid) => s.listTemplates(uid));
+export const classroomTemplateDelete = extrasCallable((s, uid, data) =>
+  s.deleteTemplate(uid, data),
+);

@@ -40,6 +40,7 @@ const preview = z.object({
   joinPolicy: z.enum(["open", "approval", "closed"]),
   membership: membership.nullable(),
   needsBirthYear: z.boolean(),
+  joinAs: z.enum(["student", "coteacher"]).default("student"),
 });
 const joined = z.object({
   classId: z.string(),
@@ -69,6 +70,9 @@ const group = z.union([
     group: base.extend({
       joinPolicy: z.enum(["open", "approval", "closed"]),
       code: z.string(),
+      codeExpiresAt: millis.default(null),
+      coteacherCode: z.string().nullable().optional(),
+      coteacherCodeExpiresAt: millis.optional(),
       settings: z.object({ rosterVisibleToStudents: z.boolean() }),
       limits: z.object({ maxStudents: z.number() }),
       counts,
@@ -108,6 +112,22 @@ const summary = z.object({
   needsReview: z.number(),
   overdue: z.number(),
 });
+const rubricItem = z.object({ id: z.string(), label: z.string(), maxPoints: z.number() });
+const grading = z.discriminatedUnion("mode", [
+  z.object({ mode: z.literal("none") }),
+  z.object({ mode: z.literal("done") }),
+  z.object({ mode: z.literal("points"), maxPoints: z.number(), rubric: z.array(rubricItem) }),
+]);
+const audience = z.discriminatedUnion("mode", [
+  z.object({ mode: z.literal("all") }),
+  z.object({ mode: z.literal("selected"), uids: z.array(z.string()) }),
+]);
+const grade = z
+  .object({
+    points: z.number().nullable(),
+    rubricScores: z.record(z.string(), z.number()).nullable(),
+  })
+  .nullable();
 const assignment = z.object({
   assignmentId: z.string(),
   kind: z.enum(["practical_task", "learning_lesson"]),
@@ -119,8 +139,11 @@ const assignment = z.object({
   dueAt: millis,
   allowLate: z.boolean(),
   maxResubmissions: z.number(),
-  state: z.enum(["draft", "published", "closed", "deleted"]),
+  state: z.enum(["draft", "scheduled", "published", "closed", "deleted"]),
+  publishAt: millis.default(null),
   publishedAt: millis,
+  grading: grading.default({ mode: "none" }),
+  audience: audience.default({ mode: "all" }),
   createdAt: millis,
 });
 const assignmentList = z.union([
@@ -150,6 +173,7 @@ const submission = z
     reviewStarted: z.boolean(),
     returnedAt: millis,
     acceptedAt: millis,
+    grade: grade.default(null),
   })
   .nullable();
 const content = { text: z.string(), code: z.string(), link: z.string() };
@@ -207,6 +231,58 @@ const queue = z.object({
   ),
 });
 const any = z.unknown();
+const invite = z.object({ classId: z.string(), code: z.string(), expiresAt: z.number() });
+const post = z.object({
+  postId: z.string(),
+  kind: z.enum(["announcement", "material"]),
+  title: z.string(),
+  body: z.string(),
+  link: z.string(),
+  authorName: z.string(),
+  mine: z.boolean(),
+  createdAt: millis,
+});
+const posts = z.object({ canPost: z.boolean(), posts: z.array(post) });
+const notification = z.object({
+  notificationId: z.string(),
+  classId: z.string(),
+  classTitle: z.string(),
+  kind: z.string(),
+  title: z.string(),
+  assignmentId: z.string().nullable().optional(),
+  createdAt: millis,
+  readAt: millis,
+});
+const inbox = z.object({ unread: z.number(), items: z.array(notification) });
+const cell = z
+  .object({ status: z.string(), late: z.boolean(), points: z.number().nullable() })
+  .nullable();
+const gradebook = z.object({
+  assignments: z.array(
+    z.object({
+      assignmentId: z.string(),
+      title: z.string(),
+      kind: z.enum(["practical_task", "learning_lesson"]),
+      dueAt: millis,
+      maxPoints: z.number().nullable(),
+    }),
+  ),
+  students: z.array(z.object({ uid: z.string(), displayName: z.string() })),
+  cells: z.record(z.string(), z.record(z.string(), cell)),
+});
+const template = z.object({
+  templateId: z.string(),
+  kind: z.enum(["practical_task", "learning_lesson"]).nullable(),
+  title: z.string().nullable(),
+  instructions: z.string().nullable(),
+  language: language.nullable(),
+  starterCode: z.string().nullable(),
+  allowLate: z.boolean().nullable(),
+  maxResubmissions: z.number().nullable(),
+  learning: z.object({ releaseId: z.string(), lessonId: z.string() }).nullable(),
+  grading: grading.nullable(),
+  createdAt: millis,
+});
 
 export type GroupCard = z.infer<typeof groupCard>;
 export type GroupDetail = z.infer<typeof group>;
@@ -219,6 +295,13 @@ export type Language = z.infer<typeof language>;
 export type SubmissionState = z.infer<typeof submissionState>;
 export type LessonProgress = z.infer<typeof progress>;
 export type Summary = z.infer<typeof summary>;
+export type Grading = z.infer<typeof grading>;
+export type Grade = z.infer<typeof grade>;
+export type Audience = z.infer<typeof audience>;
+export type Post = z.infer<typeof post>;
+export type ClassroomNotification = z.infer<typeof notification>;
+export type Gradebook = z.infer<typeof gradebook>;
+export type Template = z.infer<typeof template>;
 
 export function useClassroomApi() {
   return useMemo(() => {
@@ -243,8 +326,17 @@ export function useClassroomApi() {
         call("classroomAssignmentGet", { classId, assignmentId }, assignmentDetail),
       saveAssignment: (data: Record<string, unknown>) =>
         call("classroomAssignmentSave", data, z.object({ assignmentId: z.string() })),
-      setAssignmentState: (classId: string, assignmentId: string, state: string) =>
-        call("classroomAssignmentState", { classId, assignmentId, state }, any),
+      setAssignmentState: (
+        classId: string,
+        assignmentId: string,
+        state: string,
+        publishAt?: number,
+      ) =>
+        call(
+          "classroomAssignmentState",
+          { classId, assignmentId, state, ...(publishAt ? { publishAt } : {}) },
+          any,
+        ),
       saveDraft: (classId: string, assignmentId: string, content: Content) =>
         call("classroomDraftSave", { classId, assignmentId, content }, any),
       turnIn: (classId: string, assignmentId: string, content: Content) =>
@@ -256,6 +348,37 @@ export function useClassroomApi() {
       queue: (classId: string) => call("classroomReviewQueue", { classId }, queue),
       review: (data: Record<string, unknown>) => call("classroomReview", data, any),
       comment: (data: Record<string, unknown>) => call("classroomComment", data, any),
+      inviteCoteacher: (classId: string) => call("classroomInviteCoteacher", { classId }, invite),
+      gradebook: (classId: string) => call("classroomGradebook", { classId }, gradebook),
+      exportCsv: (classId: string) =>
+        call(
+          "classroomExportCsv",
+          { classId },
+          z.object({ filename: z.string(), csv: z.string() }),
+        ),
+      copyAssignment: (classId: string, assignmentId: string, targetClassId: string) =>
+        call(
+          "classroomAssignmentCopy",
+          { classId, assignmentId, targetClassId },
+          z.object({ assignmentId: z.string() }).passthrough(),
+        ),
+      posts: (classId: string) => call("classroomPostList", { classId }, posts),
+      savePost: (data: Record<string, unknown>) =>
+        call("classroomPostSave", data, z.object({ postId: z.string() })),
+      deletePost: (classId: string, postId: string) =>
+        call("classroomPostDelete", { classId, postId }, any),
+      notifications: () => call("classroomNotifications", {}, inbox),
+      markRead: (data: { ids?: string[]; all?: boolean }) =>
+        call("classroomNotificationsRead", data, any),
+      saveTemplate: (classId: string, assignmentId: string) =>
+        call(
+          "classroomTemplateSave",
+          { classId, assignmentId },
+          z.object({ templateId: z.string() }),
+        ),
+      templates: () =>
+        call("classroomTemplateList", {}, z.object({ templates: z.array(template) })),
+      deleteTemplate: (templateId: string) => call("classroomTemplateDelete", { templateId }, any),
     };
   }, []);
 }
@@ -290,6 +413,21 @@ const messages: Record<string, string> = {
   disabled: "Guruhlar bu muhitda yoqilmagan.",
   learning: "Bu darsni biriktirib bo‘lmaydi. Ro‘yxatdan boshqa darsni tanlang.",
   kind: "Bu dars topshiriq sifatida yuborilmaydi: uni O‘rganish bo‘limida bajaring.",
+  code_expired: "Bu kodning muddati tugagan. Ustozdan yangi kodni so‘rang.",
+  coteacher_limit: "Guruhda yordamchi ustozlar soni chegarasiga yetildi (4 ta).",
+  already_student: "Siz bu guruhda o‘quvchisiz, yordamchi ustoz bo‘la olmaysiz.",
+  pro_only: "CSV eksport faqat Pro tarifida mavjud.",
+  grading: "Baholash usulini tanlang.",
+  rubric: "Mezonlar nomi va ballarini to‘g‘ri kiriting (eng ko‘pi 12 ta).",
+  grade: "Ballni 0 dan eng yuqori ballgacha bo‘lgan butun son bilan kiriting.",
+  maxPoints: "Eng yuqori ball 1 dan 1000 gacha bo‘lsin.",
+  audience: "Kamida bitta faol o‘quvchini tanlang.",
+  publishAt: "E’lon vaqtini kelajakdagi sanaga (90 kun ichida) qo‘ying.",
+  codeExpiresAt: "Kod muddatini kelajakdagi sanaga (bir yil ichida) qo‘ying.",
+  template_limit: "Shablonlar soni chegarasiga yetdingiz (100 ta).",
+  post: "E’lon yoki material matnini to‘ldiring.",
+  body: "Matn juda uzun yoki bo‘sh.",
+  postId: "Bu yozuv topilmadi.",
 };
 
 export function classroomMessage(error: unknown) {

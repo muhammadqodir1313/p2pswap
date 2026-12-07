@@ -15,6 +15,8 @@ import {
   type ClassState,
   consumeWindow,
   countDelta,
+  extrasPolicy,
+  futureAt,
   generateCode,
   hasControl,
   invalid,
@@ -36,6 +38,7 @@ import {
 } from "./policy";
 
 // Classroom phase 1 (docs/classroom/IMPLEMENTATION_PLAN.md): groups, codes, membership.
+// Phase 4 adds co-teacher invites (owner only, adult approved teachers, at most 4) and code expiry.
 // Every collection is backend-owned; callers only see the projections returned here.
 
 type Data = Record<string, unknown>;
@@ -244,6 +247,15 @@ export function createClassroomService(db: Firestore, options: Options = {}) {
       patch.description = optionalText(data.description, "description", 500);
     if (data.joinPolicy !== undefined)
       patch.joinPolicy = oneOf(data.joinPolicy, joinPolicies, "joinPolicy");
+    if (data.codeExpiresAt !== undefined) {
+      const at = futureAt(
+        data.codeExpiresAt,
+        clock(),
+        extrasPolicy.codeExpiryMaxDays,
+        "codeExpiresAt",
+      );
+      patch.codeExpiresAt = at === null ? null : Timestamp.fromMillis(at);
+    }
     if (data.rosterVisibleToStudents !== undefined) {
       if (typeof data.rosterVisibleToStudents !== "boolean") throw invalid("settings");
       patch["settings.rosterVisibleToStudents"] = data.rosterVisibleToStudents;
@@ -274,9 +286,42 @@ export function createClassroomService(db: Firestore, options: Options = {}) {
       const now = Timestamp.fromMillis(clock());
       tx.update(codeRef(room.code as string), { active: false, replacedAt: now });
       tx.create(codeRef(code), { schemaVersion: 1, classId, codeVersion, active: true });
-      tx.update(classRef(classId), { code, codeVersion, updatedAt: now });
+      tx.update(classRef(classId), { code, codeVersion, codeExpiresAt: null, updatedAt: now });
       audit(tx, classId, { type: "code_rotated", actorUid: uid, codeVersion });
       return { classId, code };
+    });
+  }
+
+  /** Owner only: a fresh one-week co-teacher invite code; the previous invite stops working. */
+  async function inviteCoteacher(uid: string, raw: unknown) {
+    const classId = parseClassId(body(raw).classId);
+    return db.runTransaction(async (tx) => {
+      const { room, member } = await memberOf(tx, classId, uid);
+      requireTeacher(member, true);
+      requireActiveClass(room);
+      const counts = room.counts as { coTeachers: number };
+      if (counts.coTeachers >= extrasPolicy.maxCoTeachers)
+        throw classroomError("resource-exhausted", "coteacher_limit");
+      const code = await freshCode(tx);
+      const now = Timestamp.fromMillis(clock());
+      const expiresAt = Timestamp.fromMillis(clock() + extrasPolicy.coteacherInviteDays * day);
+      if (typeof room.coteacherCode === "string")
+        tx.update(codeRef(room.coteacherCode), { active: false, replacedAt: now });
+      tx.create(codeRef(code), {
+        schemaVersion: 1,
+        classId,
+        kind: "coteacher",
+        codeVersion: 0,
+        active: true,
+        expiresAt,
+      });
+      tx.update(classRef(classId), {
+        coteacherCode: code,
+        coteacherCodeExpiresAt: expiresAt,
+        updatedAt: now,
+      });
+      audit(tx, classId, { type: "coteacher_invited", actorUid: uid });
+      return { classId, code, expiresAt: expiresAt.toMillis() };
     });
   }
 
@@ -313,7 +358,13 @@ export function createClassroomService(db: Firestore, options: Options = {}) {
   // ---- Joining ------------------------------------------------------------------------------
 
   type Lookup =
-    | { ok: true; classId: string; room: DocumentData; codeVersion: number }
+    | {
+        ok: true;
+        classId: string;
+        room: DocumentData;
+        codeVersion: number;
+        kind: "student" | "coteacher";
+      }
     | { ok: false; reason: string };
 
   /** Looks a code up; a miss is counted against the caller's hourly failure budget. */
@@ -333,13 +384,19 @@ export function createClassroomService(db: Firestore, options: Options = {}) {
       const entry = await tx.get(codeRef(code));
       if (entry.exists && entry.get("active") === true) {
         const id = entry.get("classId") as string;
+        const kind = entry.get("kind") === "coteacher" ? "coteacher" : "student";
         const room = await tx.get(classRef(id));
-        if (room.exists)
+        const expires =
+          kind === "coteacher" ? millis(entry.get("expiresAt")) : millis(room.get("codeExpiresAt"));
+        if (room.exists && expires !== null && clock() > expires)
+          result = { ok: false, reason: "code_expired" };
+        else if (room.exists)
           result = {
             ok: true,
             classId: id,
             room: room.data()!,
             codeVersion: entry.get("codeVersion") as number,
+            kind,
           };
       } else if (entry.exists) result = { ok: false, reason: "code_replaced" };
     }
@@ -366,6 +423,7 @@ export function createClassroomService(db: Firestore, options: Options = {}) {
           joinPolicy: result.room.joinPolicy as JoinPolicy,
           membership: member.exists ? (member.get("state") as MemberState) : null,
           needsBirthYear: !Number.isSafeInteger(age.get("birthYear")),
+          joinAs: result.kind,
         },
       };
     });
@@ -387,8 +445,54 @@ export function createClassroomService(db: Firestore, options: Options = {}) {
         return result;
       }
       const { classId, room } = result;
-      const [member, ageDoc] = await tx.getAll(memberRef(classId, uid), mine.age);
+      const [member, ageDoc, teacherDoc] = await tx.getAll(
+        memberRef(classId, uid),
+        mine.age,
+        mine.teacher,
+      );
       if (room.state !== "active") return { ok: false as const, reason: "not_joinable" };
+      if (result.kind === "coteacher") {
+        // Co-teachers: approved teachers (D1), adults, at most four, never a removed member.
+        if (member.exists && ["owner", "coteacher"].includes(member.get("role") as string)) {
+          if (member.get("state") === "active")
+            return { ok: true as const, classId, state: "active" as MemberState, replayed: true };
+          if (member.get("state") === "removed") return { ok: false as const, reason: "removed" };
+        }
+        if (member.exists && member.get("role") === "student" && member.get("state") === "active")
+          return { ok: false as const, reason: "already_student" };
+        if (teacherDoc.get("status") !== "eligible")
+          return { ok: false as const, reason: "teacher" };
+        const age = resolveAge(ageDoc.data(), data.birthYear);
+        const now = Timestamp.fromMillis(clock());
+        if (age.fresh)
+          tx.set(mine.age, { schemaVersion: 1, birthYear: age.birthYear, declaredAt: now });
+        if (ageInYear(age.birthYear, clock()) < classroomPolicy.minTeacherAge)
+          return { ok: false as const, reason: "teacher_age" };
+        const counts = room.counts as { coTeachers: number };
+        if (counts.coTeachers >= extrasPolicy.maxCoTeachers)
+          return { ok: false as const, reason: "coteacher_limit" };
+        tx.set(memberRef(classId, uid), {
+          schemaVersion: 1,
+          role: "coteacher",
+          state: "active",
+          displayName: chosenName ?? firstName(student, "Ustoz"),
+          joinedAt: now,
+          approvedAt: now,
+        });
+        tx.update(classRef(classId), {
+          "counts.coTeachers": counts.coTeachers + 1,
+          updatedAt: now,
+        });
+        tx.set(mine.index(classId), {
+          schemaVersion: 1,
+          role: "coteacher",
+          state: "active",
+          title: room.title,
+          updatedAt: now,
+        });
+        audit(tx, classId, { type: "coteacher_joined", actorUid: uid });
+        return { ok: true as const, classId, state: "active" as MemberState, replayed: false };
+      }
       const existing = member.exists ? (member.get("state") as MemberState) : null;
       if (member.exists && member.get("role") !== "student")
         return { ok: true as const, classId, state: existing, replayed: true };
@@ -436,9 +540,9 @@ export function createClassroomService(db: Firestore, options: Options = {}) {
     });
     if (!outcome.ok)
       throw classroomError(
-        outcome.reason === "age"
+        ["age", "teacher", "teacher_age", "removed", "already_student"].includes(outcome.reason)
           ? "permission-denied"
-          : outcome.reason === "class_full"
+          : outcome.reason === "class_full" || outcome.reason === "coteacher_limit"
             ? "resource-exhausted"
             : "not-found",
         outcome.reason,
@@ -450,10 +554,22 @@ export function createClassroomService(db: Firestore, options: Options = {}) {
     const classId = parseClassId(body(raw).classId);
     return db.runTransaction(async (tx) => {
       const { room, member } = await memberOf(tx, classId, uid);
-      if (member.role !== "student") throw denied();
+      if (member.role === "owner") throw denied();
       const from = member.state as MemberState;
       if (from !== "active" && from !== "pending")
         throw classroomError("failed-precondition", "member_state");
+      if (member.role === "coteacher") {
+        const now = Timestamp.fromMillis(clock());
+        const counts = room.counts as { coTeachers: number };
+        tx.update(memberRef(classId, uid), { state: "left", endedAt: now, endedBy: uid });
+        tx.update(classRef(classId), {
+          "counts.coTeachers": Math.max(0, counts.coTeachers - 1),
+          updatedAt: now,
+        });
+        tx.set(refs(uid).index(classId), { state: "left", updatedAt: now }, { merge: true });
+        audit(tx, classId, { type: "coteacher_left", actorUid: uid });
+        return { classId, state: "left" };
+      }
       const delta = countDelta(from, "left");
       const now = Timestamp.fromMillis(clock());
       const counts = room.counts as { students: number; pending: number };
@@ -485,6 +601,20 @@ export function createClassroomService(db: Firestore, options: Options = {}) {
       const targetSnap = await tx.get(memberRef(classId, target));
       if (!targetSnap.exists) throw missing();
       const from = targetSnap.get("state") as MemberState;
+      if (targetSnap.get("role") === "coteacher" && action === "remove") {
+        if (role !== "owner") throw denied();
+        if (from !== "active") throw classroomError("failed-precondition", "member_state");
+        const now = Timestamp.fromMillis(clock());
+        const coTeachers = (room.counts as { coTeachers: number }).coTeachers;
+        tx.update(memberRef(classId, target), { state: "removed", endedAt: now, endedBy: uid });
+        tx.update(classRef(classId), {
+          "counts.coTeachers": Math.max(0, coTeachers - 1),
+          updatedAt: now,
+        });
+        tx.set(refs(target).index(classId), { state: "removed", updatedAt: now }, { merge: true });
+        audit(tx, classId, { type: "coteacher_removed", actorUid: uid, targetUid: target });
+        return { classId, uid: target, state: "removed" as MemberState };
+      }
       const to = memberTransition(action, role, {
         role: targetSnap.get("role") as Role,
         state: from,
@@ -601,6 +731,13 @@ export function createClassroomService(db: Firestore, options: Options = {}) {
           ...base,
           joinPolicy: room.get("joinPolicy") as JoinPolicy,
           code: room.get("code") as string,
+          codeExpiresAt: millis(room.get("codeExpiresAt")),
+          ...(role === "owner"
+            ? {
+                coteacherCode: (room.get("coteacherCode") as string | undefined) ?? null,
+                coteacherCodeExpiresAt: millis(room.get("coteacherCodeExpiresAt")),
+              }
+            : {}),
           settings: room.get("settings"),
           limits: room.get("limits"),
           counts: room.get("counts"),
@@ -630,6 +767,7 @@ export function createClassroomService(db: Firestore, options: Options = {}) {
     join,
     leave,
     memberAction,
+    inviteCoteacher,
     listMine,
     get,
   };

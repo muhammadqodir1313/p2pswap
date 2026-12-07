@@ -14,14 +14,18 @@ import {
   type Summary,
 } from "./api";
 import { AssignmentForm } from "./AssignmentForm";
+import { CodeExpiry, Coteachers, Gradebook, NotificationBell, PostsPanel } from "./Extras";
 import { Empty, Loading, Notice, StatusBadge } from "./ClassroomUI";
 import { lessonStatus, workStatus } from "./status";
 import { lessonTitle } from "./lessons";
+import type { GroupTab } from "./tabs";
 
-export type GroupTab = "tasks" | "review" | "students" | "settings";
+export type { GroupTab } from "./tabs";
 const tabs: [GroupTab, string][] = [
   ["tasks", "Topshiriqlar"],
+  ["posts", "E’lonlar"],
   ["review", "Tekshirish"],
+  ["gradebook", "Jurnal"],
   ["students", "O‘quvchilar"],
   ["settings", "Guruh kodi va sozlamalar"],
 ];
@@ -58,6 +62,7 @@ export function GroupPage({
         eyebrow={[group.subject, `Ustoz: ${group.teacherName}`].filter(Boolean).join(" · ")}
         title={group.title}
         {...(group.description ? { description: group.description } : {})}
+        action={<NotificationBell api={api} />}
       />
       {group.state !== "active" && (
         <Notice tone="warning">
@@ -71,7 +76,10 @@ export function GroupPage({
             Ustoz sizni tasdiqlashini kuting. Tasdiqlangach topshiriqlar shu yerda chiqadi.
           </Notice>
         ) : (
-          <StudentTasks api={api} classId={classId} roster={data.roster} />
+          <>
+            <PostsPanel api={api} classId={classId} active={group.state === "active"} />
+            <StudentTasks api={api} classId={classId} roster={data.roster} />
+          </>
         )
       ) : (
         <TeacherGroup api={api} data={data} tab={tab} />
@@ -126,9 +134,23 @@ function TeacherGroup({ api, data, tab }: { api: ClassroomApi; data: TeacherData
         className="cls"
       >
         {tab === "tasks" && (
-          <TeacherTasks api={api} classId={classId} active={data.group.state === "active"} />
+          <TeacherTasks
+            api={api}
+            classId={classId}
+            active={data.group.state === "active"}
+            students={data.members.filter((m) => m.role === "student" && m.state === "active")}
+          />
+        )}
+        {tab === "posts" && (
+          <PostsPanel
+            api={api}
+            classId={classId}
+            owner={data.role === "owner"}
+            active={data.group.state === "active"}
+          />
         )}
         {tab === "review" && <ReviewQueue api={api} classId={classId} />}
+        {tab === "gradebook" && <Gradebook api={api} classId={classId} />}
         {tab === "students" && <Roster api={api} data={data} />}
         {tab === "settings" && <Settings api={api} data={data} />}
       </div>
@@ -140,20 +162,38 @@ function TeacherTasks({
   api,
   classId,
   active,
+  students,
 }: {
   api: ClassroomApi;
   classId: string;
   active: boolean;
+  students: { uid: string; displayName: string }[];
 }) {
   const navigate = useNavigate();
+  const client = useQueryClient();
   const [creating, setCreating] = useState(false);
+  const [templateId, setTemplateId] = useState("");
+  const templates = useQuery({
+    queryKey: ["classroom", api.key, "templates"],
+    enabled: active,
+    retry: false,
+    queryFn: () => api.templates(),
+  });
+  const dropTemplate = useMutation({
+    mutationFn: (id: string) => api.deleteTemplate(id),
+    onSuccess: () => {
+      setTemplateId("");
+      return client.invalidateQueries({ queryKey: ["classroom", api.key, "templates"] });
+    },
+  });
+  const template = templates.data?.templates.find((item) => item.templateId === templateId);
   const query = useQuery({
     queryKey: ["classroom", api.key, "tasks", classId],
     retry: false,
     queryFn: () => api.assignments(classId),
   });
   const list = query.data?.role === "teacher" ? query.data.assignments : null;
-  const live = list?.filter((task) => task.state !== "draft") ?? [];
+  const live = list?.filter((task) => task.state !== "draft" && task.state !== "scheduled") ?? [];
   const totals = {
     needsReview: live.reduce((sum, task) => sum + task.summary.needsReview, 0),
     overdue: live.reduce((sum, task) => sum + task.summary.overdue, 0),
@@ -182,12 +222,48 @@ function TeacherTasks({
           <Button onClick={() => setCreating((open) => !open)} aria-expanded={creating}>
             <Plus aria-hidden="true" /> Yangi topshiriq
           </Button>
+          {creating && (templates.data?.templates.length ?? 0) > 0 && (
+            <>
+              <label htmlFor="cls-template" className="sr-only">
+                Shablondan boshlash
+              </label>
+              <select
+                id="cls-template"
+                className="cls-select"
+                value={templateId}
+                onChange={(e) => setTemplateId(e.target.value)}
+              >
+                <option value="">Bo‘sh topshiriq</option>
+                {templates.data?.templates.map((item) => (
+                  <option key={item.templateId} value={item.templateId}>
+                    Shablon: {item.title}
+                  </option>
+                ))}
+              </select>
+              {templateId && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  disabled={dropTemplate.isPending}
+                  onClick={() => {
+                    if (window.confirm("Bu shablon o‘chirilsinmi?"))
+                      dropTemplate.mutate(templateId);
+                  }}
+                >
+                  Shablonni o‘chirish
+                </Button>
+              )}
+            </>
+          )}
         </div>
       )}
       {creating && (
         <AssignmentForm
+          key={templateId || "blank"}
           api={api}
           classId={classId}
+          template={template}
+          students={students}
           onDone={(assignmentId) =>
             navigate({
               to: "/groups/$classId/tasks/$assignmentId",
@@ -218,10 +294,21 @@ function TeacherTasks({
                 <span>{kindLabel(task)}</span>
                 <span>{task.dueAt ? `Muddat: ${formatDate(task.dueAt)}` : "Muddatsiz"}</span>
               </div>
-              {task.state !== "draft" && <Meter summary={task.summary} lesson={!!task.learning} />}
+              {task.state !== "draft" && task.state !== "scheduled" && (
+                <Meter summary={task.summary} lesson={!!task.learning} />
+              )}
+              {task.audience.mode === "selected" && (
+                <span className="cls-meta">
+                  {task.audience.uids.length} ta tanlangan o‘quvchiga
+                </span>
+              )}
               <div className="cls-meta">
                 {task.state === "draft" ? (
                   <span className="cls-status">Qoralama</span>
+                ) : task.state === "scheduled" ? (
+                  <span className="cls-status" data-tone="info">
+                    Rejalashtirilgan: {formatDate(task.publishAt)}
+                  </span>
                 ) : task.state === "closed" ? (
                   <span className="cls-status">Yopilgan</span>
                 ) : null}
@@ -508,6 +595,8 @@ function Settings({ api, data }: { api: ClassroomApi; data: TeacherData }) {
         </span>
       </div>
       {error && <Notice>{classroomMessage(error)}</Notice>}
+      {owner && group.state === "active" && <CodeExpiry api={api} data={data} />}
+      <Coteachers api={api} data={data} />
       {owner && group.state === "active" && (
         <section className="cls-panel" aria-labelledby="cls-settings-title">
           <h2 id="cls-settings-title">Sozlamalar</h2>

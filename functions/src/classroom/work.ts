@@ -7,7 +7,18 @@ import {
 } from "firebase-admin/firestore";
 import {
   type AssignmentState,
+  type Audience,
   assertCanTurnIn,
+  csvCell,
+  effectiveState,
+  extrasPolicy,
+  futureAt,
+  type Grading,
+  inAudience,
+  parseAudience,
+  parseGrade,
+  parseGrading,
+  planOf,
   classId as parseClassId,
   classroomError,
   consumeWindow,
@@ -30,9 +41,11 @@ import {
   workPolicy,
 } from "./policy";
 import { formativeCourse, lessonRefOf, readLessonProgress, resolveLessonRef } from "./lessons";
+import { notify } from "./extras";
 
-// Classroom phases 2–3 (docs/classroom/IMPLEMENTATION_PLAN.md): practical tasks, student work,
-// human review, and Learning lesson assignments with read-only progress. Nothing here grades code,
+// Classroom phases 2–4 (docs/classroom/IMPLEMENTATION_PLAN.md): practical tasks, student work,
+// human review, Learning lesson assignments with read-only progress, and phase 4's grading,
+// rubrics, scheduled publish, audiences, the gradebook, CSV export (Pro) and copying tasks. Nothing here grades code,
 // runs it, or touches XP, gems, mastery or PeerPoints.
 
 type Data = Record<string, unknown>;
@@ -110,6 +123,17 @@ export function createClassroomWorkService(db: Firestore, options: Options = {})
     return members.docs.filter((doc) => doc.get("role") === "student");
   }
 
+  /** The state everyone sees: a scheduled task is published once its time has come. */
+  const stateOf = (data: DocumentData | undefined) =>
+    effectiveState(data?.state as AssignmentState, millis(data?.publishAt), clock());
+  const audienceOf = (data: DocumentData | undefined) =>
+    (data?.audience as Audience | undefined) ?? { mode: "all" as const };
+  const gradingOf = (data: DocumentData | undefined): Grading =>
+    (data?.grading as Grading | undefined) ?? { mode: "none" };
+  /** Students see published or closed tasks addressed to them. */
+  const visibleTo = (data: DocumentData | undefined, student: string) =>
+    ["published", "closed"].includes(stateOf(data)) && inAudience(audienceOf(data), student);
+
   function assignmentView(id: string, data: DocumentData) {
     const ref = lessonRefOf(data);
     return {
@@ -131,14 +155,18 @@ export function createClassroomWorkService(db: Firestore, options: Options = {})
       dueAt: millis(data.dueAt),
       allowLate: data.allowLate as boolean,
       maxResubmissions: data.maxResubmissions as number,
-      state: data.state as AssignmentState,
-      publishedAt: millis(data.publishedAt),
+      state: stateOf(data),
+      publishAt: millis(data.publishAt),
+      publishedAt:
+        millis(data.publishedAt) ?? (stateOf(data) === "published" ? millis(data.publishAt) : null),
+      grading: gradingOf(data),
+      audience: audienceOf(data),
       createdAt: millis(data.createdAt),
     };
   }
 
   const assignmentRules = (data: DocumentData) => ({
-    state: data.state as AssignmentState,
+    state: stateOf(data),
     dueAt: millis(data.dueAt),
     allowLate: data.allowLate === true,
     maxResubmissions: data.maxResubmissions as number,
@@ -171,6 +199,9 @@ export function createClassroomWorkService(db: Firestore, options: Options = {})
     fields.maxResubmissions = resubmits;
     const due = parseDue(data.dueAt, clock());
     fields.dueAt = due === null ? null : Timestamp.fromMillis(due);
+    fields.grading = learning ? { mode: "none" } : parseGrading(data.grading);
+    const audience = parseAudience(data.audience);
+    fields.audience = audience;
     if (learning) {
       // A lesson has no editor or turn-in: progress comes from the Learning enrollment.
       Object.assign(fields, { language: "text", starterCode: "", maxResubmissions: 0, learning });
@@ -180,19 +211,30 @@ export function createClassroomWorkService(db: Firestore, options: Options = {})
       const { room, teacher } = await access(tx, id, uid);
       if (!teacher) throw denied();
       writable(room);
+      if (audience.mode === "selected") {
+        // Only current active students can be chosen.
+        const chosen = await tx.getAll(...audience.uids.map((student) => memberRef(id, student)));
+        if (
+          !chosen.every(
+            (m) => m.exists && m.get("role") === "student" && m.get("state") === "active",
+          )
+        )
+          throw invalid("audience");
+      }
       const now = Timestamp.fromMillis(clock());
       if (existing) {
         const current = await tx.get(assignmentRef(id, existing));
         if (!current.exists || current.get("state") === "deleted") throw missing("assignment");
         if (kindOf(current.data()) !== kind) throw invalid("kind");
-        // After publishing, the language, starter code and pinned lesson are fixed for fairness.
+        // After publishing, the language, starter code, pinned lesson and grading are fixed.
         const patch =
-          current.get("state") === "draft"
+          stateOf(current.data()) === "draft" || stateOf(current.data()) === "scheduled"
             ? fields
             : {
                 ...fields,
                 language: current.get("language"),
                 starterCode: current.get("starterCode"),
+                grading: current.get("grading") ?? { mode: "none" },
                 ...(learning ? { learning: current.get("learning") } : {}),
               };
         tx.update(assignmentRef(id, existing), { ...patch, updatedAt: now });
@@ -219,30 +261,77 @@ export function createClassroomWorkService(db: Firestore, options: Options = {})
     const data = body(raw);
     const id = parseClassId(data.classId);
     const aid = assignmentId(data.assignmentId);
-    const to = oneOf(data.state, ["published", "closed", "deleted"] as const, "state");
-    return db.runTransaction(async (tx) => {
+    const to = oneOf(
+      data.state,
+      ["draft", "scheduled", "published", "closed", "deleted"] as const,
+      "state",
+    );
+    const publishAt =
+      to === "scheduled"
+        ? futureAt(data.publishAt, clock(), extrasPolicy.scheduleMaxDays, "publishAt")
+        : null;
+    if (to === "scheduled" && publishAt === null) throw invalid("publishAt");
+    const result = await db.runTransaction(async (tx) => {
       const { room, teacher } = await access(tx, id, uid);
       if (!teacher) throw denied();
       writable(room);
       const current = await tx.get(assignmentRef(id, aid));
       if (!current.exists || current.get("state") === "deleted") throw missing("assignment");
-      const from = current.get("state") as AssignmentState;
+      const from = stateOf(current.data());
       const allowed: Record<typeof to, AssignmentState[]> = {
-        published: ["draft", "closed"],
+        draft: ["scheduled"],
+        scheduled: ["draft", "scheduled"],
+        published: ["draft", "scheduled", "closed"],
         closed: ["published"],
-        deleted: ["draft", "published", "closed"],
+        deleted: ["draft", "scheduled", "published", "closed"],
       };
       if (!allowed[to].includes(from))
         throw classroomError("failed-precondition", "assignment_state");
       const now = Timestamp.fromMillis(clock());
+      const firstPublish =
+        to === "published" && !current.get("publishedAt") && current.get("state") !== "scheduled";
       tx.update(assignmentRef(id, aid), {
         state: to,
         updatedAt: now,
+        publishAt:
+          publishAt === null
+            ? to === "published"
+              ? (current.get("publishAt") ?? null)
+              : null
+            : Timestamp.fromMillis(publishAt),
         ...(to === "published" && !current.get("publishedAt") ? { publishedAt: now } : {}),
       });
       audit(tx, id, { type: "assignment_" + to, actorUid: uid, assignmentId: aid });
-      return { assignmentId: aid, state: to };
+      return {
+        state: to,
+        notifyAssigned:
+          firstPublish ||
+          (to === "published" &&
+            current.get("state") === "scheduled" &&
+            !current.get("publishedAt")),
+        title: current.get("title") as string,
+        audience: audienceOf(current.data()),
+        classTitle: room.title as string,
+      };
     });
+    if (result.notifyAssigned) {
+      const students = (await activeStudents(id))
+        .map((doc) => doc.id)
+        .filter((student) => inAudience(result.audience, student));
+      await notify(
+        db,
+        students,
+        {
+          classId: id,
+          classTitle: result.classTitle,
+          kind: "assigned",
+          title: result.title,
+          assignmentId: aid,
+        },
+        { clock, newId },
+      );
+    }
+    return { assignmentId: aid, state: result.state };
   }
 
   // ---- Reading assignments ------------------------------------------------------------------
@@ -256,22 +345,23 @@ export function createClassroomWorkService(db: Firestore, options: Options = {})
       .limit(workPolicy.listPage)
       .get();
     const visible = snap.docs.filter((doc) =>
-      teacher ? doc.get("state") !== "deleted" : ["published", "closed"].includes(doc.get("state")),
+      teacher ? doc.get("state") !== "deleted" : visibleTo(doc.data(), uid),
     );
     if (teacher) {
       const students = await activeStudents(id);
-      const uids = students.map((doc) => doc.id);
+      const everyone = students.map((doc) => doc.id);
       const now = clock();
       const assignments = await Promise.all(
         visible.map(async (doc) => {
           const view = assignmentView(doc.id, doc.data());
+          const uids = everyone.filter((student) => inAudience(view.audience, student));
           const counts = doc.get("counts") as {
             turnedIn: number;
             returned: number;
             accepted: number;
           };
           const ref = lessonRefOf(doc.data());
-          if (ref && view.state !== "draft") {
+          if (ref && view.state !== "draft" && view.state !== "scheduled") {
             const progress = [...(await readLessonProgress(db, ref, uids)).values()];
             const tally = (state: string) => progress.filter((p) => p.state === state).length;
             return {
@@ -326,6 +416,7 @@ export function createClassroomWorkService(db: Firestore, options: Options = {})
         const done = lesson ? lesson.state === "completed" : state !== null && state !== "draft";
         return {
           ...view,
+          audience: { mode: "all" as const },
           instructions: "",
           starterCode: "",
           submission: state,
@@ -371,6 +462,14 @@ export function createClassroomWorkService(db: Firestore, options: Options = {})
       reviewStarted: data.reviewStartedAt instanceof Timestamp,
       returnedAt: millis(data.returnedAt),
       acceptedAt: millis(data.acceptedAt),
+      grade:
+        data.grade && typeof data.grade === "object"
+          ? {
+              points: (data.grade as Data).points as number | null,
+              rubricScores:
+                ((data.grade as Data).rubricScores as Record<string, number> | null) ?? null,
+            }
+          : null,
     };
   }
 
@@ -380,15 +479,20 @@ export function createClassroomWorkService(db: Firestore, options: Options = {})
     const aid = assignmentId(data.assignmentId);
     const { teacher } = await access(null, id, uid);
     const snap = await assignmentRef(id, aid).get();
-    const state = snap.get("state") as AssignmentState | undefined;
-    if (!snap.exists || state === "deleted" || (!teacher && state === "draft"))
+    if (
+      !snap.exists ||
+      snap.get("state") === "deleted" ||
+      (!teacher && !visibleTo(snap.data(), uid))
+    )
       throw missing("assignment");
     const assignment = assignmentView(aid, snap.data()!);
     const now = clock();
 
     const ref = lessonRefOf(snap.data());
     if (teacher) {
-      const students = await activeStudents(id);
+      const students = (await activeStudents(id)).filter((doc) =>
+        inAudience(assignment.audience, doc.id),
+      );
       const subs = students.length
         ? await db.getAll(...students.map((doc) => submissionRef(id, aid, doc.id)))
         : [];
@@ -424,7 +528,7 @@ export function createClassroomWorkService(db: Firestore, options: Options = {})
     const lesson = ref ? ((await readLessonProgress(db, ref, [uid])).get(uid) ?? null) : null;
     return {
       role: "student" as const,
-      assignment,
+      assignment: { ...assignment, audience: { mode: "all" as const } },
       submission: view,
       progress: lesson,
       draft: draft?.exists
@@ -454,7 +558,9 @@ export function createClassroomWorkService(db: Firestore, options: Options = {})
         submissionRef(id, aid, uid),
         limitRef(uid, "draft"),
       );
-      if (!assignment.exists || assignment.get("state") !== "published")
+      if (!assignment.exists || !inAudience(audienceOf(assignment.data()), uid))
+        throw missing("assignment");
+      if (stateOf(assignment.data()) !== "published")
         throw classroomError("failed-precondition", "assignment_state");
       if (kindOf(assignment.data()) !== "practical_task")
         throw classroomError("failed-precondition", "kind");
@@ -483,7 +589,8 @@ export function createClassroomWorkService(db: Firestore, options: Options = {})
         assignmentRef(id, aid),
         submissionRef(id, aid, uid),
       );
-      if (!assignment.exists) throw missing("assignment");
+      if (!assignment.exists || !inAudience(audienceOf(assignment.data()), uid))
+        throw missing("assignment");
       if (kindOf(assignment.data()) !== "practical_task")
         throw classroomError("failed-precondition", "kind");
       const rules = assignmentRules(assignment.data()!);
@@ -653,7 +760,7 @@ export function createClassroomWorkService(db: Firestore, options: Options = {})
         ? ""
         : multiline(data.comment, "comment", workPolicy.comment).trim();
     if (action === "return" && !comment) throw invalid("comment");
-    return db.runTransaction(async (tx) => {
+    const result = await db.runTransaction(async (tx) => {
       const { room, teacher } = await access(tx, id, uid);
       if (!teacher) throw denied();
       writable(room);
@@ -665,8 +772,15 @@ export function createClassroomWorkService(db: Firestore, options: Options = {})
       if (!assignment.exists || !sub.exists) throw missing("submission");
       const from = sub.get("state") as SubmissionState;
       const to = reviewTransition(action, from);
+      // A grade is given on accept, or changed later with "grade"; it must fit the task's grading.
+      const grading = gradingOf(assignment.data());
+      const grade =
+        action === "accept" || action === "grade" ? parseGrade(grading, data.grade) : null;
+      if (action === "grade" && grading.mode !== "points") throw invalid("grade");
       const at = Timestamp.fromMillis(clock());
       const patch: Data = { state: to, updatedAt: at, reviewedBy: uid };
+      if (grade) patch.grade = { ...grade, gradedAt: at, gradedBy: uid };
+      if (action === "reopen") patch.grade = null;
       if (!(sub.get("reviewStartedAt") instanceof Timestamp)) patch.reviewStartedAt = at;
       if (to === "returned") patch.returnedAt = at;
       if (to === "accepted") patch.acceptedAt = at;
@@ -696,8 +810,210 @@ export function createClassroomWorkService(db: Firestore, options: Options = {})
           actorUid: uid,
           targetUid: student,
           assignmentId: aid,
+          ...(grade ? { points: grade.points } : {}),
         });
-      return { state: to };
+      return {
+        state: to,
+        title: assignment.get("title") as string,
+        classTitle: room.title as string,
+      };
+    });
+    const kind =
+      action === "return"
+        ? "returned"
+        : action === "accept"
+          ? "accepted"
+          : action === "grade"
+            ? "graded"
+            : null;
+    if (kind)
+      await notify(
+        db,
+        [student],
+        {
+          classId: id,
+          classTitle: result.classTitle,
+          kind,
+          title: result.title,
+          assignmentId: aid,
+        },
+        { clock, newId },
+      );
+    return { state: result.state };
+  }
+
+  // ---- Phase 4: gradebook, CSV export and copying tasks --------------------------------------
+
+  type Cell = {
+    status: string;
+    late: boolean;
+    points: number | null;
+  };
+
+  async function buildGradebook(id: string) {
+    const now = clock();
+    const snap = await classRef(id)
+      .collection("assignments")
+      .orderBy("createdAt", "asc")
+      .limit(workPolicy.listPage)
+      .get();
+    const tasks = snap.docs
+      .filter((doc) => ["published", "closed"].includes(stateOf(doc.data())))
+      .slice(-extrasPolicy.gradebookAssignments);
+    const students = (await activeStudents(id)).sort((a, b) =>
+      (a.get("displayName") as string).localeCompare(b.get("displayName") as string, "uz"),
+    );
+    const uids = students.map((doc) => doc.id);
+    const cells: Record<string, Record<string, Cell | null>> = {};
+    for (const task of tasks) {
+      const data = task.data();
+      const view = assignmentView(task.id, data);
+      const audience = uids.filter((student) => inAudience(view.audience, student));
+      const ref = lessonRefOf(data);
+      const progress = ref ? await readLessonProgress(db, ref, audience) : null;
+      const subs =
+        !ref && audience.length
+          ? await db.getAll(...audience.map((student) => submissionRef(id, task.id, student)))
+          : [];
+      const column: Record<string, Cell | null> = {};
+      for (const student of uids) column[student] = null;
+      audience.forEach((student, i) => {
+        const overdue = view.dueAt !== null && now > view.dueAt;
+        if (ref) {
+          const state = progress?.get(student)?.state ?? "not_started";
+          column[student] = {
+            status: state === "completed" ? "completed" : overdue ? "missing" : state,
+            late: false,
+            points: null,
+          };
+          return;
+        }
+        const sub = subs[i]?.exists ? subs[i]!.data()! : null;
+        const state = (sub?.state as SubmissionState | undefined) ?? null;
+        column[student] = {
+          status: state && state !== "draft" ? state : overdue ? "missing" : "not_started",
+          late: sub?.late === true,
+          points:
+            sub?.grade && typeof (sub.grade as Data).points === "number"
+              ? ((sub.grade as Data).points as number)
+              : null,
+        };
+      });
+      cells[task.id] = column;
+    }
+    return {
+      assignments: tasks.map((task) => {
+        const view = assignmentView(task.id, task.data());
+        return {
+          assignmentId: task.id,
+          title: view.title,
+          kind: view.kind,
+          dueAt: view.dueAt,
+          maxPoints: view.grading.mode === "points" ? view.grading.maxPoints : null,
+        };
+      }),
+      students: students.map((doc) => ({
+        uid: doc.id,
+        displayName: doc.get("displayName") as string,
+      })),
+      cells,
+    };
+  }
+
+  async function gradebook(uid: string, raw: unknown) {
+    const id = parseClassId(body(raw).classId);
+    const { teacher } = await access(null, id, uid);
+    if (!teacher) throw denied();
+    return buildGradebook(id);
+  }
+
+  const statusLabel: Record<string, string> = {
+    not_started: "Topshirilmagan",
+    in_progress: "Jarayonda",
+    turned_in: "Topshirildi",
+    returned: "Qayta ishlash kerak",
+    accepted: "Qabul qilindi",
+    completed: "Tugatildi",
+    missing: "Muddati o'tgan",
+  };
+
+  /** Pro only: the gradebook as CSV with group display names only (no emails or profile data). */
+  async function exportCsv(uid: string, raw: unknown) {
+    const id = parseClassId(body(raw).classId);
+    const { room, teacher } = await access(null, id, uid);
+    if (!teacher) throw denied();
+    const profile = await db.collection("profiles").doc(uid).get();
+    if (planOf(profile.get("plan")) !== "pro")
+      throw classroomError("permission-denied", "pro_only");
+    const book = await buildGradebook(id);
+    const header = ["O'quvchi"];
+    for (const task of book.assignments) {
+      header.push(task.title + " (holat)");
+      if (task.maxPoints !== null) header.push(task.title + ` (ball / ${task.maxPoints})`);
+    }
+    const rows = book.students.map((student) => {
+      const row: (string | number | null)[] = [student.displayName];
+      for (const task of book.assignments) {
+        const cell = book.cells[task.assignmentId]?.[student.uid] ?? null;
+        row.push(
+          cell ? statusLabel[cell.status] + (cell.late ? " (kechikkan)" : "") : "Berilmagan",
+        );
+        if (task.maxPoints !== null) row.push(cell?.points ?? null);
+      }
+      return row;
+    });
+    const csv = [header, ...rows].map((row) => row.map(csvCell).join(",")).join("\r\n");
+    await db.runTransaction(async (tx) => {
+      audit(tx, id, { type: "exported_csv", actorUid: uid });
+    });
+    return { filename: `${String(room.title).replace(/[^\p{L}\p{N}]+/gu, "-")}.csv`, csv };
+  }
+
+  /** Copies one of this group's tasks into another group the caller teaches, as a draft. */
+  async function copy(uid: string, raw: unknown) {
+    const data = body(raw);
+    const id = parseClassId(data.classId);
+    const aid = assignmentId(data.assignmentId);
+    const target = parseClassId(data.targetClassId);
+    const source = await (async () => {
+      const { teacher } = await access(null, id, uid);
+      if (!teacher) throw denied();
+      const snap = await assignmentRef(id, aid).get();
+      if (!snap.exists || snap.get("state") === "deleted") throw missing("assignment");
+      return snap.data()!;
+    })();
+    return db.runTransaction(async (tx) => {
+      const { room, teacher } = await access(tx, target, uid);
+      if (!teacher) throw denied();
+      writable(room);
+      const created = newId();
+      const now = Timestamp.fromMillis(clock());
+      tx.create(assignmentRef(target, created), {
+        schemaVersion: 1,
+        kind: kindOf(source),
+        title: source.title,
+        instructions: source.instructions,
+        language: source.language,
+        starterCode: source.starterCode,
+        allowLate: source.allowLate,
+        maxResubmissions: source.maxResubmissions,
+        dueAt: null,
+        grading: gradingOf(source),
+        audience: { mode: "all" },
+        ...(lessonRefOf(source) ? { learning: source.learning } : {}),
+        state: "draft",
+        counts: { turnedIn: 0, returned: 0, accepted: 0 },
+        createdBy: uid,
+        createdAt: now,
+        updatedAt: now,
+      });
+      audit(tx, target, {
+        type: "assignment_copied",
+        actorUid: uid,
+        assignmentId: created,
+        fromClassId: id,
+      });
+      return { classId: target, assignmentId: created };
     });
   }
 
@@ -745,6 +1061,9 @@ export function createClassroomWorkService(db: Firestore, options: Options = {})
     submission,
     queue,
     review,
+    gradebook,
+    exportCsv,
+    copy,
     comment,
   };
 }

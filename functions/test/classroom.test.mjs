@@ -190,3 +190,111 @@ test("phase 3: lesson refs resolve only against the server registry", async () =
   ])
     assert.throws(() => resolveLessonRef(bad), reason("learning"));
 });
+
+test("phase 4: grading, rubric grades, audience, schedule and CSV cells", async () => {
+  const {
+    csvCell,
+    effectiveState,
+    futureAt,
+    inAudience,
+    parseAudience,
+    parseGrade,
+    parseGrading,
+    parsePost,
+    reviewTransition,
+  } = await import("../lib/classroom/policy.js");
+
+  assert.deepEqual(parseGrading(undefined), { mode: "none" });
+  assert.deepEqual(parseGrading({ mode: "done" }), { mode: "done" });
+  assert.deepEqual(parseGrading({ mode: "points", maxPoints: 20 }), {
+    mode: "points",
+    maxPoints: 20,
+    rubric: [],
+  });
+  const rubric = parseGrading({
+    mode: "points",
+    rubric: [
+      { label: "Natija", maxPoints: 6 },
+      { label: "Uslub", maxPoints: 4 },
+    ],
+  });
+  assert.equal(rubric.maxPoints, 10);
+  assert.deepEqual(
+    rubric.rubric.map((item) => item.id),
+    ["c1", "c2"],
+  );
+  assert.throws(() => parseGrading({ mode: "points", maxPoints: 0 }), reason("maxPoints"));
+  assert.throws(() => parseGrading({ mode: "points", maxPoints: 1001 }), reason("maxPoints"));
+  assert.throws(() => parseGrading({ mode: "letters" }), reason("grading"));
+  assert.throws(
+    () => parseGrading({ mode: "points", rubric: [{ label: "", maxPoints: 2 }] }),
+    reason("rubric"),
+  );
+  assert.throws(
+    () =>
+      parseGrading({
+        mode: "points",
+        rubric: Array.from({ length: 13 }, () => ({ label: "x", maxPoints: 1 })),
+      }),
+    reason("rubric"),
+  );
+
+  // Grades must fit the grading; a rubric total is computed on the server.
+  assert.deepEqual(parseGrade(rubric, { rubricScores: { c1: 5, c2: 4 } }), {
+    points: 9,
+    rubricScores: { c1: 5, c2: 4 },
+  });
+  assert.throws(() => parseGrade(rubric, { rubricScores: { c1: 7, c2: 0 } }), reason("grade"));
+  assert.throws(() => parseGrade(rubric, { rubricScores: { c1: 1 } }), reason("grade"));
+  assert.throws(() => parseGrade(rubric, { points: 9 }), reason("grade"));
+  const plain = parseGrading({ mode: "points", maxPoints: 20 });
+  assert.equal(parseGrade(plain, { points: 20 }).points, 20);
+  assert.throws(() => parseGrade(plain, { points: 21 }), reason("grade"));
+  assert.throws(() => parseGrade(plain, { points: 2.5 }), reason("grade"));
+  assert.equal(parseGrade({ mode: "done" }, undefined), null);
+  assert.throws(() => parseGrade({ mode: "none" }, { points: 1 }), reason("grade"));
+  assert.equal(reviewTransition("grade", "accepted"), "accepted");
+  assert.throws(() => reviewTransition("grade", "turned_in"), reason("submission_state"));
+
+  // Audience.
+  assert.deepEqual(parseAudience(undefined), { mode: "all" });
+  assert.deepEqual(parseAudience({ mode: "selected", uids: ["a1", "a1", "b2"] }), {
+    mode: "selected",
+    uids: ["a1", "b2"],
+  });
+  assert.throws(() => parseAudience({ mode: "selected", uids: [] }), reason("audience"));
+  assert.throws(() => parseAudience({ mode: "selected", uids: ["../x"] }), reason("uid"));
+  assert.equal(inAudience({ mode: "all" }, "z"), true);
+  assert.equal(inAudience({ mode: "selected", uids: ["a1"] }, "a1"), true);
+  assert.equal(inAudience({ mode: "selected", uids: ["a1"] }, "b2"), false);
+
+  // Scheduled publish is derived on read; schedule times must be in the future and bounded.
+  const now = Date.UTC(2026, 11, 7, 10);
+  assert.equal(effectiveState("scheduled", now + 1, now), "scheduled");
+  assert.equal(effectiveState("scheduled", now, now), "published");
+  assert.equal(effectiveState("draft", now - 1, now), "draft");
+  assert.equal(futureAt(null, now, 90, "publishAt"), null);
+  assert.equal(futureAt(now + 1000, now, 90, "publishAt"), now + 1000);
+  assert.throws(() => futureAt(now, now, 90, "publishAt"), reason("publishAt"));
+  assert.throws(() => futureAt(now + 91 * 86_400_000, now, 90, "publishAt"), reason("publishAt"));
+
+  // Posts: https links only; an announcement needs text.
+  assert.equal(parsePost({ kind: "announcement", body: " Salom " }).body, "Salom");
+  assert.throws(() => parsePost({ kind: "announcement", body: "  " }), reason("body"));
+  assert.throws(
+    () => parsePost({ kind: "material", title: "Qo‘llanma", link: "javascript:alert(1)" }),
+    reason("link"),
+  );
+  assert.equal(
+    parsePost({ kind: "material", title: "Qo‘llanma", link: "https://docs.python.org/3/" }).link,
+    "https://docs.python.org/3/",
+  );
+
+  // CSV cells are quoted and formula-like values are neutralized.
+  assert.equal(csvCell('=HYPERLINK("x")'), '"\'=HYPERLINK(""x"")"');
+  assert.equal(csvCell("+1"), '"\'+1"');
+  assert.equal(csvCell("@cmd"), '"\'@cmd"');
+  assert.equal(csvCell("Aziza"), '"Aziza"');
+  assert.equal(csvCell(9), '"9"');
+  assert.equal(csvCell(null), '""');
+});

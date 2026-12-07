@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.classroomComment = exports.classroomReview = exports.classroomReviewQueue = exports.classroomSubmissionGet = exports.classroomUnsubmit = exports.classroomTurnIn = exports.classroomDraftSave = exports.classroomAssignmentGet = exports.classroomAssignmentList = exports.classroomAssignmentState = exports.classroomAssignmentSave = exports.classroomSetTeacher = exports.classroomGet = exports.classroomListMine = exports.classroomMemberAction = exports.classroomLeave = exports.classroomJoin = exports.classroomPreviewJoin = exports.classroomRestore = exports.classroomArchive = exports.classroomRotateCode = exports.classroomUpdate = exports.classroomCreate = void 0;
+exports.classroomTemplateDelete = exports.classroomTemplateList = exports.classroomTemplateSave = exports.classroomNotificationsRead = exports.classroomNotifications = exports.classroomPostList = exports.classroomPostDelete = exports.classroomPostSave = exports.classroomAssignmentCopy = exports.classroomExportCsv = exports.classroomGradebook = exports.classroomComment = exports.classroomReview = exports.classroomReviewQueue = exports.classroomSubmissionGet = exports.classroomUnsubmit = exports.classroomTurnIn = exports.classroomDraftSave = exports.classroomAssignmentGet = exports.classroomAssignmentList = exports.classroomAssignmentState = exports.classroomAssignmentSave = exports.classroomSetTeacher = exports.classroomInviteCoteacher = exports.classroomGet = exports.classroomListMine = exports.classroomMemberAction = exports.classroomLeave = exports.classroomJoin = exports.classroomPreviewJoin = exports.classroomRestore = exports.classroomArchive = exports.classroomRotateCode = exports.classroomUpdate = exports.classroomCreate = void 0;
 exports.assertClassroomEnvironment = assertClassroomEnvironment;
 const https_1 = require("firebase-functions/v2/https");
 const environment_1 = require("../learning/environment");
@@ -8,6 +8,7 @@ const service_1 = require("../learning/service");
 const policy_1 = require("./policy");
 const service_2 = require("./service");
 const work_1 = require("./work");
+const extras_1 = require("./extras");
 // Classroom ("Guruh") callables, phase 1. Emulator-only: the exact Learning emulator binding
 // plus the server flag PEERSWAP_CLASSROOM=true. Production needs a separate decision.
 function assertClassroomEnvironment(env) {
@@ -40,6 +41,7 @@ exports.classroomLeave = classroomCallable((s, uid, data) => s.leave(uid, data))
 exports.classroomMemberAction = classroomCallable((s, uid, data) => s.memberAction(uid, data));
 exports.classroomListMine = classroomCallable((s, uid) => s.listMine(uid));
 exports.classroomGet = classroomCallable((s, uid, data) => s.get(uid, data));
+exports.classroomInviteCoteacher = classroomCallable((s, uid, data) => s.inviteCoteacher(uid, data));
 /** D1: only a server-set `admin` custom claim may approve teachers in the pilot. */
 exports.classroomSetTeacher = classroomCallable((s, uid, data, request) => s.setTeacher({ uid, isAdmin: request.auth?.token.admin === true }, data));
 function workCallable(run) {
@@ -68,4 +70,31 @@ exports.classroomSubmissionGet = workCallable((s, uid, data) => s.submission(uid
 exports.classroomReviewQueue = workCallable((s, uid, data) => s.queue(uid, data));
 exports.classroomReview = workCallable((s, uid, data) => s.review(uid, data));
 exports.classroomComment = workCallable((s, uid, data) => s.comment(uid, data));
+// Phase 4: grading, gradebook, CSV export (Pro) and copying tasks.
+exports.classroomGradebook = workCallable((s, uid, data) => s.gradebook(uid, data));
+exports.classroomExportCsv = workCallable((s, uid, data) => s.exportCsv(uid, data));
+exports.classroomAssignmentCopy = workCallable((s, uid, data) => s.copy(uid, data));
+function extrasCallable(run) {
+    return (0, https_1.onCall)({ region: environment_1.learningTarget.region, cors: /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/ }, async (request) => {
+        try {
+            assertClassroomEnvironment(process.env);
+            const { uid } = (0, service_1.actorOf)(request.auth);
+            return await run((0, extras_1.createClassroomExtrasService)((0, environment_1.learningDatabase)()), uid, request.data);
+        }
+        catch (error) {
+            if (error instanceof https_1.HttpsError)
+                throw error;
+            throw (0, policy_1.classroomError)("unavailable", "backend");
+        }
+    });
+}
+// Phase 4: announcements and materials, the Classroom notification inbox, and templates.
+exports.classroomPostSave = extrasCallable((s, uid, data) => s.savePost(uid, data));
+exports.classroomPostDelete = extrasCallable((s, uid, data) => s.deletePost(uid, data));
+exports.classroomPostList = extrasCallable((s, uid, data) => s.listPosts(uid, data));
+exports.classroomNotifications = extrasCallable((s, uid) => s.notifications(uid));
+exports.classroomNotificationsRead = extrasCallable((s, uid, data) => s.markRead(uid, data));
+exports.classroomTemplateSave = extrasCallable((s, uid, data) => s.saveTemplate(uid, data));
+exports.classroomTemplateList = extrasCallable((s, uid) => s.listTemplates(uid));
+exports.classroomTemplateDelete = extrasCallable((s, uid, data) => s.deleteTemplate(uid, data));
 //# sourceMappingURL=callables.js.map

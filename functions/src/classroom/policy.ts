@@ -217,10 +217,16 @@ export const workPolicy = {
 
 export const languages = ["python", "html", "css", "sql", "javascript", "text"] as const;
 export type Language = (typeof languages)[number];
-export type AssignmentState = "draft" | "published" | "closed" | "deleted";
+export type AssignmentState = "draft" | "scheduled" | "published" | "closed" | "deleted";
 export type SubmissionState = "draft" | "turned_in" | "returned" | "accepted";
-export type ReviewAction = "start" | "return" | "accept" | "reopen";
-export const reviewActions: readonly ReviewAction[] = ["start", "return", "accept", "reopen"];
+export type ReviewAction = "start" | "return" | "accept" | "reopen" | "grade";
+export const reviewActions: readonly ReviewAction[] = [
+  "start",
+  "return",
+  "accept",
+  "reopen",
+  "grade",
+];
 
 /** Multiline text with tabs and newlines allowed; empty string when absent. */
 export function multiline(raw: unknown, field: string, max: number) {
@@ -286,6 +292,7 @@ export function reviewTransition(action: ReviewAction, from: SubmissionState): S
     return: [["turned_in"], "returned"],
     accept: [["turned_in", "returned"], "accepted"],
     reopen: [["accepted"], "returned"],
+    grade: [["accepted"], "accepted"],
   };
   const [allowed, to] = rules[action];
   if (!allowed.includes(from)) throw classroomError("failed-precondition", "submission_state");
@@ -302,4 +309,162 @@ export function workDelta(from: SubmissionState | null, to: SubmissionState) {
   if (out) delta[out as keyof typeof delta]--;
   if (into) delta[into as keyof typeof delta]++;
   return delta;
+}
+
+// ---- Phase 4: teaching extras ------------------------------------------------------------------
+
+export const extrasPolicy = {
+  maxCoTeachers: 4,
+  coteacherInviteDays: 7,
+  codeExpiryMaxDays: 365,
+  scheduleMaxDays: 90,
+  postTitle: 120,
+  postBody: 4_000,
+  postsPer10Min: 20,
+  postsPage: 50,
+  maxPoints: 1_000,
+  rubricMax: 12,
+  rubricLabel: 80,
+  audienceMax: 150,
+  notificationsPage: 30,
+  dueSoonMs: 24 * 3_600_000,
+  templatesMax: 100,
+  gradebookAssignments: 50,
+} as const;
+
+const dayMs = 24 * 3_600_000;
+
+/** An optional future instant (epoch ms) at most `maxDays` ahead; null clears it. */
+export function futureAt(raw: unknown, now: number, maxDays: number, field: string) {
+  if (raw === undefined || raw === null) return null;
+  if (
+    !Number.isSafeInteger(raw) ||
+    (raw as number) <= now ||
+    (raw as number) > now + maxDays * dayMs
+  )
+    throw invalid(field);
+  return raw as number;
+}
+
+/** "scheduled" turns into "published" once its time has come; everything reads the effective state. */
+export function effectiveState(state: AssignmentState, publishAt: number | null, now: number) {
+  return state === "scheduled" && publishAt !== null && publishAt <= now ? "published" : state;
+}
+
+export type RubricItem = { id: string; label: string; maxPoints: number };
+export type Grading =
+  { mode: "none" } | { mode: "done" } | { mode: "points"; maxPoints: number; rubric: RubricItem[] };
+
+/** D3, extended by the founder in phase 4: none, done/not done, or points with an optional rubric. */
+export function parseGrading(raw: unknown): Grading {
+  if (raw === undefined || raw === null) return { mode: "none" };
+  if (typeof raw !== "object" || Array.isArray(raw)) throw invalid("grading");
+  const data = raw as Record<string, unknown>;
+  const mode = oneOf(data.mode, ["none", "done", "points"] as const, "grading");
+  if (mode !== "points") return { mode };
+  const rawRubric = data.rubric ?? [];
+  if (!Array.isArray(rawRubric) || rawRubric.length > extrasPolicy.rubricMax)
+    throw invalid("rubric");
+  const rubric = rawRubric.map((item, index) => {
+    if (!item || typeof item !== "object") throw invalid("rubric");
+    const entry = item as Record<string, unknown>;
+    const max = entry.maxPoints;
+    if (
+      !Number.isSafeInteger(max) ||
+      (max as number) < 1 ||
+      (max as number) > extrasPolicy.maxPoints
+    )
+      throw invalid("rubric");
+    return {
+      id: "c" + (index + 1),
+      label: text(entry.label, "rubric", 1, extrasPolicy.rubricLabel),
+      maxPoints: max as number,
+    };
+  });
+  const maxPoints = rubric.length
+    ? rubric.reduce((sum, item) => sum + item.maxPoints, 0)
+    : (data.maxPoints as number);
+  if (!Number.isSafeInteger(maxPoints) || maxPoints < 1 || maxPoints > extrasPolicy.maxPoints)
+    throw invalid("maxPoints");
+  return { mode, maxPoints, rubric };
+}
+
+/** A grade that fits the assignment's grading: points within bounds, one score per criterion. */
+export function parseGrade(grading: Grading, raw: unknown) {
+  if (grading.mode !== "points") {
+    if (raw !== undefined && raw !== null) throw invalid("grade");
+    return null;
+  }
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) throw invalid("grade");
+  const data = raw as Record<string, unknown>;
+  if (grading.rubric.length) {
+    const scores = data.rubricScores;
+    if (!scores || typeof scores !== "object" || Array.isArray(scores)) throw invalid("grade");
+    const rubricScores: Record<string, number> = {};
+    for (const item of grading.rubric) {
+      const value = (scores as Record<string, unknown>)[item.id];
+      if (
+        !Number.isSafeInteger(value) ||
+        (value as number) < 0 ||
+        (value as number) > item.maxPoints
+      )
+        throw invalid("grade");
+      rubricScores[item.id] = value as number;
+    }
+    const points = Object.values(rubricScores).reduce((sum, value) => sum + value, 0);
+    return { points, rubricScores };
+  }
+  const points = data.points;
+  if (
+    !Number.isSafeInteger(points) ||
+    (points as number) < 0 ||
+    (points as number) > grading.maxPoints
+  )
+    throw invalid("grade");
+  return { points: points as number, rubricScores: null };
+}
+
+export type Audience = { mode: "all" } | { mode: "selected"; uids: string[] };
+
+export function parseAudience(raw: unknown): Audience {
+  if (raw === undefined || raw === null) return { mode: "all" };
+  if (typeof raw !== "object" || Array.isArray(raw)) throw invalid("audience");
+  const data = raw as Record<string, unknown>;
+  const mode = oneOf(data.mode, ["all", "selected"] as const, "audience");
+  if (mode === "all") return { mode };
+  if (
+    !Array.isArray(data.uids) ||
+    data.uids.length < 1 ||
+    data.uids.length > extrasPolicy.audienceMax
+  )
+    throw invalid("audience");
+  const uids = [...new Set(data.uids.map((value) => uid(value)))];
+  return { mode, uids };
+}
+
+export const inAudience = (audience: Audience | undefined, student: string) =>
+  !audience || audience.mode === "all" || audience.uids.includes(student);
+
+/** A group post: an announcement (body) or a material (title, optional body and https link). */
+export function parsePost(raw: unknown) {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) throw invalid("post");
+  const data = raw as Record<string, unknown>;
+  const kind = oneOf(data.kind, ["announcement", "material"] as const, "kind");
+  const title =
+    kind === "material"
+      ? text(data.title, "title", 1, extrasPolicy.postTitle)
+      : optionalText(data.title, "title", extrasPolicy.postTitle);
+  const body = multiline(data.body, "body", extrasPolicy.postBody).trim();
+  const link = optionalText(data.link, "link", workPolicy.link);
+  if (link && !/^https:\/\/[^\s<>"]+$/.test(link)) throw invalid("link");
+  if (kind === "announcement" && !body) throw invalid("body");
+  if (kind === "material" && !body && !link) throw invalid("body");
+  return { kind, title, body, link };
+}
+
+/** One CSV cell: quoted, and a leading formula character is neutralized (CSV injection). */
+export function csvCell(value: string | number | null | undefined) {
+  let textValue = value === null || value === undefined ? "" : String(value);
+  if (textValue && "=+-@\t\r".includes(textValue.charAt(0))) textValue = "'" + textValue;
+  return '"' + textValue.replace(/"/g, '""') + '"';
 }

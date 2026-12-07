@@ -9,46 +9,87 @@ import {
   languageLabel,
   type Assignment,
   type ClassroomApi,
+  type Grading,
   type Language,
+  type Template,
 } from "./api";
 import { Notice } from "./ClassroomUI";
 import { assignableCourses } from "./lessons";
+import { localInput } from "./tabs";
 
 const languages = Object.keys(languageLabel) as Language[];
 
-/** Value for <input type="datetime-local">, in the browser's own time zone. */
-function localInput(ms: number | null) {
-  if (ms === null) return "";
-  const date = new Date(ms - new Date(ms).getTimezoneOffset() * 60_000);
-  return date.toISOString().slice(0, 16);
-}
+type RubricRow = { label: string; maxPoints: string };
 
 export function AssignmentForm({
   api,
   classId,
   existing,
+  template,
+  students = [],
   onDone,
 }: {
   api: ClassroomApi;
   classId: string;
   existing?: Assignment;
+  /** Pre-fills a new task from one of the teacher's saved templates. */
+  template?: Template | undefined;
+  /** Active students, for "only selected students". */
+  students?: { uid: string; displayName: string }[];
   onDone: (assignmentId: string) => void;
 }) {
   const client = useQueryClient();
-  const locked = !!existing && existing.state !== "draft";
+  const locked = !!existing && existing.state !== "draft" && existing.state !== "scheduled";
   const firstCourse = assignableCourses[0];
+  const source = existing ?? template;
+  const templateLesson = template?.learning
+    ? assignableCourses.find((item) => item.releaseId === template.learning?.releaseId)
+    : undefined;
+  const sourceGrading: Grading = source?.grading ?? { mode: "none" };
   const [form, setForm] = useState({
-    kind: existing?.kind ?? "practical_task",
-    releaseId: existing?.learning?.releaseId ?? firstCourse?.releaseId ?? "",
-    lessonId: existing?.learning?.lessonId ?? firstCourse?.lessons[0]?.lessonId ?? "",
-    title: existing?.title ?? "",
-    instructions: existing?.instructions ?? "",
-    language: (existing?.language ?? "python") as Language,
-    starterCode: existing?.starterCode ?? "",
+    kind: source?.kind ?? "practical_task",
+    releaseId:
+      existing?.learning?.releaseId ?? templateLesson?.releaseId ?? firstCourse?.releaseId ?? "",
+    lessonId:
+      existing?.learning?.lessonId ??
+      (templateLesson ? template?.learning?.lessonId : undefined) ??
+      firstCourse?.lessons[0]?.lessonId ??
+      "",
+    title: source?.title ?? "",
+    instructions: source?.instructions ?? "",
+    language: (source?.language ?? "python") as Language,
+    starterCode: source?.starterCode ?? "",
     due: localInput(existing?.dueAt ?? null),
-    allowLate: existing?.allowLate ?? true,
-    maxResubmissions: String(existing?.maxResubmissions ?? 3),
+    allowLate: source?.allowLate ?? true,
+    maxResubmissions: String(source?.maxResubmissions ?? 3),
+    gradingMode: sourceGrading.mode,
+    maxPoints: String(sourceGrading.mode === "points" ? sourceGrading.maxPoints : 10),
+    audienceMode: existing?.audience.mode ?? "all",
+    audienceUids: existing?.audience.mode === "selected" ? existing.audience.uids : [],
   });
+  const [rubric, setRubric] = useState<RubricRow[]>(
+    sourceGrading.mode === "points"
+      ? sourceGrading.rubric.map((item) => ({
+          label: item.label,
+          maxPoints: String(item.maxPoints),
+        }))
+      : [],
+  );
+  const gradingPayload = () =>
+    form.gradingMode === "points"
+      ? {
+          mode: "points",
+          ...(rubric.length
+            ? {
+                rubric: rubric.map((row) => ({
+                  label: row.label.trim(),
+                  maxPoints: Number(row.maxPoints),
+                })),
+              }
+            : { maxPoints: Number(form.maxPoints) }),
+        }
+      : { mode: form.gradingMode };
+  const rubricTotal = rubric.reduce((sum, row) => sum + (Number(row.maxPoints) || 0), 0);
   const lessonKind = form.kind === "learning_lesson";
   const course = assignableCourses.find((item) => item.releaseId === form.releaseId);
   const lesson = course?.lessons.find((item) => item.lessonId === form.lessonId);
@@ -61,6 +102,10 @@ export function AssignmentForm({
         title: form.title,
         instructions: form.instructions,
         dueAt: form.due ? new Date(form.due).getTime() : null,
+        audience:
+          form.audienceMode === "selected"
+            ? { mode: "selected", uids: form.audienceUids }
+            : { mode: "all" },
         ...(lessonKind
           ? {
               learning: {
@@ -74,6 +119,7 @@ export function AssignmentForm({
               starterCode: form.starterCode,
               allowLate: form.allowLate,
               maxResubmissions: Number(form.maxResubmissions),
+              grading: gradingPayload(),
             }),
       }),
     onSuccess: async ({ assignmentId }) => {
@@ -263,7 +309,145 @@ export function AssignmentForm({
               )}
             </div>
           )}
+          <fieldset className="cls-field" disabled={locked}>
+            <legend className="text-sm font-medium">Baholash</legend>
+            {(
+              [
+                ["none", "Bahosiz: faqat qabul qilish yoki qaytarish"],
+                ["done", "Bajarildi / bajarilmadi"],
+                ["points", "Ball bilan (ixtiyoriy mezonlar)"],
+              ] as const
+            ).map(([value, label]) => (
+              <label key={value} className="flex items-center gap-2">
+                <input
+                  type="radio"
+                  name="cls-task-grading"
+                  checked={form.gradingMode === value}
+                  onChange={() => setForm({ ...form, gradingMode: value })}
+                />
+                {label}
+              </label>
+            ))}
+            {form.gradingMode === "points" && (
+              <div className="cls-rubric">
+                {rubric.length === 0 ? (
+                  <div className="cls-field">
+                    <Label htmlFor="cls-task-points">Eng yuqori ball</Label>
+                    <Input
+                      id="cls-task-points"
+                      type="number"
+                      min={1}
+                      max={1000}
+                      value={form.maxPoints}
+                      onChange={(e) => setForm({ ...form, maxPoints: e.target.value })}
+                    />
+                  </div>
+                ) : (
+                  <ol className="cls-rubric-list" aria-label="Baholash mezonlari">
+                    {rubric.map((row, index) => (
+                      <li key={index}>
+                        <Input
+                          aria-label={`${index + 1}-mezon nomi`}
+                          maxLength={80}
+                          required
+                          value={row.label}
+                          onChange={(e) =>
+                            setRubric(
+                              rubric.map((item, i) =>
+                                i === index ? { ...item, label: e.target.value } : item,
+                              ),
+                            )
+                          }
+                        />
+                        <Input
+                          aria-label={`${index + 1}-mezon bali`}
+                          type="number"
+                          min={1}
+                          max={1000}
+                          value={row.maxPoints}
+                          onChange={(e) =>
+                            setRubric(
+                              rubric.map((item, i) =>
+                                i === index ? { ...item, maxPoints: e.target.value } : item,
+                              ),
+                            )
+                          }
+                        />
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => setRubric(rubric.filter((_, i) => i !== index))}
+                        >
+                          O‘chirish
+                        </Button>
+                      </li>
+                    ))}
+                  </ol>
+                )}
+                <div className="cls-toolbar">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    disabled={rubric.length >= 12}
+                    onClick={() => setRubric([...rubric, { label: "", maxPoints: "5" }])}
+                  >
+                    Mezon qo‘shish
+                  </Button>
+                  {rubric.length > 0 && (
+                    <small className="cls-meta">Jami: {rubricTotal} ball</small>
+                  )}
+                </div>
+              </div>
+            )}
+            {locked && <small>E’lon qilingandan keyin baholash usuli o‘zgarmaydi.</small>}
+          </fieldset>
         </>
+      )}
+      {students.length > 0 && (
+        <fieldset className="cls-field">
+          <legend className="text-sm font-medium">Kimga beriladi</legend>
+          <label className="flex items-center gap-2">
+            <input
+              type="radio"
+              name="cls-task-audience"
+              checked={form.audienceMode === "all"}
+              onChange={() => setForm({ ...form, audienceMode: "all" })}
+            />
+            Butun guruhga
+          </label>
+          <label className="flex items-center gap-2">
+            <input
+              type="radio"
+              name="cls-task-audience"
+              checked={form.audienceMode === "selected"}
+              onChange={() => setForm({ ...form, audienceMode: "selected" })}
+            />
+            Faqat tanlangan o‘quvchilarga
+          </label>
+          {form.audienceMode === "selected" && (
+            <div className="cls-audience" role="group" aria-label="O‘quvchilarni tanlash">
+              {students.map((student) => (
+                <label key={student.uid} className="flex items-center gap-2">
+                  <input
+                    type="checkbox"
+                    checked={form.audienceUids.includes(student.uid)}
+                    onChange={(e) =>
+                      setForm({
+                        ...form,
+                        audienceUids: e.target.checked
+                          ? [...form.audienceUids, student.uid]
+                          : form.audienceUids.filter((uid) => uid !== student.uid),
+                      })
+                    }
+                  />
+                  {student.displayName}
+                </label>
+              ))}
+            </div>
+          )}
+        </fieldset>
       )}
       <Notice tone="info">
         {lessonKind

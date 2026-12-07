@@ -26,9 +26,32 @@ After reviewing the phase 2 screens (`PHASE2_REPORT.md`), the founder said "diza
 ## 7 December 2026: phase 3 authorized
 The founder said "Ha, boshla" to phase 3: Learning lesson assignments, the teacher's progress view and the group summary, on the emulator only. See `PHASE3_REPORT.md`.
 
+## 7 December 2026: phase 4 extras chosen
+The founder picked all eight phase 4 extras:
+- announcements;
+- grading (done or points, with rubrics);
+- in-app notifications;
+- co-teachers;
+- CSV export (Pro);
+- assignment templates and copy;
+- scheduled publish;
+- code expiry.
+
+They also asked for broader features ("yana kengroq funksiyalar bo'lsin"). This is read as in-scope Classroom extensions that need no new authorization:
+- a gradebook grid (students × tasks);
+- an audience (chosen students);
+- group materials;
+- a 24-hour due reminder.
+
+Items that touch other authorized areas still need their own decision:
+- file uploads (Storage Rules);
+- attendance (Calendar);
+- similarity hints;
+- auto-grading (blocked by runner gates);
+- class-only mode (Discover and chat).
+
 ## What this does not authorize
 These approvals cover the spec and the decisions only. Each of the following still needs its own explicit go-ahead:
 - shipping the screens beyond the emulator flag (production needs a separate decision);
-- phase 4 (teaching extras: the founder picks which ones);
 - the Discover and chat changes for class-only mode (phase 5);
 - any deploy.

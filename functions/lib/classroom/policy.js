@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.isLate = exports.emptyContent = exports.reviewActions = exports.languages = exports.workPolicy = exports.ageInYear = exports.tashkentYear = exports.classIdPattern = exports.uidPattern = exports.requestIdPattern = exports.planOf = exports.invalid = exports.memberActions = exports.joinPolicies = exports.levels = exports.classroomPolicy = void 0;
+exports.inAudience = exports.extrasPolicy = exports.isLate = exports.emptyContent = exports.reviewActions = exports.languages = exports.workPolicy = exports.ageInYear = exports.tashkentYear = exports.classIdPattern = exports.uidPattern = exports.requestIdPattern = exports.planOf = exports.invalid = exports.memberActions = exports.joinPolicies = exports.levels = exports.classroomPolicy = void 0;
 exports.classroomError = classroomError;
 exports.limitsFor = limitsFor;
 exports.generateCode = generateCode;
@@ -23,6 +23,13 @@ exports.dueAt = dueAt;
 exports.assertCanTurnIn = assertCanTurnIn;
 exports.reviewTransition = reviewTransition;
 exports.workDelta = workDelta;
+exports.futureAt = futureAt;
+exports.effectiveState = effectiveState;
+exports.parseGrading = parseGrading;
+exports.parseGrade = parseGrade;
+exports.parseAudience = parseAudience;
+exports.parsePost = parsePost;
+exports.csvCell = csvCell;
 const node_crypto_1 = require("node:crypto");
 const https_1 = require("firebase-functions/v2/https");
 // Classroom ("Guruh") policy: pure rules shared by the service and tests.
@@ -225,7 +232,13 @@ exports.workPolicy = {
     listPage: 100,
 };
 exports.languages = ["python", "html", "css", "sql", "javascript", "text"];
-exports.reviewActions = ["start", "return", "accept", "reopen"];
+exports.reviewActions = [
+    "start",
+    "return",
+    "accept",
+    "reopen",
+    "grade",
+];
 /** Multiline text with tabs and newlines allowed; empty string when absent. */
 function multiline(raw, field, max) {
     if (raw === undefined || raw === null)
@@ -281,6 +294,7 @@ function reviewTransition(action, from) {
         return: [["turned_in"], "returned"],
         accept: [["turned_in", "returned"], "accepted"],
         reopen: [["accepted"], "returned"],
+        grade: [["accepted"], "accepted"],
     };
     const [allowed, to] = rules[action];
     if (!allowed.includes(from))
@@ -300,5 +314,151 @@ function workDelta(from, to) {
     if (into)
         delta[into]++;
     return delta;
+}
+// ---- Phase 4: teaching extras ------------------------------------------------------------------
+exports.extrasPolicy = {
+    maxCoTeachers: 4,
+    coteacherInviteDays: 7,
+    codeExpiryMaxDays: 365,
+    scheduleMaxDays: 90,
+    postTitle: 120,
+    postBody: 4_000,
+    postsPer10Min: 20,
+    postsPage: 50,
+    maxPoints: 1_000,
+    rubricMax: 12,
+    rubricLabel: 80,
+    audienceMax: 150,
+    notificationsPage: 30,
+    dueSoonMs: 24 * 3_600_000,
+    templatesMax: 100,
+    gradebookAssignments: 50,
+};
+const dayMs = 24 * 3_600_000;
+/** An optional future instant (epoch ms) at most `maxDays` ahead; null clears it. */
+function futureAt(raw, now, maxDays, field) {
+    if (raw === undefined || raw === null)
+        return null;
+    if (!Number.isSafeInteger(raw) ||
+        raw <= now ||
+        raw > now + maxDays * dayMs)
+        throw (0, exports.invalid)(field);
+    return raw;
+}
+/** "scheduled" turns into "published" once its time has come; everything reads the effective state. */
+function effectiveState(state, publishAt, now) {
+    return state === "scheduled" && publishAt !== null && publishAt <= now ? "published" : state;
+}
+/** D3, extended by the founder in phase 4: none, done/not done, or points with an optional rubric. */
+function parseGrading(raw) {
+    if (raw === undefined || raw === null)
+        return { mode: "none" };
+    if (typeof raw !== "object" || Array.isArray(raw))
+        throw (0, exports.invalid)("grading");
+    const data = raw;
+    const mode = oneOf(data.mode, ["none", "done", "points"], "grading");
+    if (mode !== "points")
+        return { mode };
+    const rawRubric = data.rubric ?? [];
+    if (!Array.isArray(rawRubric) || rawRubric.length > exports.extrasPolicy.rubricMax)
+        throw (0, exports.invalid)("rubric");
+    const rubric = rawRubric.map((item, index) => {
+        if (!item || typeof item !== "object")
+            throw (0, exports.invalid)("rubric");
+        const entry = item;
+        const max = entry.maxPoints;
+        if (!Number.isSafeInteger(max) ||
+            max < 1 ||
+            max > exports.extrasPolicy.maxPoints)
+            throw (0, exports.invalid)("rubric");
+        return {
+            id: "c" + (index + 1),
+            label: text(entry.label, "rubric", 1, exports.extrasPolicy.rubricLabel),
+            maxPoints: max,
+        };
+    });
+    const maxPoints = rubric.length
+        ? rubric.reduce((sum, item) => sum + item.maxPoints, 0)
+        : data.maxPoints;
+    if (!Number.isSafeInteger(maxPoints) || maxPoints < 1 || maxPoints > exports.extrasPolicy.maxPoints)
+        throw (0, exports.invalid)("maxPoints");
+    return { mode, maxPoints, rubric };
+}
+/** A grade that fits the assignment's grading: points within bounds, one score per criterion. */
+function parseGrade(grading, raw) {
+    if (grading.mode !== "points") {
+        if (raw !== undefined && raw !== null)
+            throw (0, exports.invalid)("grade");
+        return null;
+    }
+    if (!raw || typeof raw !== "object" || Array.isArray(raw))
+        throw (0, exports.invalid)("grade");
+    const data = raw;
+    if (grading.rubric.length) {
+        const scores = data.rubricScores;
+        if (!scores || typeof scores !== "object" || Array.isArray(scores))
+            throw (0, exports.invalid)("grade");
+        const rubricScores = {};
+        for (const item of grading.rubric) {
+            const value = scores[item.id];
+            if (!Number.isSafeInteger(value) ||
+                value < 0 ||
+                value > item.maxPoints)
+                throw (0, exports.invalid)("grade");
+            rubricScores[item.id] = value;
+        }
+        const points = Object.values(rubricScores).reduce((sum, value) => sum + value, 0);
+        return { points, rubricScores };
+    }
+    const points = data.points;
+    if (!Number.isSafeInteger(points) ||
+        points < 0 ||
+        points > grading.maxPoints)
+        throw (0, exports.invalid)("grade");
+    return { points: points, rubricScores: null };
+}
+function parseAudience(raw) {
+    if (raw === undefined || raw === null)
+        return { mode: "all" };
+    if (typeof raw !== "object" || Array.isArray(raw))
+        throw (0, exports.invalid)("audience");
+    const data = raw;
+    const mode = oneOf(data.mode, ["all", "selected"], "audience");
+    if (mode === "all")
+        return { mode };
+    if (!Array.isArray(data.uids) ||
+        data.uids.length < 1 ||
+        data.uids.length > exports.extrasPolicy.audienceMax)
+        throw (0, exports.invalid)("audience");
+    const uids = [...new Set(data.uids.map((value) => uid(value)))];
+    return { mode, uids };
+}
+const inAudience = (audience, student) => !audience || audience.mode === "all" || audience.uids.includes(student);
+exports.inAudience = inAudience;
+/** A group post: an announcement (body) or a material (title, optional body and https link). */
+function parsePost(raw) {
+    if (!raw || typeof raw !== "object" || Array.isArray(raw))
+        throw (0, exports.invalid)("post");
+    const data = raw;
+    const kind = oneOf(data.kind, ["announcement", "material"], "kind");
+    const title = kind === "material"
+        ? text(data.title, "title", 1, exports.extrasPolicy.postTitle)
+        : optionalText(data.title, "title", exports.extrasPolicy.postTitle);
+    const body = multiline(data.body, "body", exports.extrasPolicy.postBody).trim();
+    const link = optionalText(data.link, "link", exports.workPolicy.link);
+    if (link && !/^https:\/\/[^\s<>"]+$/.test(link))
+        throw (0, exports.invalid)("link");
+    if (kind === "announcement" && !body)
+        throw (0, exports.invalid)("body");
+    if (kind === "material" && !body && !link)
+        throw (0, exports.invalid)("body");
+    return { kind, title, body, link };
+}
+/** One CSV cell: quoted, and a leading formula character is neutralized (CSV injection). */
+function csvCell(value) {
+    let textValue = value === null || value === undefined ? "" : String(value);
+    if (textValue && "=+-@\t\r".includes(textValue.charAt(0)))
+        textValue = "'" + textValue;
+    return '"' + textValue.replace(/"/g, '""') + '"';
 }
 //# sourceMappingURL=policy.js.map

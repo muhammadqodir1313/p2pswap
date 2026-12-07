@@ -69,6 +69,18 @@ export {
   classroomRotateCode,
   classroomSetTeacher,
   classroomUpdate,
+  classroomInviteCoteacher,
+  classroomGradebook,
+  classroomExportCsv,
+  classroomAssignmentCopy,
+  classroomPostSave,
+  classroomPostDelete,
+  classroomPostList,
+  classroomNotifications,
+  classroomNotificationsRead,
+  classroomTemplateSave,
+  classroomTemplateList,
+  classroomTemplateDelete,
 } from "./classroom/callables";
 
 const d4Qa = d4QaEnvironment(process.env);

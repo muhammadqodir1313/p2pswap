@@ -276,6 +276,8 @@ service cloud.firestore {
       match /classroom_limits/{bucketId} { allow read, write: if false; }
       match /classroom_operations/{operationId} { allow read, write: if false; }
       match /classroom_private/{docId} { allow read, write: if false; }
+      match /classroom_notifications/{notificationId} { allow read, write: if false; }
+      match /classroom_templates/{templateId} { allow read, write: if false; }
       match /calendar_v2_notifications/{eventId} {
         allow get: if isOwner(userId) && resource.data.schemaVersion == 2 && resource.data.source == 'calendar-v2' && resource.data.recipientId == userId;
         allow list: if isOwner(userId) && request.query.limit <= 50 && resource.data.schemaVersion == 2 && resource.data.source == 'calendar-v2' && resource.data.recipientId == userId;

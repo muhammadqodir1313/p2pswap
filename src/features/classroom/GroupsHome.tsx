@@ -9,6 +9,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { PageHeading } from "@/components/workspace/PageHeading";
 import { classroomMessage, useClassroomApi, type ClassroomApi, type GroupCard } from "./api";
 import { Empty, Loading, Notice } from "./ClassroomUI";
+import { NotificationBell } from "./Extras";
 
 const levels = [
   ["beginner", "Boshlang‘ich"],
@@ -39,6 +40,7 @@ export function GroupsHome() {
         description="Ustoz guruh ochadi, o‘quvchilar guruh kodi bilan qo‘shiladi, topshiriqlar shu yerda beriladi va tekshiriladi."
         action={
           <div className="cls-toolbar">
+            <NotificationBell api={api} />
             <Button asChild variant="outline">
               <Link to="/groups/join">
                 <KeyRound aria-hidden="true" /> Guruhga qo‘shilish

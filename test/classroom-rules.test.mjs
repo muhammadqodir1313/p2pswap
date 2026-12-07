@@ -15,6 +15,7 @@ process.env.FIRESTORE_DATABASE_ID = "(default)";
 const backend = await import("../functions/lib/index.js");
 const { createClassroomService } = await import("../functions/lib/classroom/service.js");
 const { createClassroomWorkService } = await import("../functions/lib/classroom/work.js");
+const { createClassroomExtrasService } = await import("../functions/lib/classroom/extras.js");
 const { registry } = await import("../functions/lib/learning/publication.js");
 const { Timestamp } = createRequire(new URL("../functions/package.json", import.meta.url))(
   "firebase-admin/firestore",
@@ -34,6 +35,7 @@ const service = createClassroomService(adminDb, {
 });
 
 const work = createClassroomWorkService(adminDb, { clock: () => now, newId: ids });
+const extras = createClassroomExtrasService(adminDb, { clock: () => now, newId: ids });
 const people = ["tina", "tom", "sam", "sue", "kid", "eve"];
 const reason = (expected) => (error) => error?.details?.reason === expected;
 const admin = { uid: "root", isAdmin: true };
@@ -544,6 +546,274 @@ describe("classroom phase 3: Learning lessons and the teacher summary", () => {
   });
 });
 
+describe("classroom phase 4: co-teachers, posts, notifications, grading and more", () => {
+  async function room(extra = {}) {
+    const created = await groupWith("open");
+    for (const uid of ["sam", "sue"])
+      await service.join(uid, { code: created.code, birthYear: 2000, consent: true });
+    return { ...created, ...extra };
+  }
+  const inbox = async (uid) => (await extras.notifications(uid)).items;
+
+  it("co-teachers: owner invite, approved adult teachers only, teach and review, removal", async () => {
+    const { classId, code } = await room();
+    await assert.rejects(service.inviteCoteacher("sam", { classId }), reason("role"));
+    const invite = await service.inviteCoteacher("tina", { classId });
+    assert.match(invite.code, /^[A-Z2-9]{8}$/);
+    // A student code joins as a student; the invite code needs an approved teacher.
+    assert.equal((await service.previewJoin("tom", { code: invite.code })).joinAs, "coteacher");
+    await assert.rejects(
+      service.join("tom", { code: invite.code, birthYear: 1985, consent: true }),
+      reason("teacher"),
+    );
+    await service.setTeacher(admin, { uid: "tom", status: "eligible" });
+    await service.join("tom", { code: invite.code, birthYear: 1985, consent: true });
+    const view = await service.get("tom", { classId });
+    assert.equal(view.role, "coteacher");
+    assert.equal(view.group.counts.coTeachers, 1);
+    assert.equal(view.group.coteacherCode, undefined); // owner-only
+    // A co-teacher teaches: creates, publishes and reviews, but cannot manage codes.
+    const { assignmentId } = await work.save("tom", { classId, title: "Yordamchi topshiriq" });
+    await work.setState("tom", { classId, assignmentId, state: "published" });
+    await work.turnIn("sam", { classId, assignmentId, content: { text: "Javob" } });
+    await work.review("tom", { classId, assignmentId, studentUid: "sam", action: "accept" });
+    await assert.rejects(service.rotateCode("tom", { classId }), reason("role"));
+    await assert.rejects(service.inviteCoteacher("tom", { classId }), reason("role"));
+    // A new invite retires the old one; the owner removes the co-teacher.
+    await service.inviteCoteacher("tina", { classId });
+    await assert.rejects(
+      service.previewJoin("eve", { code: invite.code }),
+      reason("code_replaced"),
+    );
+    await service.memberAction("tina", { classId, uid: "tom", action: "remove" });
+    await assert.rejects(work.list("tom", { classId }), reason("classroom"));
+    assert.equal((await service.get("tina", { classId })).group.counts.coTeachers, 0);
+    // The student code still joins students.
+    assert.equal((await service.previewJoin("eve", { code })).joinAs, "student");
+  });
+
+  it("code expiry: an expired student code refuses joins until rotated", async () => {
+    const { classId, code } = await room();
+    await service.update("tina", { classId, codeExpiresAt: now + 3_600_000 });
+    now += 2 * 3_600_000;
+    await assert.rejects(service.previewJoin("eve", { code }), reason("code_expired"));
+    const rotated = await service.rotateCode("tina", { classId });
+    await service.join("eve", { code: rotated.code, birthYear: 2000, consent: true });
+    assert.equal((await service.get("tina", { classId })).group.codeExpiresAt, null);
+  });
+
+  it("announcements and materials notify students; only teachers post", async () => {
+    const { classId } = await room();
+    await assert.rejects(
+      extras.savePost("sam", { classId, kind: "announcement", body: "Salom" }),
+      reason("role"),
+    );
+    await extras.savePost("tina", { classId, kind: "announcement", body: "Ertaga dars 18:00 da." });
+    await extras.savePost("tina", {
+      classId,
+      kind: "material",
+      title: "Python hujjatlari",
+      link: "https://docs.python.org/3/",
+    });
+    await assert.rejects(
+      extras.savePost("tina", { classId, kind: "material", title: "X", link: "http://a.b" }),
+      reason("link"),
+    );
+    const posts = await extras.listPosts("sam", { classId });
+    assert.equal(posts.canPost, false);
+    assert.deepEqual(posts.posts.map((p) => p.kind).sort(), ["announcement", "material"]);
+    const items = await inbox("sam");
+    assert.equal(items.length, 1);
+    assert.equal(items[0].kind, "announcement");
+    assert.equal((await extras.notifications("sam")).unread, 1);
+    await extras.markRead("sam", { all: true });
+    assert.equal((await extras.notifications("sam")).unread, 0);
+    const [first] = posts.posts;
+    await extras.deletePost("tina", { classId, postId: first.postId });
+    assert.equal((await extras.listPosts("sue", { classId })).posts.length, 1);
+  });
+
+  it("grading with a rubric, review notifications, and the 24 h reminder", async () => {
+    const { classId } = await room();
+    await assert.rejects(
+      work.save("tina", {
+        classId,
+        title: "Baholanadigan ish",
+        grading: { mode: "points", rubric: [{ label: "To‘g‘rilik", maxPoints: 0 }] },
+      }),
+      reason("rubric"),
+    );
+    const { assignmentId } = await work.save("tina", {
+      classId,
+      title: "Baholanadigan ish",
+      dueAt: now + 12 * 3_600_000,
+      grading: {
+        mode: "points",
+        rubric: [
+          { label: "To‘g‘rilik", maxPoints: 6 },
+          { label: "Kod sifati", maxPoints: 4 },
+        ],
+      },
+    });
+    const ref = { classId, assignmentId };
+    await work.setState("tina", { ...ref, state: "published" });
+    assert.deepEqual((await inbox("sam")).map((n) => n.kind).sort(), ["assigned", "due_soon"]);
+    await work.turnIn("sam", { ...ref, content: { text: "Javob" } });
+    assert.deepEqual(
+      (await inbox("sam")).map((n) => n.kind),
+      ["assigned"],
+    ); // done: no reminder
+    await assert.rejects(
+      work.review("tina", {
+        ...ref,
+        studentUid: "sam",
+        action: "accept",
+        grade: { rubricScores: { c1: 7, c2: 4 } },
+      }),
+      reason("grade"),
+    );
+    await work.review("tina", {
+      ...ref,
+      studentUid: "sam",
+      action: "accept",
+      grade: { rubricScores: { c1: 5, c2: 3 } },
+    });
+    let mine = await work.get("sam", ref);
+    assert.deepEqual(mine.submission.grade, { points: 8, rubricScores: { c1: 5, c2: 3 } });
+    await work.review("tina", {
+      ...ref,
+      studentUid: "sam",
+      action: "grade",
+      grade: { rubricScores: { c1: 6, c2: 4 } },
+    });
+    mine = await work.get("sam", ref);
+    assert.equal(mine.submission.grade.points, 10);
+    assert.deepEqual((await inbox("sam")).map((n) => n.kind).sort(), [
+      "accepted",
+      "assigned",
+      "graded",
+    ]);
+    // sue has not turned in: she still gets the derived reminder.
+    assert.ok((await inbox("sue")).some((n) => n.kind === "due_soon"));
+  });
+
+  it("scheduled publish and audiences control who sees a task and when", async () => {
+    const { classId } = await room();
+    const { assignmentId } = await work.save("tina", {
+      classId,
+      title: "Faqat Sam uchun",
+      audience: { mode: "selected", uids: ["sam"] },
+    });
+    await assert.rejects(
+      work.save("tina", {
+        classId,
+        title: "Begona",
+        audience: { mode: "selected", uids: ["eve"] },
+      }),
+      reason("audience"),
+    );
+    const ref = { classId, assignmentId };
+    await work.setState("tina", { ...ref, state: "scheduled", publishAt: now + 3_600_000 });
+    assert.equal((await work.list("sam", { classId })).assignments.length, 0);
+    await assert.rejects(
+      work.turnIn("sam", { ...ref, content: { text: "Erta" } }),
+      reason("assignment_state"),
+    );
+    now += 2 * 3_600_000;
+    assert.equal((await work.list("sam", { classId })).assignments.length, 1);
+    assert.equal((await work.list("sue", { classId })).assignments.length, 0);
+    await assert.rejects(work.get("sue", ref), reason("assignment"));
+    await assert.rejects(
+      work.turnIn("sue", { ...ref, content: { text: "Men ham" } }),
+      reason("assignment"),
+    );
+    await work.turnIn("sam", { ...ref, content: { text: "Javob" } });
+    const teacherView = await work.get("tina", ref);
+    assert.equal(teacherView.assignment.state, "published");
+    assert.deepEqual(
+      teacherView.students.map((s) => s.uid),
+      ["sam"],
+    );
+  });
+
+  it("gradebook, CSV export for Pro only with formula cells neutralized, copy and templates", async () => {
+    const { classId } = await room();
+    await service.memberAction("tina", {
+      classId,
+      uid: "sue",
+      action: "rename",
+      displayName: "=HYPERLINK(1)",
+    });
+    const { assignmentId } = await work.save("tina", {
+      classId,
+      title: "Ballik ish",
+      grading: { mode: "points", maxPoints: 20 },
+    });
+    await work.setState("tina", { classId, assignmentId, state: "published" });
+    await work.turnIn("sam", { classId, assignmentId, content: { text: "Javob" } });
+    await work.review("tina", {
+      classId,
+      assignmentId,
+      studentUid: "sam",
+      action: "accept",
+      grade: { points: 17 },
+    });
+    const book = await work.gradebook("tina", { classId });
+    assert.equal(book.assignments[0].maxPoints, 20);
+    const sam = book.students.find((s) => s.displayName === "Sam");
+    assert.deepEqual(book.cells[assignmentId][sam.uid], {
+      status: "accepted",
+      late: false,
+      points: 17,
+    });
+    await assert.rejects(work.gradebook("sam", { classId }), reason("role"));
+    await assert.rejects(work.exportCsv("tina", { classId }), reason("pro_only"));
+    await adminDb.doc("profiles/tina").update({ plan: "pro" });
+    const { csv } = await work.exportCsv("tina", { classId });
+    assert.match(csv, /"Sam","Qabul qilindi","17"/);
+    assert.match(csv, /"'=HYPERLINK\(1\)"/);
+    assert.ok(!/@|example\.test/.test(csv));
+
+    // Copy into another group the teacher owns, as a draft without dates.
+    const other = await service.create("tina", {
+      requestId: "req-other-1",
+      title: "Python 2-guruh",
+      joinPolicy: "open",
+    });
+    const copied = await work.copy("tina", {
+      classId,
+      assignmentId,
+      targetClassId: other.classId,
+    });
+    const copy = await work.get("tina", {
+      classId: other.classId,
+      assignmentId: copied.assignmentId,
+    });
+    assert.equal(copy.assignment.state, "draft");
+    assert.equal(copy.assignment.grading.maxPoints, 20);
+    await assert.rejects(
+      work.copy("sam", { classId, assignmentId, targetClassId: other.classId }),
+      reason("role"),
+    );
+    // Templates live with the teacher, not the group.
+    const { templateId } = await extras.saveTemplate("tina", { classId, assignmentId });
+    const listed = (await extras.listTemplates("tina")).templates;
+    assert.equal(listed[0].title, "Ballik ish");
+    assert.equal((await extras.listTemplates("sam")).templates.length, 0);
+    await extras.deleteTemplate("tina", { templateId });
+    assert.equal((await extras.listTemplates("tina")).templates.length, 0);
+    // Nothing reached PeerPoints or XP.
+    for (const uid of ["sam", "sue"]) {
+      const profile = await adminDb.doc(`profiles/${uid}`).get();
+      assert.equal(profile.get("peercoins"), 10);
+      assert.equal(
+        (await adminDb.collection(`profiles/${uid}/learning_xp_v2_events`).get()).size,
+        0,
+      );
+    }
+  });
+});
+
 describe("classroom rules evaluated by the Firestore emulator", () => {
   it("denies every client read and write, even to the owner and members", async () => {
     const { classId, code } = await groupWith("open");
@@ -558,12 +828,15 @@ describe("classroom rules evaluated by the Firestore emulator", () => {
         `classrooms/${classId}/submissions/a__${uid}`,
         `classrooms/${classId}/submissions/a__${uid}/versions/1`,
         `classrooms/${classId}/drafts/a__${uid}`,
+        `classrooms/${classId}/posts/p`,
         `classroom_codes/${code}`,
         `classroom_teachers/${uid}`,
         `profiles/${uid}/classroom_index/${classId}`,
         `profiles/${uid}/classroom_limits/join_failures`,
         `profiles/${uid}/classroom_operations/x`,
         `profiles/${uid}/classroom_private/age`,
+        `profiles/${uid}/classroom_notifications/n`,
+        `profiles/${uid}/classroom_templates/t`,
       ]) {
         await assertFails(getDoc(doc(db, path)));
         await assertFails(setDoc(doc(db, path), { state: "active" }));
