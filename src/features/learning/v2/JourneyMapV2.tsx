@@ -165,7 +165,9 @@ export function JourneyMapV2({
             ? t("Practice completed", "Mashq bajarilgan")
             : ready
               ? t("Formative", "Mashq")
-              : t("Locked", "Yopiq"),
+              : locked
+                ? t("Locked", "Yopiq")
+                : status,
         lesson,
         ready,
         section: "guided",
@@ -211,7 +213,12 @@ export function JourneyMapV2({
         description: lesson.review[locale],
         symbol: "sequence",
         surface: ready ? "available" : "unavailable",
-        status: ready ? t("Free practice · 0 XP", "Erkin mashq · 0 XP") : t("Locked", "Yopiq"),
+        // Same wording as the lesson's other nodes: before enrollment they are not "locked".
+        status: ready
+          ? t("Free practice · 0 XP", "Erkin mashq · 0 XP")
+          : locked
+            ? t("Locked", "Yopiq")
+            : status,
         lesson,
         ready,
         section: "review",
