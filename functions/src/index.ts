@@ -39,6 +39,12 @@ export {
   cancelLearningV2,
   markLearningV2,
 } from "./learning/v2-callables";
+export {
+  claimLearningGems,
+  exchangeLearningGems,
+  getLearningGems,
+  spendLearningGems,
+} from "./learning/gem-callables";
 
 const d4Qa = d4QaEnvironment(process.env);
 const app = d4Qa

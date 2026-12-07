@@ -257,6 +257,10 @@ service cloud.firestore {
       match /learning_xp_v2_weeks/{weekId} { allow read, write: if false; }
       match /learning_xp_v2_private/{stateId} { allow read, write: if false; }
       match /learning_xp_v2_repair/{jobId} { allow read, write: if false; }
+      // Learning gems are backend-owned; owners read them through getLearningGems.
+      match /learning_gem_summary/{summaryId} { allow read, write: if false; }
+      match /learning_gem_events/{eventId} { allow read, write: if false; }
+      match /learning_gem_exchange/{monthId} { allow read, write: if false; }
       match /learning_v2_enrollments/{releaseId} { allow read, write: if false; }
       match /learning_v2_attempts/{attemptId} { allow read, write: if false; }
       match /learning_v2_limits/{limitId} { allow read, write: if false; }

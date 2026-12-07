@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.adminResolveSession = exports.adminSetUserPlan = exports.cancelSubscription = exports.requestSubscriptionUpgrade = exports.autoResolveStaleSessions = exports.weeklyReset = exports.reportUser = exports.confirmSessionAttendance = exports.createSwapRequest = exports.completeSession = exports.PLAN_LIMITS = exports.confirmCalendarSessionAttendance = exports.getMyActivityCounts = exports.reportChatRequest = exports.acknowledgeChatNotification = exports.unblockChatUser = exports.blockChatUser = exports.cancelChatRequest = exports.rejectChatRequest = exports.acceptChatRequest = exports.createChatRequest = exports.sendPrivateMessage = exports.initializeConversationReads = exports.markConversationRead = exports.exchangeSessionSignal = exports.markLearningV2 = exports.cancelLearningV2 = exports.submitLearningV2 = exports.beginLearningV2 = exports.enrollLearningV2 = exports.getLearningV2 = exports.repairLearningXpSummary = exports.reconcileLearningXp = exports.getLearningXpSummary = exports.requestLearningErase = exports.submitVerifiedLearningAttempt = exports.beginVerifiedLearningAttempt = exports.enrollLearningCourse = exports.getLearningSession = void 0;
+exports.adminResolveSession = exports.adminSetUserPlan = exports.cancelSubscription = exports.requestSubscriptionUpgrade = exports.autoResolveStaleSessions = exports.weeklyReset = exports.reportUser = exports.confirmSessionAttendance = exports.createSwapRequest = exports.completeSession = exports.PLAN_LIMITS = exports.confirmCalendarSessionAttendance = exports.getMyActivityCounts = exports.reportChatRequest = exports.acknowledgeChatNotification = exports.unblockChatUser = exports.blockChatUser = exports.cancelChatRequest = exports.rejectChatRequest = exports.acceptChatRequest = exports.createChatRequest = exports.sendPrivateMessage = exports.initializeConversationReads = exports.markConversationRead = exports.exchangeSessionSignal = exports.spendLearningGems = exports.getLearningGems = exports.exchangeLearningGems = exports.claimLearningGems = exports.markLearningV2 = exports.cancelLearningV2 = exports.submitLearningV2 = exports.beginLearningV2 = exports.enrollLearningV2 = exports.getLearningV2 = exports.repairLearningXpSummary = exports.reconcileLearningXp = exports.getLearningXpSummary = exports.requestLearningErase = exports.submitVerifiedLearningAttempt = exports.beginVerifiedLearningAttempt = exports.enrollLearningCourse = exports.getLearningSession = void 0;
 exports.getChatDb = getChatDb;
 exports.getDb = getDb;
 exports.isCallerAdmin = isCallerAdmin;
@@ -35,6 +35,11 @@ Object.defineProperty(exports, "beginLearningV2", { enumerable: true, get: funct
 Object.defineProperty(exports, "submitLearningV2", { enumerable: true, get: function () { return v2_callables_1.submitLearningV2; } });
 Object.defineProperty(exports, "cancelLearningV2", { enumerable: true, get: function () { return v2_callables_1.cancelLearningV2; } });
 Object.defineProperty(exports, "markLearningV2", { enumerable: true, get: function () { return v2_callables_1.markLearningV2; } });
+var gem_callables_1 = require("./learning/gem-callables");
+Object.defineProperty(exports, "claimLearningGems", { enumerable: true, get: function () { return gem_callables_1.claimLearningGems; } });
+Object.defineProperty(exports, "exchangeLearningGems", { enumerable: true, get: function () { return gem_callables_1.exchangeLearningGems; } });
+Object.defineProperty(exports, "getLearningGems", { enumerable: true, get: function () { return gem_callables_1.getLearningGems; } });
+Object.defineProperty(exports, "spendLearningGems", { enumerable: true, get: function () { return gem_callables_1.spendLearningGems; } });
 const d4Qa = (0, d4_qa_1.d4QaEnvironment)(process.env);
 const app = d4Qa
     ? (0, app_1.initializeApp)({
