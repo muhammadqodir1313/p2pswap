@@ -149,9 +149,7 @@ export function CatalogV2() {
       </div>
       {showPython && (
         <article
-          className={
-            learningRebuildEnabled ? "lv2-feature lr-hero lr-catalog-feature" : "lv2-feature"
-          }
+          className={learningRebuildEnabled ? "lv2-feature lr-catalog-feature" : "lv2-feature"}
         >
           <div>
             <div className="lv2-meta">
@@ -177,7 +175,9 @@ export function CatalogV2() {
         </article>
       )}
       {showCourse && (
-        <article className="lv2-feature">
+        <article
+          className={learningRebuildEnabled ? "lv2-feature lr-catalog-feature" : "lv2-feature"}
+        >
           <div>
             <div className="lv2-meta">
               <Code2 size={18} aria-hidden="true" /> {pilot.track.title[locale]} <span>·</span>{" "}
