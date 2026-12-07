@@ -1,0 +1,169 @@
+/* Code runner console. Uses existing palette variables only (Learning V2 first, app theme second). */
+.learning-runner {
+  display: grid;
+  gap: 0.6rem;
+  min-width: 0;
+  padding: 0.85rem;
+  border: 1px solid var(--lv2-line, var(--border));
+  border-radius: var(--lr-radius, 10px);
+  background: var(--lv2-surface, var(--card));
+  color: var(--lv2-ink, var(--foreground));
+}
+.learning-runner-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.learning-runner-bar h3 {
+  font-size: 1.02rem;
+  font-weight: 750;
+}
+.learning-runner-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.learning-runner-actions svg {
+  width: 1rem;
+  height: 1rem;
+}
+.learning-runner-stdin {
+  display: grid;
+  gap: 0.35rem;
+}
+.learning-runner-stdin summary {
+  cursor: pointer;
+  font-weight: 650;
+  min-height: 32px;
+  padding-block: 3px;
+}
+.learning-runner-stdin label {
+  display: block;
+  margin-block: 0.25rem;
+  color: var(--lv2-muted, var(--muted-foreground));
+  font-size: 0.9rem;
+}
+.learning-runner-stdin textarea {
+  width: 100%;
+  padding: 0.5rem 0.65rem;
+  border: 1px solid var(--lv2-line, var(--border));
+  border-radius: 8px;
+  background: var(--lv2-paper, var(--background));
+  color: inherit;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  resize: vertical;
+}
+.learning-runner-status {
+  color: var(--lv2-muted, var(--muted-foreground));
+}
+.learning-runner-status[data-failed] {
+  color: var(--lv2-error, var(--destructive));
+  font-weight: 650;
+}
+.learning-runner-console {
+  min-height: 5.5rem;
+  max-height: 22rem;
+  overflow: auto;
+  margin: 0;
+  padding: 0.75rem 0.85rem;
+  border: 1px solid var(--lv2-line, var(--border));
+  border-radius: 8px;
+  background: var(--lv2-paper, var(--background));
+  font: 0.92rem/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.learning-runner-console:focus-visible {
+  outline: 2px solid var(--lv2-focus, var(--ring));
+  outline-offset: 2px;
+}
+.learning-runner-console [data-stream="stderr"] {
+  color: var(--lv2-error, var(--destructive));
+}
+.learning-runner-console [data-stream="muted"] {
+  color: var(--lv2-muted, var(--muted-foreground));
+  font-style: italic;
+}
+.learning-runner-note {
+  color: var(--lv2-muted, var(--muted-foreground));
+  font-size: 0.86rem;
+}
+@media (forced-colors: active) {
+  .learning-runner-console [data-stream="stderr"],
+  .learning-runner-status[data-failed] {
+    color: CanvasText;
+    text-decoration: underline;
+  }
+}
+/* Formative public tests. Existing palette variables only. */
+.learning-runner-tests {
+  display: grid;
+  gap: 0.55rem;
+  padding-top: 0.6rem;
+  border-top: 1px solid var(--lv2-line, var(--border));
+}
+.learning-runner-tests h4 {
+  font-size: 0.98rem;
+  font-weight: 750;
+}
+.learning-runner-tests ol {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.learning-runner-case {
+  display: grid;
+  gap: 0.35rem;
+  min-width: 0;
+  padding: 0.6rem 0.7rem;
+  border: 1px solid var(--lv2-line, var(--border));
+  border-left-width: 4px;
+  border-radius: 8px;
+  background: var(--lv2-paper, var(--background));
+}
+.learning-runner-case[data-passed="true"] {
+  border-left-color: var(--lv2-positive, var(--primary));
+}
+.learning-runner-case[data-passed="false"] {
+  border-left-color: var(--lv2-error, var(--destructive));
+}
+.learning-runner-case > strong[data-passed="true"] {
+  color: var(--lv2-positive, var(--primary));
+}
+.learning-runner-case > strong[data-passed="false"] {
+  color: var(--lv2-error, var(--destructive));
+}
+.learning-runner-case dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: 0.4rem 0.75rem;
+  margin: 0;
+}
+.learning-runner-case dt {
+  color: var(--lv2-muted, var(--muted-foreground));
+  font-size: 0.84rem;
+}
+.learning-runner-case dd {
+  margin: 0;
+}
+.learning-runner-case pre {
+  margin: 0;
+  font: 0.88rem/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.learning-runner-case [data-stream="stderr"] {
+  color: var(--lv2-error, var(--destructive));
+}
+.learning-runner-actions button {
+  min-height: 44px;
+}
+@media (forced-colors: active) {
+  .learning-runner-case[data-passed] {
+    border-left-color: CanvasText;
+  }
+}
