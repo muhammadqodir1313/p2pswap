@@ -197,6 +197,9 @@ function launchEnvironment({ stage, evidence, mode, headed, node22, node24, java
     PEERSWAP_LEARNING_GEMS: String(process.env.VITE_LEARNING_GEMS === "true"),
     VITE_LEARNING_GEMS: String(process.env.VITE_LEARNING_GEMS === "true"),
     VITE_LEARNING_RUNNER: String(process.env.VITE_LEARNING_RUNNER === "true"),
+    // Classroom ("Guruh", docs/classroom/): client and server flag move together.
+    VITE_CLASSROOM: String(process.env.VITE_CLASSROOM === "true"),
+    PEERSWAP_CLASSROOM: String(process.env.VITE_CLASSROOM === "true"),
     VITE_LEARNING_COURSE_LAB: String(process.env.VITE_LEARNING_COURSE_LAB === "true"),
     VITE_LEARNING_LESSON_MECHANICS: String(process.env.VITE_LEARNING_LESSON_MECHANICS === "true"),
     PEERSWAP_LEARNING_XP_ACTIVATED_AT: String(Date.now()),

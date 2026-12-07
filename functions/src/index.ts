@@ -47,6 +47,17 @@ export {
 } from "./learning/gem-callables";
 export {
   classroomArchive,
+  classroomAssignmentGet,
+  classroomAssignmentList,
+  classroomAssignmentSave,
+  classroomAssignmentState,
+  classroomComment,
+  classroomDraftSave,
+  classroomReview,
+  classroomReviewQueue,
+  classroomSubmissionGet,
+  classroomTurnIn,
+  classroomUnsubmit,
   classroomCreate,
   classroomGet,
   classroomJoin,

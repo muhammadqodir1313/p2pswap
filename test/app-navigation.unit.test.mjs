@@ -15,6 +15,9 @@ test("app destinations resolve independently including home, partner profiles an
     ["/learn", {}, "learn"],
     ["/learn/courses/cpp-expenses/lessons/calculate-expense", {}, "learn"],
     ["/learning", {}, undefined],
+    ["/groups", {}, "groups"],
+    ["/groups/0123/tasks/4567", {}, "groups"],
+    ["/groupsx", {}, undefined],
     ["/matches", {}, "discover"],
     ["/partner", { user: "synthetic" }, "discover"],
     ["/chats", {}, "chats"],
@@ -41,7 +44,7 @@ test("only validated conversation identifiers qualify for the compact conversati
 });
 test("mobile destinations and More reference only real MVP routes without financial links", () => {
   assert.deepEqual(mobilePrimary, ["home", "discover", "chats"]);
-  assert.deepEqual(mobileMore, ["learn", "profile"]);
+  assert.deepEqual(mobileMore, ["learn", "groups", "profile"]);
   assert.equal(appNavigation.find((i) => i.id === "calendar")?.to, "/calendar");
   assert.equal(appNavigation.find((i) => i.id === "notifications")?.to, "/chats");
   assert.equal(new Set(appNavigation.map((i) => i.id)).size, appNavigation.length);

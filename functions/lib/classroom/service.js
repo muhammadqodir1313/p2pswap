@@ -459,8 +459,10 @@ function createClassroomService(db, options = {}) {
             .limit(policy_1.classroomPolicy.listPage)
             .get();
         const visible = entries.docs.filter((doc) => ["active", "pending"].includes(doc.get("state")));
+        const teacherDoc = await refs(uid).teacher.get();
         const rooms = visible.length ? await db.getAll(...visible.map((doc) => classRef(doc.id))) : [];
         return {
+            canTeach: teacherDoc.get("status") === "eligible",
             groups: visible.flatMap((doc, i) => {
                 const room = rooms[i];
                 if (!room?.exists)

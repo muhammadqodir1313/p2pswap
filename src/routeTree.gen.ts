@@ -15,6 +15,7 @@ import { Route as CalendarRouteImport } from './routes/calendar'
 import { Route as ChatsRouteImport } from './routes/chats'
 import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
+import { Route as GroupsRouteImport } from './routes/groups'
 import { Route as LearnRouteImport } from './routes/learn'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as MatchesRouteImport } from './routes/matches'
@@ -24,9 +25,13 @@ import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as SessionsRouteImport } from './routes/sessions'
 import { Route as SignupRouteImport } from './routes/signup'
 import { Route as SubscriptionRouteImport } from './routes/subscription'
+import { Route as GroupsIndexRouteImport } from './routes/groups.index'
+import { Route as GroupsJoinRouteImport } from './routes/groups.join'
 import { Route as LearnIndexRouteImport } from './routes/learn.index'
 import { Route as LearnCatalogRouteImport } from './routes/learn.catalog'
+import { Route as GroupsClassIdIndexRouteImport } from './routes/groups.$classId.index'
 import { Route as LearnPathsPathIdRouteImport } from './routes/learn.paths.$pathId'
+import { Route as GroupsClassIdTasksAssignmentIdRouteImport } from './routes/groups.$classId.tasks.$assignmentId'
 import { Route as LearnCoursesCourseIdIndexRouteImport } from './routes/learn.courses.$courseId.index'
 import { Route as LearnCoursesCourseIdLessonsLessonIdRouteImport } from './routes/learn.courses.$courseId.lessons.$lessonId'
 
@@ -58,6 +63,11 @@ const DashboardRoute = DashboardRouteImport.update({
 const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
   id: '/forgot-password',
   path: '/forgot-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GroupsRoute = GroupsRouteImport.update({
+  id: '/groups',
+  path: '/groups',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LearnRoute = LearnRouteImport.update({
@@ -105,6 +115,16 @@ const SubscriptionRoute = SubscriptionRouteImport.update({
   path: '/subscription',
   getParentRoute: () => rootRouteImport,
 } as any)
+const GroupsIndexRoute = GroupsIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => GroupsRoute,
+} as any)
+const GroupsJoinRoute = GroupsJoinRouteImport.update({
+  id: '/join',
+  path: '/join',
+  getParentRoute: () => GroupsRoute,
+} as any)
 const LearnIndexRoute = LearnIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -115,11 +135,22 @@ const LearnCatalogRoute = LearnCatalogRouteImport.update({
   path: '/catalog',
   getParentRoute: () => LearnRoute,
 } as any)
+const GroupsClassIdIndexRoute = GroupsClassIdIndexRouteImport.update({
+  id: '/$classId/',
+  path: '/$classId/',
+  getParentRoute: () => GroupsRoute,
+} as any)
 const LearnPathsPathIdRoute = LearnPathsPathIdRouteImport.update({
   id: '/paths/$pathId',
   path: '/paths/$pathId',
   getParentRoute: () => LearnRoute,
 } as any)
+const GroupsClassIdTasksAssignmentIdRoute =
+  GroupsClassIdTasksAssignmentIdRouteImport.update({
+    id: '/$classId/tasks/$assignmentId',
+    path: '/$classId/tasks/$assignmentId',
+    getParentRoute: () => GroupsRoute,
+  } as any)
 const LearnCoursesCourseIdIndexRoute =
   LearnCoursesCourseIdIndexRouteImport.update({
     id: '/courses/$courseId/',
@@ -140,6 +171,7 @@ export interface FileRoutesByFullPath {
   '/chats': typeof ChatsRoute
   '/dashboard': typeof DashboardRoute
   '/forgot-password': typeof ForgotPasswordRoute
+  '/groups': typeof GroupsRouteWithChildren
   '/learn': typeof LearnRouteWithChildren
   '/login': typeof LoginRoute
   '/matches': typeof MatchesRoute
@@ -149,9 +181,13 @@ export interface FileRoutesByFullPath {
   '/sessions': typeof SessionsRoute
   '/signup': typeof SignupRoute
   '/subscription': typeof SubscriptionRoute
+  '/groups/join': typeof GroupsJoinRoute
   '/learn/catalog': typeof LearnCatalogRoute
+  '/groups/': typeof GroupsIndexRoute
   '/learn/': typeof LearnIndexRoute
   '/learn/paths/$pathId': typeof LearnPathsPathIdRoute
+  '/groups/$classId/': typeof GroupsClassIdIndexRoute
+  '/groups/$classId/tasks/$assignmentId': typeof GroupsClassIdTasksAssignmentIdRoute
   '/learn/courses/$courseId/': typeof LearnCoursesCourseIdIndexRoute
   '/learn/courses/$courseId/lessons/$lessonId': typeof LearnCoursesCourseIdLessonsLessonIdRoute
 }
@@ -170,9 +206,13 @@ export interface FileRoutesByTo {
   '/sessions': typeof SessionsRoute
   '/signup': typeof SignupRoute
   '/subscription': typeof SubscriptionRoute
+  '/groups/join': typeof GroupsJoinRoute
   '/learn/catalog': typeof LearnCatalogRoute
+  '/groups': typeof GroupsIndexRoute
   '/learn': typeof LearnIndexRoute
   '/learn/paths/$pathId': typeof LearnPathsPathIdRoute
+  '/groups/$classId': typeof GroupsClassIdIndexRoute
+  '/groups/$classId/tasks/$assignmentId': typeof GroupsClassIdTasksAssignmentIdRoute
   '/learn/courses/$courseId': typeof LearnCoursesCourseIdIndexRoute
   '/learn/courses/$courseId/lessons/$lessonId': typeof LearnCoursesCourseIdLessonsLessonIdRoute
 }
@@ -184,6 +224,7 @@ export interface FileRoutesById {
   '/chats': typeof ChatsRoute
   '/dashboard': typeof DashboardRoute
   '/forgot-password': typeof ForgotPasswordRoute
+  '/groups': typeof GroupsRouteWithChildren
   '/learn': typeof LearnRouteWithChildren
   '/login': typeof LoginRoute
   '/matches': typeof MatchesRoute
@@ -193,9 +234,13 @@ export interface FileRoutesById {
   '/sessions': typeof SessionsRoute
   '/signup': typeof SignupRoute
   '/subscription': typeof SubscriptionRoute
+  '/groups/join': typeof GroupsJoinRoute
   '/learn/catalog': typeof LearnCatalogRoute
+  '/groups/': typeof GroupsIndexRoute
   '/learn/': typeof LearnIndexRoute
   '/learn/paths/$pathId': typeof LearnPathsPathIdRoute
+  '/groups/$classId/': typeof GroupsClassIdIndexRoute
+  '/groups/$classId/tasks/$assignmentId': typeof GroupsClassIdTasksAssignmentIdRoute
   '/learn/courses/$courseId/': typeof LearnCoursesCourseIdIndexRoute
   '/learn/courses/$courseId/lessons/$lessonId': typeof LearnCoursesCourseIdLessonsLessonIdRoute
 }
@@ -208,6 +253,7 @@ export interface FileRouteTypes {
     | '/chats'
     | '/dashboard'
     | '/forgot-password'
+    | '/groups'
     | '/learn'
     | '/login'
     | '/matches'
@@ -217,9 +263,13 @@ export interface FileRouteTypes {
     | '/sessions'
     | '/signup'
     | '/subscription'
+    | '/groups/join'
     | '/learn/catalog'
+    | '/groups/'
     | '/learn/'
     | '/learn/paths/$pathId'
+    | '/groups/$classId/'
+    | '/groups/$classId/tasks/$assignmentId'
     | '/learn/courses/$courseId/'
     | '/learn/courses/$courseId/lessons/$lessonId'
   fileRoutesByTo: FileRoutesByTo
@@ -238,9 +288,13 @@ export interface FileRouteTypes {
     | '/sessions'
     | '/signup'
     | '/subscription'
+    | '/groups/join'
     | '/learn/catalog'
+    | '/groups'
     | '/learn'
     | '/learn/paths/$pathId'
+    | '/groups/$classId'
+    | '/groups/$classId/tasks/$assignmentId'
     | '/learn/courses/$courseId'
     | '/learn/courses/$courseId/lessons/$lessonId'
   id:
@@ -251,6 +305,7 @@ export interface FileRouteTypes {
     | '/chats'
     | '/dashboard'
     | '/forgot-password'
+    | '/groups'
     | '/learn'
     | '/login'
     | '/matches'
@@ -260,9 +315,13 @@ export interface FileRouteTypes {
     | '/sessions'
     | '/signup'
     | '/subscription'
+    | '/groups/join'
     | '/learn/catalog'
+    | '/groups/'
     | '/learn/'
     | '/learn/paths/$pathId'
+    | '/groups/$classId/'
+    | '/groups/$classId/tasks/$assignmentId'
     | '/learn/courses/$courseId/'
     | '/learn/courses/$courseId/lessons/$lessonId'
   fileRoutesById: FileRoutesById
@@ -274,6 +333,7 @@ export interface RootRouteChildren {
   ChatsRoute: typeof ChatsRoute
   DashboardRoute: typeof DashboardRoute
   ForgotPasswordRoute: typeof ForgotPasswordRoute
+  GroupsRoute: typeof GroupsRouteWithChildren
   LearnRoute: typeof LearnRouteWithChildren
   LoginRoute: typeof LoginRoute
   MatchesRoute: typeof MatchesRoute
@@ -327,6 +387,13 @@ declare module '@tanstack/react-router' {
       path: '/forgot-password'
       fullPath: '/forgot-password'
       preLoaderRoute: typeof ForgotPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/groups': {
+      id: '/groups'
+      path: '/groups'
+      fullPath: '/groups'
+      preLoaderRoute: typeof GroupsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/learn': {
@@ -392,6 +459,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SubscriptionRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/groups/': {
+      id: '/groups/'
+      path: '/'
+      fullPath: '/groups/'
+      preLoaderRoute: typeof GroupsIndexRouteImport
+      parentRoute: typeof GroupsRoute
+    }
+    '/groups/join': {
+      id: '/groups/join'
+      path: '/join'
+      fullPath: '/groups/join'
+      preLoaderRoute: typeof GroupsJoinRouteImport
+      parentRoute: typeof GroupsRoute
+    }
     '/learn/': {
       id: '/learn/'
       path: '/'
@@ -406,12 +487,26 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LearnCatalogRouteImport
       parentRoute: typeof LearnRoute
     }
+    '/groups/$classId/': {
+      id: '/groups/$classId/'
+      path: '/$classId'
+      fullPath: '/groups/$classId/'
+      preLoaderRoute: typeof GroupsClassIdIndexRouteImport
+      parentRoute: typeof GroupsRoute
+    }
     '/learn/paths/$pathId': {
       id: '/learn/paths/$pathId'
       path: '/paths/$pathId'
       fullPath: '/learn/paths/$pathId'
       preLoaderRoute: typeof LearnPathsPathIdRouteImport
       parentRoute: typeof LearnRoute
+    }
+    '/groups/$classId/tasks/$assignmentId': {
+      id: '/groups/$classId/tasks/$assignmentId'
+      path: '/$classId/tasks/$assignmentId'
+      fullPath: '/groups/$classId/tasks/$assignmentId'
+      preLoaderRoute: typeof GroupsClassIdTasksAssignmentIdRouteImport
+      parentRoute: typeof GroupsRoute
     }
     '/learn/courses/$courseId/': {
       id: '/learn/courses/$courseId/'
@@ -429,6 +524,23 @@ declare module '@tanstack/react-router' {
     }
   }
 }
+
+interface GroupsRouteChildren {
+  GroupsJoinRoute: typeof GroupsJoinRoute
+  GroupsIndexRoute: typeof GroupsIndexRoute
+  GroupsClassIdIndexRoute: typeof GroupsClassIdIndexRoute
+  GroupsClassIdTasksAssignmentIdRoute: typeof GroupsClassIdTasksAssignmentIdRoute
+}
+
+const GroupsRouteChildren: GroupsRouteChildren = {
+  GroupsJoinRoute: GroupsJoinRoute,
+  GroupsIndexRoute: GroupsIndexRoute,
+  GroupsClassIdIndexRoute: GroupsClassIdIndexRoute,
+  GroupsClassIdTasksAssignmentIdRoute: GroupsClassIdTasksAssignmentIdRoute,
+}
+
+const GroupsRouteWithChildren =
+  GroupsRoute._addFileChildren(GroupsRouteChildren)
 
 interface LearnRouteChildren {
   LearnCatalogRoute: typeof LearnCatalogRoute
@@ -456,6 +568,7 @@ const rootRouteChildren: RootRouteChildren = {
   ChatsRoute: ChatsRoute,
   DashboardRoute: DashboardRoute,
   ForgotPasswordRoute: ForgotPasswordRoute,
+  GroupsRoute: GroupsRouteWithChildren,
   LearnRoute: LearnRouteWithChildren,
   LoginRoute: LoginRoute,
   MatchesRoute: MatchesRoute,

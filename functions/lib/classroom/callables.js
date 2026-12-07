@@ -1,12 +1,13 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.classroomSetTeacher = exports.classroomGet = exports.classroomListMine = exports.classroomMemberAction = exports.classroomLeave = exports.classroomJoin = exports.classroomPreviewJoin = exports.classroomRestore = exports.classroomArchive = exports.classroomRotateCode = exports.classroomUpdate = exports.classroomCreate = void 0;
+exports.classroomComment = exports.classroomReview = exports.classroomReviewQueue = exports.classroomSubmissionGet = exports.classroomUnsubmit = exports.classroomTurnIn = exports.classroomDraftSave = exports.classroomAssignmentGet = exports.classroomAssignmentList = exports.classroomAssignmentState = exports.classroomAssignmentSave = exports.classroomSetTeacher = exports.classroomGet = exports.classroomListMine = exports.classroomMemberAction = exports.classroomLeave = exports.classroomJoin = exports.classroomPreviewJoin = exports.classroomRestore = exports.classroomArchive = exports.classroomRotateCode = exports.classroomUpdate = exports.classroomCreate = void 0;
 exports.assertClassroomEnvironment = assertClassroomEnvironment;
 const https_1 = require("firebase-functions/v2/https");
 const environment_1 = require("../learning/environment");
 const service_1 = require("../learning/service");
 const policy_1 = require("./policy");
 const service_2 = require("./service");
+const work_1 = require("./work");
 // Classroom ("Guruh") callables, phase 1. Emulator-only: the exact Learning emulator binding
 // plus the server flag PEERSWAP_CLASSROOM=true. Production needs a separate decision.
 function assertClassroomEnvironment(env) {
@@ -41,4 +42,30 @@ exports.classroomListMine = classroomCallable((s, uid) => s.listMine(uid));
 exports.classroomGet = classroomCallable((s, uid, data) => s.get(uid, data));
 /** D1: only a server-set `admin` custom claim may approve teachers in the pilot. */
 exports.classroomSetTeacher = classroomCallable((s, uid, data, request) => s.setTeacher({ uid, isAdmin: request.auth?.token.admin === true }, data));
+function workCallable(run) {
+    return (0, https_1.onCall)({ region: environment_1.learningTarget.region, cors: /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/ }, async (request) => {
+        try {
+            assertClassroomEnvironment(process.env);
+            const { uid } = (0, service_1.actorOf)(request.auth);
+            return await run((0, work_1.createClassroomWorkService)((0, environment_1.learningDatabase)()), uid, request.data);
+        }
+        catch (error) {
+            if (error instanceof https_1.HttpsError)
+                throw error;
+            throw (0, policy_1.classroomError)("unavailable", "backend");
+        }
+    });
+}
+// Phase 2: practical tasks, student work and human review.
+exports.classroomAssignmentSave = workCallable((s, uid, data) => s.save(uid, data));
+exports.classroomAssignmentState = workCallable((s, uid, data) => s.setState(uid, data));
+exports.classroomAssignmentList = workCallable((s, uid, data) => s.list(uid, data));
+exports.classroomAssignmentGet = workCallable((s, uid, data) => s.get(uid, data));
+exports.classroomDraftSave = workCallable((s, uid, data) => s.saveDraft(uid, data));
+exports.classroomTurnIn = workCallable((s, uid, data) => s.turnIn(uid, data));
+exports.classroomUnsubmit = workCallable((s, uid, data) => s.unsubmit(uid, data));
+exports.classroomSubmissionGet = workCallable((s, uid, data) => s.submission(uid, data));
+exports.classroomReviewQueue = workCallable((s, uid, data) => s.queue(uid, data));
+exports.classroomReview = workCallable((s, uid, data) => s.review(uid, data));
+exports.classroomComment = workCallable((s, uid, data) => s.comment(uid, data));
 //# sourceMappingURL=callables.js.map

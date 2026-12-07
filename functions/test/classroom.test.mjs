@@ -104,3 +104,63 @@ test("callables stay closed without the emulator binding and the server flag", (
     reason("binding"),
   );
 });
+
+test("phase 2: content is bounded, links are https text only", async () => {
+  const { parseContent, emptyContent } = await import("../lib/classroom/policy.js");
+  const ok = parseContent({
+    text: "Javob",
+    code: "print(1)\n\tx = 2",
+    link: "https://example.test/a",
+  });
+  assert.equal(ok.code, "print(1)\n\tx = 2");
+  assert.equal(emptyContent(parseContent({ text: "  ", code: "\n" })), true);
+  for (const bad of [
+    { link: "http://example.test" },
+    { link: "javascript:alert(1)" },
+    { link: "https://a b" },
+    { code: "x".repeat(65_537) },
+    { text: "a\u0000" },
+  ])
+    assert.throws(() => parseContent(bad));
+  assert.throws(() => parseContent(null), reason("content"));
+});
+
+test("phase 2: turn-in rules for deadlines, states and resubmission limits", async () => {
+  const { assertCanTurnIn, isLate } = await import("../lib/classroom/policy.js");
+  const open = { state: "published", dueAt: 1000, allowLate: true, maxResubmissions: 1 };
+  assert.doesNotThrow(() => assertCanTurnIn(open, null, 2000));
+  assert.equal(isLate(2000, 1000), true);
+  assert.equal(isLate(1000, 1000), false);
+  assert.equal(isLate(5, null), false);
+  assert.throws(
+    () => assertCanTurnIn({ ...open, allowLate: false }, null, 2000),
+    reason("past_due"),
+  );
+  assert.throws(
+    () => assertCanTurnIn({ ...open, state: "closed" }, null, 0),
+    reason("assignment_state"),
+  );
+  assert.throws(
+    () => assertCanTurnIn(open, { state: "turned_in", resubmissions: 0 }, 0),
+    reason("submission_state"),
+  );
+  assert.doesNotThrow(() => assertCanTurnIn(open, { state: "returned", resubmissions: 0 }, 0));
+  assert.throws(
+    () => assertCanTurnIn(open, { state: "returned", resubmissions: 1 }, 0),
+    reason("resubmit_limit"),
+  );
+});
+
+test("phase 2: review transitions and counters", async () => {
+  const { reviewTransition, workDelta } = await import("../lib/classroom/policy.js");
+  assert.equal(reviewTransition("return", "turned_in"), "returned");
+  assert.equal(reviewTransition("accept", "turned_in"), "accepted");
+  assert.equal(reviewTransition("accept", "returned"), "accepted");
+  assert.equal(reviewTransition("reopen", "accepted"), "returned");
+  assert.throws(() => reviewTransition("return", "draft"), reason("submission_state"));
+  assert.throws(() => reviewTransition("reopen", "turned_in"), reason("submission_state"));
+  assert.deepEqual(workDelta(null, "turned_in"), { turnedIn: 1, returned: 0, accepted: 0 });
+  assert.deepEqual(workDelta("turned_in", "returned"), { turnedIn: -1, returned: 1, accepted: 0 });
+  assert.deepEqual(workDelta("returned", "turned_in"), { turnedIn: 1, returned: -1, accepted: 0 });
+  assert.deepEqual(workDelta("turned_in", "draft"), { turnedIn: -1, returned: 0, accepted: 0 });
+});

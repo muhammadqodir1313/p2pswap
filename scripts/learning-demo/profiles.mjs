@@ -106,6 +106,11 @@ export const profiles = {
     },
     suites: ["e2e/universal-journey-sql-pilot.browser.mjs"],
   },
+  // Classroom (docs/classroom/): groups, join codes, practical tasks and human review.
+  classroom: {
+    flags: { VITE_LEARNING_V2: "true", VITE_CLASSROOM: "true" },
+    suites: ["e2e/classroom.browser.mjs"],
+  },
 };
 
 /** Suites a profile may request: used by runner.cjs to reject a suite built with the wrong flags. */

@@ -13,6 +13,7 @@ process.env.GCLOUD_PROJECT = "demo-peerswap";
 process.env.FIRESTORE_DATABASE_ID = "(default)";
 const backend = await import("../functions/lib/index.js");
 const { createClassroomService } = await import("../functions/lib/classroom/service.js");
+const { createClassroomWorkService } = await import("../functions/lib/classroom/work.js");
 const adminDb = backend.getDb();
 
 let env;
@@ -27,6 +28,7 @@ const service = createClassroomService(adminDb, {
   pick: (max) => pickSeq++ % max,
 });
 
+const work = createClassroomWorkService(adminDb, { clock: () => now, newId: ids });
 const people = ["tina", "tom", "sam", "sue", "kid", "eve"];
 const reason = (expected) => (error) => error?.details?.reason === expected;
 const admin = { uid: "root", isAdmin: true };
@@ -229,6 +231,166 @@ describe("classroom service on the Firestore emulator", () => {
   });
 });
 
+describe("classroom work: practical tasks, turn-in and human review", () => {
+  async function classWithStudents() {
+    const room = await groupWith("open");
+    for (const uid of ["sam", "sue"])
+      await service.join(uid, { code: room.code, birthYear: 2000, consent: true });
+    return room.classId;
+  }
+  const task = (classId, extra = {}) =>
+    work.save("tina", {
+      classId,
+      title: "Ro‘yxatlar bilan ishlash",
+      instructions: "1. Ro‘yxat yarating.\n2. Yig‘indisini chiqaring.",
+      language: "python",
+      starterCode: "sonlar = []\n",
+      dueAt: now + 86_400_000,
+      ...extra,
+    });
+
+  it("runs draft → turn in → return with comment → resubmit → accept", async () => {
+    const classId = await classWithStudents();
+    const { assignmentId } = await task(classId);
+    const ref = { classId, assignmentId };
+    // Students never see drafts of assignments.
+    await assert.rejects(work.get("sam", ref), reason("assignment"));
+    assert.equal((await work.list("sam", { classId })).assignments.length, 0);
+    await assert.rejects(work.save("sam", { classId, title: "Mening" }), reason("role"));
+    await work.setState("tina", { ...ref, state: "published" });
+
+    const listed = (await work.list("sam", { classId })).assignments;
+    assert.deepEqual(
+      listed.map((a) => [a.title, a.submission, a.instructions]),
+      [["Ro‘yxatlar bilan ishlash", null, ""]],
+    );
+    await work.saveDraft("sam", { ...ref, content: { code: "sonlar = [1]" } });
+    const opened = await work.get("sam", ref);
+    assert.equal(opened.draft.code, "sonlar = [1]");
+    assert.equal(opened.assignment.starterCode, "sonlar = []\n");
+    await assert.rejects(work.turnIn("sam", { ...ref, content: { code: "  " } }), reason("empty"));
+    const first = await work.turnIn("sam", { ...ref, content: { code: "print(sum([1, 2]))" } });
+    assert.deepEqual(first, { state: "turned_in", version: 1, late: false });
+    assert.equal((await work.get("sam", ref)).draft, null);
+    await assert.rejects(
+      work.saveDraft("sam", { ...ref, content: { code: "x" } }),
+      reason("submission_state"),
+    );
+
+    // Unsubmit before review puts the work back into the draft.
+    await work.unsubmit("sam", ref);
+    assert.equal((await work.get("sam", ref)).draft.code, "print(sum([1, 2]))");
+    await work.turnIn("sam", { ...ref, content: { code: "print(sum([1, 2]))" } });
+
+    const queue = await work.queue("tina", { classId });
+    assert.deepEqual(
+      queue.items.map((i) => [i.studentUid, i.version]),
+      [["sam", 1]],
+    );
+    await assert.rejects(work.queue("sam", { classId }), reason("role"));
+    await work.review("tina", { ...ref, studentUid: "sam", action: "start" });
+    await assert.rejects(work.unsubmit("sam", ref), reason("review_started"));
+    await assert.rejects(
+      work.review("tina", { ...ref, studentUid: "sam", action: "return" }),
+      reason("comment"),
+    );
+    await work.review("tina", {
+      ...ref,
+      studentUid: "sam",
+      action: "return",
+      comment: "Bo‘sh ro‘yxatni ham tekshiring.",
+    });
+    await work.comment("sam", { ...ref, body: "Tushundim, tuzataman." });
+    now += 3_600_000;
+    await work.turnIn("sam", { ...ref, content: { code: "print(sum([]))" } });
+    await work.review("tina", { ...ref, studentUid: "sam", action: "accept" });
+
+    const thread = await work.submission("tina", { ...ref, studentUid: "sam" });
+    assert.equal(thread.submission.state, "accepted");
+    assert.equal(thread.submission.resubmissions, 1);
+    assert.deepEqual(
+      thread.versions.map((v) => [v.number, v.code]),
+      [
+        [2, "print(sum([]))"],
+        [1, "print(sum([1, 2]))"],
+      ],
+    );
+    assert.deepEqual(
+      thread.comments.map((c) => [c.authorRole, c.authorName]),
+      [
+        ["teacher", "Tina"],
+        ["student", "Sam"],
+      ],
+    );
+    const teacher = await work.get("tina", ref);
+    assert.deepEqual(teacher.assignment.counts, { turnedIn: 0, returned: 0, accepted: 1 });
+    assert.deepEqual(
+      teacher.students.map((s) => [s.uid, s.submission?.state ?? null]),
+      [
+        ["sam", "accepted"],
+        ["sue", null],
+      ],
+    );
+    // Students cannot read each other's work.
+    await assert.rejects(work.submission("sue", { ...ref, studentUid: "sam" }), reason("role"));
+    const sueView = await work.get("sue", ref);
+    assert.equal(sueView.submission, null);
+    assert.deepEqual(sueView.comments, []);
+  });
+
+  it("marks late and missing work, blocks late turn-in when not allowed, and closes", async () => {
+    const classId = await classWithStudents();
+    const lenient = await task(classId);
+    const strict = await task(classId, { title: "Qat’iy muddat", allowLate: false });
+    for (const { assignmentId } of [lenient, strict])
+      await work.setState("tina", { classId, assignmentId, state: "published" });
+    now += 2 * 86_400_000;
+    const late = await work.turnIn("sam", {
+      classId,
+      assignmentId: lenient.assignmentId,
+      content: { text: "Kechikdim" },
+    });
+    assert.equal(late.late, true);
+    await assert.rejects(
+      work.turnIn("sam", { classId, assignmentId: strict.assignmentId, content: { text: "x" } }),
+      reason("past_due"),
+    );
+    const view = await work.get("tina", { classId, assignmentId: lenient.assignmentId });
+    assert.deepEqual(
+      view.students.map((s) => [s.uid, s.missing]),
+      [
+        ["sam", false],
+        ["sue", true],
+      ],
+    );
+    await work.setState("tina", { classId, assignmentId: lenient.assignmentId, state: "closed" });
+    await assert.rejects(
+      work.turnIn("sue", { classId, assignmentId: lenient.assignmentId, content: { text: "x" } }),
+      reason("assignment_state"),
+    );
+    await assert.rejects(work.save("tina", { classId, title: "x" }), reason("title"));
+    await assert.rejects(task(classId, { dueAt: now - 3_600_000 }), reason("dueAt"));
+  });
+
+  it("removed students lose access to their work and the resubmission limit holds", async () => {
+    const classId = await classWithStudents();
+    const { assignmentId } = await task(classId, { maxResubmissions: 0 });
+    const ref = { classId, assignmentId };
+    await work.setState("tina", { ...ref, state: "published" });
+    await work.turnIn("sue", { ...ref, content: { text: "Javob" } });
+    await work.review("tina", { ...ref, studentUid: "sue", action: "return", comment: "Qayta" });
+    await assert.rejects(
+      work.turnIn("sue", { ...ref, content: { text: "Javob 2" } }),
+      reason("resubmit_limit"),
+    );
+    await service.memberAction("tina", { classId, uid: "sue", action: "remove" });
+    await assert.rejects(work.get("sue", ref), reason("classroom"));
+    await assert.rejects(work.comment("sue", { ...ref, body: "Salom" }), reason("classroom"));
+    // The teacher keeps the record of the removed student's work.
+    assert.equal((await work.submission("tina", { ...ref, studentUid: "sue" })).versions.length, 1);
+  });
+});
+
 describe("classroom rules evaluated by the Firestore emulator", () => {
   it("denies every client read and write, even to the owner and members", async () => {
     const { classId, code } = await groupWith("open");
@@ -239,6 +401,10 @@ describe("classroom rules evaluated by the Firestore emulator", () => {
         `classrooms/${classId}`,
         `classrooms/${classId}/members/${uid}`,
         `classrooms/${classId}/audit/x`,
+        `classrooms/${classId}/assignments/a`,
+        `classrooms/${classId}/submissions/a__${uid}`,
+        `classrooms/${classId}/submissions/a__${uid}/versions/1`,
+        `classrooms/${classId}/drafts/a__${uid}`,
         `classroom_codes/${code}`,
         `classroom_teachers/${uid}`,
         `profiles/${uid}/classroom_index/${classId}`,

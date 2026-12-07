@@ -1,9 +1,10 @@
 # Classroom ("Guruhlar") — design package
 
-Status, 7 December 2026: **the founder approved the spec, accepting the recommendations** (see [DECISIONS.md](DECISIONS.md)). **Phase 1 (backend core) is built and verified on the emulator**; see [PHASE1_REPORT.md](PHASE1_REPORT.md). Figma was dropped by founder decision. The screens (phase 2) are next.
+Status, 7 December 2026: **the founder approved the spec, accepting the recommendations** (see [DECISIONS.md](DECISIONS.md)). **Phase 1 (backend core) and phase 2 (screens, assignments, turn-in, review) are built and verified on the emulator**; see [PHASE1_REPORT.md](PHASE1_REPORT.md) and [PHASE2_REPORT.md](PHASE2_REPORT.md). Figma was dropped by founder decision: the founder's browser review of the screens is the design approval, and phase 3 waits for it.
 
 | File | Contents |
 | --- | --- |
+| [PHASE2_REPORT.md](PHASE2_REPORT.md) | Phase 2 screens and assignment workflow: what was built, verification, rollback |
 | [PHASE1_REPORT.md](PHASE1_REPORT.md) | Phase 1 backend: what was built, verification, rollback |
 | [KNOWN_LIMITATIONS.md](KNOWN_LIMITATIONS.md) | Current gaps |
 | [DECISIONS.md](DECISIONS.md) | Founder decisions D1–D5 (approved 7 December 2026) |

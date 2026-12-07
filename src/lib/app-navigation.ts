@@ -4,6 +4,7 @@ export const appNavigation = [
   { id: "discover", label: "Hamkorlar", to: "/matches", group: "main" },
   { id: "chats", label: "Chatlar", to: "/chats", group: "main" },
   { id: "learn", label: "O‘rganish", to: "/learn", group: "main" },
+  { id: "groups", label: "Guruhlar", to: "/groups", group: "main" },
   { id: "calendar", label: "Taqvim", to: "/calendar", group: "activity" },
   { id: "notifications", label: "Bildirishnomalar", to: "/chats", group: "activity" },
   { id: "profile", label: "Profil", to: "/profile", group: "account" },
@@ -11,7 +12,7 @@ export const appNavigation = [
 export type AppNavigationItem = (typeof appNavigation)[number];
 export type AppNavigationId = AppNavigationItem["id"];
 export const mobilePrimary = ["home", "discover", "chats"] as const;
-export const mobileMore = ["learn", "profile"] as const;
+export const mobileMore = ["learn", "groups", "profile"] as const;
 export const navigationGroups = [
   { id: "main", label: "Asosiy" },
   { id: "activity", label: "Faoliyat" },
@@ -30,6 +31,7 @@ export function resolveAppNavigation(
 ): AppNavigationId | undefined {
   if (path === "/dashboard") return "home";
   if (path === "/learn" || path.startsWith("/learn/")) return "learn";
+  if (path === "/groups" || path.startsWith("/groups/")) return "groups";
   if (path === "/matches" || path === "/partner") return "discover";
   if (path === "/chats")
     return !conversationLocation(path, search) &&

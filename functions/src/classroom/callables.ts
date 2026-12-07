@@ -7,6 +7,7 @@ import {
 import { actorOf } from "../learning/service";
 import { classroomError } from "./policy";
 import { createClassroomService, type ClassroomService } from "./service";
+import { createClassroomWorkService, type ClassroomWorkService } from "./work";
 
 // Classroom ("Guruh") callables, phase 1. Emulator-only: the exact Learning emulator binding
 // plus the server flag PEERSWAP_CLASSROOM=true. Production needs a separate decision.
@@ -54,3 +55,34 @@ export const classroomGet = classroomCallable((s, uid, data) => s.get(uid, data)
 export const classroomSetTeacher = classroomCallable((s, uid, data, request) =>
   s.setTeacher({ uid, isAdmin: request.auth?.token.admin === true }, data),
 );
+
+type WorkRun = (service: ClassroomWorkService, uid: string, data: unknown) => Promise<unknown>;
+
+function workCallable(run: WorkRun) {
+  return onCall(
+    { region: learningTarget.region, cors: /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/ },
+    async (request) => {
+      try {
+        assertClassroomEnvironment(process.env);
+        const { uid } = actorOf(request.auth);
+        return await run(createClassroomWorkService(learningDatabase()), uid, request.data);
+      } catch (error) {
+        if (error instanceof HttpsError) throw error;
+        throw classroomError("unavailable", "backend");
+      }
+    },
+  );
+}
+
+// Phase 2: practical tasks, student work and human review.
+export const classroomAssignmentSave = workCallable((s, uid, data) => s.save(uid, data));
+export const classroomAssignmentState = workCallable((s, uid, data) => s.setState(uid, data));
+export const classroomAssignmentList = workCallable((s, uid, data) => s.list(uid, data));
+export const classroomAssignmentGet = workCallable((s, uid, data) => s.get(uid, data));
+export const classroomDraftSave = workCallable((s, uid, data) => s.saveDraft(uid, data));
+export const classroomTurnIn = workCallable((s, uid, data) => s.turnIn(uid, data));
+export const classroomUnsubmit = workCallable((s, uid, data) => s.unsubmit(uid, data));
+export const classroomSubmissionGet = workCallable((s, uid, data) => s.submission(uid, data));
+export const classroomReviewQueue = workCallable((s, uid, data) => s.queue(uid, data));
+export const classroomReview = workCallable((s, uid, data) => s.review(uid, data));
+export const classroomComment = workCallable((s, uid, data) => s.comment(uid, data));

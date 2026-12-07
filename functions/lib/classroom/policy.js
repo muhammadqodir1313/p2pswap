@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.ageInYear = exports.tashkentYear = exports.classIdPattern = exports.uidPattern = exports.requestIdPattern = exports.planOf = exports.invalid = exports.memberActions = exports.joinPolicies = exports.levels = exports.classroomPolicy = void 0;
+exports.isLate = exports.emptyContent = exports.reviewActions = exports.languages = exports.workPolicy = exports.ageInYear = exports.tashkentYear = exports.classIdPattern = exports.uidPattern = exports.requestIdPattern = exports.planOf = exports.invalid = exports.memberActions = exports.joinPolicies = exports.levels = exports.classroomPolicy = void 0;
 exports.classroomError = classroomError;
 exports.limitsFor = limitsFor;
 exports.generateCode = generateCode;
@@ -17,6 +17,12 @@ exports.memberTransition = memberTransition;
 exports.countDelta = countDelta;
 exports.joinState = joinState;
 exports.consumeWindow = consumeWindow;
+exports.multiline = multiline;
+exports.parseContent = parseContent;
+exports.dueAt = dueAt;
+exports.assertCanTurnIn = assertCanTurnIn;
+exports.reviewTransition = reviewTransition;
+exports.workDelta = workDelta;
 const node_crypto_1 = require("node:crypto");
 const https_1 = require("firebase-functions/v2/https");
 // Classroom ("Guruh") policy: pure rules shared by the service and tests.
@@ -203,5 +209,96 @@ function consumeWindow(current, now, windowMs, max) {
     if (count >= max)
         throw classroomError("resource-exhausted", "rate_limit");
     return { windowStart: start, count: count + 1 };
+}
+// ---- Phase 2: assignments, submissions, review -------------------------------------------------
+exports.workPolicy = {
+    instructions: 8_000,
+    starterCode: 20_000,
+    text: 20_000,
+    code: 65_536,
+    link: 500,
+    comment: 2_000,
+    maxResubmissionsDefault: 3,
+    maxResubmissionsCeiling: 10,
+    draftsPerMinute: 30,
+    commentsPer10Min: 30,
+    listPage: 100,
+};
+exports.languages = ["python", "html", "css", "sql", "javascript", "text"];
+exports.reviewActions = ["start", "return", "accept", "reopen"];
+/** Multiline text with tabs and newlines allowed; empty string when absent. */
+function multiline(raw, field, max) {
+    if (raw === undefined || raw === null)
+        return "";
+    if (typeof raw !== "string" || raw.length > max || hasControl(raw, true))
+        throw (0, exports.invalid)(field);
+    return raw;
+}
+/** A student's work: free text, code and one optional https link (shown as text, never fetched). */
+function parseContent(raw) {
+    if (!raw || typeof raw !== "object" || Array.isArray(raw))
+        throw (0, exports.invalid)("content");
+    const data = raw;
+    const link = optionalText(data.link, "link", exports.workPolicy.link);
+    if (link && !/^https:\/\/[^\s<>"]+$/.test(link))
+        throw (0, exports.invalid)("link");
+    return {
+        text: multiline(data.text, "text", exports.workPolicy.text),
+        code: multiline(data.code, "code", exports.workPolicy.code),
+        link,
+    };
+}
+const emptyContent = (content) => !content.text.trim() && !content.code.trim() && !content.link;
+exports.emptyContent = emptyContent;
+/** Due date as epoch milliseconds, null for none; must not be in the past when set. */
+function dueAt(raw, now) {
+    if (raw === undefined || raw === null)
+        return null;
+    if (!Number.isSafeInteger(raw) || raw < now - 60_000)
+        throw (0, exports.invalid)("dueAt");
+    if (raw > now + 400 * 24 * 3_600_000)
+        throw (0, exports.invalid)("dueAt");
+    return raw;
+}
+const isLate = (turnedInAt, due) => due !== null && turnedInAt > due;
+exports.isLate = isLate;
+/** Whether a student may turn work in now. Returns nothing or throws the reason. */
+function assertCanTurnIn(assignment, submission, now) {
+    if (assignment.state !== "published")
+        throw classroomError("failed-precondition", "assignment_state");
+    if (!assignment.allowLate && assignment.dueAt !== null && now > assignment.dueAt)
+        throw classroomError("failed-precondition", "past_due");
+    const state = submission?.state;
+    if (state === "turned_in" || state === "accepted")
+        throw classroomError("failed-precondition", "submission_state");
+    if (state === "returned" && submission.resubmissions >= assignment.maxResubmissions)
+        throw classroomError("resource-exhausted", "resubmit_limit");
+}
+/** Teacher review transitions. */
+function reviewTransition(action, from) {
+    const rules = {
+        start: [["turned_in"], "turned_in"],
+        return: [["turned_in"], "returned"],
+        accept: [["turned_in", "returned"], "accepted"],
+        reopen: [["accepted"], "returned"],
+    };
+    const [allowed, to] = rules[action];
+    if (!allowed.includes(from))
+        throw classroomError("failed-precondition", "submission_state");
+    return to;
+}
+/** Per-assignment counters: awaiting review, returned and accepted. */
+function workDelta(from, to) {
+    const key = { turned_in: "turnedIn", returned: "returned", accepted: "accepted", draft: null };
+    const delta = { turnedIn: 0, returned: 0, accepted: 0 };
+    const out = from ? key[from] : null;
+    const into = key[to];
+    if (out === into)
+        return delta;
+    if (out)
+        delta[out]--;
+    if (into)
+        delta[into]++;
+    return delta;
 }
 //# sourceMappingURL=policy.js.map

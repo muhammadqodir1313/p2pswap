@@ -198,3 +198,108 @@ export function consumeWindow(
   if (count >= max) throw classroomError("resource-exhausted", "rate_limit");
   return { windowStart: start, count: count + 1 };
 }
+
+// ---- Phase 2: assignments, submissions, review -------------------------------------------------
+
+export const workPolicy = {
+  instructions: 8_000,
+  starterCode: 20_000,
+  text: 20_000,
+  code: 65_536,
+  link: 500,
+  comment: 2_000,
+  maxResubmissionsDefault: 3,
+  maxResubmissionsCeiling: 10,
+  draftsPerMinute: 30,
+  commentsPer10Min: 30,
+  listPage: 100,
+} as const;
+
+export const languages = ["python", "html", "css", "sql", "javascript", "text"] as const;
+export type Language = (typeof languages)[number];
+export type AssignmentState = "draft" | "published" | "closed" | "deleted";
+export type SubmissionState = "draft" | "turned_in" | "returned" | "accepted";
+export type ReviewAction = "start" | "return" | "accept" | "reopen";
+export const reviewActions: readonly ReviewAction[] = ["start", "return", "accept", "reopen"];
+
+/** Multiline text with tabs and newlines allowed; empty string when absent. */
+export function multiline(raw: unknown, field: string, max: number) {
+  if (raw === undefined || raw === null) return "";
+  if (typeof raw !== "string" || raw.length > max || hasControl(raw, true)) throw invalid(field);
+  return raw;
+}
+
+export type Content = { text: string; code: string; link: string };
+
+/** A student's work: free text, code and one optional https link (shown as text, never fetched). */
+export function parseContent(raw: unknown): Content {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) throw invalid("content");
+  const data = raw as Record<string, unknown>;
+  const link = optionalText(data.link, "link", workPolicy.link);
+  if (link && !/^https:\/\/[^\s<>"]+$/.test(link)) throw invalid("link");
+  return {
+    text: multiline(data.text, "text", workPolicy.text),
+    code: multiline(data.code, "code", workPolicy.code),
+    link,
+  };
+}
+
+export const emptyContent = (content: Content) =>
+  !content.text.trim() && !content.code.trim() && !content.link;
+
+/** Due date as epoch milliseconds, null for none; must not be in the past when set. */
+export function dueAt(raw: unknown, now: number) {
+  if (raw === undefined || raw === null) return null;
+  if (!Number.isSafeInteger(raw) || (raw as number) < now - 60_000) throw invalid("dueAt");
+  if ((raw as number) > now + 400 * 24 * 3_600_000) throw invalid("dueAt");
+  return raw as number;
+}
+
+export const isLate = (turnedInAt: number, due: number | null) => due !== null && turnedInAt > due;
+
+/** Whether a student may turn work in now. Returns nothing or throws the reason. */
+export function assertCanTurnIn(
+  assignment: {
+    state: AssignmentState;
+    dueAt: number | null;
+    allowLate: boolean;
+    maxResubmissions: number;
+  },
+  submission: { state: SubmissionState; resubmissions: number } | null,
+  now: number,
+) {
+  if (assignment.state !== "published")
+    throw classroomError("failed-precondition", "assignment_state");
+  if (!assignment.allowLate && assignment.dueAt !== null && now > assignment.dueAt)
+    throw classroomError("failed-precondition", "past_due");
+  const state = submission?.state;
+  if (state === "turned_in" || state === "accepted")
+    throw classroomError("failed-precondition", "submission_state");
+  if (state === "returned" && submission!.resubmissions >= assignment.maxResubmissions)
+    throw classroomError("resource-exhausted", "resubmit_limit");
+}
+
+/** Teacher review transitions. */
+export function reviewTransition(action: ReviewAction, from: SubmissionState): SubmissionState {
+  const rules: Record<ReviewAction, [SubmissionState[], SubmissionState]> = {
+    start: [["turned_in"], "turned_in"],
+    return: [["turned_in"], "returned"],
+    accept: [["turned_in", "returned"], "accepted"],
+    reopen: [["accepted"], "returned"],
+  };
+  const [allowed, to] = rules[action];
+  if (!allowed.includes(from)) throw classroomError("failed-precondition", "submission_state");
+  return to;
+}
+
+/** Per-assignment counters: awaiting review, returned and accepted. */
+export function workDelta(from: SubmissionState | null, to: SubmissionState) {
+  const key = { turned_in: "turnedIn", returned: "returned", accepted: "accepted", draft: null };
+  const delta = { turnedIn: 0, returned: 0, accepted: 0 };
+  const out = from ? key[from] : null;
+  const into = key[to];
+  if (out === into) return delta;
+  if (out) delta[out as keyof typeof delta]--;
+  if (into) delta[into as keyof typeof delta]++;
+  return delta;
+}

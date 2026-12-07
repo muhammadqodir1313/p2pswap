@@ -17,8 +17,11 @@ The founder said "figma kerak emas" (Figma is not needed). **Phase 0 drops the F
 ## 7 December 2026: phase 1 authorized
 The founder said "Ha, boshla" to building the backend and the Rules change on the emulator (phase 1). See `PHASE1_REPORT.md`.
 
+## 7 December 2026: phase 2 authorized
+The founder said "Ha, boshla" to phase 2: screens in code plus assignments, turn-in and review, emulator only. The founder's browser review of these screens is the design approval (no Figma).
+
 ## What this does not authorize
 These approvals cover the spec and the decisions only. Each of the following still needs its own explicit go-ahead:
-- frontend implementation of the screens, after the founder approves the design (phase 2);
+- shipping the screens beyond the emulator flag, until the founder has reviewed them;
 - the Discover and chat changes for class-only mode (phase 5);
 - any deploy.

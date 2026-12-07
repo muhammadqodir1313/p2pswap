@@ -15,6 +15,7 @@ import {
   LogOut,
   Ellipsis,
   Repeat2,
+  UsersRound,
 } from "lucide-react";
 import {
   appNavigation,
@@ -27,6 +28,7 @@ import {
   type AppNavigationId,
 } from "@/lib/app-navigation";
 import { learningPreviewEnabled } from "@/features/learning/preview";
+import { classroomEnabled } from "@/features/classroom/api";
 import { useAuth } from "@/lib/auth";
 import {
   Sheet,
@@ -41,6 +43,7 @@ const icons = {
   discover: Search,
   chats: MessagesSquare,
   learn: BookOpen,
+  groups: UsersRound,
   calendar: CalendarDays,
   notifications: Bell,
   profile: UserRound,
@@ -240,7 +243,9 @@ export function AppNavigation({ chatAvailable, dark }: { chatAvailable: boolean;
               {appNavigation
                 .filter(
                   (item) =>
-                    item.group === group.id && (item.id !== "learn" || learningPreviewEnabled),
+                    item.group === group.id &&
+                    (item.id !== "learn" || learningPreviewEnabled) &&
+                    (item.id !== "groups" || classroomEnabled),
                 )
                 .map((item) => destination(item))}
               {group.id === "account" && logoutButton}
@@ -304,6 +309,7 @@ export function AppNavigation({ chatAvailable, dark }: { chatAvailable: boolean;
             <nav aria-label={t("redesign.moreNav")}>
               {mobileMore
                 .filter((id) => id !== "learn" || learningPreviewEnabled)
+                .filter((id) => id !== "groups" || classroomEnabled)
                 .map((id) => destination(appNavigation.find((i) => i.id === id)!))}
             </nav>
             <div className="peer-sheet-utilities">
