@@ -7,9 +7,10 @@
    states below are final, readable values. */
 
 .exchange-dashboard {
-  --dm-ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --dm-cards-at: 300ms;
-  --dm-card-step: 80ms;
+  /* Shipped curve from DESIGN.md: one continuous, gentle deceleration. */
+  --dm-ease: cubic-bezier(0.2, 0.75, 0.2, 1);
+  --dm-cards-at: 320ms;
+  --dm-card-step: 90ms;
 }
 
 /* Circular wash, resting invisible. */
@@ -18,7 +19,7 @@
   z-index: -1;
   top: 0;
   left: 0;
-  width: 240%;
+  width: 200%;
   aspect-ratio: 1;
   border-radius: 50%;
   background: radial-gradient(
@@ -72,6 +73,15 @@
   height: var(--cell);
 }
 
+/* The readiness dial wraps the static ring so the ring can enter on the compositor (an HTML
+   wrapper; the arc itself never animates its stroke). */
+.exchange-readiness-dial {
+  display: block;
+  grid-area: 1 / 1;
+  width: 64px;
+  height: 64px;
+}
+
 /* CTA arrow nudges toward its destination on hover or keyboard focus (translate only). */
 .exchange-hero .exchange-cta > svg {
   transition: translate 180ms var(--dm-ease);
@@ -81,24 +91,34 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  /* Everything waits, at its first keyframe, until the entrance is released (see
+     useEntranceRelease), then plays from its first frame. */
+  .exchange-dashboard[data-dashboard-motion]:not([data-dashboard-ready]),
+  .exchange-dashboard[data-dashboard-motion]:not([data-dashboard-ready]) * {
+    animation-play-state: paused !important;
+  }
+  /* Containers whose children choreograph themselves only fade, so motion never compounds. */
+  .exchange-dashboard[data-dashboard-motion] > :is(.exchange-hero, .exchange-directory) {
+    animation: dm-fade 420ms ease-out both;
+  }
   .exchange-hero-wash {
-    animation: dm-wash 1100ms var(--dm-ease) 40ms both;
+    animation: dm-wash 1300ms var(--dm-ease) 60ms both;
   }
   .exchange-hero .exchange-greeting {
-    animation: dm-rise 560ms var(--dm-ease) 90ms both;
+    animation: dm-rise 640ms var(--dm-ease) 100ms both;
   }
   .exchange-word {
-    animation: dm-word 640ms var(--dm-ease) both;
-    animation-delay: calc(150ms + var(--w, 0) * 65ms);
+    animation: dm-word 760ms var(--dm-ease) both;
+    animation-delay: calc(160ms + var(--w, 0) * 70ms);
   }
   .exchange-hero h1 + p {
-    animation: dm-rise 600ms var(--dm-ease) 380ms both;
+    animation: dm-rise 680ms var(--dm-ease) 420ms both;
   }
   .exchange-hero .exchange-cta {
-    animation: dm-pop 560ms var(--dm-ease) 460ms both;
+    animation: dm-pop 660ms var(--dm-ease) 500ms both;
   }
   .exchange-quick a {
-    animation: dm-rise 520ms var(--dm-ease) both;
+    animation: dm-rise 600ms var(--dm-ease) both;
     animation-delay: 520ms;
   }
   .exchange-quick a:nth-child(2) {
@@ -108,7 +128,7 @@
     animation-delay: 640ms;
   }
   .exchange-hero-mark {
-    animation: dm-mark 900ms var(--dm-ease) 180ms both;
+    animation: dm-mark 1000ms var(--dm-ease) 200ms both;
   }
 
   /* The strip itself stays still so its cards are the only thing that moves. */
@@ -117,7 +137,7 @@
   }
   .exchange-stats li {
     --s: 0;
-    animation: dm-pop 620ms var(--dm-ease) both;
+    animation: dm-pop 700ms var(--dm-ease) both;
     animation-delay: calc(var(--dm-cards-at) + var(--s) * var(--dm-card-step));
   }
   .exchange-stats li:nth-child(2) {
@@ -130,21 +150,28 @@
     --s: 3;
   }
   .exchange-stats .exchange-roll-strip {
-    animation: dm-roll 1150ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation: dm-roll 1400ms cubic-bezier(0.33, 1, 0.68, 1) both;
     animation-delay: calc(
       var(--dm-cards-at) + var(--s, 0) * var(--dm-card-step) + 200ms + var(--c, 0) * 90ms
     );
   }
 
+  .exchange-readiness circle + circle {
+    animation: none;
+  }
+  .exchange-readiness-dial {
+    animation: dm-dial 1000ms var(--dm-ease) 250ms both;
+  }
+
   .exchange-peer-grid > * {
-    animation: dm-pop 600ms var(--dm-ease) both;
-    animation-delay: 140ms;
+    animation: dm-pop 680ms var(--dm-ease) both;
+    animation-delay: 160ms;
   }
   .exchange-peer-grid > :nth-child(2) {
-    animation-delay: 220ms;
+    animation-delay: 250ms;
   }
   .exchange-peer-grid > :nth-child(3) {
-    animation-delay: 300ms;
+    animation-delay: 340ms;
   }
 }
 
@@ -161,11 +188,16 @@
     scale: 1;
   }
 }
+@keyframes dm-fade {
+  from {
+    opacity: 0;
+  }
+}
 @keyframes dm-word {
   from {
     opacity: 0;
-    translate: 0 0.6em;
-    rotate: 4deg;
+    translate: 0 0.45em;
+    rotate: 3deg;
   }
 }
 @keyframes dm-rise {
@@ -186,6 +218,13 @@
     opacity: 0;
     scale: 0.82;
     rotate: -24deg;
+  }
+}
+@keyframes dm-dial {
+  from {
+    opacity: 0;
+    scale: 0.82;
+    rotate: -150deg;
   }
 }
 @keyframes dm-roll {

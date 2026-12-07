@@ -12,7 +12,7 @@ import {
   Sparkles,
   UserRound,
 } from "lucide-react";
-import type { CSSProperties } from "react";
+import { useEffect, useRef, type CSSProperties } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { LearningProgressHome } from "@/features/learning/persistence/ProgressPanels";
@@ -25,6 +25,9 @@ import { spokenLanguageLabel, useTranslation } from "@/lib/i18n";
 import { fetchProfile } from "@/lib/peerswap";
 import { AppLoading, AppShell } from "./AppHeader";
 import { DashboardActivity } from "./DashboardActivity";
+import { useDirectory } from "./chat/data";
+import { previewState } from "@/lib/dashboard-preview";
+import { chatWorkspaceEnabled } from "@/lib/firebase";
 import { Button } from "./ui/button";
 import { Skeleton } from "./ui/skeleton";
 import "./workspace/exchange-dashboard.css";
@@ -81,9 +84,23 @@ function DashboardContent({ uid }: { uid: string }) {
     ? Math.round((checklist.filter(({ done }) => done).length / checklist.length) * 100)
     : 0;
   const order = (i: number) => ({ "--i": i }) as CSSProperties;
+  // Start the entrance only once the first data has settled, so no section changes height and
+  // pushes the others while they are moving.
+  const activity = useDirectory();
+  const lists = chatWorkspaceEnabled && activity?.uid === uid ? activity : undefined;
+  const activityLoading = lists
+    ? [lists.incoming, lists.outgoing, lists.chats].some((page) => previewState(page) === "loading")
+    : false;
+  const dashboardRef = useEntranceRelease(
+    !profile.isPending && !directoryLoading && !activityLoading,
+  );
 
   return (
-    <div className="workspace-dashboard exchange-dashboard" data-dashboard-motion="">
+    <div
+      className="workspace-dashboard exchange-dashboard"
+      data-dashboard-motion=""
+      ref={dashboardRef}
+    >
       <header className="exchange-hero" style={order(0)}>
         <div className="exchange-hero-copy">
           {name && (
@@ -242,16 +259,18 @@ function DashboardContent({ uid }: { uid: string }) {
                   {t(profileReady ? "exchangeHome.profileReady" : "exchangeHome.profileIncomplete")}
                 </p>
                 <div className="exchange-readiness">
-                  <svg viewBox="0 0 36 36" aria-hidden="true">
-                    <circle cx="18" cy="18" r="15.5" pathLength="100" />
-                    <circle
-                      cx="18"
-                      cy="18"
-                      r="15.5"
-                      pathLength="100"
-                      style={{ strokeDasharray: `${readiness} 100` }}
-                    />
-                  </svg>
+                  <span className="exchange-readiness-dial" aria-hidden="true">
+                    <svg viewBox="0 0 36 36" aria-hidden="true">
+                      <circle cx="18" cy="18" r="15.5" pathLength="100" />
+                      <circle
+                        cx="18"
+                        cy="18"
+                        r="15.5"
+                        pathLength="100"
+                        style={{ strokeDasharray: `${readiness} 100` }}
+                      />
+                    </svg>
+                  </span>
                   <strong>{readiness}%</strong>
                   <ul>
                     {checklist.map(({ key, done }) => (
@@ -276,6 +295,40 @@ function DashboardContent({ uid }: { uid: string }) {
       </div>
     </div>
   );
+}
+
+/**
+ * Holds the entrance until the first data has rendered and the browser has painted twice, so the
+ * first frames are not lost to React work (that loss read as a stutter). The release writes the
+ * attribute straight to the DOM: a React state change here would re-render the whole dashboard
+ * on the very frame the motion starts. A fallback 1.5 s after mount releases it regardless, so
+ * content can never stay hidden.
+ */
+function useEntranceRelease(settled: boolean) {
+  const ref = useRef<HTMLDivElement>(null);
+  const mountedAt = useRef(0);
+  useEffect(() => {
+    const node = ref.current;
+    if (!node || node.hasAttribute("data-dashboard-ready")) return;
+    if (!mountedAt.current) mountedAt.current = performance.now();
+    let frame = 0;
+    const release = () => {
+      window.clearTimeout(fallback);
+      frame = requestAnimationFrame(() => {
+        frame = requestAnimationFrame(() => node.setAttribute("data-dashboard-ready", ""));
+      });
+    };
+    const fallback = window.setTimeout(
+      release,
+      Math.max(0, 1500 - (performance.now() - mountedAt.current)),
+    );
+    if (settled) release();
+    return () => {
+      window.clearTimeout(fallback);
+      cancelAnimationFrame(frame);
+    };
+  }, [settled]);
+  return ref;
 }
 
 /** Headline words rise one after another; screen readers still read one plain heading. */

@@ -199,6 +199,7 @@ function launchEnvironment({ stage, evidence, mode, headed, node22, node24, java
     FUNCTIONS_DISCOVERY_TIMEOUT: "40",
     LEARNING_DEMO_MODE: mode,
     LEARNING_DEMO_HEADED_SMOKE: String(headed),
+    LEARNING_DEMO_MOTION: String(mode === "Demo" && process.env.LEARNING_DEMO_MOTION === "true"),
     LEARNING_DEMO_TESTS: mode === "Verify" ? (process.env.LEARNING_DEMO_TESTS ?? "") : "",
     LEARNING_DEMO_STAGE: stage,
     LEARNING_DEMO_EVIDENCE: evidence,

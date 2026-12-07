@@ -103,7 +103,10 @@ try {
   });
   const context = await browser.newContext({
     viewport: { width: 1440, height: 900 },
-    reducedMotion: "reduce",
+    // Reduced motion keeps demo checks stable. LEARNING_DEMO_MOTION=true shows real motion
+    // (for example the dashboard entrance) in the visible Demo window only.
+    reducedMotion:
+      !smoke && process.env.LEARNING_DEMO_MOTION === "true" ? "no-preference" : "reduce",
   });
   const page = await context.newPage();
   await page.goto(root + "/login");

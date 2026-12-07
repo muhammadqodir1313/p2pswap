@@ -9,6 +9,22 @@ import { Scanner } from "@tailwindcss/oxide";
 import { chromium, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
+// Full-page evidence waits for finite entrance motion (for example the dashboard's rolling
+// figures) so screenshots show final values, never a mid-roll frame. Loops are ignored.
+async function settleMotion(page) {
+  await page.evaluate(() =>
+    Promise.race([
+      Promise.all(
+        document
+          .getAnimations()
+          .filter((a) => a.effect?.getComputedTiming().endTime !== Infinity)
+          .map((a) => a.finished.catch(() => {})),
+      ),
+      new Promise((done) => setTimeout(done, 4000)),
+    ]),
+  );
+}
+
 const stage = process.argv.includes("--before") ? "before" : "after";
 assert.ok(
   stage !== "before" || process.argv.includes("--reuse"),
@@ -571,6 +587,7 @@ try {
         await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
         name + ": overflow at " + width,
       );
+      await settleMotion(page);
       await page.screenshot({ path: join(out, name + "-" + width + ".png"), fullPage: true });
       checks.push(name + " layout " + width);
       if (width >= 1024) {
@@ -668,6 +685,7 @@ try {
   await page.getByRole("button", { name: "Qorong‘i mavzu" }).click();
   await expect(page.locator(".peer-app")).toHaveAttribute("data-peer-theme", "app-dark");
   await page.waitForTimeout(750);
+  await settleMotion(page);
   await page.screenshot({ path: join(out, "dashboard-dark-390.png"), fullPage: true });
   await page.getByLabel("Interfeys tili").selectOption("en");
   await expect(page.getByRole("heading", { name: /Hello/ })).toBeVisible();
@@ -681,6 +699,7 @@ try {
   ]) {
     await page.goto(origin + path);
     await page.waitForTimeout(750);
+    await settleMotion(page);
     await page.screenshot({ path: join(out, name + "-dark-en-1440.png"), fullPage: true });
   }
   await expect(page.getByRole("button", { name: "Save changes", exact: true })).toBeVisible();

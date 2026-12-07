@@ -121,3 +121,114 @@ The test runs also regenerated the tracked JSON under `docs/evidence/dynamic-mot
 - The dashboard has no charts, so there is no sparkline or bar growth. The odometer and the
   readiness ring carry the "data arrives" moment.
 - Nothing is committed, pushed or deployed.
+
+## Smoothness pass (founder feedback "animatsiyalarda smoothlik yo'q", same day)
+
+**Cause, measured** on the synthetic build in Chrome, by rAF frame gaps and long tasks:
+
+- The entrance started at page load, while React's first render and data commits held the main
+  thread. Long tasks were 75–125 ms on a normal CPU and 500–700 ms at 4× throttle.
+- The first frames of the wash and headline were dropped, with two gaps of 66 ms each, so the
+  motion appeared to jump.
+- Section-level rises also compounded with the cards' own motion.
+- The `(0.22, 1, 0.36, 1)` and `(0.16, 1, 0.3, 1)` curves spend most of their travel in the
+  first 100 ms.
+
+**Fixes:**
+
+- `useEntranceReady` in `PersonalDashboard.tsx` sets `data-dashboard-ready` once the profile has
+  rendered and two frames have painted. A 1.2 s fallback releases it regardless.
+- Until it is set, every dashboard animation is paused at its first keyframe
+  (`animation-play-state: paused`). The entrance then plays from frame one.
+- The hero and people sections now only fade, so motion no longer compounds.
+- The curves are now the shipped `DESIGN.md` curve `cubic-bezier(0.2, 0.75, 0.2, 1)`. The
+  odometer uses ease-out cubic over 1400 ms. Durations are 60–120 ms longer, and offsets are
+  smaller (0.45 em, 3°).
+- The wash element is smaller (200 %).
+
+**Result:** on a normal CPU, zero frames over 20 ms after the release (before: two gaps of
+66 ms). At 4× throttle, the remaining gaps after the release come from later data renders.
+
+**Re-checked after the pass:**
+
+| Check | Result |
+| --- | --- |
+| typecheck | pass |
+| lint | 0 errors |
+| unit tests | 363 pass |
+| dynamic-motion | 42 checks, 0 axe violations |
+| phase2-motion | pass |
+| Frames | correct at desktop, mobile and reduced motion |
+
+**Demo:** the Learning demo forces `reducedMotion: "reduce"` in its Chrome context, so no
+dashboard motion was visible there. `LEARNING_DEMO_MOTION=true` (in `launch.mjs` and
+`session.mjs`) now shows real motion in the visible Demo window only. Smoke and Verify keep
+reduced motion.
+
+## Smoothness pass 2 (founder feedback "hali ham notekis", 7 December 2026)
+
+**Measured on the live Learning demo stack:** Vite dev mode, React development build, local
+emulators, and a synthetic learner created through `test/learning-emulator-fixture.mjs`. No
+credentials were printed.
+
+**Findings:**
+
+- A Chrome trace showed that every entrance animation runs on the compositor. Only the
+  pre-existing readiness ring (`stroke-dasharray`) and one unrelated SVG do not.
+- In the emulator, the people, block and activity lists settle after the profile, so sections
+  could change height while others were already moving.
+- At 4× CPU throttle, releasing through React state re-rendered the whole development-mode
+  dashboard on the first motion frame, a 133 ms gap.
+
+**Fixes:**
+
+- The entrance now waits for all first dashboard data: profile, directory, blocks and the
+  activity lists (`previewState !== "loading"`). The 1.5 s fallback is measured from mount.
+- The release is written straight to the DOM (`useEntranceRelease`), not through React state.
+
+**Result on the live demo:**
+
+| CPU | Gaps over 20 ms after the release | Layout shifts during the entrance |
+| --- | --- | --- |
+| 1× | none | 0 |
+| 4× | one 33 ms gap at the start (was 133 ms) | 0 |
+
+**Re-checked after the pass:**
+
+| Check | Result |
+| --- | --- |
+| typecheck | pass |
+| lint | 0 errors |
+| unit tests | 363 pass |
+| phase2-motion | pass |
+| dynamic-motion | 42 checks, 0 axe violations |
+| Frames | correct at desktop, mobile and reduced motion |
+
+## Evidence timing (7 December 2026)
+
+The two suites took screenshots about 0.8 s after load. On the dashboard, that captured the rolling
+figures mid-roll, so the evidence showed values such as `000%`.
+
+- Both suites now call `settleMotion(page)` before the dashboard and full-page captures. It waits
+  for finite animations to finish, capped at 4 s; infinite loops are ignored. No assertion
+  changed.
+- After the change, `dynamic-motion` passes its 42 checks with 0 axe violations, and
+  `phase2-motion` passes with 41 screenshots.
+
+**Tooling limitation.** In `dynamic-motion`'s full-page captures, the hero's orbit mark does not
+appear. In the live page the mark renders correctly: in the DOM it is 200×200 with opacity 1 and
+a finished `dm-mark` animation. It also appears in `phase2-motion`'s viewport captures. This is a
+Playwright full-page capture artifact with an infinitely animating layer, not a UI defect.
+
+## Readiness ring on the compositor (7 December 2026)
+
+The ring's `stroke-dasharray` entrance was the only dashboard animation that ran off the
+compositor.
+
+- **Change.** The SVG now sits in an HTML wrapper, `<span class="exchange-readiness-dial">`. The
+  wrapper enters with `dm-dial` (rotate −150° → 0, scale 0.82 → 1, opacity 0 → 1, 1000 ms). The
+  arc is static and shows its final length.
+- **Trace.** A Chrome trace now reports only one non-composited animation on the route: the
+  pre-existing theme toggle icon (`workspace-control-settle`).
+- **Checks.** `phase2-motion` passes, `dynamic-motion` passes its 42 checks with 0 axe
+  violations, and unit tests pass 363 / 363. Lint has 0 errors.

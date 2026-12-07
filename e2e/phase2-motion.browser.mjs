@@ -9,6 +9,22 @@ import { Scanner } from "@tailwindcss/oxide";
 import { chromium, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
+// Evidence waits for finite entrance motion (for example the dashboard's rolling figures) so
+// screenshots show final values, never a mid-roll frame. Loops are ignored.
+async function settleMotion(page) {
+  await page.evaluate(() =>
+    Promise.race([
+      Promise.all(
+        document
+          .getAnimations()
+          .filter((a) => a.effect?.getComputedTiming().endTime !== Infinity)
+          .map((a) => a.finished.catch(() => {})),
+      ),
+      new Promise((done) => setTimeout(done, 4000)),
+    ]),
+  );
+}
+
 const stage = process.argv.includes("--before") ? "before" : "after";
 
 const mirror = resolve("docs/evidence/phase2-motion/runtime");
@@ -225,6 +241,7 @@ try {
     );
     await page.goto(origin + "/dashboard");
     await page.waitForTimeout(800);
+    await settleMotion(page);
     await shot("dashboard-" + width);
     await page.goto(origin + "/calendar");
     await expect(page.locator(".cv-grid")).toBeVisible();
