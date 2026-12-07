@@ -20,8 +20,12 @@ The founder said "Ha, boshla" to building the backend and the Rules change on th
 ## 7 December 2026: phase 2 authorized
 The founder said "Ha, boshla" to phase 2: screens in code plus assignments, turn-in and review, emulator only. The founder's browser review of these screens is the design approval (no Figma).
 
+## 7 December 2026: phase 2 screens approved as the design
+After reviewing the phase 2 screens (`PHASE2_REPORT.md`), the founder said "dizayn yaxshi". The Guruh screens as built in commit 5e6fd6a are the approved design. This approves the design only. Phase 3 (lesson assignments and progress) still needs its own go-ahead.
+
 ## What this does not authorize
 These approvals cover the spec and the decisions only. Each of the following still needs its own explicit go-ahead:
-- shipping the screens beyond the emulator flag, until the founder has reviewed them;
+- shipping the screens beyond the emulator flag (production needs a separate decision);
+- phase 3 (lesson assignments and progress) and phase 4;
 - the Discover and chat changes for class-only mode (phase 5);
 - any deploy.
