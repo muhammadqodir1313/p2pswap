@@ -97,6 +97,8 @@ export {
   classroomPurge,
   classroomSetClassOnly,
   classroomSimilarity,
+  classroomTeacherRequest,
+  classroomTeacherRequests,
 } from "./classroom/callables";
 
 const d4Qa = d4QaEnvironment(process.env);

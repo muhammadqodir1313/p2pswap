@@ -1323,6 +1323,36 @@ describe("classroom phase 7: backfill, attendance and similarity hints", () => {
   });
 });
 
+describe("classroom pilot readiness: teacher requests", () => {
+  it("a user asks to teach, an admin approves or rejects, a rejection waits 30 days", async () => {
+    const start = now;
+    const about = "Toshkentdagi o‘quv markazida Python dan dars beraman.";
+    await assert.rejects(service.requestTeacher("tom", { about: "qisqa" }), reason("about"));
+    assert.deepEqual(await service.requestTeacher("tom", { about }), { status: "requested" });
+    const mine = await service.listMine("tom");
+    assert.deepEqual([mine.canTeach, mine.teacherStatus], [false, "requested"]);
+    await assert.rejects(service.teacherRequests({ isAdmin: false }, {}), reason("admin"));
+    const { items } = await service.teacherRequests({ isAdmin: true }, {});
+    assert.deepEqual(
+      items.map((i) => [i.uid, i.about, i.status]),
+      [["tom", about, "requested"]],
+    );
+    await service.setTeacher(admin, { uid: "tom", status: "rejected" });
+    await assert.rejects(service.requestTeacher("tom", { about }), reason("request_wait"));
+    now += 31 * 86_400_000;
+    await service.requestTeacher("tom", { about });
+    await service.setTeacher(admin, { uid: "tom", status: "eligible" });
+    const teacher = await adminDb.doc("classroom_teachers/tom").get();
+    assert.deepEqual([teacher.get("status"), teacher.get("about")], ["eligible", about]);
+    assert.equal((await service.listMine("tom")).canTeach, true);
+    await assert.rejects(service.requestTeacher("tom", { about }), reason("already_teacher"));
+    assert.equal((await service.teacherRequests({ isAdmin: true }, {})).items.length, 0);
+    await service.setTeacher(admin, { uid: "tom", status: "suspended" });
+    await assert.rejects(service.requestTeacher("tom", { about }), reason("teacher_suspended"));
+    now = start;
+  });
+});
+
 describe("classroom rules evaluated by the Firestore emulator", () => {
   it("denies every client read and write, even to the owner and members", async () => {
     const { classId, code } = await groupWith("open");

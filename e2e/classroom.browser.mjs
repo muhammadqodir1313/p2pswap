@@ -570,6 +570,27 @@ test("Guruh: create, join by code, assign, turn in, return, resubmit, accept", a
   await expect(tp.getByText("Juda o‘xshash ishlar topilmadi.")).toBeVisible({ timeout: 15000 });
   await shot(tp, "37-teacher-similarity");
 
+  // 20d. Pilot readiness: the stranger asks to teach; the moderator approves on /groups/admin.
+  await stranger.goto(origin + "/groups");
+  await stranger
+    .getByLabel("Nima va qayerda dars berasiz?")
+    .fill("Chilonzordagi o‘quv markazida dizayndan dars beraman (DEMO).");
+  await stranger.getByRole("button", { name: "Ariza yuborish" }).click();
+  await expect(stranger.getByText("Arizangiz moderator tomonidan ko‘rib chiqilmoqda.")).toBeVisible(
+    { timeout: 15000 },
+  );
+  await mp.goto(origin + "/groups/admin");
+  const application = mp.getByRole("listitem", { name: "Ustoz: Begona" });
+  await expect(application).toBeVisible({ timeout: 15000 });
+  await shot(mp, "38-moderator-teacher-request");
+  await application.getByRole("button", { name: "Tasdiqlash" }).click();
+  await expect(application).toHaveCount(0, { timeout: 15000 });
+  await stranger.reload();
+  await expect(stranger.getByRole("button", { name: "Yangi guruh" })).toBeVisible({
+    timeout: 15000,
+  });
+  await shot(stranger, "39-new-teacher-can-create");
+
   // 21. The student erases their Classroom data (fresh sign-in); the roster shows them anonymized.
   await plain.goto(origin + "/groups");
   await plain.getByText("Guruhlardagi ma’lumotlarimni o‘chirish").click();

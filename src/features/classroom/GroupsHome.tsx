@@ -12,6 +12,7 @@ import { Empty, Loading, Notice } from "./ClassroomUI";
 import { NotificationBell } from "./Extras";
 import { EraseMine } from "./Safety";
 import { useAuth } from "@/lib/auth";
+import { TeacherRequestCard } from "./Teachers";
 
 const levels = [
   ["beginner", "Boshlang‘ich"],
@@ -65,6 +66,7 @@ export function GroupsHome() {
         }
       />
       {creating && <CreateGroup api={api} onClose={() => setCreating(false)} />}
+      {data && !data.canTeach && <TeacherRequestCard api={api} status={data.teacherStatus} />}
       {query.isError ? (
         <Notice>{classroomMessage(query.error)}</Notice>
       ) : !data ? (

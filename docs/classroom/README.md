@@ -6,6 +6,7 @@ Status, 7 December 2026: **the founder approved the spec, accepting the recommen
 | --- | --- |
 | [PHASE6_REPORT.md](PHASE6_REPORT.md) | Class-only mode: Discover and chat protection, Rules, verification |
 | [PHASE7_REPORT.md](PHASE7_REPORT.md) | Attendance, similarity hints and the `class_only` backfill script |
+| [PRODUCTION_PLAN.md](PRODUCTION_PLAN.md) | What stands between the emulator and a production pilot: blockers, order, rollback, decisions |
 | [PHASE5_REPORT.md](PHASE5_REPORT.md) | Phase 5 files and safety: what was built, security review, verification, rollback |
 | [PHASE4_REPORT.md](PHASE4_REPORT.md) | Phase 4 teaching extras: what was built, verification, rollback |
 | [PHASE3_REPORT.md](PHASE3_REPORT.md) | Phase 3 Learning lesson bridge, progress view and summary |

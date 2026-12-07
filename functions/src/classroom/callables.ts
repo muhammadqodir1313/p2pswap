@@ -96,6 +96,13 @@ export const classroomInviteCoteacher = classroomCallable((s, uid, data) =>
 export const classroomSetTeacher = classroomCallable((s, uid, data, request) =>
   s.setTeacher({ uid, isAdmin: request.auth?.token.admin === true }, data),
 );
+/** Pilot readiness: a user asks to teach; admins list the requests and decide with setTeacher. */
+export const classroomTeacherRequest = classroomCallable((s, uid, data) =>
+  s.requestTeacher(uid, data),
+);
+export const classroomTeacherRequests = classroomCallable((s, _uid, data, request) =>
+  s.teacherRequests({ isAdmin: request.auth?.token.admin === true }, data),
+);
 
 type WorkRun = (service: ClassroomWorkService, uid: string, data: unknown) => Promise<unknown>;
 

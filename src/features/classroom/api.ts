@@ -35,7 +35,25 @@ const groupCard = z.object({
   state: classState,
   counts: counts.optional(),
 });
-const groups = z.object({ canTeach: z.boolean(), groups: z.array(groupCard) });
+const teacherStatus = z.enum(["requested", "eligible", "suspended", "rejected"]);
+export type TeacherStatus = z.infer<typeof teacherStatus>;
+const groups = z.object({
+  canTeach: z.boolean(),
+  teacherStatus: teacherStatus.nullable().catch(null),
+  groups: z.array(groupCard),
+});
+const teacherRequests = z.object({
+  items: z.array(
+    z.object({
+      uid: z.string(),
+      status: teacherStatus,
+      displayName: z.string(),
+      about: z.string(),
+      requestedAt: z.number().nullable(),
+    }),
+  ),
+});
+export type TeacherRequest = z.infer<typeof teacherRequests>["items"][number];
 const created = z.object({
   classId: z.string(),
   code: z.string().optional(),
@@ -492,6 +510,11 @@ export function useClassroomApi() {
           { confirm: true },
           z.object({ groups: z.number() }).passthrough(),
         ),
+      requestTeacher: (about: string) => call("classroomTeacherRequest", { about }, any),
+      teacherRequests: (status: TeacherStatus) =>
+        call("classroomTeacherRequests", { status }, teacherRequests),
+      setTeacher: (uid: string, status: "eligible" | "suspended" | "rejected") =>
+        call("classroomSetTeacher", { uid, status }, any),
       adminReports: (status: "open" | "all") =>
         call("classroomAdminReports", { status }, z.object({ reports: z.array(report) })),
       adminFreeze: (classId: string, frozen: boolean) =>
@@ -583,6 +606,11 @@ const messages: Record<string, string> = {
   marks: "Davomat belgilari noto‘g‘ri.",
   student: "Faqat guruhning faol o‘quvchilarini belgilash mumkin.",
   note: "Izoh 120 belgidan oshmasin.",
+  about: "Nima va qayerda dars berishingizni 20 tadan 500 tagacha belgida yozing.",
+  already_teacher: "Siz allaqachon ustoz sifatida tasdiqlangansiz.",
+  teacher_suspended: "Ustozlik huquqingiz to‘xtatilgan. Yordam xizmatiga murojaat qiling.",
+  request_wait: "Arizangiz rad etilgan. Yangi arizani 30 kundan keyin yuborishingiz mumkin.",
+  eligibility: "Avval profilingizni to‘ldiring.",
 };
 
 export function classroomMessage(error: unknown) {

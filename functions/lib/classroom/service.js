@@ -94,11 +94,13 @@ function createClassroomService(db, options = {}) {
             throw denied("admin");
         const data = body(raw);
         const target = (0, policy_1.uid)(data.uid);
-        const status = (0, policy_1.oneOf)(data.status, ["eligible", "suspended"], "status");
+        const status = (0, policy_1.oneOf)(data.status, ["eligible", "suspended", "rejected"], "status");
         const ref = refs(target).teacher;
         await db.runTransaction(async (tx) => {
             const current = await tx.get(ref);
             tx.set(ref, {
+                // Keep the request (about, name, date) for the record; the decision replaces the status.
+                ...current.data(),
                 schemaVersion: 1,
                 status,
                 source: "admin",
@@ -110,6 +112,58 @@ function createClassroomService(db, options = {}) {
             });
         });
         return { uid: target, status };
+    }
+    /** Anyone with a complete profile may ask to teach; an admin decides (D1). */
+    async function requestTeacher(uid, raw) {
+        const about = (0, policy_1.text)(body(raw).about, "about", 20, 500);
+        const ref = refs(uid).teacher;
+        return db.runTransaction(async (tx) => {
+            const owner = await requireProfile(tx, uid);
+            const current = await tx.get(ref);
+            const status = current.get("status");
+            if (status === "eligible")
+                throw (0, policy_1.classroomError)("failed-precondition", "already_teacher");
+            if (status === "suspended")
+                throw denied("teacher_suspended");
+            const decided = millis(current.get("grantedAt"));
+            if (status === "rejected" && decided !== null && clock() - decided < 30 * 86_400_000)
+                throw (0, policy_1.classroomError)("failed-precondition", "request_wait");
+            const at = firestore_1.Timestamp.fromMillis(clock());
+            tx.set(ref, {
+                schemaVersion: 1,
+                status: "requested",
+                source: "request",
+                about,
+                displayName: firstName(owner, "Ustoz"),
+                requestedAt: at,
+                ownedGroups: Number.isSafeInteger(current.get("ownedGroups"))
+                    ? current.get("ownedGroups")
+                    : 0,
+            });
+            return { status: "requested" };
+        });
+    }
+    /** Admin only: teacher requests (default) or approved, suspended and rejected teachers. */
+    async function teacherRequests(admin, raw) {
+        if (!admin.isAdmin)
+            throw denied("admin");
+        const status = (0, policy_1.oneOf)(body(raw).status ?? "requested", ["requested", "eligible", "suspended", "rejected"], "status");
+        const snap = await db
+            .collection("classroom_teachers")
+            .where("status", "==", status)
+            .limit(policy_1.classroomPolicy.listPage)
+            .get();
+        return {
+            items: snap.docs
+                .map((doc) => ({
+                uid: doc.id,
+                status,
+                displayName: doc.get("displayName") ?? "",
+                about: doc.get("about") ?? "",
+                requestedAt: millis(doc.get("requestedAt")),
+            }))
+                .sort((a, b) => (a.requestedAt ?? 0) - (b.requestedAt ?? 0)),
+        };
     }
     // ---- Groups -------------------------------------------------------------------------------
     async function create(uid, raw) {
@@ -576,6 +630,7 @@ function createClassroomService(db, options = {}) {
         const rooms = visible.length ? await db.getAll(...visible.map((doc) => classRef(doc.id))) : [];
         return {
             canTeach: teacherDoc.get("status") === "eligible",
+            teacherStatus: teacherDoc.get("status") ?? null,
             groups: visible.flatMap((doc, i) => {
                 const room = rooms[i];
                 if (!room?.exists)
@@ -679,6 +734,8 @@ function createClassroomService(db, options = {}) {
     }
     return {
         setTeacher,
+        requestTeacher,
+        teacherRequests,
         create,
         update,
         rotateCode,

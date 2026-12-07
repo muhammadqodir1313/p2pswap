@@ -137,11 +137,13 @@ export function createClassroomService(db: Firestore, options: Options = {}) {
     if (!admin.isAdmin) throw denied("admin");
     const data = body(raw);
     const target = parseUid(data.uid);
-    const status = oneOf(data.status, ["eligible", "suspended"] as const, "status");
+    const status = oneOf(data.status, ["eligible", "suspended", "rejected"] as const, "status");
     const ref = refs(target).teacher;
     await db.runTransaction(async (tx) => {
       const current = await tx.get(ref);
       tx.set(ref, {
+        // Keep the request (about, name, date) for the record; the decision replaces the status.
+        ...current.data(),
         schemaVersion: 1,
         status,
         source: "admin",
@@ -153,6 +155,61 @@ export function createClassroomService(db: Firestore, options: Options = {}) {
       });
     });
     return { uid: target, status };
+  }
+
+  /** Anyone with a complete profile may ask to teach; an admin decides (D1). */
+  async function requestTeacher(uid: string, raw: unknown) {
+    const about = text(body(raw).about, "about", 20, 500);
+    const ref = refs(uid).teacher;
+    return db.runTransaction(async (tx) => {
+      const owner = await requireProfile(tx, uid);
+      const current = await tx.get(ref);
+      const status = current.get("status") as string | undefined;
+      if (status === "eligible") throw classroomError("failed-precondition", "already_teacher");
+      if (status === "suspended") throw denied("teacher_suspended");
+      const decided = millis(current.get("grantedAt"));
+      if (status === "rejected" && decided !== null && clock() - decided < 30 * 86_400_000)
+        throw classroomError("failed-precondition", "request_wait");
+      const at = Timestamp.fromMillis(clock());
+      tx.set(ref, {
+        schemaVersion: 1,
+        status: "requested",
+        source: "request",
+        about,
+        displayName: firstName(owner, "Ustoz"),
+        requestedAt: at,
+        ownedGroups: Number.isSafeInteger(current.get("ownedGroups"))
+          ? current.get("ownedGroups")
+          : 0,
+      });
+      return { status: "requested" as const };
+    });
+  }
+
+  /** Admin only: teacher requests (default) or approved, suspended and rejected teachers. */
+  async function teacherRequests(admin: { isAdmin: boolean }, raw: unknown) {
+    if (!admin.isAdmin) throw denied("admin");
+    const status = oneOf(
+      body(raw).status ?? "requested",
+      ["requested", "eligible", "suspended", "rejected"] as const,
+      "status",
+    );
+    const snap = await db
+      .collection("classroom_teachers")
+      .where("status", "==", status)
+      .limit(classroomPolicy.listPage)
+      .get();
+    return {
+      items: snap.docs
+        .map((doc) => ({
+          uid: doc.id,
+          status,
+          displayName: (doc.get("displayName") as string | undefined) ?? "",
+          about: (doc.get("about") as string | undefined) ?? "",
+          requestedAt: millis(doc.get("requestedAt")),
+        }))
+        .sort((a, b) => (a.requestedAt ?? 0) - (b.requestedAt ?? 0)),
+    };
   }
 
   // ---- Groups -------------------------------------------------------------------------------
@@ -659,6 +716,7 @@ export function createClassroomService(db: Firestore, options: Options = {}) {
     const rooms = visible.length ? await db.getAll(...visible.map((doc) => classRef(doc.id))) : [];
     return {
       canTeach: teacherDoc.get("status") === "eligible",
+      teacherStatus: (teacherDoc.get("status") as string | undefined) ?? null,
       groups: visible.flatMap((doc, i) => {
         const room = rooms[i];
         if (!room?.exists) return [];
@@ -764,6 +822,8 @@ export function createClassroomService(db: Firestore, options: Options = {}) {
 
   return {
     setTeacher,
+    requestTeacher,
+    teacherRequests,
     create,
     update,
     rotateCode,
