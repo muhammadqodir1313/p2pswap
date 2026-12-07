@@ -13,17 +13,17 @@ import { marketingAnswers } from "../functions/lib/learning/expanded/marketing.j
 
 const root = "http://127.0.0.1:3000";
 const curricula = [
-  ["cpp", "C++ Fundamentals", 20],
-  ["python", "Python Fundamentals", 20],
-  ["web", "HTML & CSS Fundamentals", 20],
-  ["design", "Interface Design Fundamentals", 15],
-  ["sql", "SQL Fundamentals", 15],
-  ["marketing", "Digital Marketing Fundamentals", 15],
+  ["cpp", "C++ asoslari", 20],
+  ["python", "Python asoslari", 20],
+  ["web", "HTML va CSS asoslari", 20],
+  ["design", "Interfeys dizayni asoslari", 15],
+  ["sql", "SQL asoslari", 15],
+  ["marketing", "Raqamli marketing asoslari", 15],
 ];
 const path = (id) => root + "/learn/paths/" + id + "-foundations";
 const lesson = (course, id) => root + "/learn/courses/" + course + "/lessons/" + id;
 const draft = (page) =>
-  page.getByRole("dialog").getByRole("textbox", { name: "Introduction", exact: true });
+  page.getByRole("dialog").getByRole("textbox", { name: "Tanishtiruv xabari", exact: true });
 
 async function signIn(page, user) {
   await page.goto(root + "/login");
@@ -35,17 +35,17 @@ async function signIn(page, user) {
 }
 
 async function start(page) {
-  const panel = page.getByRole("region", { name: "Verified checks" });
-  await panel.getByRole("button", { name: "Start learning", exact: true }).click();
-  await panel.getByRole("link", { name: "Continue learning", exact: true }).click();
+  const panel = page.getByRole("region", { name: "Tekshiriladigan topshiriqlar" });
+  await panel.getByRole("button", { name: "O‘rganishni boshlash", exact: true }).click();
+  await panel.getByRole("link", { name: "Davom etish", exact: true }).click();
 }
 
 async function submit(page, id, answer, outcome = "passed") {
   const question = page.locator("#verified-" + id + "-check");
   await question.getByRole("radio").nth(["a", "b", "c"].indexOf(answer)).check();
-  await question.getByRole("button", { name: "Check answer", exact: true }).click();
+  await question.getByRole("button", { name: "Javobni tekshirish", exact: true }).click();
   await expect(question.getByRole("status")).toContainText(
-    outcome === "passed" ? "Result verified." : "Compare each choice",
+    outcome === "passed" ? "Natija tasdiqlandi." : "Qayta urinishdan avval har bir javobni",
   );
 }
 
@@ -132,9 +132,6 @@ test("authenticated six-path Learning journey, pinned history, responsive practi
     viewport: { width: 1440, height: 900 },
     reducedMotion: "reduce",
   });
-  await context.addInitScript(() => {
-    if (!localStorage.getItem("i18nextLng")) localStorage.setItem("i18nextLng", "en");
-  });
   const page = await context.newPage();
   const hits = new Set();
   page.on("response", (response) => {
@@ -147,33 +144,33 @@ test("authenticated six-path Learning journey, pinned history, responsive practi
 
   await signIn(page, learner);
   await page.goto(root + "/learn");
-  await expect(page.getByRole("heading", { name: "My Learning", exact: true })).toBeVisible({
+  await expect(page.getByRole("heading", { name: "Mening ta’limim", exact: true })).toBeVisible({
     timeout: 14000,
   });
-  await expect(page.getByText("You haven’t started any courses yet.")).toBeVisible();
+  await expect(page.getByText("Hali hech bir kursga yozilmagansiz.")).toBeVisible();
   await seededHistory(fixture, learner);
   const catalogStarted = performance.now();
-  await page.getByRole("link", { name: "Browse learning paths", exact: true }).click();
-  const paths = page.getByRole("region", { name: "Learning paths" });
+  await page.getByRole("link", { name: "Kurslarni ko‘rish", exact: true }).click();
+  const paths = page.getByRole("region", { name: "O‘rganish yo‘llari" });
   for (const [id, label, count] of curricula) {
     await expect(paths.getByRole("link", { name: label, exact: true })).toBeVisible();
     const item = paths
       .locator("li.learning-course")
       .filter({ has: page.getByRole("link", { name: label, exact: true }) });
-    await expect(item.getByText(count + " lessons", { exact: true })).toBeVisible();
-    await expect(item.getByText("5 modules", { exact: true })).toBeVisible();
-    await expect(item.getByText("Uzbek and English", { exact: true })).toBeVisible();
+    await expect(item.getByText(count + " dars", { exact: true })).toBeVisible();
+    await expect(item.getByText("5 bo‘lim", { exact: true })).toBeVisible();
+    await expect(item.getByText("O‘zbekcha va inglizcha", { exact: true })).toBeVisible();
   }
   timing.catalogReadyMs = Math.round(performance.now() - catalogStarted);
   await screenshot("02-expanded-catalog", true);
-  await page.getByLabel("Category").selectOption("design");
-  await page.getByRole("button", { name: "Search", exact: true }).click();
-  await expect(paths.getByRole("link", { name: "C++ Fundamentals", exact: true })).toHaveCount(0);
-  await page.getByRole("button", { name: "Clear filters", exact: true }).click();
-  await page.getByRole("searchbox").fill("Python Fundamentals");
-  await page.getByRole("button", { name: "Search", exact: true }).click();
-  await expect(paths.getByRole("link", { name: "Python Fundamentals", exact: true })).toBeVisible();
-  await expect(paths.getByRole("link", { name: "C++ Fundamentals", exact: true })).toHaveCount(0);
+  await page.getByLabel("Toifa").selectOption("design");
+  await page.getByRole("button", { name: "Qidirish", exact: true }).click();
+  await expect(paths.getByRole("link", { name: "C++ asoslari", exact: true })).toHaveCount(0);
+  await page.getByRole("button", { name: "Filtrlarni tozalash", exact: true }).click();
+  await page.getByRole("searchbox").fill("Python asoslari");
+  await page.getByRole("button", { name: "Qidirish", exact: true }).click();
+  await expect(paths.getByRole("link", { name: "Python asoslari", exact: true })).toBeVisible();
+  await expect(paths.getByRole("link", { name: "C++ asoslari", exact: true })).toHaveCount(0);
   for (const [id, label, count] of curricula) {
     await page.goto(path(id));
     await expect(page.getByRole("heading", { level: 1, name: label })).toBeVisible();
@@ -192,53 +189,53 @@ test("authenticated six-path Learning journey, pinned history, responsive practi
   await screenshot("05-incorrect-feedback", true);
   const saveStarted = performance.now();
   await submit(page, "cpp-programming", answer);
-  await expect(page.getByText("Lesson complete.", { exact: true })).toBeVisible();
+  await expect(page.getByText("Dars yakunlandi.", { exact: true })).toBeVisible();
   timing.verifiedProgressMs = Math.round(performance.now() - saveStarted);
   await page.reload();
-  await expect(page.getByText("Lesson complete.", { exact: true })).toBeVisible();
+  await expect(page.getByText("Dars yakunlandi.", { exact: true })).toBeVisible();
   await page.goto(root + "/dashboard");
-  await page.getByRole("link", { name: "Continue learning", exact: true }).click();
+  await page.getByRole("link", { name: "Davom etish", exact: true }).click();
   await expect(page).toHaveURL(/cpp-structure.*release=cpp-fundamentals-v2/);
   const lessonStarted = performance.now();
   await page.goto(lesson("cpp-fundamentals", "cpp-output"));
   await expect(page.locator(".learning-reading code").first()).toBeVisible();
   timing.lessonReadyMs = Math.round(performance.now() - lessonStarted);
-  const prediction = page.getByRole("region", { name: "Predict the output" });
+  const prediction = page.getByRole("region", { name: "Chiqishni oldindan ayting" });
   await prediction.getByRole("textbox").fill("11");
-  await prediction.getByRole("button", { name: "Check answer", exact: true }).click();
-  await expect(prediction.getByRole("status")).toContainText("Incorrect");
-  await prediction.getByRole("button", { name: "Reset exercise" }).click();
+  await prediction.getByRole("button", { name: "Javobni tekshirish", exact: true }).click();
+  await expect(prediction.getByRole("status")).toContainText(/Noto‘g‘ri javob|Javob noto‘g‘ri/);
+  await prediction.getByRole("button", { name: "Mashqni boshidan boshlash" }).click();
   await expect(prediction.getByRole("textbox")).toBeEmpty();
   await prediction.getByRole("textbox").fill("12");
   const practiceStarted = performance.now();
-  await prediction.getByRole("button", { name: "Check answer", exact: true }).click();
-  await expect(prediction.getByRole("status")).toContainText("Correct");
+  await prediction.getByRole("button", { name: "Javobni tekshirish", exact: true }).click();
+  await expect(prediction.getByRole("status")).toContainText("To‘g‘ri javob");
   timing.practiceFeedbackMs = Math.round(performance.now() - practiceStarted);
   await screenshot("04-programming-workspace", true);
 
   await page.goto(path("web"));
   await start(page);
   await page.goto(lesson("web-fundamentals", "web-document"));
-  const order = page.getByRole("region", { name: "Put the document structure in order" });
-  await order.getByRole("button", { name: "Check answer", exact: true }).click();
-  await expect(order.getByRole("status")).toContainText("Incorrect");
-  const move = order.getByRole("button", { name: "Move down · body · page content" });
+  const order = page.getByRole("region", { name: "Hujjat tuzilishini tartiblang" });
+  await order.getByRole("button", { name: "Javobni tekshirish", exact: true }).click();
+  await expect(order.getByRole("status")).toContainText(/Noto‘g‘ri javob|Javob noto‘g‘ri/);
+  const move = order.getByRole("button", { name: "Pastga siljitish · body · sahifa mazmuni" });
   await move.focus();
   await page.keyboard.press("Space");
   await page.keyboard.press("Space");
-  await order.getByRole("button", { name: "Check answer", exact: true }).click();
-  await expect(order.getByRole("status")).toContainText("Correct");
+  await order.getByRole("button", { name: "Javobni tekshirish", exact: true }).click();
+  await expect(order.getByRole("status")).toContainText("To‘g‘ri javob");
   assert.equal(await page.locator(".learning-reading iframe, .learning-reading script").count(), 0);
   await submit(page, "web-document", webAnswers["web-document"]);
 
   await page.goto(path("sql"));
   await start(page);
   await page.goto(lesson("sql-fundamentals", "sql-select"));
-  const select = page.getByRole("region", { name: "Identify the selected columns" });
-  await select.getByRole("checkbox", { name: "copies", exact: true }).check();
-  await select.getByRole("checkbox", { name: "title", exact: true }).check();
-  await select.getByRole("button", { name: "Check answer", exact: true }).click();
-  await expect(select.getByRole("status")).toContainText("Correct");
+  const select = page.getByRole("region", { name: "So‘rovga mos ustunlarni ajrating" });
+  await select.getByRole("checkbox", { name: "copies · nusxalar", exact: true }).check();
+  await select.getByRole("checkbox", { name: "title · nom", exact: true }).check();
+  await select.getByRole("button", { name: "Javobni tekshirish", exact: true }).click();
+  await expect(select.getByRole("status")).toContainText("To‘g‘ri javob");
   await submit(page, "sql-select", sqlAnswers["sql-select"]);
 
   await page.goto(path("design"));
@@ -246,18 +243,18 @@ test("authenticated six-path Learning journey, pinned history, responsive practi
   await expect(page.getByRole("table")).toBeVisible();
   await submit(page, "design-ui-ux", designAnswers["design-ui-ux"]);
   await screenshot("06-interface-design", true);
-  await page.getByRole("link", { name: "Find a peer · UI/UX Design", exact: true }).click();
-  await expect(page.getByRole("textbox", { name: "Skill", exact: true })).toHaveValue(
-    "UI/UX Design",
-  );
+  await page.getByRole("link", { name: "Hamkor topish · UI/UX Design", exact: true }).click();
+  await expect(
+    page.getByRole("textbox", { name: "O‘rgatiladigan ko‘nikma", exact: true }),
+  ).toHaveValue("UI/UX Design");
   const card = page.getByRole("article").filter({ hasText: "Design Mentor" });
   await expect(card).toBeVisible();
   await expect(page.getByRole("article").filter({ hasText: "Blocked Mentor" })).toHaveCount(0);
   await screenshot("08-hybrid-assistance", true);
-  await card.getByRole("link", { name: "View profile" }).click();
-  await page.getByRole("main").getByRole("link", { name: "Start a chat" }).click();
+  await card.getByRole("link", { name: "Profilni ko‘rish" }).click();
+  await page.getByRole("main").getByRole("link", { name: "Chat qilish" }).click();
   await expect(draft(page)).toHaveValue("");
-  await page.getByRole("button", { name: "Use a Learning introduction" }).click();
+  await page.getByRole("button", { name: "O‘rganish uchun tanishuv matnini qo‘shish" }).click();
   await expect(draft(page)).toHaveValue(/UI\/UX Design/);
   await expect(draft(page)).toBeFocused();
   await draft(page).fill("Can we discuss visual hierarchy?");
@@ -265,38 +262,40 @@ test("authenticated six-path Learning journey, pinned history, responsive practi
   assert.equal(await requests(), startingRequests);
   assert.equal(await points(), startingPoints);
   await page.goto(root + "/matches?skill=sql&from=sql-foundations");
-  await expect(page.getByRole("heading", { name: "No matching partners" })).toBeVisible();
-  await page.getByRole("link", { name: "Return to Learning" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Yuklangan profillar orasida mos hamkor topilmadi" }),
+  ).toBeVisible();
+  await page.getByRole("link", { name: "O‘rganishga qaytish" }).click();
   await expect(page).toHaveURL(/learn\/paths\/sql-foundations/);
 
   await page.goto(path("marketing"));
   await start(page);
   await page.goto(lesson("marketing-fundamentals", "marketing-conversion-rate"));
-  const rate = page.getByRole("region", { name: "Calculate the conversion rate" });
+  const rate = page.getByRole("region", { name: "Konversiyani hisoblang" });
   await rate.getByRole("textbox").fill("5");
-  await rate.getByRole("button", { name: "Check answer", exact: true }).click();
-  await expect(rate.getByRole("status")).toContainText("Correct");
+  await rate.getByRole("button", { name: "Javobni tekshirish", exact: true }).click();
+  await expect(rate.getByRole("status")).toContainText("To‘g‘ri javob");
   await submit(page, "marketing-conversion-rate", marketingAnswers["marketing-conversion-rate"]);
   await page.goto(lesson("marketing-fundamentals", "marketing-strategy"));
-  const checklist = page.getByRole("region", { name: "Review your campaign plan" });
-  await expect(checklist.getByRole("button", { name: "Mark as done" })).toBeDisabled();
+  const checklist = page.getByRole("region", { name: "Kampaniya rejasini tekshiring" });
+  await expect(checklist.getByRole("button", { name: "Bajardim deb belgilash" })).toBeDisabled();
   for (const item of await checklist.getByRole("checkbox").all()) await item.check();
-  await checklist.getByRole("button", { name: "Mark as done" }).click();
-  await expect(page.getByText("Marked as done", { exact: true })).toBeVisible();
-  await expect(page.getByText("Lesson complete.", { exact: true })).toHaveCount(0);
+  await checklist.getByRole("button", { name: "Bajardim deb belgilash" }).click();
+  await expect(page.getByText("Bajardim deb belgilandi", { exact: true })).toBeVisible();
+  await expect(page.getByText("Dars yakunlandi.", { exact: true })).toHaveCount(0);
 
   await page.goto(root + "/learn");
-  await expect(page.getByRole("region", { name: "In progress", exact: true })).toBeVisible();
-  const historical = page.getByRole("region", { name: "Completed paths" });
   await expect(
-    historical.getByText("2 / 2 lessons completed · 100%", { exact: true }),
+    page.getByRole("region", { name: "Davom etayotgan yo‘llar", exact: true }),
   ).toBeVisible();
+  const historical = page.getByRole("region", { name: "Yakunlangan yo‘llar" });
+  await expect(historical.getByText("2 / 2 dars yakunlandi · 100%", { exact: true })).toBeVisible();
   await screenshot("01-my-learning", true);
-  await historical.getByRole("link", { name: "Review path" }).click();
+  await historical.getByRole("link", { name: "Yo‘lni qayta ko‘rish" }).click();
   await expect(page).toHaveURL(/cpp-foundations\?release=cpp-foundations-v1/);
   await expect(page.locator(".learning-outline a")).toHaveCount(2);
   await page.goto(path("cpp"));
-  await expect(page.getByText("1 / 20 lessons completed · 5%", { exact: true })).toBeVisible();
+  await expect(page.getByText("1 / 20 dars yakunlandi · 5%", { exact: true })).toBeVisible();
 
   await page.goto(lesson("cpp-fundamentals", "cpp-output"));
   for (const width of [320, 390, 768, 1024, 1440]) {
@@ -309,26 +308,26 @@ test("authenticated six-path Learning journey, pinned history, responsive practi
     window.dispatchEvent(new Event("peerswap:theme-change"));
   });
   await expect(page.locator(".peer-app")).toHaveAttribute("data-peer-theme", "app-dark");
-  const mobile = page.getByRole("navigation", { name: "Mobile navigation" });
+  const mobile = page.getByRole("navigation", { name: "Mobil navigatsiya" });
   await expect(mobile).toBeVisible();
-  const trigger = page.getByRole("button", { name: "Curriculum", exact: true });
+  const trigger = page.getByRole("button", { name: "Darslar rejasi", exact: true });
   await trigger.click();
-  const dialog = page.getByRole("dialog", { name: "Curriculum" });
-  await expect(dialog.locator('a[aria-current="page"]')).toContainText(
-    "Displaying text and numbers",
-  );
+  const dialog = page.getByRole("dialog", { name: "Darslar rejasi" });
+  await expect(dialog.locator('a[aria-current="page"]')).toContainText("Matn va sonni chiqarish");
   await page.keyboard.press("Escape");
   await expect(dialog).toHaveCount(0);
   await expect(trigger).toBeFocused();
-  await mobile.getByRole("button", { name: /^More/ }).click();
+  await mobile.getByRole("button", { name: /^Ko‘proq/ }).click();
   await expect(
-    page.getByRole("dialog").getByRole("link", { name: "Learn", exact: true }),
+    page.getByRole("dialog").getByRole("link", { name: "O‘rganish", exact: true }),
   ).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await screenshot("07-mobile-workspace", true);
   await page.setViewportSize({ width: 390, height: 420 });
-  const numberInput = page.getByRole("region", { name: "Predict the output" }).getByRole("textbox");
+  const numberInput = page
+    .getByRole("region", { name: "Chiqishni oldindan ayting" })
+    .getByRole("textbox");
   await numberInput.focus();
   await numberInput.scrollIntoViewIfNeeded();
   await expect(numberInput).toBeFocused();

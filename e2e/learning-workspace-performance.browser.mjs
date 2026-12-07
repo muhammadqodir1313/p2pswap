@@ -41,7 +41,6 @@ test("samples authenticated workspace timings with five fresh Chrome contexts", 
     });
     try {
       await context.addInitScript(() => {
-        localStorage.setItem("i18nextLng", "en");
         document.addEventListener(
           "submit",
           (event) => {
@@ -91,7 +90,7 @@ test("samples authenticated workspace timings with five fresh Chrome contexts", 
         return ms(performance.now() - started);
       }
       async function editor() {
-        const tab = page.getByRole("tab", { name: "Code editor", exact: true });
+        const tab = page.getByRole("tab", { name: "Kod muharriri", exact: true });
         const started = performance.now();
         await tab.click();
         await expect(page.locator("[data-editor-ready=true]")).toBeVisible({ timeout: 30000 });
@@ -124,7 +123,7 @@ test("samples authenticated workspace timings with five fresh Chrome contexts", 
           resultPath.test(new URL(candidate.url()).pathname),
         );
         const start = performance.now();
-        await form.getByRole("button", { name: "Check answer", exact: true }).click();
+        await form.getByRole("button", { name: "Javobni tekshirish", exact: true }).click();
         const trusted = await response;
         assert.equal(trusted.status(), 200);
         await expect(
@@ -133,8 +132,8 @@ test("samples authenticated workspace timings with five fresh Chrome contexts", 
             .filter({
               hasText:
                 index === correct
-                  ? /Result verified|^Correct answer/i
-                  : /Review your answer|^Incorrect answer/i,
+                  ? /Natija tasdiqlandi|^To‘g‘ri javob/i
+                  : /Javobni qayta ko‘rib chiqing|^Noto‘g‘ri javob|^Javob noto‘g‘ri/i,
             })
             .first(),
         ).toBeVisible();
@@ -172,18 +171,18 @@ test("samples authenticated workspace timings with five fresh Chrome contexts", 
       const coldEditorMs = await editor();
       const warmTheoryMs = await visit(lesson);
       const warmEditorMs = await editor();
-      await page.getByRole("tab", { name: "Verified quiz", exact: true }).click();
-      await page.getByRole("button", { name: "Start quiz", exact: true }).click();
+      await page.getByRole("tab", { name: "Tasdiqlash testi", exact: true }).click();
+      await page.getByRole("button", { name: "Testni boshlash", exact: true }).click();
       const form = page.locator("#verified-cpp-output-check");
       const first = await answer(form, (correct + 1) % 3, sample === 0 && "first-incorrect.png");
-      const retry = form.getByRole("button", { name: "Try again", exact: true });
+      const retry = form.getByRole("button", { name: "Qayta urinish", exact: true });
       if (await retry.isVisible()) await retry.click();
       const second = await answer(form, correct, sample === 0 && "second-correct.png");
       await visit("/learn/courses/sql-fundamentals/lessons/sql-select");
       await editor();
       const startSql = performance.now();
-      await page.getByRole("button", { name: "Run query" }).click();
-      await expect(page.getByText("4 rows · SQLite practice")).toBeVisible({ timeout: 15000 });
+      await page.getByRole("button", { name: "So‘rovni bajarish" }).click();
+      await expect(page.getByText("4 ta qator · SQLite mashqi")).toBeVisible({ timeout: 15000 });
       const sqlMs = ms(performance.now() - startSql);
       observations.push({
         coldTheoryMs,

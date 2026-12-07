@@ -313,10 +313,13 @@ async function main() {
       ];
       const requested = (process.env.LEARNING_DEMO_TESTS ?? "").split(",").filter(Boolean);
       const performanceSuite = "e2e/learning-workspace-performance.browser.mjs";
+      const { allowedSuites } = await import("./profiles.mjs");
+      const profiled = allowedSuites(process.env);
       assert.ok(
         requested.every(
           (test) =>
             suites.includes(test) ||
+            profiled.includes(test) ||
             test === "e2e/learning-v2.browser.mjs" ||
             (process.env.VITE_LEARNING_V2 === "true" &&
               [

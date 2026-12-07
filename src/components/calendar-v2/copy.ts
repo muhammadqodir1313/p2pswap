@@ -65,6 +65,7 @@ const pairs = {
   reminder: ["Eslatma", "Reminder"],
 
   currentTime: ["Joriy vaqt", "Current scheduled time"],
+  demoTools: ["Namuna boshqaruvi", "Demo controls"],
   demoClockHint: [
     "Namuna soatini oldinga surish faqat shu ochiq sahifaga tegishli. Yangilashda soat asl namuna vaqtiga qaytadi.",
     "Demo clock advances apply only to this open page. Refresh restores the original demo time.",

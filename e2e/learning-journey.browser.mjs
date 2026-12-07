@@ -12,7 +12,7 @@ const origin = "http://127.0.0.1:3000";
 const pathUrl = (id = "cpp", search = "") =>
   origin + "/learn/paths/" + id + "-foundations" + search;
 const cppRelease = "cpp-fundamentals-v2";
-const firstTitle = "What a program does";
+const firstTitle = "Dastur nima qiladi?";
 const paths = [
   ["cpp", 20, "02-cpp-light"],
   ["python", 20, "04-python"],
@@ -86,9 +86,6 @@ test("verified Learning Journey renders every path, remains title-free and keeps
     viewport: { width: 1440, height: 900 },
     reducedMotion: "reduce",
   });
-  await context.addInitScript(() => {
-    if (!localStorage.getItem("i18nextLng")) localStorage.setItem("i18nextLng", "en");
-  });
   const page = await context.newPage();
   const cdp = await context.newCDPSession(page);
   const evidence = join(process.env.QA_RESULTS, "screenshots");
@@ -102,10 +99,10 @@ test("verified Learning Journey renders every path, remains title-free and keeps
       lessonBodies.add(pathname);
     }
   });
-  const map = page.getByRole("region", { name: "Journey", exact: true });
+  const map = page.getByRole("region", { name: "O‘quv yo‘li", exact: true });
   const nodes = map.locator(".journey-node");
   const header = page.locator(".journey-header");
-  const first = map.getByRole("button", { name: new RegExp(firstTitle) });
+  const first = map.getByRole("button", { name: new RegExp(firstTitle.replace("?", "\\?")) });
   const preview = page.getByRole("dialog", { name: firstTitle });
   const audit = async (selector) => {
     const result = await new AxeBuilder({ page })
@@ -147,28 +144,30 @@ test("verified Learning Journey renders every path, remains title-free and keeps
     await expect(nodes).toHaveCount(count);
     diagnostic[id + "MapDomMs"] = Math.round(performance.now() - loaded);
     await expect(map.locator(".journey-module")).toHaveCount(5);
-    await expect(header.getByRole("link", { name: "Start learning", exact: true })).toBeVisible();
+    await expect(
+      header.getByRole("link", { name: "O‘rganishni boshlash", exact: true }),
+    ).toBeVisible();
     diagnostic[id + "JourneyReadyMs"] = Math.round(performance.now() - loaded);
     assert.ok(
       await nodes.evaluateAll((elements) =>
         elements.every(
           (element) =>
             element.textContent.trim() === "" &&
-            element.getAttribute("aria-label").startsWith("Lesson "),
+            element.getAttribute("aria-label").match(/^\d+-dars, /),
         ),
       ),
     );
     assert.ok(await noHorizontalOverflow());
     await shot(name);
     if (id === "design") {
-      await page.getByRole("link", { name: "Find a peer · UI/UX Design" }).click();
+      await page.getByRole("link", { name: "Hamkor topish · UI/UX Design" }).click();
       const { pathname, searchParams } = new URL(page.url());
       assert.equal(pathname, "/matches");
       assert.equal(searchParams.get("from"), "design-foundations");
       assert.ok(searchParams.has("skill"));
-      await expect(page.getByRole("link", { name: "Return to Learning" })).toBeVisible();
+      await expect(page.getByRole("link", { name: "O‘rganishga qaytish" })).toBeVisible();
       await shot("17-find-peer");
-      await page.getByRole("link", { name: "Return to Learning" }).click();
+      await page.getByRole("link", { name: "O‘rganishga qaytish" }).click();
       await expect(nodes).toHaveCount(count);
     }
   }
@@ -179,7 +178,7 @@ test("verified Learning Journey renders every path, remains title-free and keeps
   diagnostic.cppWarmMapDomMs = Math.round(performance.now() - warmStart);
   await expect(first).toBeVisible();
   await expect(map.getByText(firstTitle, { exact: true })).toHaveCount(0);
-  await expect(map.getByRole("heading", { name: "Getting started" })).toBeVisible();
+  await expect(map.getByRole("heading", { name: "Dasturlashni boshlash" })).toBeVisible();
   await audit(".journey");
   await shot("16-context-sidebar");
   await theme(true);
@@ -189,8 +188,8 @@ test("verified Learning Journey renders every path, remains title-free and keeps
   await first.focus();
   await page.keyboard.press("Enter");
   await expect(preview).toBeVisible();
-  await expect(preview.getByText(/Estimated time/)).toBeVisible();
-  await expect(preview.getByText("Required check")).toBeVisible();
+  await expect(preview.getByText(/Taxminiy vaqt/)).toBeVisible();
+  await expect(preview.getByText("Majburiy topshiriq")).toBeVisible();
   await shot("09-desktop-preview");
   assert.ok([...lessonBodies].some((pathname) => pathname.endsWith("/cpp.ts")));
   await audit(".journey-preview");
@@ -200,15 +199,15 @@ test("verified Learning Journey renders every path, remains title-free and keeps
   await page.keyboard.press("Escape");
   await expect(preview).toHaveCount(0);
   await expect(first).toBeFocused();
-  await header.getByRole("button", { name: "Find next lesson" }).click();
+  await header.getByRole("button", { name: "Keyingi darsni topish" }).click();
   await expect(first).toBeFocused();
-  await page.getByRole("button", { name: "Curriculum", exact: true }).click();
+  await page.getByRole("button", { name: "Yo‘ldagi kurslar", exact: true }).click();
   await expect(
     page.locator(".learning-outline").getByRole("link", { name: firstTitle }),
   ).toBeVisible();
   await expect(map).toHaveCount(0);
   await shot("13-curriculum");
-  await page.getByRole("button", { name: "Journey", exact: true }).click();
+  await page.getByRole("button", { name: "O‘quv yo‘li", exact: true }).click();
   await expect(first).toBeVisible();
 
   for (const width of [320, 390, 768, 1024, 1440, 1728]) {
@@ -274,7 +273,9 @@ test("verified Learning Journey renders every path, remains title-free and keeps
   await cdp.send("Emulation.clearDeviceMetricsOverride");
   await page.setViewportSize({ width: 390, height: 420 });
   await page.goto(origin + "/learn/courses/cpp-fundamentals/lessons/cpp-output");
-  const input = page.getByRole("region", { name: "Predict the output" }).getByRole("textbox");
+  const input = page
+    .getByRole("region", { name: "Chiqishni oldindan ayting" })
+    .getByRole("textbox");
   await input.focus();
   await input.scrollIntoViewIfNeeded();
   await expect(input).toBeFocused();
@@ -289,74 +290,77 @@ test("verified Learning Journey renders every path, remains title-free and keeps
     .toBe(true);
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(pathUrl());
-  await page.locator("select").first().selectOption("uz");
   await expect(page.getByRole("button", { name: "O‘quv yo‘li", exact: true })).toBeVisible();
   await shot("18-uzbek");
-  await page.locator("select").first().selectOption("en");
   await expect(first).toBeVisible();
-  await shot("19-english");
 
-  await header.getByRole("link", { name: "Start learning", exact: true }).click();
+  await header.getByRole("link", { name: "O‘rganishni boshlash", exact: true }).click();
   await expect(page).toHaveURL(/release=cpp-fundamentals-v2/);
   await page
-    .getByRole("region", { name: "Verified checks" })
-    .getByRole("button", { name: "Start learning", exact: true })
+    .getByRole("region", { name: "Tekshiriladigan topshiriqlar" })
+    .getByRole("button", { name: "O‘rganishni boshlash", exact: true })
     .click();
-  await expect(page.getByRole("button", { name: "Check answer" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Javobni tekshirish", exact: true })).toBeVisible();
   const answerForm = page.locator("#verified-cpp-programming-check");
   assert.ok(await answerForm.count());
   const outOfOrder = Object.keys(cppAnswers)[1];
   assert.notEqual(outOfOrder, "cpp-programming");
   await verify(learner, cppRelease, outOfOrder, cppAnswers[outOfOrder]);
-  await page.getByRole("link", { name: "Back to journey" }).click();
+  await page.getByRole("link", { name: "O‘quv yo‘liga qaytish" }).click();
   await expect(first).toHaveAttribute("aria-current", "step");
   await expect(map.locator('.journey-node[data-state-kind="verified"]')).toHaveCount(1);
   await expect(map.locator('.journey-connector[data-verified="true"]')).toHaveCount(0);
-  await expect(header).toContainText("1 of 20 lessons verified");
+  await expect(header).toContainText("20 ta darsdan 1 tasi tasdiqlangan");
   await shot("14-verified-progress");
   await page.reload();
-  await expect(header.getByRole("link", { name: "Continue learning" })).toHaveAttribute(
+  await expect(header.getByRole("link", { name: "O‘rganishni davom ettirish" })).toHaveAttribute(
     "href",
     /cpp-programming.*release=cpp-fundamentals-v2/,
   );
   await shot("15-resume");
   await map.locator('.journey-node[data-state-kind="verified"]').click();
-  await expect(page.getByRole("dialog").getByRole("link", { name: "Review lesson" })).toBeVisible();
+  await expect(
+    page
+      .getByRole("dialog")
+      .getByRole("link", { name: /^Darsni (takrorlash|ko‘rib chiqish|qayta ko‘rish)$/ }),
+  ).toBeVisible();
   await page.keyboard.press("Escape");
   const firstModule = Object.keys(cppAnswers)
     .slice(0, 4)
     .filter((id) => id !== outOfOrder);
   for (const id of firstModule) await verify(learner, cppRelease, id, cppAnswers[id]);
   await page.reload();
-  await expect(map.getByText("Module complete", { exact: true })).toHaveCount(1);
+  await expect(map.getByText("Modul yakunlandi", { exact: true })).toHaveCount(1);
   await shot("20-complete-module");
 
   const sessionEndpoint = "**/demo-peerswap-chat-ui/us-central1/getLearningSession";
   await page.route(sessionEndpoint, (route) => route.abort());
   await page.reload();
-  await expect(header.getByText("Learning progress could not be loaded.")).toBeVisible();
+  await expect(header.getByText("O‘rganish natijalarini yuklab bo‘lmadi.")).toBeVisible();
   await expect(map.locator('.journey-node[data-state-kind="verified"]')).toHaveCount(0);
   await expect(map.locator(".journey-node[data-recommended]")).toHaveCount(0);
   await page.unroute(sessionEndpoint);
-  await header.getByRole("button", { name: "Try again" }).click();
-  await expect(header).toContainText("4 of 20 lessons verified");
-  await header.getByRole("link", { name: "Continue learning" }).click();
+  await header.getByRole("button", { name: "Qayta urinib ko‘rish" }).click();
+  await expect(header).toContainText("20 ta darsdan 4 tasi tasdiqlangan");
+  await header.getByRole("link", { name: "O‘rganishni davom ettirish" }).click();
   await expect(page).toHaveURL(/cpp-input.*release=cpp-fundamentals-v2.*#verified-cpp-input-check/);
-  await page.getByRole("link", { name: "Back to journey" }).click();
+  await page.getByRole("link", { name: "O‘quv yo‘liga qaytish" }).click();
   for (const id of Object.keys(cppAnswers).slice(4)) {
     await verify(learner, cppRelease, id, cppAnswers[id]);
   }
   await page.reload();
-  await expect(header).toContainText("20 of 20 lessons verified");
-  await expect(header.getByRole("link", { name: "Review lesson" })).toBeVisible();
-  await expect(map.getByText("Module complete", { exact: true })).toHaveCount(5);
+  await expect(header).toContainText("20 ta darsdan 20 tasi tasdiqlangan");
+  await expect(
+    header.getByRole("link", { name: /^Darsni (takrorlash|ko‘rib chiqish|qayta ko‘rish)$/ }),
+  ).toBeVisible();
+  await expect(map.getByText("Modul yakunlandi", { exact: true })).toHaveCount(5);
   await shot("21-complete-path");
 
-  await page.locator(".peer-sidebar").getByRole("button", { name: "Sign out" }).click();
+  await page.locator(".peer-sidebar").getByRole("button", { name: "Chiqish" }).click();
   await expect(page).toHaveURL(/login/);
   await login(page, other);
   await page.goto(pathUrl());
-  await expect(header).toContainText("0 of 20 lessons verified");
+  await expect(header).toContainText("20 ta darsdan 0 tasi tasdiqlangan");
   await expect(map.locator('.journey-node[data-state-kind="verified"]')).toHaveCount(0);
 
   const legacy = "cpp-fundamentals-v1";
@@ -375,27 +379,28 @@ test("verified Learning Journey renders every path, remains title-free and keeps
     await oldRelease.update({ status: "archived" });
   }
   await page.goto(pathUrl("cpp", "?release=cpp-foundations-v1"));
-  await expect(header).toContainText("2 of 2 lessons verified");
-  await expect(header.getByRole("link", { name: "Review lesson" })).toHaveAttribute(
-    "href",
-    /release=cpp-fundamentals-v1/,
-  );
+  await expect(header).toContainText("2 ta darsdan 2 tasi tasdiqlangan");
+  await expect(
+    header.getByRole("link", { name: /^Darsni (takrorlash|ko‘rib chiqish|qayta ko‘rish)$/ }),
+  ).toHaveAttribute("href", /release=cpp-fundamentals-v1/);
   await expect(nodes).toHaveCount(2);
   await shot("22-archived-review");
 
   await page.goto(origin + "/learn");
-  await page.getByRole("button", { name: "Delete learning progress", exact: true }).click();
-  await page.getByRole("button", { name: "Confirm deletion", exact: true }).click();
+  await page.getByRole("button", { name: "O‘rganish natijalarini o‘chirish", exact: true }).click();
+  await page.getByRole("button", { name: "O‘chirishni tasdiqlash", exact: true }).click();
   await expect(
-    page.getByRole("status").filter({ hasText: "Learning progress deleted." }),
+    page.getByRole("status").filter({ hasText: "O‘rganish natijalari o‘chirildi." }),
   ).toBeVisible();
   await page.goto(pathUrl("cpp", "?release=cpp-foundations-v1"));
-  await expect(header).toContainText("0 of 2 lessons verified");
-  await page.locator(".peer-sidebar").getByRole("button", { name: "Sign out" }).click();
+  await expect(header).toContainText("2 ta darsdan 0 tasi tasdiqlangan");
+  await page.locator(".peer-sidebar").getByRole("button", { name: "Chiqish" }).click();
   await expect(page).toHaveURL(/login/);
   await login(page, ineligible);
   await page.goto(pathUrl());
-  await expect(page.getByText("Verified learning is unavailable for this account.")).toBeVisible();
+  await expect(
+    page.getByText("Bu hisob uchun tekshiriladigan o‘rganish yoqilmagan."),
+  ).toBeVisible();
   await expect(page.locator(".learning-outline a")).toHaveCount(20);
   await expect(map).toHaveCount(0);
   await writeFile(

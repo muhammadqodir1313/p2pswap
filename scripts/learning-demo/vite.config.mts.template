@@ -1,3 +1,4 @@
+import { join } from "node:path";
 import { mergeConfig } from "vite";
 import config from "./vite.config.ts";
 
@@ -33,8 +34,23 @@ const include = [
   ] : []),
 ];
 
+// node_modules is a junction to the checkout, and the demo's containment blocks reads outside the
+// stage. Vite would resolve the code runner's Pyodide files (`?url`, `?raw`) to the checkout's
+// real path, so resolve exactly that package through the stage junction instead.
+const runnerAssets = {
+  name: "learning-demo-runner-assets",
+  enforce: "pre",
+  resolveId(source) {
+    const match = /^pyodide\/([\w.-]+(?:\?.*)?)$/.exec(source);
+    return match ? join(process.cwd(), "node_modules/pyodide", match[1]).replaceAll("\\", "/") : null;
+  },
+};
+const runnerAllow =
+  process.env.VITE_LEARNING_RUNNER === "true" ? { plugins: [runnerAssets] } : {};
+
 export default async (env) =>
   mergeConfig(typeof config === "function" ? await config(env) : await config, {
     cacheDir: ".learning-vite-cache",
     optimizeDeps: { include },
+    ...runnerAllow,
   });

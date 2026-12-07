@@ -36,7 +36,6 @@ test("Learning V2 owned pilot proves browser mastery, award states, accessibilit
     reducedMotion: "reduce",
   });
   await context.addInitScript(() => {
-    if (!localStorage.getItem("i18nextLng")) localStorage.setItem("i18nextLng", "en");
     localStorage.setItem("peerswap:learning-feedback-sound", "off");
   });
   const page = await context.newPage();
@@ -87,14 +86,14 @@ test("Learning V2 owned pilot proves browser mastery, award states, accessibilit
   await page.goto(origin + "/learn/catalog");
   if (!enabled) {
     await expect(
-      page.getByRole("heading", { name: "Learning catalog", exact: true }),
+      page.getByRole("heading", { name: "Kurslar katalogi", exact: true }),
     ).toBeVisible();
     await expect(page.locator("#lv2-catalog-title, [data-lv2-balance]")).toHaveCount(0);
     timings.catalogMs = Math.round(performance.now() - catalogStart);
     await capture("00-v1-catalog");
     await page.goto(origin + "/learn/paths/web-foundations");
     await expect(
-      page.getByRole("heading", { level: 1, name: "HTML & CSS Fundamentals" }),
+      page.getByRole("heading", { level: 1, name: "HTML va CSS asoslari" }),
     ).toBeVisible();
     await capture("00-v1-journey");
     await writeFile(
@@ -105,10 +104,12 @@ test("Learning V2 owned pilot proves browser mastery, award states, accessibilit
   }
   const balance = (amount) =>
     expect(page.locator('[data-lv2-balance="' + amount + '"]')).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Learning tracks", exact: true })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "O‘rganish yo‘nalishlari", exact: true }),
+  ).toBeVisible();
   if (refined) {
     try {
-      await expect(page.locator(".lv2-facts [role=status]")).toHaveText("Loading progress…");
+      await expect(page.locator(".lv2-facts [role=status]")).toHaveText("Natijalar yuklanmoqda…");
     } finally {
       progressGate.resolve();
     }
@@ -117,16 +118,20 @@ test("Learning V2 owned pilot proves browser mastery, award states, accessibilit
   await balance(0);
   timings.catalogMs = Math.round(performance.now() - catalogStart);
   await capture("01-v2-catalog");
-  await page.getByLabel("Availability").selectOption("planned");
-  await expect(page.getByRole("link", { name: "Explore course" })).toHaveCount(0);
-  await page.getByLabel("Availability").selectOption("available");
+  await page.getByLabel("Mavjudligi").selectOption("planned");
+  await expect(page.getByRole("link", { name: "Kursni ko‘rish" })).toHaveCount(0);
+  await page.getByLabel("Mavjudligi").selectOption("available");
   const overviewStart = performance.now();
-  await page.getByRole("link", { name: "Explore course" }).click();
+  await page.getByRole("link", { name: "Kursni ko‘rish" }).click();
   await expect(
-    page.getByRole("heading", { level: 1, name: "Accessible responsive controls", exact: true }),
+    page.getByRole("heading", {
+      level: 1,
+      name: "Qulay va moslashuvchan boshqaruv elementlari",
+      exact: true,
+    }),
   ).toBeVisible();
   timings.overviewMs = Math.round(performance.now() - overviewStart);
-  const masteryMeter = page.getByRole("progressbar", { name: "Verified mastery" });
+  const masteryMeter = page.getByRole("progressbar", { name: "Tasdiqlangan o‘zlashtirish" });
   if (refined) {
     await page.route(
       progressEndpoint,
@@ -134,44 +139,44 @@ test("Learning V2 owned pilot proves browser mastery, award states, accessibilit
       { times: 1 },
     );
     await page.reload();
-    const retry = page.getByRole("button", { name: "Retry loading progress" });
-    await expect(page.getByText("Verified mastery unavailable")).toBeVisible();
+    const retry = page.getByRole("button", { name: "Natijalarni qayta yuklash" });
+    await expect(page.getByText("Tasdiqlangan natijalar mavjud emas")).toBeVisible();
     await expect(masteryMeter).toHaveCount(0);
-    await expect(page.getByRole("button", { name: "Start course" })).toBeDisabled();
+    await expect(page.getByRole("button", { name: "Kursni boshlash" })).toBeDisabled();
     await retry.focus();
     await expect(retry).toBeFocused();
     await page.keyboard.press("Enter");
     await expect(masteryMeter).toHaveAttribute("value", "0");
   }
   await capture("02-v2-overview");
-  await page.getByRole("button", { name: "Start course" }).click();
+  await page.getByRole("button", { name: "Kursni boshlash" }).click();
   const journeyStart = performance.now();
-  await page.getByRole("link", { name: "Open journey" }).click();
-  await expect(page.getByRole("heading", { name: "Your learning journey" })).toBeVisible();
-  await expect(page.getByText(/Locked · Requires/)).toBeVisible();
+  await page.getByRole("link", { name: "O‘quv yo‘lini ochish" }).click();
+  await expect(page.getByRole("heading", { name: "Sizning o‘quv yo‘lingiz" })).toBeVisible();
+  await expect(page.getByText(/Yopiq · Talab/)).toBeVisible();
   timings.journeyMs = Math.round(performance.now() - journeyStart);
   await capture("03-v2-journey");
   await page.goto(workspace("flex"));
-  await expect(page.getByText(/First master/)).toBeVisible();
+  await expect(page.getByText(/Avval o‘zlashtiring/)).toBeVisible();
   await capture("11-v2-locked");
   const workspaceStart = performance.now();
   const edition = refined ? "&edition=web-layout-study-r2" : "";
   await page.goto(workspace("cascade") + edition);
-  await expect(page.getByRole("heading", { name: "Theory & example" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Nazariya va misol" })).toBeVisible();
   timings.workspaceMs = Math.round(performance.now() - workspaceStart);
   await capture("04-v2-theory");
   if (refined) {
     const cascade = page.locator('[data-visualization="cascade-selector-lab"]');
-    await cascade.getByLabel("Target element").selectOption("register");
+    await cascade.getByLabel("Tekshiriladigan element").selectOption("register");
     await expect(cascade).toContainText("#61449a");
     await capture("18-v2-cascade");
   }
-  await page.getByRole("button", { name: "Continue to practice" }).click();
+  await page.getByRole("button", { name: "Mashqqa o‘tish" }).click();
   await expect(page.locator('iframe[sandbox=""]')).toBeVisible();
-  await page.getByLabel("Practice CSS").fill(".controls button { color: teal; }");
-  await page.getByRole("button", { name: "Update preview" }).click();
+  await page.getByLabel("Mashq CSS kodi").fill(".controls button { color: teal; }");
+  await page.getByRole("button", { name: "Ko‘rinishni yangilash" }).click();
   await capture("05-v2-guided");
-  await page.getByRole("button", { name: "Continue to checks" }).click();
+  await page.getByRole("button", { name: "Bilim tekshiruviga o‘tish" }).click();
   await page.locator('input[value="type"]').check();
   const [wrongReply] = await Promise.all([
     page.waitForResponse(
@@ -180,13 +185,13 @@ test("Learning V2 owned pilot proves browser mastery, award states, accessibilit
         response.request().method() === "POST",
       { timeout: 15000 },
     ),
-    page.getByRole("button", { name: "Check response" }).click(),
+    page.getByRole("button", { name: "Javobni tekshirish" }).click(),
   ]);
   assert.ok(wrongReply.ok());
-  await expect(page.getByRole("heading", { name: "Revise your response" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Javobni tuzating" })).toBeVisible();
   await balance(0);
   await capture("06-v2-correction");
-  await page.getByRole("button", { name: "Try again", exact: true }).click();
+  await page.getByRole("button", { name: "Qayta urinish", exact: true }).click();
 
   async function grade(id, xp, next = true) {
     const answers = pilotRubrics[id].answers;
@@ -198,18 +203,18 @@ test("Learning V2 owned pilot proves browser mastery, award states, accessibilit
         await page.locator("form.lv2-assessment select").nth(i).selectOption(values[i]);
     }
     const start = performance.now();
-    await page.getByRole("button", { name: "Check response", exact: true }).click();
-    await expect(page.getByRole("heading", { name: "Response verified" })).toBeVisible();
+    await page.getByRole("button", { name: "Javobni tekshirish", exact: true }).click();
+    await expect(page.getByRole("heading", { name: "Javob tasdiqlandi" })).toBeVisible();
     await balance(xp);
     timings.grades.push({
       activityId: id,
       responseAndBalanceMs: Math.round(performance.now() - start),
     });
-    if (next) await page.getByRole("button", { name: "Continue", exact: true }).click();
+    if (next) await page.getByRole("button", { name: "Davom etish", exact: true }).click();
   }
   await grade("cascade-specificity", 0, false);
   await capture("16-v2-correct");
-  await page.getByRole("button", { name: "Continue", exact: true }).click();
+  await page.getByRole("button", { name: "Davom etish", exact: true }).click();
   await grade("cascade-order", 0);
   const practical = page.locator("form.lv2-assessment select");
   for (let index = 0; index < (await practical.count()); index++) {
@@ -220,45 +225,45 @@ test("Learning V2 owned pilot proves browser mastery, award states, accessibilit
       .evaluateAll((options) => options.map((option) => option.value).filter(Boolean));
     await practical.nth(index).selectOption(available.find((value) => value !== correct));
   }
-  await page.getByRole("button", { name: "Check response", exact: true }).click();
-  await expect(page.getByRole("heading", { name: "Revise your response" })).toBeVisible();
-  await expect(page.getByText("Needs work", { exact: true }).first()).toBeVisible();
+  await page.getByRole("button", { name: "Javobni tekshirish", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Javobni tuzating" })).toBeVisible();
+  await expect(page.getByText("Tuzatish kerak", { exact: true }).first()).toBeVisible();
   await balance(0);
   await capture("17-v2-critical");
-  await page.getByRole("button", { name: "Try again", exact: true }).click();
+  await page.getByRole("button", { name: "Qayta urinish", exact: true }).click();
   await grade("cascade-practical", 3, false);
   await capture("07-v2-practical");
-  await page.getByRole("button", { name: "Continue", exact: true }).click();
+  await page.getByRole("button", { name: "Davom etish", exact: true }).click();
   await capture("12-v2-transfer");
   await grade("cascade-transfer", 5, false);
-  const mastered = page.getByRole("heading", { name: "Lesson mastered" });
+  const mastered = page.getByRole("heading", { name: "Dars o‘zlashtirildi" });
   await expect(mastered).toBeVisible();
   await mastered.scrollIntoViewIfNeeded();
   await capture("08-v2-mastery");
   await page.reload();
   await balance(5);
   await expect(
-    page.getByRole("heading", { name: "Restore a compact spacing override" }),
+    page.getByRole("heading", { name: "Ixcham oraliq qoidasini tiklang" }),
   ).toBeVisible();
   await expect(page.locator(".lv2-award")).toHaveCount(0);
-  await page.getByRole("button", { name: "Guided practice", exact: false }).first().click();
-  await expect(page.getByLabel("Practice CSS")).toHaveValue(".controls button { color: teal; }");
+  await page.getByRole("button", { name: "Yo‘naltirilgan mashq", exact: false }).first().click();
+  await expect(page.getByLabel("Mashq CSS kodi")).toHaveValue(".controls button { color: teal; }");
   await page.goto(workspace("flex") + edition);
-  await expect(page.getByRole("heading", { name: "Theory & example" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Nazariya va misol" })).toBeVisible();
   if (refined) {
     const flex = page.locator('[data-visualization="flex-wrap-lab"]');
-    await flex.getByLabel("Container width").selectOption("340");
-    await flex.getByLabel("Move Help visually first").check();
-    await expect(flex).toContainText("Help, Register, Schedule");
+    await flex.getByLabel("Idish kengligi").selectOption("340");
+    await flex.getByLabel("Yordamni ko‘rinishda boshiga o‘tkazish").check();
+    await expect(flex).toContainText("Yordam, Yozilish, Jadval");
     await capture("19-v2-flex");
   }
-  await page.getByRole("button", { name: "Continue to practice" }).click();
-  await page.getByRole("button", { name: "Continue to checks" }).click();
+  await page.getByRole("button", { name: "Mashqqa o‘tish" }).click();
+  await page.getByRole("button", { name: "Bilim tekshiruviga o‘tish" }).click();
   await grade("flex-width", 5);
   await grade("flex-source", 5);
   await grade("flex-practical", 8);
   await grade("flex-transfer", 10, false);
-  await expect(page.getByRole("heading", { name: "Lesson mastered" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Dars o‘zlashtirildi" })).toBeVisible();
   const axe = await new AxeBuilder({ page })
     .include(".lv2")
     .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
@@ -267,22 +272,22 @@ test("Learning V2 owned pilot proves browser mastery, award states, accessibilit
     axe.violations.map(({ id }) => id),
     [],
   );
-  await page.getByRole("tab", { name: "Study" }).focus();
+  await page.getByRole("tab", { name: "O‘rganish" }).focus();
   await page.keyboard.press("ArrowRight");
-  await expect(page.getByRole("tab", { name: "Reference" })).toBeFocused();
-  await expect(page.getByRole("heading", { name: "Reference" })).toBeVisible();
+  await expect(page.getByRole("tab", { name: "Ma’lumotnoma" })).toBeFocused();
+  await expect(page.getByRole("heading", { name: "Ma’lumotnoma" })).toBeVisible();
   await capture("13-v2-reference");
-  await page.getByRole("tab", { name: "Submissions" }).click();
-  await expect(page.getByRole("heading", { name: "Verified submissions" })).toBeVisible();
+  await page.getByRole("tab", { name: "Topshiriqlar" }).click();
+  await expect(page.getByRole("heading", { name: "Tasdiqlangan topshiriqlar" })).toBeVisible();
   await capture("14-v2-submissions");
-  await page.getByRole("tab", { name: "Study" }).click();
-  await page.getByRole("button", { name: "Review this lesson", exact: true }).click();
-  await expect(page.getByRole("heading", { name: "Review", exact: true })).toBeVisible();
+  await page.getByRole("tab", { name: "O‘rganish" }).click();
+  await page.getByRole("button", { name: "Darsni takrorlash", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Takrorlash", exact: true })).toBeVisible();
   await balance(10);
   await capture("15-v2-review");
   if (refined) {
     await page.goto(workspace("flex") + edition + "&section=project");
-    await expect(page.getByText("Formative project · 0 XP")).toBeVisible();
+    await expect(page.getByText("O‘quv loyihasi · 0 XP")).toBeVisible();
     await expect(page.locator(".lv2-project iframe")).toHaveAttribute("sandbox", "");
     await balance(10);
     await capture("20-v2-project");
@@ -291,7 +296,7 @@ test("Learning V2 owned pilot proves browser mastery, award states, accessibilit
     await expect(page.locator("[data-visualization]")).toHaveCount(0);
     await balance(10);
   }
-  await page.getByRole("tab", { name: "Reference" }).click();
+  await page.getByRole("tab", { name: "Ma’lumotnoma" }).click();
   for (const width of [320, 390, 768, 1024, 1440, 1920]) {
     await page.setViewportSize({ width, height: width <= 390 ? 460 : 900 });
     assert.ok(
@@ -300,15 +305,13 @@ test("Learning V2 owned pilot proves browser mastery, award states, accessibilit
     );
   }
   await page.setViewportSize({ width: 390, height: 744 });
-  await page.getByRole("button", { name: "Use dark theme" }).click();
-  await page.getByLabel("Interface language").selectOption("uz");
+  await page.getByRole("button", { name: "Qorong‘i mavzuni yoqish" }).click();
   await expect(page.getByRole("heading", { name: "Ma’lumotnoma" })).toBeVisible();
   await capture("09-v2-mobile-dark-uz");
-  await page.getByLabel("Interfeys tili").selectOption("en");
   if (refined) {
     await page.goto(origin + "/learn/courses/" + courseId);
     await expect(masteryMeter).toHaveAttribute("value", "2");
-    await expect(page.getByText("Verified mastery: 2/2")).toBeVisible();
+    await expect(page.getByText("Tasdiqlangan o‘zlashtirish: 2/2")).toBeVisible();
     await page.emulateMedia({ forcedColors: "active" });
     await expect(masteryMeter).toBeVisible();
     assert.notEqual(
@@ -322,7 +325,7 @@ test("Learning V2 owned pilot proves browser mastery, award states, accessibilit
   await balance(10);
   await capture("10-v2-profile");
   await page.goto(origin + "/learn/catalog?legacy=true");
-  await expect(page.getByRole("heading", { name: "Learning catalog", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Kurslar katalogi", exact: true })).toBeVisible();
   await page.evaluate(async () => (await import("/src/lib/firebase.ts")).auth.signOut());
   await login(await fixture.learner({ xpV2: true }));
   await page.goto(origin + "/learn/catalog");

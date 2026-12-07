@@ -139,6 +139,7 @@
       "schema": "Namuna sxemasi",
       "sqlRows_other": "{{count}} ta qator · SQLite mashqi",
       "sqlHelp": "Namunaviy books va loans jadvallarida SELECT ishlating. Bu mashq, SQL dialektlari farq qilishi mumkin.",
+      "runnerHelp": "Kodni o‘zgartiring va ishga tushiring. U brauzeringizdagi alohida muhitda bajariladi va baholanmaydi.",
       "sql": {
         "invalid": "Namunaviy jadvallarda qo‘llanadigan bitta SELECT so‘rovini yozing.",
         "loading": "Ajratilgan SQLite jarayoni ishga tushmoqda…",
@@ -342,7 +343,7 @@
       "number": "Chiqarilgan son",
       "checking": "Tekshirilmoqda…",
       "resend": "Qayta yuborish",
-      "submit": "Javobni tekshirtirish",
+      "submit": "Javobni tekshirish",
       "passed": "Natija tasdiqlandi.",
       "retry": "Javobni qayta ko‘rib chiqing.",
       "awaiting": "Hali tasdiqlanmagan.",
@@ -639,7 +640,7 @@
     "filterHint": "Sizga mos ko‘nikma, til va darajani tanlang."
   },
   "workspace": {
-    "search": "Yuklangan suhbatlardan hamkor ismini qidirish",
+    "search": "Hamkor ismini qidirish",
     "clear": "Qidiruvni tozalash",
     "scope": "Qidiruv yuklangan suhbatlarga qo‘llanadi. Eski suhbatlarni ham yuklashingiz mumkin.",
     "noResults": "Yuklangan suhbatlarda mos ism topilmadi.",
@@ -750,7 +751,7 @@
       "c21": "Tarixning keyingi qismini tayyorlang.",
       "c22": "Suhbat",
       "c23": "Chatlar ro‘yxatiga qaytish",
-      "c24": "Suhbat amallari",
+      "c24": "Suhbat bo‘yicha amallar",
       "c25": "Amallar",
       "c26": "Blokdan chiqarish",
       "c27": "Bloklash",

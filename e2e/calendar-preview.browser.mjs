@@ -113,7 +113,8 @@ try {
     };
     await page.goto(origin + "/calendar");
     await event().waitFor();
-    await page.locator(".cv-toolbar select").first().selectOption("en");
+    // Demo clock controls live in the collapsed "demo tools" panel.
+    await page.locator(".cv-demo-tools > summary").click();
     // F6-01: source expressions must never become the screen reader label.
     assert.doesNotMatch(
       (await event().getAttribute("aria-label")) ?? (await event().textContent()),
@@ -121,7 +122,7 @@ try {
     );
     // F6-02: local re-renders must preserve the user's chosen timeline position.
     await page.locator(".cv-scroll").evaluate((node) => (node.scrollTop = 180));
-    await button("Demo clock +15 minutes").click();
+    await button("Namuna soati +15 daqiqa").click();
     await page.waitForTimeout(100);
     assert.equal(await page.locator(".cv-scroll").evaluate((node) => node.scrollTop), 180);
     await scan("calendar", ".calendar-v2");
@@ -132,15 +133,15 @@ try {
     await expect(tabs.nth(1)).toHaveAttribute("aria-selected", "true");
     await page.keyboard.press("ArrowLeft");
     await expect(tabs.first()).toHaveAttribute("aria-selected", "true");
-    await button("Add teaching slot").click();
+    await button("Slot qo‘shish").click();
     await scan("creation-dialog", "[role=dialog]");
     const bounds = await dialog().boundingBox();
     assert.ok(bounds.x >= 0 && bounds.y >= 0 && bounds.x + bounds.width <= width);
     assert.ok(bounds.y + bounds.height <= 900);
-    await button("Create preview slot").click();
+    await button("Namuna slotini yaratish").click();
     // The default time is still future (10:00 Tashkent), so publication succeeds.
     await dialog().waitFor({ state: "hidden" });
-    await page.getByRole("tab", { name: "For you", exact: true }).click();
+    await page.getByRole("tab", { name: "Siz uchun", exact: true }).click();
     await event().focus();
     await page.keyboard.press("Enter");
     await scan("booking-dialog", "[role=dialog]");
@@ -152,21 +153,21 @@ try {
     await dialog().waitFor({ state: "hidden" });
     assert.equal(await event().evaluate((node) => node === document.activeElement), true);
     await event().click();
-    await button("Book lesson").click();
-    await button("Confirm").dblclick();
+    await button("Darsni band qilish").click();
+    await button("Tasdiqlash").dblclick();
     await dialog().waitFor({ state: "hidden" });
     const readState = () => page.evaluate((key) => JSON.parse(localStorage.getItem(key)), key);
     let stored = await readState();
     assert.equal(stored.bookings.filter((b) => b.slotId === "fixture-slot-python").length, 1);
     const first = stored.bookings.find((b) => b.slotId === "fixture-slot-python");
     await event().click();
-    await button("Cancel booking").click();
-    await button("Confirm").click();
+    await button("Bandlovni bekor qilish").click();
+    await button("Tasdiqlash").click();
     await dialog().waitFor({ state: "hidden" });
-    await page.getByRole("tab", { name: "For you", exact: true }).click();
+    await page.getByRole("tab", { name: "Siz uchun", exact: true }).click();
     await event().click();
-    await button("Book lesson").click();
-    await button("Confirm").click();
+    await button("Darsni band qilish").click();
+    await button("Tasdiqlash").click();
     await dialog().waitFor({ state: "hidden" });
     stored = await readState();
     const second = stored.bookings.find((b) => b.slotId === first.slotId && b.status === "booked");
@@ -175,42 +176,40 @@ try {
     await event().click();
     assert.match(
       (await event().getAttribute("aria-label")) ?? (await event().textContent()),
-      /Learning/,
+      /O‘rganaman/,
     );
-    await button("Propose reschedule").click();
-    await button("Confirm").click();
-    await expect(dialog().getByLabel("Date", { exact: true })).toHaveAttribute(
+    await button("Vaqtni o‘zgartirishni taklif qilish").click();
+    await button("Tasdiqlash").click();
+    await expect(dialog().getByLabel("Sana", { exact: true })).toHaveAttribute(
       "aria-invalid",
       "true",
     );
     const errorId = await dialog()
-      .getByLabel("Date", { exact: true })
+      .getByLabel("Sana", { exact: true })
       .getAttribute("aria-describedby");
     assert.ok(errorId);
     await expect(page.locator(`[id="${errorId}"]`)).toHaveAttribute("role", "alert");
-    await dialog().getByLabel("Date", { exact: true }).fill("2026-11-14");
-    await dialog().getByLabel("Start time", { exact: true }).fill("11:00");
-    await button("Confirm").click();
-    await page.getByText("Reschedule history", { exact: true }).waitFor();
+    await dialog().getByLabel("Sana", { exact: true }).fill("2026-11-14");
+    await dialog().getByLabel("Boshlanish vaqti", { exact: true }).fill("11:00");
+    await button("Tasdiqlash").click();
+    await page.getByText("Vaqt takliflari tarixi", { exact: true }).waitFor();
     await page.keyboard.press("Escape");
     assert.match(
       (await event().getAttribute("aria-label")) ?? (await event().textContent()),
-      /Reschedule proposal/,
+      /Vaqt o‘zgartirish taklifi/,
     );
     await event().click();
     await page
-      .getByLabel("Simulated participant (real account unchanged)", { exact: true })
+      .getByLabel("Namuna ishtirokchisi (haqiqiy hisob o‘zgarmaydi)", { exact: true })
       .selectOption("fixture-person-1");
-    await button("Accept proposal").click();
-    await page.getByText("Accepted", { exact: false }).first().waitFor();
+    await button("Taklifni qabul qilish").click();
+    await page.getByText("Qabul qilingan", { exact: false }).first().waitFor();
     await scan("lifecycle-dialog", "[role=dialog]");
     await page.keyboard.press("Escape");
     await page.getByRole("link", { name: "Test surfaces", exact: true }).click();
     const notices = page.locator("#calendar-notices").locator("..");
     const agenda = page.locator("#calendar-agenda").locator("../..");
-    await notices.locator("select").first().selectOption("en");
-    await notices.locator("select").nth(1).selectOption("fixture-person-1");
-    await agenda.locator("select").first().selectOption("en");
+    await notices.locator("select").first().selectOption("fixture-person-1");
     assert.equal(await agenda.getByRole("link").filter({ hasText: "Python" }).count(), 1);
     await scan("notices", "section[aria-labelledby=calendar-notices]");
     await scan("agenda", "section[aria-labelledby=calendar-agenda]");
@@ -219,14 +218,12 @@ try {
       true,
     );
     await page.screenshot({ path: resolve(output, `f6-surfaces-${width}.png`), fullPage: true });
-    const created = notices
-      .locator("li")
-      .filter({ hasText: "A learner booked the preview lesson." });
+    const created = notices.locator("li").filter({ hasText: "Namuna darsi band qilindi." });
     for (const row of await created.all()) {
-      await row.getByRole("button", { name: "Mark as read", exact: true }).focus();
+      await row.getByRole("button", { name: "O‘qildi deb belgilash", exact: true }).focus();
       await page.keyboard.press("Space");
       await row
-        .getByRole("button", { name: "Mark as read", exact: true })
+        .getByRole("button", { name: "O‘qildi deb belgilash", exact: true })
         .waitFor({ state: "hidden" });
     }
     await agenda.getByRole("link").filter({ hasText: "Python" }).focus();
@@ -234,18 +231,19 @@ try {
     await dialog().waitFor();
     assert.equal(new URL(page.url()).searchParams.get("booking"), second.id);
     await page.keyboard.press("Escape");
-    await page.locator(".cv-toolbar select").first().selectOption("en");
-    for (let i = 0; i < 3; i++) await button("Demo clock +24 hours").click();
+    const tools = page.locator(".cv-demo-tools");
+    if (!(await tools.evaluate((node) => node.open))) await tools.locator("summary").click();
+    for (let i = 0; i < 3; i++) await button("Namuna soati +24 soat").click();
     await event().click();
-    await button("Confirm lesson completion").click();
+    await button("Dars yakunlanganini tasdiqlash").click();
     await page
-      .getByLabel("Simulated participant (real account unchanged)", { exact: true })
+      .getByLabel("Namuna ishtirokchisi (haqiqiy hisob o‘zgarmaydi)", { exact: true })
       .selectOption("fixture-person-1");
-    await button("Confirm lesson completion").click();
-    await page.getByText("Completed", { exact: true }).first().waitFor();
-    await button("Report no-show").click();
-    await button("Confirm").click();
-    await page.getByText("Unconfirmed", { exact: true }).first().waitFor();
+    await button("Dars yakunlanganini tasdiqlash").click();
+    await page.getByText("Yakunlangan", { exact: true }).first().waitFor();
+    await button("No-show haqida xabar berish").click();
+    await button("Tasdiqlash").click();
+    await page.getByText("Tasdiqlanmadi", { exact: true }).first().waitFor();
     assert.equal(
       await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
       true,

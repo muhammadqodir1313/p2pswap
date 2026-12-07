@@ -9,7 +9,7 @@ import "./calendar-v2.css";
 export function CalendarNotificationItems() {
   const { provider, data, error, mode } = useCalendarPreviewData(),
     navigate = useNavigate();
-  const [lang, setLang] = useState<CalendarLanguage>("uz"),
+  const lang: CalendarLanguage = "uz",
     [actor, setActor] = useState(""),
     [failure, setFailure] = useState(false),
     [busy, setBusy] = useState(false);
@@ -31,13 +31,6 @@ export function CalendarNotificationItems() {
       </p>
       <p>{t("foregroundHint")}</p>
       <div className="cv-toolbar">
-        <label>
-          {t("interfaceLanguage")}{" "}
-          <select value={lang} onChange={(e) => setLang(e.target.value as CalendarLanguage)}>
-            <option value="uz">O‘zbekcha</option>
-            <option value="en">English</option>
-          </select>
-        </label>
         <label>
           {t("mockActor")}{" "}
           <select value={recipient} onChange={(e) => setActor(e.target.value)}>

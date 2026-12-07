@@ -11,6 +11,8 @@ const course = app + "/learn/courses/python-beginner-study";
 const journey = app + "/learn/paths/python-beginner-study";
 const widths = [320, 390, 768, 1024, 1440, 1920];
 const baseline = process.env.VITE_LEARNING_JOURNEY_POLISH === "false";
+// The crafted layout is on unless VITE_LEARNING_JOURNEY_CRAFTED is "false" (see src/features/learning/preview.ts).
+const crafted = !baseline && process.env.VITE_LEARNING_JOURNEY_CRAFTED !== "false";
 
 test("Python Journey preview, chapter identity and responsive interaction", async (t) => {
   const fixture = await learningFixture();
@@ -30,7 +32,6 @@ test("Python Journey preview, chapter identity and responsive interaction", asyn
   const page = await context.newPage();
   await page.addInitScript(() => {
     localStorage.setItem("peerswap:learning-feedback-sound", "off");
-    if (!localStorage.getItem("i18nextLng")) localStorage.setItem("i18nextLng", "en");
   });
   const output = join(process.env.QA_RESULTS, "journey-polish");
   await mkdir(output, { recursive: true });
@@ -38,7 +39,7 @@ test("Python Journey preview, chapter identity and responsive interaction", asyn
     page.screenshot({ path: join(output, name + ".png"), animations: "disabled" });
   const node = (id) => page.locator(`button[popovertarget="py-preview-${id}"]`);
   const open = page.locator(".lr-node-preview:popover-open");
-  const first = page.getByRole("button", { name: "What Python does · Up next" });
+  const first = page.getByRole("button", { name: "Python qanday ishlaydi? · Navbatdagi" });
   const chapters = page.locator(".lr-chapters > section");
   const positions = () =>
     page.locator(".lr-node").evaluateAll((nodes) =>
@@ -53,30 +54,41 @@ test("Python Journey preview, chapter identity and responsive interaction", asyn
   await page.locator('form button[type="submit"]').click();
   await expect(page).toHaveURL(/dashboard/);
   await page.goto(journey);
-  await expect(chapters).toHaveCount(5);
-  await expect(page.locator(".lr-node")).toHaveCount(20);
+  await expect(chapters).toHaveCount(12);
+  await expect(page.locator(".lr-node")).toHaveCount(65);
 
   await page.locator("#chapter-py-start").evaluate((el) => el.scrollIntoView());
   await capture(baseline ? "before" : "after");
   const startingPositions = await positions();
   if (baseline) {
     await expect(
-      page.getByText("Trace the order of instructions in a simple Python script."),
+      page.getByText("Oddiy Python skriptida ko‘rsatmalar tartibini kuzating."),
     ).toBeVisible();
-    await page.getByRole("button", { name: /Print and basic syntax · Available/ }).click();
+    await page.getByRole("button", { name: /Print va asosiy yozuv qoidalari · Mavjud/ }).click();
     assert.notDeepEqual(await positions(), startingPositions);
     await capture("before-selection");
   } else {
-    await expect(page.locator(".lr-chapter-art")).toHaveCount(5);
+    if (crafted) {
+      // Crafted layout: unit banners, the course card and a cue on the current node.
+      await expect(page.locator(".lr-unit")).toHaveCount(12);
+      await expect(page.locator(".lr-course")).toHaveCount(1);
+      await expect(page.locator(".lr-node-cue")).toHaveCount(1);
+      await expect(page.locator(".lr-journey-tools")).toHaveCount(0);
+    } else {
+      await expect(page.locator(".lr-chapter-art")).toHaveCount(12);
+    }
     await expect(first).toHaveAttribute("aria-current", "step");
     await first.press("Enter");
     await expect(open).toBeVisible();
-    await expect(open.getByRole("heading")).toHaveText("What Python does");
-    await expect(open.locator("p")).toHaveCount(0);
+    await expect(open.getByRole("heading")).toHaveText("Python qanday ishlaydi?");
+    // python-learning-polish: the preview now carries a one-sentence goal and the node status
+    // (spec: title, objective, duration, type, status, action), still with no long text.
+    await expect(open.locator("p.lr-preview-goal")).toHaveCount(1);
+    await expect(open.locator("p")).toHaveCount(2);
     assert.deepEqual(await positions(), startingPositions);
     await capture("compact-preview");
     await page.keyboard.press("Tab");
-    await expect(open.getByRole("link", { name: "Start lesson" })).toBeFocused();
+    await expect(open.getByRole("link", { name: "Darsni boshlash" })).toBeFocused();
     await page.keyboard.press("Escape");
     await expect(open).toHaveCount(0);
     await expect(first).toBeFocused();
@@ -96,7 +108,8 @@ test("Python Journey preview, chapter identity and responsive interaction", asyn
       const trigger = await first.boundingBox();
       assert.ok(box.x >= 0 && box.x + box.width <= width + 1);
       assert.ok(box.y >= 0 && box.y + box.height <= 801);
-      assert.ok(box.width <= 225 && box.height <= 175);
+      // Widened from 225×175 for the goal sentence and status (python-learning-polish).
+      assert.ok(box.width <= 280 && box.height <= 260);
       const adjacent =
         width <= 600
           ? box.y >= trigger.y + trigger.height || box.y + box.height <= trigger.y
@@ -137,21 +150,22 @@ test("Python Journey preview, chapter identity and responsive interaction", asyn
     );
     await page.keyboard.press("Escape");
     await page.emulateMedia({ reducedMotion: "reduce" });
-    await page.getByRole("button", { name: "Use dark theme" }).click();
+    await page.getByRole("button", { name: "Qorong‘i mavzu", exact: true }).click();
     await page.locator("#chapter-py-data").evaluate((el) => el.scrollIntoView());
     await capture("chapter-dark");
-    await page.getByLabel("Interface language").selectOption("uz");
     const project = node("py-project");
     await project.click();
-    await expect(open.getByText("Mini-loyiha", { exact: true })).toBeVisible();
+    // The crafted preview adds the duration after the kind ("Mini-loyiha · 22 daqiqa").
+    await expect(open.locator(".lr-preview-kind")).toHaveText(
+      crafted ? /^Mini-loyiha · \d+ daqiqa$/ : "Mini-loyiha",
+    );
     await expect(open.getByText("Avval Funksiyalar va ro‘yxatlarni mashq qiling.")).toBeVisible();
     await expect(open.getByRole("link")).toHaveCount(0);
     await capture("locked-project-uz");
     await page.keyboard.press("Escape");
-    await page.getByLabel("Interfeys tili").selectOption("en");
-    await page.getByRole("button", { name: "Outline view" }).press("Enter");
-    await expect(chapters.locator('.lr-map[data-outline="true"]')).toHaveCount(5);
-    await expect(first.locator("+ span")).toContainText("What Python does");
+    await page.getByRole("button", { name: "Ro‘yxat ko‘rinishi" }).press("Enter");
+    await expect(chapters.locator('.lr-map[data-outline="true"]')).toHaveCount(12);
+    await expect(first.locator("+ span")).toContainText("Python qanday ishlaydi?");
     await first.press("Enter");
     const axe = await new AxeBuilder({ page })
       .include(".lr-journey")
@@ -162,19 +176,19 @@ test("Python Journey preview, chapter identity and responsive interaction", asyn
       [],
     );
     await page.goto(course + "/lessons/py-combine");
-    await page.getByRole("button", { name: "Continue to practice" }).click();
-    await page.getByLabel("How many values count?").fill("2");
-    await page.getByRole("button", { name: "Check answer" }).click();
-    await page.getByRole("button", { name: "Continue", exact: true }).click();
-    await page.getByRole("button", { name: "Finish practice" }).click();
+    await page.getByRole("button", { name: "Mashqqa o‘tish" }).click();
+    await page.getByLabel("Nechta qiymat hisoblanadi?").fill("2");
+    await page.getByRole("button", { name: "Javobni tekshirish" }).click();
+    await page.getByRole("button", { name: "Davom etish", exact: true }).click();
+    await page.getByRole("button", { name: "Mashqni yakunlash" }).click();
     await page.goto(journey);
     await expect(node("py-combine")).toHaveAttribute("data-state", "practiced");
     await first.click();
-    await expect(open.getByRole("link", { name: "Continue lesson" })).toBeVisible();
+    await expect(open.getByRole("link", { name: "Darsni davom ettirish" })).toBeVisible();
     await node("py-combine").click();
-    await expect(open.getByRole("link", { name: "Review lesson" })).toBeVisible();
+    await expect(open.getByRole("link", { name: "Darsni takrorlash" })).toBeVisible();
     await project.click();
-    await expect(open.getByRole("link", { name: "Start lesson" })).toHaveAttribute(
+    await expect(open.getByRole("link", { name: "Darsni boshlash" })).toHaveAttribute(
       "href",
       /py-project$/,
     );

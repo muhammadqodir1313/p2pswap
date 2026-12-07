@@ -13,8 +13,9 @@ export type { SupportedLanguage, LanguageOption };
 export function LanguageProvider({ children }: { children: React.ReactNode }) {
   React.useEffect(() => {
     try {
-      const stored = localStorage.getItem("i18nextLng");
-      if (stored === "en" || stored === "uz") void i18n.changeLanguage(stored);
+      // The interface is Uzbek only: migrate any earlier English preference back to Uzbek.
+      if (localStorage.getItem("i18nextLng") !== "uz") localStorage.setItem("i18nextLng", "uz");
+      if (i18n.resolvedLanguage !== "uz") void i18n.changeLanguage("uz");
     } catch {
       /* Optional UI preference. */
     }

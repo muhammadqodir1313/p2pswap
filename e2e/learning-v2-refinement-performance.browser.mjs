@@ -73,7 +73,6 @@ test("measure matched V2 route readiness with five fresh and ten repeated page s
   for (let index = 1; index <= 5; index++) {
     const context = await browser.newContext({ viewport: view, reducedMotion: "reduce" });
     try {
-      await context.addInitScript(() => localStorage.setItem("i18nextLng", "en"));
       const page = await context.newPage();
       await page.goto(origin + "/login");
       await page.locator("#email").fill(learner.email);

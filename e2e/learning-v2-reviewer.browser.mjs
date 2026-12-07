@@ -42,7 +42,7 @@ test("visual authoring preview operates offline without learner state or private
   await demo.getByRole("checkbox").check();
   await expect(demo.locator(".specific")).toBeVisible();
   await page.getByRole("radio", { name: "Compare", exact: true }).check();
-  await page.getByRole("link", { name: "Course overview" }).click();
+  await page.getByRole("link", { name: "Kurs tavsifi" }).click();
   await page.screenshot({ path: join(process.env.QA_RESULTS, "reviewer-visual.png") });
   await page.setViewportSize({ width: 320, height: 640 });
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));

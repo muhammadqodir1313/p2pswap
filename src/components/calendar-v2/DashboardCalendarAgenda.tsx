@@ -8,7 +8,7 @@ import { dayLabel, wallDay, timeLabel } from "./time";
 import "./calendar-v2.css";
 export function DashboardCalendarAgenda() {
   const { provider, data, error, mode } = useCalendarPreviewData();
-  const [lang, setLang] = useState<CalendarLanguage>("uz"),
+  const lang: CalendarLanguage = "uz",
     [filter, setFilter] = useState("all"),
     [actor, setActor] = useState("");
   const t = translate(lang),
@@ -38,13 +38,6 @@ export function DashboardCalendarAgenda() {
         {timeLabel(provider.now)} · Asia/Tashkent
       </p>
       <div className="cv-toolbar">
-        <label>
-          {t("interfaceLanguage")}{" "}
-          <select value={lang} onChange={(e) => setLang(e.target.value as CalendarLanguage)}>
-            <option value="uz">O‘zbekcha</option>
-            <option value="en">English</option>
-          </select>
-        </label>
         <label>
           {t("mockActor")}{" "}
           <select value={viewer} onChange={(e) => setActor(e.target.value)}>

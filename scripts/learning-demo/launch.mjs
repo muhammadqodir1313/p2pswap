@@ -189,8 +189,15 @@ function launchEnvironment({ stage, evidence, mode, headed, node22, node24, java
     VITE_LEARNING_REBUILD: String(process.env.VITE_LEARNING_REBUILD !== "false"),
     VITE_LEARNING_INTERACTIVE: String(process.env.VITE_LEARNING_INTERACTIVE === "true"),
     VITE_LEARNING_JOURNEY_POLISH: String(process.env.VITE_LEARNING_JOURNEY_POLISH !== "false"),
+    VITE_LEARNING_JOURNEY_CRAFTED: String(process.env.VITE_LEARNING_JOURNEY_CRAFTED !== "false"),
+    VITE_LEARNING_SQL_JOURNEY: String(process.env.VITE_LEARNING_SQL_JOURNEY !== "false"),
     PEERSWAP_LEARNING_V2: String(process.env.VITE_LEARNING_V2 === "true"),
     PEERSWAP_LEARNING_XP: String(process.env.VITE_LEARNING_XP === "true"),
+    PEERSWAP_LEARNING_GEMS: String(process.env.VITE_LEARNING_GEMS === "true"),
+    VITE_LEARNING_GEMS: String(process.env.VITE_LEARNING_GEMS === "true"),
+    VITE_LEARNING_RUNNER: String(process.env.VITE_LEARNING_RUNNER === "true"),
+    VITE_LEARNING_COURSE_LAB: String(process.env.VITE_LEARNING_COURSE_LAB === "true"),
+    VITE_LEARNING_LESSON_MECHANICS: String(process.env.VITE_LEARNING_LESSON_MECHANICS === "true"),
     PEERSWAP_LEARNING_XP_ACTIVATED_AT: String(Date.now()),
     CHAT_REQUESTS_EMULATOR_ENABLED: "true",
     FIREBASE_FUNCTIONS_DISCOVERY_OUTPUT_PATH: "true",
@@ -213,7 +220,8 @@ function launchEnvironment({ stage, evidence, mode, headed, node22, node24, java
     NODE_OPTIONS:
       '--require "' +
       join(stage, "scripts/learning-demo/loopback.cjs").replaceAll("\\", "/") +
-      '" --max-old-space-size=448',
+      // The runner profile also transforms the Pyodide runtime files (about 13 MB) in dev.
+      `" --max-old-space-size=${process.env.VITE_LEARNING_RUNNER === "true" ? 768 : 448}`,
   };
 }
 

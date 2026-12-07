@@ -28,7 +28,6 @@ test("continuous Python journey, resumable formative recovery and disabled execu
   });
   const page = await context.newPage();
   await page.addInitScript(() => {
-    if (!localStorage.getItem("i18nextLng")) localStorage.setItem("i18nextLng", "en");
     localStorage.setItem("peerswap:learning-feedback-sound", "off");
   });
   const output = join(process.env.QA_RESULTS, "learning-interactive");
@@ -53,9 +52,9 @@ test("continuous Python journey, resumable formative recovery and disabled execu
   }
   await login(learner);
   await page.goto(journey);
-  await expect(page.locator(".lr-chapters > section")).toHaveCount(5);
-  await expect(page.locator(".lr-node")).toHaveCount(20);
-  const current = page.getByRole("button", { name: "What Python does · Up next" });
+  await expect(page.locator(".lr-chapters > section")).toHaveCount(12);
+  await expect(page.locator(".lr-node")).toHaveCount(65);
+  const current = page.getByRole("button", { name: "Python qanday ishlaydi? · Navbatdagi" });
   const polish = process.env.VITE_LEARNING_JOURNEY_POLISH !== "false";
   await expect(current).toHaveAttribute(
     polish ? "aria-current" : "aria-pressed",
@@ -77,37 +76,53 @@ test("continuous Python journey, resumable formative recovery and disabled execu
   }
   await page.setViewportSize({ width: 390, height: 800 });
   await capture("journey-mobile");
-  await page.getByRole("combobox", { name: "Module" }).selectOption("py-building");
-  await page.getByRole("button", { name: "Go to module" }).press("Enter");
-  await expect(page.locator("#chapter-py-building")).toBeFocused();
-  await page.getByRole("button", { name: /book loan report · Locked/ }).click();
-  await expect(page.getByText(/Practice Functions and lists/)).toBeVisible();
+  if (process.env.VITE_LEARNING_JOURNEY_CRAFTED === "false") {
+    await page.getByRole("combobox", { name: "Modul" }).selectOption("py-projects");
+    await page.getByRole("button", { name: "Modulga o‘tish" }).press("Enter");
+  } else {
+    // Crafted layout: the course card's units become a row of scrollable chips on mobile.
+    const unit = page
+      .getByRole("navigation", { name: "Bo‘limlar" })
+      .getByRole("button", { name: /Yakuniy loyihalar/ });
+    await unit.scrollIntoViewIfNeeded();
+    await expect(unit).toBeVisible();
+    assert.ok((await unit.boundingBox()).height >= 44, "Unit chip is a 44 px touch target");
+    await capture("journey-mobile-units");
+    await unit.press("Enter");
+  }
+  await expect(page.locator("#chapter-py-projects")).toBeFocused();
+  await page.getByRole("button", { name: /kitob qarzlari hisoboti · Yopiq/ }).click();
+  await expect(page.getByText(/Avval Funksiyalar va ro‘yxatlarni mashq qiling/)).toBeVisible();
   await expect(
-    page.getByRole("link", { name: /^(Open|Start|Continue|Review) lesson$/ }),
+    page.getByRole("link", {
+      name: /^(Darsni ochish|Darsni boshlash|Darsni davom ettirish|Darsni takrorlash)$/,
+    }),
   ).toHaveCount(0);
-  await page.getByRole("button", { name: "Outline view" }).press("Enter");
-  await expect(page.locator('.lr-map[data-outline="true"]')).toHaveCount(5);
+  await page.getByRole("button", { name: "Ro‘yxat ko‘rinishi" }).press("Enter");
+  await expect(page.locator('.lr-map[data-outline="true"]')).toHaveCount(12);
   await current.press("Enter");
-  await page.getByRole("link", { name: polish ? "Start lesson" : "Open lesson" }).click();
+  await page
+    .getByRole("link", { name: polish ? "Darsni boshlash" : "Darsni ochish", exact: true })
+    .click();
   await expect(page).toHaveURL(lesson);
-  const check = page.getByRole("button", { name: "Check answer" });
-  const advance = page.getByRole("button", { name: "Continue", exact: true });
-  const first = page.getByLabel("What is printed on the second line?");
-  const second = page.getByLabel("What value appears on the first output line?");
-  await page.getByRole("button", { name: "Continue to practice" }).click();
+  const check = page.getByRole("button", { name: "Javobni tekshirish" });
+  const advance = page.getByRole("button", { name: "Davom etish", exact: true });
+  const first = page.getByLabel("Ikkinchi satrda nima chiqadi?");
+  const second = page.getByLabel("Birinchi satrga qaysi qiymat chiqadi?");
+  await page.getByRole("button", { name: "Mashqqa o‘tish" }).click();
   await expect(check).toBeDisabled();
   await first.fill("3");
   await check.click();
-  await expect(page.getByText("Review this answer")).toBeVisible();
+  await expect(page.getByText("Javobni tahlil qiling")).toBeVisible();
   await capture("quiz-missed");
   await advance.click();
   await second.fill("2");
   await check.click();
   await advance.click();
-  await expect(page.getByText("Review remaining · 2")).toBeVisible();
+  await expect(page.getByText("Takrorlash uchun qoldi · 2")).toBeVisible();
   await page.reload();
-  await page.getByRole("button", { name: "Continue to practice" }).click();
-  await expect(page.getByText("Review remaining · 2")).toBeVisible();
+  await page.getByRole("button", { name: "Mashqqa o‘tish" }).click();
+  await expect(page.getByText("Takrorlash uchun qoldi · 2")).toBeVisible();
   await expect(first).toHaveValue("");
   await capture("quiz-resumed");
   await first.fill("8");
@@ -116,16 +131,15 @@ test("continuous Python journey, resumable formative recovery and disabled execu
   await second.fill("5");
   await check.click();
   await advance.click();
-  await page.getByRole("button", { name: "Finish practice" }).click();
-  await expect(page.getByText("Practice complete · 0 XP")).toBeVisible();
-  await page.getByRole("button", { name: "Open code practice" }).click();
-  await expect(page.getByRole("button", { name: "Run Python" })).toBeDisabled();
-  await expect(page.getByText(/No code was executed/)).toBeVisible();
-  await expect(page.getByText("No run results yet.")).toBeVisible();
-  await expect(page.getByText("Expected output from the lesson example")).toBeVisible();
-  await page.getByRole("button", { name: "Plain text mode" }).click();
-  await page.getByRole("button", { name: "Use dark theme" }).click();
-  await page.getByLabel("Interface language").selectOption("uz");
+  await page.getByRole("button", { name: "Mashqni yakunlash" }).click();
+  await expect(page.getByText("Mashq yakunlandi · 0 XP")).toBeVisible();
+  await page.getByRole("button", { name: "Kod mashqini ochish" }).click();
+  await expect(page.getByRole("button", { name: "Pythonni ishga tushirish" })).toBeDisabled();
+  await expect(page.getByText(/Kod bajarilmadi/)).toBeVisible();
+  await expect(page.getByText("Hozircha bajarish natijasi yo‘q.")).toBeVisible();
+  await expect(page.getByText("Dars misolining kutilgan chiqishi")).toBeVisible();
+  await page.getByRole("button", { name: "Oddiy matn rejimi" }).click();
+  await page.getByRole("button", { name: "Qorong‘i mavzuni yoqish" }).click();
   await expect(page.getByRole("textbox", { name: "Python kod muharriri" })).toBeVisible();
   await capture("code-mobile-dark-uz");
   const axe = await new AxeBuilder({ page })
@@ -136,12 +150,11 @@ test("continuous Python journey, resumable formative recovery and disabled execu
     axe.violations.map(({ id }) => id),
     [],
   );
-  await page.getByLabel("Interfeys tili").selectOption("en");
   await page.evaluate(async () => (await import("/src/lib/firebase.ts")).auth.signOut());
   await login(other);
   await page.goto(lesson);
-  await page.getByRole("button", { name: "Continue to practice" }).click();
-  await expect(page.getByText("Question 1 / 2")).toBeVisible();
+  await page.getByRole("button", { name: "Mashqqa o‘tish" }).click();
+  await expect(page.getByText("Savol 1 / 2")).toBeVisible();
   await expect(first).toHaveValue("");
   assert.deepEqual(prohibited, []);
   const samples = ["sample,metric,duration_ms"];

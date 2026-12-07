@@ -11,7 +11,7 @@ export function WorkspaceToolbar({
   toggleTheme: () => void;
 }) {
   const location = useLocation();
-  const { t, interfaceLanguage, setLanguage } = useTranslation();
+  const { t } = useTranslation();
   const active = resolveAppNavigation(location.pathname, location.search) ?? "home";
   return (
     <header className="workspace-toolbar">
@@ -21,16 +21,6 @@ export function WorkspaceToolbar({
         <strong>{t(`redesign.nav.${active}`)}</strong>
       </div>
       <div className="workspace-preferences">
-        <label className="workspace-language">
-          <span className="sr-only">{t("redesign.language")}</span>
-          <select
-            value={interfaceLanguage}
-            onChange={(e) => setLanguage(e.target.value === "en" ? "en" : "uz")}
-          >
-            <option value="uz">O‘zbekcha</option>
-            <option value="en">English</option>
-          </select>
-        </label>
         <button
           type="button"
           className="workspace-theme"

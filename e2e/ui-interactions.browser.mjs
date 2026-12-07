@@ -115,7 +115,7 @@ test("UI-1 filtering, hover/press, keyboard dialogs, drafts and mobile navigatio
     await expect(dialog).toBeHidden();
     await expect(trigger).toBeFocused();
     await expect(composer).toHaveValue("Yuborilmagan UI sinov matni");
-    const menu = p.locator("summary[aria-label='Suhbat amallari']");
+    const menu = p.locator("summary[aria-label='Suhbat bo‘yicha amallar']");
     await menu.click();
     await menu.press("Escape");
     await expect(menu.locator("..")).not.toHaveAttribute("open", "");

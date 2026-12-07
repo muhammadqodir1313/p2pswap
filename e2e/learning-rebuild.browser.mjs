@@ -29,7 +29,6 @@ test("rebuilt Python learning flow, local draft and study isolation", async (t) 
     reducedMotion: "reduce",
   });
   await context.addInitScript(() => {
-    if (!localStorage.getItem("i18nextLng")) localStorage.setItem("i18nextLng", "en");
     localStorage.setItem("peerswap:learning-feedback-sound", "off");
   });
   const page = await context.newPage();
@@ -55,14 +54,14 @@ test("rebuilt Python learning flow, local draft and study isolation", async (t) 
   }
   await login(learner);
   await page.goto(app + "/learn/catalog");
-  await expect(heading(page, "Learning tracks")).toBeVisible();
+  await expect(heading(page, "O‘rganish yo‘nalishlari")).toBeVisible();
   await capture("catalog-desktop-light");
-  await page.getByRole("link", { name: "Explore Python" }).click();
-  await expect(heading(page, "Python for beginners")).toBeVisible();
+  await page.getByRole("link", { name: "Python kursini ko‘rish" }).click();
+  await expect(heading(page, "Boshlovchilar uchun Python")).toBeVisible();
   await capture("python-course-desktop");
-  await page.getByRole("link", { name: "Explore journey" }).click();
-  await expect(heading(page, "Your Python journey")).toBeVisible();
-  const nextNode = page.getByRole("button", { name: "What Python does · Up next" });
+  await page.getByRole("link", { name: "O‘quv yo‘lini ko‘rish" }).click();
+  await expect(heading(page, "Python o‘quv yo‘lingiz")).toBeVisible();
+  const nextNode = page.getByRole("button", { name: "Python qanday ishlaydi? · Navbatdagi" });
   await expect(nextNode).toHaveAttribute("aria-pressed", "true");
   await capture("python-journey-current");
   await page.setViewportSize({ width: 390, height: 740 });
@@ -74,27 +73,29 @@ test("rebuilt Python learning flow, local draft and study isolation", async (t) 
   await page.locator(".lr-map").scrollIntoViewIfNeeded();
   await capture("python-journey-mobile");
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.getByRole("combobox", { name: "Module" }).selectOption("py-building");
-  await page.getByRole("button", { name: /book loan report · Locked/ }).click();
-  await expect(page.getByText(/Practice Functions and lists/)).toBeVisible();
-  await expect(page.getByRole("link", { name: "Open lesson" })).toHaveCount(0);
+  await page.getByRole("combobox", { name: "Modul" }).selectOption("py-projects");
+  await page.getByRole("button", { name: /kitob qarzlari hisoboti · Yopiq/ }).click();
+  await expect(
+    page.getByText(/Loyihani ochish uchun Funksiyalar va ro‘yxatlar darsini mashq qiling/),
+  ).toBeVisible();
+  await expect(page.getByRole("link", { name: "Darsni ochish" })).toHaveCount(0);
   await capture("python-journey-locked");
   await page.goto(course + "/lessons/py-project");
-  await expect(heading(page, "Project locked")).toBeVisible();
+  await expect(heading(page, "Loyiha yopiq")).toBeVisible();
   await page.goto(journey);
-  await page.getByRole("button", { name: "Outline view" }).press("Enter");
+  await page.getByRole("button", { name: "Ro‘yxat ko‘rinishi" }).press("Enter");
   await expect(page.locator(".lr-map")).toHaveAttribute("data-outline", "true");
   await nextNode.focus();
   await expect(nextNode).toBeFocused();
-  await page.getByRole("link", { name: "Open lesson" }).click();
-  await expect(heading(page, "What Python does")).toBeFocused();
+  await page.getByRole("link", { name: "Darsni ochish" }).click();
+  await expect(heading(page, "Python qanday ishlaydi?")).toBeFocused();
   await expect(page.locator(".immersive-shell [data-rebuild=workspace]")).toBeVisible();
   await expect(page.getByText("Total orders: 9", { exact: true })).toBeVisible();
   await capture("workspace-theory-light");
-  await page.getByRole("button", { name: "Continue to practice" }).click();
-  await expect(page.getByRole("heading", { name: "Try it", exact: true })).toBeFocused();
-  const answer = page.getByLabel("What is printed on the second line?");
-  const check = page.getByRole("button", { name: "Check answer" });
+  await page.getByRole("button", { name: "Mashqqa o‘tish" }).click();
+  await expect(page.getByRole("heading", { name: "Sinab ko‘ring", exact: true })).toBeFocused();
+  const answer = page.getByLabel("Ikkinchi satrda nima chiqadi?");
+  const check = page.getByRole("button", { name: "Javobni tekshirish" });
   await expect(check).toBeDisabled();
   await answer.fill("3");
   await page.emulateMedia({ reducedMotion: "no-preference" });
@@ -108,48 +109,56 @@ test("rebuilt Python learning flow, local draft and study isolation", async (t) 
   await page.mouse.up();
   await page.emulateMedia({ reducedMotion: "reduce" });
   await check.click();
-  await expect(page.getByText(/^Try again/)).toBeVisible();
+  await expect(page.getByText(/^Yana urinib ko‘ring/)).toBeVisible();
   await capture("feedback-incorrect");
-  await page.getByRole("button", { name: "Show a hint" }).press("Enter");
-  await expect(page.getByText("Read the statements in order.")).toBeVisible();
+  await page.getByRole("button", { name: "Ko‘rsatmani ochish" }).press("Enter");
+  await expect(page.getByText("Satrlarni tartib bilan o‘qing.")).toBeVisible();
   await capture("workspace-hint");
   await answer.fill("8");
   await check.press("Enter");
-  await expect(page.getByText("Correct · Formative · 0 XP")).toBeVisible();
-  await expect(page.getByRole("link", { name: "Continue to next lesson" })).toHaveAttribute(
+  await expect(page.getByText("To‘g‘ri · Mashq · 0 XP")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Keyingi darsga o‘tish" })).toHaveAttribute(
     "href",
     /py-print$/,
   );
   await capture("feedback-correct");
-  await page.getByRole("button", { name: "Open code practice" }).click();
+  await page.getByRole("button", { name: "Kod mashqini ochish" }).click();
   await expect(page.locator(".immersive-monaco[data-editor-ready]")).toBeVisible({
     timeout: 20000,
   });
-  await expect(page.getByRole("button", { name: "Run Python" })).toBeDisabled();
-  await expect(page.getByText(/No code was executed/)).toBeVisible();
+  await expect(page.getByRole("button", { name: "Pythonni ishga tushirish" })).toBeDisabled();
+  await expect(page.getByText(/Kod bajarilmadi/)).toBeVisible();
   await page.locator(".immersive-monaco .view-lines").click();
+  // The editor opens with the challenge starter: replace it.
+  await page.keyboard.press("Control+A");
   await page.keyboard.insertText("print(8)");
-  await expect(page.getByText("Draft saved on this device")).toBeVisible();
+  await expect(page.getByText("Qoralama shu qurilmada saqlandi")).toBeVisible();
   await capture("workspace-monaco");
-  await page.getByRole("button", { name: "Plain text mode" }).click();
-  const editor = page.getByRole("textbox", { name: "Python source editor" });
+  await page.getByRole("button", { name: "Oddiy matn rejimi" }).click();
+  const editor = page.getByRole("textbox", { name: "Python kod muharriri" });
   await expect(editor).toHaveValue("print(8)");
   await page.reload();
-  await page.getByRole("button", { name: "Code", exact: true }).click();
-  await page.getByRole("button", { name: "Plain text mode" }).click();
+  await page.getByRole("button", { name: "Kod yozish", exact: true }).click();
+  await page.getByRole("button", { name: "Oddiy matn rejimi" }).click();
   await expect(editor).toHaveValue("print(8)");
-  await page.getByRole("link", { name: "Next lesson", exact: true }).click();
-  await expect(heading(page, "Print and basic syntax")).toBeVisible();
+  await page.getByRole("link", { name: "Keyingi dars", exact: true }).click();
+  await expect(heading(page, "Print va asosiy yozuv qoidalari")).toBeVisible();
   await page.goto(journey);
-  await expect(page.getByRole("button", { name: "What Python does · Practiced" })).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Python qanday ishlaydi? · Mashq qilingan" }),
+  ).toBeVisible();
   await capture("python-journey-practiced");
   await page.goto(course + "/lessons/py-combine");
-  await page.getByRole("button", { name: "Continue to practice" }).click();
-  await page.getByLabel("How many values count?").fill("2");
+  await page.getByRole("button", { name: "Mashqqa o‘tish" }).click();
+  await page.getByLabel("Nechta qiymat hisoblanadi?").fill("2");
   await check.click();
-  await expect(page.getByText("Correct · Formative · 0 XP")).toBeVisible();
-  await page.getByRole("link", { name: "Continue to next lesson", exact: true }).click();
-  await expect(heading(page, "Mini-project: a book loan report")).toBeVisible();
+  await expect(page.getByText("To‘g‘ri · Mashq · 0 XP")).toBeVisible();
+  // The rebuilt course continues with a project lesson; py-project is now the capstone.
+  await expect(
+    page.getByRole("link", { name: "Keyingi darsga o‘tish", exact: true }),
+  ).toHaveAttribute("href", /proj-temperature$/);
+  await page.goto(course + "/lessons/py-project");
+  await expect(heading(page, "Mini-loyiha: kitob qarzlari hisoboti")).toBeVisible();
   await capture("workspace-project");
   for (const width of [320, 390, 768, 1024, 1440, 1920]) {
     await page.setViewportSize({ width, height: width < 768 ? 460 : 850 });
@@ -163,8 +172,7 @@ test("rebuilt Python learning flow, local draft and study isolation", async (t) 
       .toBe(true);
   }
   await page.setViewportSize({ width: 390, height: 700 });
-  await page.getByRole("button", { name: "Use dark theme" }).click();
-  await page.getByLabel("Interface language").selectOption("uz");
+  await page.getByRole("button", { name: "Qorong‘i mavzuni yoqish" }).click();
   await expect(heading(page, /Mini-loyiha/)).toBeVisible();
   await capture("workspace-project-mobile-dark-uz");
   const axe = await new AxeBuilder({ page })
@@ -179,10 +187,9 @@ test("rebuilt Python learning flow, local draft and study isolation", async (t) 
   await page.getByRole("button", { name: "Oddiy matn rejimi" }).focus();
   await expect(page.getByRole("button", { name: "Oddiy matn rejimi" })).toBeFocused();
   await page.emulateMedia({ forcedColors: null, reducedMotion: "reduce" });
-  await page.getByLabel("Interfeys tili").selectOption("en");
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(app + "/learn/catalog");
-  await expect(heading(page, "Learning tracks")).toBeVisible();
+  await expect(heading(page, "O‘rganish yo‘nalishlari")).toBeVisible();
   await capture("catalog-desktop-dark");
   const timings = [];
   for (let sample = 1; sample <= 10; sample++) {
@@ -195,39 +202,39 @@ test("rebuilt Python learning flow, local draft and study isolation", async (t) 
     await measure(
       "catalog",
       () => page.goto(app + "/learn/catalog"),
-      heading(page, "Learning tracks"),
+      heading(page, "O‘rganish yo‘nalishlari"),
     );
     await measure(
       "course",
-      () => page.getByRole("link", { name: "Explore Python" }).click(),
-      heading(page, "Python for beginners"),
+      () => page.getByRole("link", { name: "Python kursini ko‘rish" }).click(),
+      heading(page, "Boshlovchilar uchun Python"),
     );
     await measure(
       "journey",
-      () => page.getByRole("link", { name: "Explore journey" }).click(),
+      () => page.getByRole("link", { name: "O‘quv yo‘lini ko‘rish" }).click(),
       page.locator(".lr-node").first(),
     );
     await measure("first-theory", () => page.goto(firstLesson), page.locator("#python-learn + p"));
     await measure(
       "activity",
-      () => page.getByRole("button", { name: "Continue to practice" }).click(),
+      () => page.getByRole("button", { name: "Mashqqa o‘tish" }).click(),
       answer,
     );
     await answer.fill("8");
     await measure(
       "formative-feedback",
       () => check.click(),
-      page.getByText("Correct · Formative · 0 XP"),
+      page.getByText("To‘g‘ri · Mashq · 0 XP"),
     );
     await measure(
       "monaco",
-      () => page.getByRole("button", { name: "Open code practice" }).click(),
+      () => page.getByRole("button", { name: "Kod mashqini ochish" }).click(),
       page.locator(".immersive-monaco[data-editor-ready]"),
     );
     await measure(
       "lesson-navigation",
-      () => page.getByRole("link", { name: "Next lesson", exact: true }).click(),
-      heading(page, "Print and basic syntax"),
+      () => page.getByRole("link", { name: "Keyingi dars", exact: true }).click(),
+      heading(page, "Print va asosiy yozuv qoidalari"),
     );
   }
   const freshContexts = [];
@@ -237,12 +244,11 @@ test("rebuilt Python learning flow, local draft and study isolation", async (t) 
       reducedMotion: "reduce",
     });
     try {
-      await fresh.addInitScript(() => localStorage.setItem("i18nextLng", "en"));
       const target = await fresh.newPage();
       await login(learner, target);
       for (const [metric, url, ready] of [
-        ["catalog", app + "/learn/catalog", heading(target, "Learning tracks")],
-        ["course", course, heading(target, "Python for beginners")],
+        ["catalog", app + "/learn/catalog", heading(target, "O‘rganish yo‘nalishlari")],
+        ["course", course, heading(target, "Boshlovchilar uchun Python")],
         ["first-theory", firstLesson, target.locator("#python-learn + p")],
       ]) {
         const start = performance.now();
@@ -261,10 +267,12 @@ test("rebuilt Python learning flow, local draft and study isolation", async (t) 
   await page.evaluate(async () => (await import("/src/lib/firebase.ts")).auth.signOut());
   await login(other);
   await page.goto(course);
-  await expect(page.getByText(/Practiced on this device · 0\/20/)).toBeVisible();
+  await expect(page.getByText(/Shu qurilmada mashq qilingan · 0\/65/)).toBeVisible();
   await page.goto(firstLesson);
-  await page.getByRole("button", { name: "Code", exact: true }).click();
-  await page.getByRole("button", { name: "Plain text mode" }).click();
-  await expect(editor).toHaveValue("");
+  await page.getByRole("button", { name: "Kod yozish", exact: true }).click();
+  await page.getByRole("button", { name: "Oddiy matn rejimi" }).click();
+  // Another account never sees the first learner's draft, only the lesson's starter code.
+  await expect(editor).toHaveValue(/^morning_orders = 3\n/);
+  await expect(editor).not.toHaveValue(/print\(8\)/);
   assert.deepEqual(rewardRequests, []);
 });

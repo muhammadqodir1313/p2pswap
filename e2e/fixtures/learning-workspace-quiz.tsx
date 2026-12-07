@@ -80,7 +80,7 @@ function Fixture() {
   );
 }
 
-await i18n.changeLanguage("en");
+await i18n.changeLanguage("uz");
 createRoot(document.getElementById("fixture-root")!).render(
   <QueryClientProvider client={new QueryClient()}>
     <Fixture />

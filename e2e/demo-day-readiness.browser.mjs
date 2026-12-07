@@ -263,7 +263,7 @@ test("Demo Day current UI: two isolated users complete the local golden path", a
     await expect(A.getByRole("log").getByText(reply, { exact: true })).toHaveCount(1);
     await writeFile(artifact + "/responsive.json", JSON.stringify(responsive, null, 2));
     await A.screenshot({ path: artifact + "/06-realtime.png", fullPage: true });
-    await A.getByLabel("Suhbat amallari", { exact: true }).click();
+    await A.getByLabel("Suhbat bo‘yicha amallar", { exact: true }).click();
     await A.getByRole("button", { name: "Bloklash", exact: true }).click();
     await expect(A.getByText("Hamkor bloklangan.", { exact: true })).toBeVisible();
     await expect(A.locator("#chat-message")).toBeDisabled();

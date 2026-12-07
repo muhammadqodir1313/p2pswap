@@ -66,6 +66,12 @@ export function PartnerDiscovery({
     ...filters,
     aliases: learningSkillAliases(relevantSkill),
   });
+  // Count only profiles the user could actually see (not self, blocked, inactive or demo).
+  const available = filterDirectory(rows, user.uid, blocks.data ?? new Set(), {
+    skill: "",
+    language: "",
+    level: "",
+  }).length;
   const error = pages.error ?? blocks.error;
   return (
     <AppShell>
@@ -170,13 +176,13 @@ export function PartnerDiscovery({
       ) : (
         <>
           <p role="status" className="mb-4 text-sm text-muted-foreground">
-            {t("mvp.loadedScope").replace("{{count}}", String(rows.length))}
+            {t("mvp.loadedScope").replace("{{count}}", String(available))}
           </p>
           {!matches.length && (
             <section className="surface-card ui-discovery-empty p-8">
               <ExchangeEmptyMark>{null}</ExchangeEmptyMark>
               <h2 className="text-xl font-semibold">
-                {t(rows.length ? "mvp.noMatches" : "mvp.empty")}
+                {t(available ? "mvp.noMatches" : "mvp.empty")}
               </h2>
               <p className="mt-2 text-muted-foreground">{t("mvp.tryFilters")}</p>
             </section>

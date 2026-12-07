@@ -331,7 +331,6 @@ test("activity counts use one contained emulator stack and owner-scoped browser 
       [],
     );
     await B.screenshot({ path: artifacts + "/dashboard-desktop.png", animations: "disabled" });
-    await B.locator(".workspace-language select").selectOption("uz");
 
     const twin = await B.context().newPage();
     await twin.goto(base + "/dashboard");

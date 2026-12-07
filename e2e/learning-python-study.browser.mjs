@@ -25,9 +25,6 @@ test("authenticated Python formative study, retry, local persistence and account
     viewport: { width: 1440, height: 900 },
     reducedMotion: "reduce",
   });
-  await context.addInitScript(() => {
-    if (!localStorage.getItem("i18nextLng")) localStorage.setItem("i18nextLng", "en");
-  });
   const page = await context.newPage();
   const output = join(process.env.QA_RESULTS, "python-study");
   await mkdir(output, { recursive: true });
@@ -51,52 +48,52 @@ test("authenticated Python formative study, retry, local persistence and account
   }
   await login(owner);
   await page.goto(app + "/learn/catalog");
-  await expect(title(page, "Learning tracks")).toBeVisible();
+  await expect(title(page, "O‘rganish yo‘nalishlari")).toBeVisible();
   await capture("catalog");
-  await page.getByRole("link", { name: "Explore Python" }).click();
-  await expect(title(page, "Python for beginners")).toBeVisible();
+  await page.getByRole("link", { name: "Python kursini ko‘rish" }).click();
+  await expect(title(page, "Boshlovchilar uchun Python")).toBeVisible();
   await capture("course");
-  await page.getByRole("link", { name: "Start Python" }).click();
-  await expect(title(page, "What Python does")).toBeFocused();
-  await expect(page.getByRole("button", { name: "Run Python" })).toBeDisabled();
-  await expect(page.getByText(/A secure runner is required/)).toBeVisible();
+  await page.getByRole("link", { name: "Pythonni boshlash" }).click();
+  await expect(title(page, "Python qanday ishlaydi?")).toBeFocused();
+  await expect(page.getByRole("button", { name: "Pythonni ishga tushirish" })).toBeDisabled();
+  await expect(page.getByText(/Xavfsiz bajarish muhiti kerak/)).toBeVisible();
   await capture("theory");
-  const check = page.getByRole("button", { name: "Check answer" });
-  const answer = page.getByLabel("What is printed on the second line?");
+  const check = page.getByRole("button", { name: "Javobni tekshirish" });
+  const answer = page.getByLabel("Ikkinchi satrda nima chiqadi?");
   await expect(check).toBeDisabled();
   await answer.fill("3");
   await check.click();
-  await expect(page.getByText(/^Try again/)).toBeVisible();
+  await expect(page.getByText(/^Yana urinib ko‘ring/)).toBeVisible();
   await capture("feedback");
-  const hint = page.getByRole("button", { name: "Show a hint" });
+  const hint = page.getByRole("button", { name: "Ko‘rsatmani ochish" });
   await hint.focus();
   await page.keyboard.press("Enter");
-  await expect(page.getByText("Read the statements in order.")).toBeVisible();
-  await page.getByRole("button", { name: "Next hint" }).click();
-  await expect(page.getByText("Each print writes on its own line.")).toBeVisible();
+  await expect(page.getByText("Satrlarni tartib bilan o‘qing.")).toBeVisible();
+  await page.getByRole("button", { name: "Keyingi ko‘rsatma" }).click();
+  await expect(page.getByText("Har bir print alohida satr chiqaradi.")).toBeVisible();
   await capture("hints");
-  await page.getByLabel("Python scratch editor").fill("print(8)");
+  await page.getByLabel("Python qoralama muharriri").fill("print(8)");
   await answer.fill("8");
   await check.click();
-  await expect(page.getByText("Correct · Formative · 0 XP")).toBeVisible();
+  await expect(page.getByText("To‘g‘ri · Mashq · 0 XP")).toBeVisible();
   await capture("challenge");
-  await page.getByRole("link", { name: "Course outline", exact: true }).click();
-  await expect(page.getByText(/Practiced on this device · 1\/20/)).toBeVisible();
+  await page.getByRole("link", { name: "Kurs rejasi", exact: true }).click();
+  await expect(page.getByText(/Shu qurilmada mashq qilingan · 1\/65/)).toBeVisible();
   await page.reload();
-  await expect(page.getByText(/Practiced on this device · 1\/20/)).toBeVisible();
-  await page.getByRole("link", { name: "Resume practice" }).click();
-  await expect(title(page, "Print and basic syntax")).toBeVisible();
-  await page.getByRole("link", { name: "Previous lesson" }).click();
+  await expect(page.getByText(/Shu qurilmada mashq qilingan · 1\/65/)).toBeVisible();
+  await page.getByRole("link", { name: "Mashqni davom ettirish" }).click();
+  await expect(title(page, "Print va asosiy yozuv qoidalari")).toBeVisible();
+  await page.getByRole("link", { name: "Oldingi dars" }).click();
   await answer.fill("8");
   await check.click();
-  await page.getByRole("link", { name: "Course outline", exact: true }).click();
-  await expect(page.getByText(/Practiced on this device · 1\/20/)).toBeVisible();
+  await page.getByRole("link", { name: "Kurs rejasi", exact: true }).click();
+  await expect(page.getByText(/Shu qurilmada mashq qilingan · 1\/65/)).toBeVisible();
   await page.goto(base + "/lessons/py-project");
-  await expect(title(page, "Mini-project: a book loan report")).toBeVisible();
-  await expect(page.getByText(/Check that input records stay intact/)).toBeVisible();
+  await expect(title(page, "Mini-loyiha: kitob qarzlari hisoboti")).toBeVisible();
+  await expect(page.getByText(/bo‘sh ma’lumotlar bilan qoidani qo‘lda tekshiring/)).toBeVisible();
   await page.getByRole("radio", { name: "Atlas" }).check();
   await check.click();
-  await expect(page.getByText("Correct · Formative · 0 XP")).toBeVisible();
+  await expect(page.getByText("To‘g‘ri · Mashq · 0 XP")).toBeVisible();
   await capture("project");
   for (const width of [320, 390, 768, 1024, 1440]) {
     await page.setViewportSize({ width, height: 860 });
@@ -121,7 +118,6 @@ test("authenticated Python formative study, retry, local persistence and account
     }
   }
   await page.setViewportSize({ width: 390, height: 780 });
-  await page.getByLabel("Interface language").selectOption("uz");
   await expect(title(page, /Mini-loyiha/)).toBeVisible();
   await capture("mobile-uz");
   const axe = await new AxeBuilder({ page })
@@ -136,7 +132,6 @@ test("authenticated Python formative study, retry, local persistence and account
   await page.getByLabel("Python qoralama muharriri").focus();
   await expect(page.getByLabel("Python qoralama muharriri")).toBeFocused();
   await page.emulateMedia({ forcedColors: null, reducedMotion: "reduce" });
-  await page.getByLabel("Interfeys tili").selectOption("en");
 
   const timings = [];
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -151,17 +146,17 @@ test("authenticated Python formative study, retry, local persistence and account
       sample,
       "catalog",
       () => page.goto(app + "/learn/catalog"),
-      title(page, "Learning tracks"),
+      title(page, "O‘rganish yo‘nalishlari"),
     );
     await measure(
       sample,
       "course",
-      () => page.getByRole("link", { name: "Explore Python" }).click(),
-      title(page, "Python for beginners"),
+      () => page.getByRole("link", { name: "Python kursini ko‘rish" }).click(),
+      title(page, "Boshlovchilar uchun Python"),
     );
     const workspaceStart = performance.now();
-    await page.getByRole("link", { name: "Resume practice" }).click();
-    await expect(title(page, "Print and basic syntax")).toBeVisible();
+    await page.getByRole("link", { name: "Mashqni davom ettirish" }).click();
+    await expect(title(page, "Print va asosiy yozuv qoidalari")).toBeVisible();
     timings.push({
       sample,
       metric: "workspace",
@@ -172,21 +167,21 @@ test("authenticated Python formative study, retry, local persistence and account
     await measure(
       sample,
       "lesson-navigation",
-      () => page.getByRole("link", { name: "Previous lesson" }).click(),
-      title(page, "What Python does"),
+      () => page.getByRole("link", { name: "Oldingi dars" }).click(),
+      title(page, "Python qanday ishlaydi?"),
     );
     await answer.fill("8");
     await measure(
       sample,
       "formative-feedback",
       () => check.click(),
-      page.getByText("Correct · Formative · 0 XP"),
+      page.getByText("To‘g‘ri · Mashq · 0 XP"),
     );
   }
   await writeFile(join(output, "timings.json"), JSON.stringify(timings, null, 2));
   await page.evaluate(async () => (await import("/src/lib/firebase.ts")).auth.signOut());
   await login(other);
   await page.goto(base);
-  await expect(page.getByText(/Practiced on this device · 0\/20/)).toBeVisible();
+  await expect(page.getByText(/Shu qurilmada mashq qilingan · 0\/65/)).toBeVisible();
   assert.deepEqual(awards, []);
 });

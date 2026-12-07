@@ -86,6 +86,7 @@
       "sqlRows_one": "{{count}} row · SQLite practice",
       "sqlRows_other": "{{count}} rows · SQLite practice",
       "sqlHelp": "Use SELECT on the synthetic books and loans tables. Results are formative, and SQL dialects may differ.",
+      "runnerHelp": "Edit the code and run it. It runs in an isolated sandbox in your browser and is not graded.",
       "sql": {
         "invalid": "Use one supported SELECT query on the sample tables.",
         "loading": "Starting the isolated SQLite worker…",

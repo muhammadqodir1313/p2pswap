@@ -220,7 +220,7 @@ test(
       await expect(B.locator(".chat-bubble").filter({ hasText: text })).toBeAttached();
       await B.waitForTimeout(650);
       assert.equal((await inbox.get()).get("unreadCount"), 1);
-      await B.getByLabel("Suhbat amallari").click();
+      await B.getByLabel("Suhbat bo‘yicha amallar").click();
       await B.evaluate(() => {
         delete document.visibilityState;
         document.dispatchEvent(new Event("visibilitychange"));
@@ -228,7 +228,7 @@ test(
       await B.bringToFront();
       await B.waitForTimeout(550);
       assert.equal((await inbox.get()).get("unreadCount"), 1);
-      await B.getByLabel("Suhbat amallari").press("Escape");
+      await B.getByLabel("Suhbat bo‘yicha amallar").press("Escape");
       await B.locator("#chat-message").focus();
       await expect.poll(async () => (await inbox.get()).get("unreadCount")).toBe(0);
       await expect(A.locator(".chat-bubble").filter({ hasText: text })).toContainText("O‘qildi");
@@ -270,7 +270,7 @@ test(
         }));
       });
       await writeFile(artifactDir + "/accessibility.json", JSON.stringify(audit, null, 2));
-      await B.getByLabel("Suhbat amallari").click();
+      await B.getByLabel("Suhbat bo‘yicha amallar").click();
       await button(B, "Bloklash").click();
       await expect(B.locator("#chat-message")).toBeDisabled();
       await expect(B.getByText("Hamkor bloklangan.", { exact: true })).toBeVisible();

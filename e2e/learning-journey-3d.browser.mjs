@@ -26,7 +26,6 @@ test("shared genuine WebGL renders, idles, recovers and preserves accessible Jou
     reducedMotion: "no-preference",
   });
   await context.addInitScript(() => {
-    if (!localStorage.getItem("i18nextLng")) localStorage.setItem("i18nextLng", "en");
     const nativeContext = HTMLCanvasElement.prototype.getContext;
     HTMLCanvasElement.prototype.getContext = function (type, ...args) {
       return type === "webgl2" && sessionStorage.getItem("journey-test-no-webgl")
@@ -157,7 +156,7 @@ test("shared genuine WebGL renders, idles, recovers and preserves accessible Jou
   await page.evaluate(() => window.scrollTo(0, 0));
   await shot("09-desktop-composition");
   const sidebar = section.locator(".journey-context");
-  await sidebar.getByRole("link", { name: /Find a peer/ }).scrollIntoViewIfNeeded();
+  await sidebar.getByRole("link", { name: /Hamkor topish/ }).scrollIntoViewIfNeeded();
   await shot("10-sidebar", { clip: await clip(sidebar, 0) });
   metrics.scrollFrameIntervalsMs = await page.evaluate(async () => {
     const intervals = [];
@@ -208,12 +207,8 @@ test("shared genuine WebGL renders, idles, recovers and preserves accessible Jou
   await cdp.send("Emulation.setSafeAreaInsetsOverride", { insets: { bottom: 0, bottomMax: 0 } });
   await page.setViewportSize({ width: 1440, height: 900 });
   await theme(false);
-  await page.locator("select").first().selectOption("uz");
   await expect(page.getByRole("button", { name: "O‘quv yo‘li", exact: true })).toBeVisible();
   await shot("18-uzbek");
-  await page.locator("select").first().selectOption("en");
-  await expect(page.getByRole("button", { name: "Journey", exact: true })).toBeVisible();
-  await shot("19-english");
 
   const release = "cpp-fundamentals-v2";
   const { generation } = (await invokeLearning("getLearningSession", {}, learner)).result;
@@ -269,17 +264,17 @@ test("shared genuine WebGL renders, idles, recovers and preserves accessible Jou
   await crest.scrollIntoViewIfNeeded();
   await expect(crest).toHaveAttribute("data-webgl", "");
   await shot("26-milestone-verified", { clip: await clip(crest) });
-  await page.getByRole("button", { name: "Curriculum", exact: true }).click();
+  await page.getByRole("button", { name: "Yo‘ldagi kurslar", exact: true }).click();
   await expect(canvas).toHaveCount(0);
   await shot("15-curriculum");
-  const journeyButton = page.getByRole("button", { name: "Journey", exact: true });
+  const journeyButton = page.getByRole("button", { name: "O‘quv yo‘li", exact: true });
   metrics.heapBeforeRemounts = await cdp.send("Runtime.getHeapUsage");
   for (let i = 0; i < 3; i++) {
     await journeyButton.click();
     await webgl();
     metrics.remounts.push(await stats());
     const previousContext = await canvas.evaluateHandle((element) => element.getContext("webgl2"));
-    await page.getByRole("button", { name: "Curriculum", exact: true }).click();
+    await page.getByRole("button", { name: "Yo‘ldagi kurslar", exact: true }).click();
     await expect(canvas).toHaveCount(0);
     await expect.poll(() => previousContext.evaluate((gl) => gl.isContextLost())).toBe(true);
     await previousContext.dispose();

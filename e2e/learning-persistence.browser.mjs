@@ -76,7 +76,7 @@ test("verified progress persists across reload and resume, stays distinct from p
   const basket = panel.locator("#verified-basket-total");
   await basket.getByRole("radio", { name: "Narxni miqdorga ko‘paytirish" }).focus();
   await page.keyboard.press("Space");
-  await basket.getByRole("button", { name: "Javobni tekshirtirish" }).click();
+  await basket.getByRole("button", { name: "Javobni tekshirish" }).click();
   await expect(basket.getByRole("button", { name: "Qayta yuborish" })).toBeEnabled();
   await basket.getByRole("button", { name: "Qayta yuborish" }).click();
   await expect(panel.getByText("1 / 2 ta majburiy topshiriq tasdiqlandi.")).toBeVisible();
@@ -92,7 +92,7 @@ test("verified progress persists across reload and resume, stays distinct from p
   await page.reload();
   const output = panel.locator("#verified-ticket-output");
   await output.getByRole("textbox", { name: "Chiqarilgan son" }).fill("42000");
-  await output.getByRole("button", { name: "Javobni tekshirtirish" }).click();
+  await output.getByRole("button", { name: "Javobni tekshirish" }).click();
   await expect(panel.getByText("Kurs yakunlandi.")).toBeVisible();
   await expect(panel.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "100");
   for (const width of [390, 768, 1440]) {
@@ -121,9 +121,7 @@ test("verified progress persists across reload and resume, stays distinct from p
     await page.reload();
     await expect(panel.getByText(/Bu nashr yopilgan/)).toBeVisible();
     await expect(panel.getByText("Kurs yakunlandi.")).toBeVisible();
-    for (const control of await panel
-      .getByRole("button", { name: "Javobni tekshirtirish" })
-      .all()) {
+    for (const control of await panel.getByRole("button", { name: "Javobni tekshirish" }).all()) {
       await expect(control).toBeDisabled();
     }
   } finally {

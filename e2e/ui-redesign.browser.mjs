@@ -34,6 +34,7 @@ let version=0;const emit=()=>{version++;window.dispatchEvent(new Event('fixture-
 window.__fixture=state;window.__emit=emit;
 const useFixture=()=>useSyncExternalStore(fn=>{window.addEventListener('fixture-update',fn);return()=>window.removeEventListener('fixture-update',fn)},()=>version);
 const mode=()=>new URLSearchParams(location.search).get('state');
+export const documentId=()=>'__name__',Timestamp={fromMillis:stamp,now:()=>stamp(Date.now())},app={},firestoreEmulatorEndpoint=undefined,getFunctions=()=>({}),connectFunctionsEmulator=()=>{},httpsCallable=()=>async()=>{throw Error('Synthetic unavailable')};
 export const auth={currentUser:{uid:'fixture-me'}},db={},emulatorSettings=undefined,chatWorkspaceEnabled=true;
 export const useAuth=()=>({user:{uid:'fixture-me',displayName:'Dilnoza Akbarova'},loading:false,isAdmin:false,onboardingStatus:'completed',profileIssue:false,signOut:async()=>{state.actions.push('logout')}}),useRequireAuth=useAuth;
 export const OperationType={UPDATE:'update'},handleFirestoreError=e=>{throw e};
@@ -47,7 +48,7 @@ export const getDocFromServer=async ref=>({exists:()=>true,data:()=>ref.path.sta
 export const getDocsFromServer=async()=>({docs:[]});
 export function usePeer(_uid,peer){useFixture();const p=people.find(p=>p.id===peer)??people[0];return{data:{name:p.first_name+' '+p.last_name,bio:p.bio,teach:p.teach,learn:p.learn,eligible:true},isPending:false,isError:false}};
 export async function readChatPeer(peer){const p=people.find(p=>p.id===peer)??people[0];return{name:p.first_name+' '+p.last_name}};
-const page=rows=>({rows,loading:false,error:false,synced:true,more:false,pageCount:1,paging:false,loadMore:()=>{},reset:()=>{}});
+const page=rows=>({rows,firstPageRows:rows,loading:false,error:false,synced:true,more:false,pageCount:1,paging:false,loadMore:()=>{},reset:()=>{}});
 export function useDirectory(){useFixture();return{uid:'fixture-me',chats:page(mode()==='empty'?[]:[{id:conversationId,peerUid:'peer-a',lastMessageAt:stamp(now),lastMessagePreview:state.messages.at(-1).text,readVersion:1,unreadCount:1}]),incoming:page(mode()==='empty'?[]:[state.request]),outgoing:page([]),notices:'notices',retry:()=>{}}};
 export const useDirectoryData=useDirectory,Directory=React.createContext(null);
 export function useRecord(ref){useFixture();const value=ref.path.includes('chat_blocks')?{blocked:state.blocked}:ref.path.startsWith('chat_requests')?state.request:{participantIds:['fixture-me','peer-a'],consent:'accepted',originRequestId:requestId,lastSequence:state.messages.at(-1).sequence,readState:{version:1,target:state.messages.at(-1).sequence,through:state.messages.at(-1).sequence,readSequence:[0,2]}};return{value,loaded:true,synced:true,error:false}};
@@ -85,6 +86,7 @@ createRoot(document.getElementById('root')).render(<RouterProvider router={creat
   format: "esm",
   jsx: "automatic",
   metafile: true,
+  nodePaths: [resolve("node_modules")],
   alias: {
     "@/lib/auth": mock,
     "@/lib/firebase": mock,
@@ -94,6 +96,7 @@ createRoot(document.getElementById('root')).render(<RouterProvider router={creat
     "@/components/chat/data": mock,
     "@/components/chat/usePagedRows": mock,
     "firebase/firestore": mock,
+    "firebase/functions": mock,
     "@": resolve("src"),
   },
   plugins: [
@@ -287,9 +290,10 @@ try {
   await page.getByRole("button", { name: "Qorong‘i mavzu" }).click();
   await expect(page.locator(".peer-app")).toHaveAttribute("data-peer-theme", "app-dark");
   await page.screenshot({ path: join(out, "dashboard-dark-390.png"), fullPage: true });
-  await page.getByLabel("Interfeys tili").selectOption("en");
-  await expect(page.getByRole("heading", { name: /Hello/ })).toBeVisible();
-  checks.push("theme and English");
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Ko‘nikma almashing, birga o‘rganing." }),
+  ).toBeVisible();
+  checks.push("theme and Uzbek heading");
   await page.setViewportSize({ width: 1440, height: 1000 });
   for (const [name, path] of [
     ["dashboard", "/dashboard"],
@@ -301,16 +305,18 @@ try {
     await page.waitForTimeout(300);
     await page.screenshot({ path: join(out, name + "-dark-en-1440.png"), fullPage: true });
   }
-  await expect(page.getByRole("button", { name: "Save changes", exact: true })).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "O‘zgarishlarni saqlash", exact: true }),
+  ).toBeVisible();
   checks.push("English profile controls");
   await page.goto(origin + "/chats?conversation=dm_" + "a".repeat(64));
-  await expect(page.locator("#chat-message")).toHaveAttribute("placeholder", "Write a message…");
+  await expect(page.locator("#chat-message")).toHaveAttribute("placeholder", "Xabar yozing…");
   await expect(page.locator("#chat-message")).toBeEnabled();
-  await expect(page.getByRole("button", { name: "Send message", exact: true })).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Xabar yuborish", exact: true })).toBeDisabled();
   await page.screenshot({ path: join(out, "conversation-dark-en-1440.png"), fullPage: true });
   checks.push("English conversation controls");
-  await page.getByText("Actions", { exact: true }).click();
-  await page.getByRole("button", { name: "Block", exact: true }).click();
+  await page.getByText("Amallar", { exact: true }).click();
+  await page.getByRole("button", { name: "Bloklash", exact: true }).click();
   await expect(page.locator("#chat-message")).toBeDisabled();
   checks.push("blocked conversation disables composer");
   await page.goto(origin + "/dashboard");
@@ -331,12 +337,12 @@ try {
   checks.push("keyboard focus");
   await page
     .locator(".peer-sidebar nav")
-    .getByRole("link", { name: "Profile", exact: true })
+    .getByRole("link", { name: "Profil", exact: true })
     .click();
   await expect(page).toHaveURL(origin + "/profile");
   await page
     .locator(".peer-sidebar nav")
-    .getByRole("link", { name: "Discover", exact: true })
+    .getByRole("link", { name: "Hamkorlar", exact: true })
     .click();
   await expect(page).toHaveURL(origin + "/matches");
   await page.goBack();
@@ -350,7 +356,7 @@ try {
   );
   checks.push("MVP shell hides unavailable financial and session destinations");
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.getByRole("button", { name: /More/ }).click();
+  await page.getByRole("button", { name: /Ko‘proq/ }).click();
   await expect(page.getByRole("dialog")).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).toHaveCount(0);

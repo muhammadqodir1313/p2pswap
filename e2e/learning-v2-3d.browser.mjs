@@ -37,7 +37,6 @@ test("V2 uses WebGL for the real learner graph and retains outline navigation", 
   });
   t.after(() => browser.close());
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
-  await context.addInitScript(() => localStorage.setItem("i18nextLng", "en"));
   const page = await context.newPage();
   await page.goto(root + "/login");
   await page.locator("#email").fill(owner.email);
@@ -55,7 +54,7 @@ test("V2 uses WebGL for the real learner graph and retains outline navigation", 
   await ready();
   await expect(map.locator("[data-journey-visual][data-webgl]").first()).toBeVisible();
   const firstFrameMs = Math.round(performance.now() - start);
-  await expect(map).toContainText("Locked · Requires");
+  await expect(map).toContainText("Yopiq · Talab");
   const total = await nodes.count();
   assert.ok(total >= 7);
   await page.screenshot({ path: join(process.env.QA_RESULTS, "journey-v2-3d.png") });
@@ -68,15 +67,15 @@ test("V2 uses WebGL for the real learner graph and retains outline navigation", 
   await delay(600);
   const idleFrames = Number(await canvas.getAttribute("data-frames")) - frames;
   assert.ok(Number.isInteger(idleFrames) && idleFrames >= 0 && idleFrames <= 3);
-  await page.getByRole("button", { name: "Outline view" }).click();
+  await page.getByRole("button", { name: "Ro‘yxat ko‘rinishi" }).click();
   await expect(map).toHaveAttribute("data-renderer", "css");
   await expect(canvas).toHaveCount(0);
   await expect(nodes).toHaveCount(total);
   await nodes.first().focus();
   await expect(nodes.first()).toBeFocused();
-  await expect(page.getByRole("link", { name: "Open lesson" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Darsni ochish" })).toBeVisible();
   await page.screenshot({ path: join(process.env.QA_RESULTS, "journey-v2-outline.png") });
-  await page.getByRole("button", { name: "Outline view" }).click();
+  await page.getByRole("button", { name: "Ro‘yxat ko‘rinishi" }).click();
   await ready();
   const warmSamples = [];
   for (let sample = 1; sample <= 5; sample++) {

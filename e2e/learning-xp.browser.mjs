@@ -35,7 +35,6 @@ test("private XP learning, quiz, milestones and profile reflect real Firestore r
     reducedMotion: "reduce",
   });
   await context.addInitScript(() => {
-    if (!localStorage.getItem("i18nextLng")) localStorage.setItem("i18nextLng", "en");
     window.xpTones = 0;
     window.quizXpAnimations = 0;
     const nativeAnimate = Element.prototype.animate;
@@ -96,17 +95,17 @@ test("private XP learning, quiz, milestones and profile reflect real Firestore r
     timings[where] = Math.round(performance.now() - started);
   }
   async function startQuiz() {
-    await page.getByRole("tab", { name: "Verified quiz" }).click();
-    await page.getByRole("button", { name: "Start quiz" }).click();
+    await page.getByRole("tab", { name: "Tasdiqlash testi" }).click();
+    await page.getByRole("button", { name: "Testni boshlash" }).click();
   }
   await login(learner);
   if (!xpOn) {
     await page.goto(root + "/learn/catalog");
-    await expect(page.getByRole("heading", { level: 1, name: "Learning catalog" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "O‘quv katalogi" })).toBeVisible();
     await expect(chip("learning")).toHaveCount(0);
     await page.goto(root + "/profile");
     await expect(
-      page.getByRole("heading", { level: 1, name: "Profile", exact: true }),
+      page.getByRole("heading", { level: 1, name: "Profil", exact: true }),
     ).toBeVisible();
     await expect(chip("profile")).toHaveCount(0);
     await page.goto(root + cppUrl);
@@ -124,13 +123,13 @@ test("private XP learning, quiz, milestones and profile reflect real Firestore r
     await route.continue();
   });
   await page.goto(root + "/learn/catalog");
-  await expect(chip("learning")).toContainText("Loading XP");
+  await expect(chip("learning")).toContainText("XP yuklanmoqda");
   await expect(chip("learning").locator("[data-xp-balance]")).toHaveCount(0);
   resume();
   await verify(0, "learning");
   await page.unroute(summaryRoute);
   await capture("15-historical-pending");
-  const addHistory = page.getByRole("button", { name: "Add previous learning XP" });
+  const addHistory = page.getByRole("button", { name: "Avvalgi o‘rganish XP sini qo‘shish" });
   await addHistory.focus();
   await expect(addHistory).toBeFocused();
   await page.keyboard.press("Enter");
@@ -155,13 +154,13 @@ test("private XP learning, quiz, milestones and profile reflect real Firestore r
     audit.violations.map(({ id }) => id),
     [],
   );
-  const sound = page.getByRole("button", { name: "Learning feedback sound" });
+  const sound = page.getByRole("button", { name: "Javob ovozi" });
   await sound.click();
   await expect(sound).toHaveAttribute("aria-pressed", "false");
   const practice = page.locator(".learning-activity").first();
   await practice.getByRole("textbox").first().fill("12");
   await practice.locator('button[type="submit"]').click();
-  await expect(practice.getByText("Correct answer", { exact: true })).toBeVisible();
+  await expect(practice.getByText("To‘g‘ri javob", { exact: true })).toBeVisible();
   await verify(35);
   await expect(page.locator(".learning-xp-quiz")).toHaveCount(0);
   await startQuiz();
@@ -171,14 +170,14 @@ test("private XP learning, quiz, milestones and profile reflect real Firestore r
     .getByRole("radio")
     .nth((correct + 1) % 3)
     .check();
-  await cppForm.getByRole("button", { name: "Check answer" }).click();
+  await cppForm.getByRole("button", { name: "Javobni tekshirish", exact: true }).click();
   await expect(cppForm.locator('[data-answer-outcome="incorrect"]')).toBeVisible();
   await expect(page.locator(".learning-xp-quiz")).toHaveCount(0);
   await verify(35);
   await capture("06-incorrect");
-  await cppForm.getByRole("button", { name: "Try again", exact: true }).click();
+  await cppForm.getByRole("button", { name: "Qayta urinish", exact: true }).click();
   await cppForm.getByRole("radio").nth(correct).check();
-  await cppForm.getByRole("button", { name: "Check answer" }).click();
+  await cppForm.getByRole("button", { name: "Javobni tekshirish", exact: true }).click();
   await expect(cppForm.locator('[data-answer-outcome="correct"]')).toBeVisible();
   await expect(page.locator(".learning-xp-quiz")).toContainText("+10 XP");
   await expect(page.locator(".learning-xp-quiz")).toHaveCSS("animation-name", "none");
@@ -187,15 +186,17 @@ test("private XP learning, quiz, milestones and profile reflect real Firestore r
   await capture("05-correct");
   await capture("24-reduced-motion");
   assert.equal(await page.evaluate(() => window.xpTones), 0);
-  await page.getByRole("button", { name: "Continue", exact: true }).click();
+  await page.getByRole("button", { name: "Davom etish", exact: true }).click();
   const completion = page.locator(".learning-xp-completion");
   await expect(completion).toContainText("+30 XP");
   await capture("09-beginner");
-  await page.getByRole("button", { name: "Review lesson" }).click();
+  await page
+    .getByRole("button", { name: /^Darsni (takrorlash|ko‘rib chiqish|qayta ko‘rish)$/ })
+    .click();
   await page.reload();
   await verify(65);
   await startQuiz();
-  await expect(cppForm.getByText(/Result verified/)).toBeVisible();
+  await expect(cppForm.getByText(/Natija tasdiqlandi/)).toBeVisible();
   await expect(page.locator(".learning-xp-quiz")).toHaveCount(0);
   await expect(page.locator("[data-xp-pulse]")).toHaveCount(0);
   assert.equal(await page.evaluate(() => window.xpTones), 0);
@@ -212,26 +213,26 @@ test("private XP learning, quiz, milestones and profile reflect real Firestore r
   assert.equal(texts.length, 3);
   await designOptions.nth(0).check();
   await designOptions.nth(2).check();
-  await designForm.getByRole("button", { name: "Check answer" }).click();
+  await designForm.getByRole("button", { name: "Javobni tekshirish", exact: true }).click();
   await expect(page.locator(".learning-xp-quiz")).toContainText("+15 XP");
-  await expect(page.locator(".learning-xp-quiz")).toContainText("First-attempt bonus");
+  await expect(page.locator(".learning-xp-quiz")).toContainText("Birinchi urinish bonusi");
   await expect.poll(() => page.evaluate(() => window.quizXpAnimations)).toBe(1);
-  await page.getByRole("tab", { name: "Practice", exact: true }).click();
-  await page.getByRole("tab", { name: "Verified quiz", exact: true }).click();
+  await page.getByRole("tab", { name: "Mashq", exact: true }).click();
+  await page.getByRole("tab", { name: "Tasdiqlash testi", exact: true }).click();
   assert.equal(await page.evaluate(() => window.quizXpAnimations), 1);
   await capture("07-first-attempt");
   const rendered = performance.now();
-  await page.getByRole("button", { name: "Continue", exact: true }).click();
+  await page.getByRole("button", { name: "Davom etish", exact: true }).click();
   await expect(completion).toContainText("+185 XP");
   timings.completionMs = Math.round(performance.now() - rendered);
-  await expect(completion).toContainText("Module completed");
-  await expect(completion).toContainText("Course completed");
+  await expect(completion).toContainText("Modul yakunlandi");
+  await expect(completion).toContainText("Kurs yakunlandi");
   await capture("12-premium-completion");
   await capture("13-module");
   await capture("14-course");
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.setViewportSize({ width: 320, height: 460 });
-  const dialog = page.getByRole("dialog", { name: "Lesson complete." });
+  const dialog = page.getByRole("dialog", { name: "Dars yakunlandi." });
   await expect
     .poll(() =>
       dialog.evaluate((element) => {
@@ -246,23 +247,23 @@ test("private XP learning, quiz, milestones and profile reflect real Firestore r
     )
     .toEqual({ bottom: true, left: true, right: true, top: true });
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.getByRole("button", { name: "Review lesson" }).click();
+  await page
+    .getByRole("button", { name: /^Darsni (takrorlash|ko‘rib chiqish|qayta ko‘rish)$/ })
+    .click();
   await verify(250);
   await capture("17-light");
   await capture("20-english");
-  await page.getByRole("button", { name: /dark theme/i }).click();
+  await page.getByRole("button", { name: /Qorong‘i mavzu/i }).click();
   await capture("18-dark");
-  await page.locator(".immersive-preferences select").selectOption("uz");
   await expect(chip("workspace")).toContainText("O‘rganish XP");
   await capture("19-uzbek");
-  await page.locator(".immersive-preferences select").selectOption("en");
   for (const difficulty of [10, 20]) {
     await page.evaluate(async (amount) => {
       const fixtureModule = await import("/e2e/fixtures/learning-xp-token.tsx");
       window.clearXpExample = fixtureModule.showXpExample(amount);
     }, difficulty);
     await expect(page.getByRole("dialog", { name: "Synthetic difficulty example" })).toContainText(
-      "Difficulty bonus",
+      "Qiyinlik bonusi",
     );
     await capture(difficulty === 10 ? "10-intermediate-fixture" : "11-advanced-fixture");
     await page.evaluate(() => window.clearXpExample());
@@ -281,7 +282,7 @@ test("private XP learning, quiz, milestones and profile reflect real Firestore r
   await capture("23-mobile-profile");
   await page.route(summaryRoute, (route) => route.abort());
   await page.reload();
-  await expect(chip("profile")).toContainText("XP unavailable");
+  await expect(chip("profile")).toContainText(/XP (ma’lumotlari )?mavjud emas/);
   await expect(chip("profile").locator("[data-xp-balance]")).toHaveCount(0);
   await capture("16-unavailable");
   await page.unroute(summaryRoute);
@@ -291,7 +292,7 @@ test("private XP learning, quiz, milestones and profile reflect real Firestore r
   await open("/profile", "profile", 0);
   await fixture.db.doc(`learning_lifecycle/${other.uid}`).update({ state: "erasing" });
   await page.reload();
-  await expect(chip("profile")).toContainText("XP unavailable");
+  await expect(chip("profile")).toContainText(/XP (ma’lumotlari )?mavjud emas/);
   await expect(chip("profile").locator("[data-xp-balance]")).toHaveCount(0);
   const ledger = await fixture.db.collection(`profiles/${learner.uid}/learning_xp_events`).get();
   assert.equal(
@@ -328,7 +329,6 @@ test("measure five matched navigations and lesson completions under the selected
       reducedMotion: "reduce",
     });
     try {
-      await context.addInitScript(() => localStorage.setItem("i18nextLng", "en"));
       const page = await context.newPage();
       await page.goto(root + "/login");
       await page.locator("#email").fill(learner.email);
@@ -353,17 +353,17 @@ test("measure five matched navigations and lesson completions under the selected
         }
       }
       await page.goto(root + designUrl);
-      await page.getByRole("tab", { name: "Verified quiz" }).click();
-      await page.getByRole("button", { name: "Start quiz" }).click();
+      await page.getByRole("tab", { name: "Tasdiqlash testi" }).click();
+      await page.getByRole("button", { name: "Testni boshlash" }).click();
       const form = page.locator("#verified-invoice-action");
       const options = form.getByRole("checkbox");
       await options.nth(0).check();
       await options.nth(2).check();
-      await form.getByRole("button", { name: "Check answer" }).click();
+      await form.getByRole("button", { name: "Javobni tekshirish", exact: true }).click();
       await expect(form.locator('[data-answer-outcome="correct"]')).toHaveCount(2);
       const completionStart = performance.now();
-      await page.getByRole("button", { name: "Continue", exact: true }).click();
-      await expect(page.getByRole("dialog", { name: "Lesson complete." })).toBeVisible();
+      await page.getByRole("button", { name: "Davom etish", exact: true }).click();
+      await expect(page.getByRole("dialog", { name: "Dars yakunlandi." })).toBeVisible();
       row.completion = Math.round(performance.now() - completionStart);
       if (xpOn) {
         await expect(page.locator(".learning-xp-completion")).toContainText("+185 XP");

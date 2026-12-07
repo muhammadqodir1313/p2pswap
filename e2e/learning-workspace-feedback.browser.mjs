@@ -23,11 +23,7 @@ async function login(page, learner) {
   await expect(page).toHaveURL(/dashboard/);
 }
 
-async function english(context) {
-  await context.addInitScript(() => {
-    if (!localStorage.getItem("i18nextLng")) localStorage.setItem("i18nextLng", "en");
-  });
-}
+async function english(context) {}
 
 async function screenshot(page, name) {
   const directory = join(at, "stabilized-screenshots");
@@ -113,13 +109,13 @@ test("authenticated quiz distinguishes selection, checking, error and verified o
   const observed = [];
   await login(page, learner);
   await page.goto(cpp);
-  const sound = page.getByRole("button", { name: "Learning feedback sound" });
+  const sound = page.getByRole("button", { name: "Javob ovozi" });
   await expect(sound).toHaveAttribute("aria-pressed", "true");
   await screenshot(page, "07-sound-enabled");
-  await page.getByRole("tab", { name: "Verified quiz", exact: true }).click();
-  await page.getByRole("button", { name: "Start quiz", exact: true }).click();
+  await page.getByRole("tab", { name: "Tasdiqlash testi", exact: true }).click();
+  await page.getByRole("button", { name: "Testni boshlash", exact: true }).click();
   const form = page.locator("#verified-cpp-output-check");
-  const action = () => form.getByRole("button", { name: "Check answer", exact: true });
+  const action = () => form.getByRole("button", { name: "Javobni tekshirish", exact: true });
   const status = form.locator(".assessment-feedback");
   const correct = ["a", "b", "c"].indexOf(cppAnswers["cpp-output"]);
   const wrong = (correct + 1) % 3;
@@ -127,7 +123,7 @@ test("authenticated quiz distinguishes selection, checking, error and verified o
   await expect(form.locator("[data-answer-outcome]")).toHaveCount(0);
   assert.equal(await tones(), 0);
   await action().click();
-  await expect(status).toHaveText("Incorrect answer");
+  await expect(status).toHaveText("Noto‘g‘ri javob");
   const selected = form.locator("label[data-answer-outcome]");
   await expect(selected).toHaveCSS("background-color", "rgb(255, 241, 242)");
   await expect(selected).toHaveCSS("border-top-color", "rgb(165, 36, 53)");
@@ -143,21 +139,21 @@ test("authenticated quiz distinguishes selection, checking, error and verified o
     audit.violations.map(({ id }) => id),
     [],
   );
-  await page.getByRole("button", { name: /dark theme/i }).click();
+  await page.getByRole("button", { name: /Qorong‘i mavzu/i }).click();
   await expect(selected).toHaveCSS("background-color", "rgb(54, 26, 34)");
   await screenshot(page, "10-dark-incorrect");
   await page.setViewportSize({ width: 390, height: 740 });
-  await page.getByRole("button", { name: "Activities", exact: true }).click();
+  await page.getByRole("button", { name: "Mashg‘ulotlar", exact: true }).click();
   await expect(status).toBeVisible();
   await status.scrollIntoViewIfNeeded();
   await screenshot(page, "14-mobile-incorrect");
   await page.setViewportSize({ width: 1440, height: 900 });
   assert.equal(await tones(), 1);
-  await page.getByRole("button", { name: "Review mistakes", exact: true }).click();
-  await expect(page.getByText("Try this question again")).toBeVisible();
+  await page.getByRole("button", { name: "Xatolarni ko‘rib chiqish", exact: true }).click();
+  await expect(page.getByText("Savolni qayta yechib ko‘ring")).toBeVisible();
   await screenshot(page, "16-mistake-review");
-  await page.getByRole("button", { name: "Review quiz", exact: true }).click();
-  await form.getByRole("button", { name: "Try again", exact: true }).click();
+  await page.getByRole("button", { name: "Testni ko‘rib chiqish", exact: true }).click();
+  await form.getByRole("button", { name: "Qayta urinish", exact: true }).click();
   await expect(selected).toHaveCount(0);
   await screenshot(page, "06-retry");
 
@@ -172,8 +168,8 @@ test("authenticated quiz distinguishes selection, checking, error and verified o
   });
   await form.getByRole("radio").nth(correct).check();
   await action().click();
-  await expect(status).toHaveText("Checking…");
-  await expect(form.getByRole("button", { name: "Checking…" })).toBeDisabled();
+  await expect(status).toHaveText("Tekshirilmoqda…");
+  await expect(form.getByRole("button", { name: "Tekshirilmoqda…" })).toBeDisabled();
   await expect(selected).toHaveCount(0);
   await screenshot(page, "04-checking");
   unblock();
@@ -182,24 +178,22 @@ test("authenticated quiz distinguishes selection, checking, error and verified o
   assert.equal(await tones(), 1);
   await screenshot(page, "05-network-error");
   await page.unroute(endpoint);
-  await form.getByRole("button", { name: "Resubmit answer" }).click();
-  await expect(status).toHaveText("Correct answer");
+  await form.getByRole("button", { name: "Qayta yuborish" }).click();
+  await expect(status).toHaveText("To‘g‘ri javob");
   await expect(selected).toHaveCSS("background-color", "rgb(19, 49, 34)");
   await expect(selected.locator('[data-answer-icon="check"]')).toBeVisible();
-  await expect(page.getByRole("dialog", { name: "Lesson complete." })).toHaveCount(0);
+  await expect(page.getByRole("dialog", { name: "Dars yakunlandi." })).toHaveCount(0);
   await expect.poll(tones).toBe(2);
   await screenshot(page, "09-dark-correct");
-  await page.getByRole("button", { name: /light theme/i }).click();
+  await page.getByRole("button", { name: /Yorug‘ mavzu/i }).click();
   await expect(selected).toHaveCSS("background-color", "rgb(236, 253, 243)");
   await expect(selected).toHaveCSS("border-top-color", "rgb(17, 99, 54)");
   await screenshot(page, "02-correct");
   await screenshot(page, "12-english");
-  await page.locator(".immersive-preferences select").selectOption("uz");
   await expect(status).toHaveText("To‘g‘ri javob");
   await screenshot(page, "11-uzbek");
-  await page.locator(".immersive-preferences select").selectOption("en");
   await page.setViewportSize({ width: 390, height: 600 });
-  await page.getByRole("button", { name: "Activities", exact: true }).click();
+  await page.getByRole("button", { name: "Mashg‘ulotlar", exact: true }).click();
   await expect(status).toBeVisible();
   await status.scrollIntoViewIfNeeded();
   await screenshot(page, "13-mobile-correct");
@@ -212,11 +206,11 @@ test("authenticated quiz distinguishes selection, checking, error and verified o
   assert.ok(audio.levels.every((gain) => gain <= 0.065));
   await expect.poll(() => page.evaluate(() => window.feedbackAudio.disconnected)).toBe(2);
   observed.push({ contextCount: audio.contexts, tones: audio.tones, gainPeaks: audio.levels });
-  await page.getByRole("button", { name: "Continue", exact: true }).click();
-  const complete = page.getByRole("dialog", { name: "Lesson complete." });
+  await page.getByRole("button", { name: "Davom etish", exact: true }).click();
+  const complete = page.getByRole("dialog", { name: "Dars yakunlandi." });
   await expect(complete).toBeVisible();
   await screenshot(page, "18-completion");
-  await complete.getByRole("link", { name: "Back to journey" }).click();
+  await complete.getByRole("link", { name: "O‘quv yo‘liga qaytish" }).click();
   await expect(page.locator('.journey-node[data-state-kind="verified"]')).toHaveCount(1);
   await screenshot(page, "19-updated-journey");
 
@@ -230,15 +224,15 @@ test("authenticated quiz distinguishes selection, checking, error and verified o
   await page.reload();
   await expect(sound).toHaveAttribute("aria-pressed", "false");
   await expect.poll(tones).toBe(0);
-  await page.getByRole("tab", { name: "Verified quiz", exact: true }).click();
-  await page.getByRole("button", { name: "Start quiz", exact: true }).click();
-  await expect(form.getByText(/Result verified/)).toBeVisible();
+  await page.getByRole("tab", { name: "Tasdiqlash testi", exact: true }).click();
+  await page.getByRole("button", { name: "Testni boshlash", exact: true }).click();
+  await expect(form.getByText(/Natija tasdiqlandi/)).toBeVisible();
   assert.equal(await tones(), 0);
-  await page.getByRole("tab", { name: "Practice", exact: true }).click();
+  await page.getByRole("tab", { name: "Mashq", exact: true }).click();
   const practice = page.locator(".learning-activity").first();
   await practice.getByRole("textbox").first().fill("11");
   await practice.locator('button[type="submit"]').click();
-  await expect(practice.getByText("Incorrect answer", { exact: true })).toBeVisible();
+  await expect(practice.getByText(/^(Javob noto‘g‘ri|Noto‘g‘ri javob)$/)).toBeVisible();
   await expect(practice.locator("[data-answer-outcome]")).toHaveCSS(
     "background-color",
     "rgb(255, 241, 242)",
@@ -246,17 +240,19 @@ test("authenticated quiz distinguishes selection, checking, error and verified o
   assert.equal(await tones(), 0);
   await page.goto(root + "/learn/courses/sql-fundamentals/lessons/sql-select");
   const options = page.locator(".learning-activity").first();
-  await options.getByRole("checkbox", { name: "title", exact: true }).check();
-  await options.getByRole("checkbox", { name: "added_at", exact: true }).check();
+  await options.getByRole("checkbox", { name: "title · nom", exact: true }).check();
+  await options.getByRole("checkbox", { name: "added_at · qo‘shilgan sana", exact: true }).check();
   await options.locator('button[type="submit"]').click();
   await expect(options.locator("label[data-answer-outcome]")).toHaveCount(2);
   await expect(options.locator("label[data-answer-outcome]").first()).toHaveCSS(
     "background-color",
     "rgb(255, 241, 242)",
   );
-  await options.getByRole("button", { name: "Try again", exact: true }).click();
-  await options.getByRole("checkbox", { name: "added_at", exact: true }).uncheck();
-  await options.getByRole("checkbox", { name: "copies", exact: true }).check();
+  await options.getByRole("button", { name: "Qayta urinish", exact: true }).click();
+  await options
+    .getByRole("checkbox", { name: "added_at · qo‘shilgan sana", exact: true })
+    .uncheck();
+  await options.getByRole("checkbox", { name: "copies · nusxalar", exact: true }).check();
   await options.locator('button[type="submit"]').click();
   await expect(options.locator("label[data-answer-outcome]").first()).toHaveCSS(
     "background-color",
@@ -270,7 +266,7 @@ test("authenticated quiz distinguishes selection, checking, error and verified o
 });
 
 async function startEditor(page) {
-  await page.getByRole("tab", { name: "Code editor", exact: true }).click();
+  await page.getByRole("tab", { name: "Kod muharriri", exact: true }).click();
   await expect(page.locator("[data-editor-ready=true]")).toBeVisible({ timeout: 30000 });
 }
 
@@ -299,26 +295,26 @@ test("synthetic multi-question navigation disregards late feedback and keeps the
     }),
   );
   await page.goto(root + "/learning-quiz-fixture");
-  await page.getByRole("button", { name: "Start quiz" }).click();
-  await page.getByRole("button", { name: "Continue", exact: true }).click();
+  await page.getByRole("button", { name: "Testni boshlash" }).click();
+  await page.getByRole("button", { name: "Davom etish", exact: true }).click();
   const required = page.locator("#verified-required");
   await expect(required).toBeVisible();
-  await expect(page.getByRole("button", { name: "Continue", exact: true })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Davom etish", exact: true })).toHaveCount(0);
   await required.getByRole("radio").nth(0).check();
-  await required.getByRole("button", { name: "Check answer" }).click();
+  await required.getByRole("button", { name: "Javobni tekshirish", exact: true }).click();
   await expect(required).toHaveAttribute("data-feedback", "checking");
-  await page.getByRole("button", { name: "Previous question" }).click();
+  await page.getByRole("button", { name: "Oldingi savol" }).click();
   await page.getByRole("button", { name: "Resolve as incorrect" }).click();
   await expect(page.locator("#verified-optional")).toBeVisible();
-  await expect(page.getByText("Incorrect answer", { exact: true })).toHaveCount(0);
-  await page.getByRole("button", { name: "Continue", exact: true }).click();
+  await expect(page.getByText("Noto‘g‘ri javob", { exact: true })).toHaveCount(0);
+  await page.getByRole("button", { name: "Davom etish", exact: true }).click();
   await expect(required).toHaveAttribute("data-feedback", "selected");
-  await expect(page.getByRole("button", { name: "Continue", exact: true })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Davom etish", exact: true })).toHaveCount(0);
   await required.getByRole("radio").nth(1).check();
-  await required.getByRole("button", { name: "Check answer" }).click();
+  await required.getByRole("button", { name: "Javobni tekshirish", exact: true }).click();
   await page.getByRole("button", { name: "Resolve as correct" }).click();
-  await expect(required.getByText("Correct answer", { exact: true })).toBeVisible();
-  await page.getByRole("button", { name: "Continue", exact: true }).click();
+  await expect(required.getByText("To‘g‘ri javob", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Davom etish", exact: true }).click();
   await expect(page.getByText("Fixture sequence finished")).toBeVisible();
 });
 
@@ -391,7 +387,7 @@ test("real Monaco locally loads HTML and CSS services and recovers an account-sc
   await expect(source).not.toContainText("XYZ");
   await page.keyboard.press("Control+y");
   await expect(source).toContainText("XYZ");
-  await page.getByRole("button", { name: /dark theme/i }).click();
+  await page.getByRole("button", { name: /Qorong‘i mavzu/i }).click();
   await expect(page.locator(".immersive-monaco .monaco-editor")).toHaveClass(/vs-dark/);
   await page.setViewportSize({ width: 1024, height: 720 });
   await expect(source).toBeVisible();
@@ -429,7 +425,7 @@ test("real Monaco locally loads HTML and CSS services and recovers an account-sc
     route.abort(),
   );
   await fallback.goto(web);
-  await fallback.getByRole("tab", { name: "Code editor", exact: true }).click();
+  await fallback.getByRole("tab", { name: "Kod muharriri", exact: true }).click();
   const textarea = fallback.locator(".immersive-source-text");
   await expect(textarea).toBeVisible();
   await textarea.fill("<h1>Fallback source</h1>");

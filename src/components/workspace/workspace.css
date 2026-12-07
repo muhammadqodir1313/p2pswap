@@ -679,13 +679,17 @@
   overflow: hidden;
   background: var(--card);
 }
-.workspace-profile .peer-profile-header::before {
+/* Higher specificity than app-theme's decorative ring, which otherwise turned this strip into an oval. */
+.peer-app .workspace-profile .peer-profile-header::before {
   content: "";
   position: absolute;
   left: 0;
   top: 0;
   right: 0;
+  width: auto;
   height: 6px;
+  border: 0;
+  border-radius: 0;
   background: var(--primary);
 }
 .workspace-profile .peer-profile-avatar {

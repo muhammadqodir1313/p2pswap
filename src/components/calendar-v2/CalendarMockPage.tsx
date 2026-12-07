@@ -35,7 +35,7 @@ export function CalendarMockPage({
   provider?: CalendarDataProvider;
   target?: CalendarTarget;
 }) {
-  const [lang, setLang] = useState<CalendarLanguage>("uz");
+  const lang: CalendarLanguage = "uz";
   const t = translate(lang);
   const runtime = usePreviewRuntime();
   const { mode, setMode } = runtime;
@@ -157,64 +157,63 @@ export function CalendarMockPage({
           {dayLabel(wallDay(provider.now), lang)}, {timeLabel(provider.now)}
         </p>
         <p className="cv-zone">{t("privacy")}</p>
-        <div className="cv-toolbar">
-          <label>
-            {t("interfaceLanguage")}{" "}
-            <select value={lang} onChange={(e) => setLang(e.target.value as CalendarLanguage)}>
-              <option value="uz">O‘zbekcha</option>
-              <option value="en">English</option>
-            </select>
-          </label>
-          {!supplied && (
-            <label>
-              {t("mode")}{" "}
-              <select
-                value={mode}
-                onChange={(e) => {
-                  const next = e.target.value as "demo" | "real";
+        {/* Preview-only tools stay available but collapsed, so the calendar itself comes first. */}
+        <details className="cv-demo-tools">
+          <summary>{t("demoTools")}</summary>
+          <div className="cv-toolbar">
+            {!supplied && (
+              <label>
+                {t("mode")}{" "}
+                <select
+                  value={mode}
+                  onChange={(e) => {
+                    const next = e.target.value as "demo" | "real";
 
-                  setMode(next);
-                  setWeek(monday(next === "demo" ? demoClock.now() : realClock.now()));
-                  setSelected(null);
-                }}
-              >
-                <option value="demo">{t("demo")}</option>
-                <option value="real">{t("real")}</option>
-              </select>
-            </label>
+                    setMode(next);
+                    setWeek(monday(next === "demo" ? demoClock.now() : realClock.now()));
+                    setSelected(null);
+                  }}
+                >
+                  <option value="demo">{t("demo")}</option>
+                  <option value="real">{t("real")}</option>
+                </select>
+              </label>
+            )}
+            <ResetDemo
+              provider={provider}
+              t={t}
+              onReset={() => {
+                setMessage(t("resetDone"));
+                retry((n) => n + 1);
+              }}
+            />
+          </div>
+          {mode === "demo" && !supplied && (
+            <div className="cv-toolbar">
+              {([0.25, 1, 24] as const).map((hours) => (
+                <Button
+                  key={hours}
+                  variant="outline"
+                  onClick={() => {
+                    runtime.advance(hours);
+                    retry((n) => n + 1);
+                  }}
+                >
+                  {t(
+                    hours === 0.25 ? "advanceQuarter" : hours === 1 ? "advanceHour" : "advanceDay",
+                  )}
+                </Button>
+              ))}
+            </div>
           )}
-          <ResetDemo
-            provider={provider}
-            t={t}
-            onReset={() => {
-              setMessage(t("resetDone"));
-              retry((n) => n + 1);
-            }}
-          />
-        </div>
+          {mode === "demo" && !supplied && <p className="cv-zone">{t("demoClockHint")}</p>}
+        </details>
         {message && <p role="status">{message}</p>}
         {data?.warning && (
           <p role="alert" className="cv-notice">
             {t("storageWarning")}
           </p>
         )}
-        {mode === "demo" && !supplied && (
-          <div className="cv-toolbar">
-            {([0.25, 1, 24] as const).map((hours) => (
-              <Button
-                key={hours}
-                variant="outline"
-                onClick={() => {
-                  runtime.advance(hours);
-                  retry((n) => n + 1);
-                }}
-              >
-                {t(hours === 0.25 ? "advanceQuarter" : hours === 1 ? "advanceHour" : "advanceDay")}
-              </Button>
-            ))}
-          </div>
-        )}
-        {mode === "demo" && !supplied && <p className="cv-zone">{t("demoClockHint")}</p>}
         <Tabs value={view} onValueChange={(v) => setView(v as CalendarView)}>
           <TabsList className="cv-tabs" aria-label={t("title")}>
             {views.map(([id]) => (
@@ -276,13 +275,7 @@ export function CalendarMockPage({
                           <div className="cv-corner">{t("time")}</div>
                           {days.map((day, i) => (
                             <div className="cv-day" key={day}>
-                              <span>
-                                {
-                                  (lang === "en"
-                                    ? ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
-                                    : days)[i]
-                                }
-                              </span>
+                              <span>{days[i]}</span>
                               <strong>{dayLabel(week + i * DAY, lang)}</strong>
                             </div>
                           ))}

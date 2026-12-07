@@ -182,7 +182,7 @@ test("MVP-1D realtime, previews, read receipts, older inbox pages, mobile and ac
     await expect(bubble(A, text)).toHaveCount(1);
     await expect(bubble(B, reply)).toHaveCount(1);
     const search = A.getByRole("textbox", {
-      name: "Yuklangan suhbatlardan hamkor ismini qidirish",
+      name: "Hamkor ismini qidirish",
     });
     await search.fill("  READER  ");
     await expect(A.locator(".chat-row")).toHaveCount(1);
