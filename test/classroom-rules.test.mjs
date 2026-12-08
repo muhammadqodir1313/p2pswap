@@ -38,6 +38,8 @@ const attendance = await import("../functions/lib/classroom/attendance.js");
 const { checkSimilarity } = await import("../functions/lib/classroom/similarity.js");
 const { backfillClassOnly } = await import("../functions/lib/classroom/backfill.js");
 const claims = await import("../functions/lib/learning/claims.js");
+const { publishReleases, archivedOnPublish } =
+  await import("../functions/lib/learning/releases.js");
 const { createChatService } = await import("../functions/lib/chat.js");
 const { FieldValue, Timestamp } = createRequire(
   new URL("../functions/package.json", import.meta.url),
@@ -1423,6 +1425,46 @@ describe("who gets in: learningPilot and admin claims (CLAIMS_PLAN.md option 3)"
     const audit = await adminDb.collection("claims_audit").where("uid", "==", uid).get();
     assert.equal(audit.size, 5);
     assert.ok(audit.docs.every((d) => d.get("at") && typeof d.get("actor") === "string"));
+  });
+});
+
+describe("learning release controls (docs/learning-release-publishing/)", () => {
+  async function clear() {
+    for (const name of ["learning_releases", "learning_v2_releases"])
+      for (const snapshot of (await adminDb.collection(name).get()).docs)
+        await snapshot.ref.delete();
+  }
+  before(clear);
+  after(clear);
+
+  it("creates only what is missing, keeps statuses, and refuses another digest", async () => {
+    const dry = await publishReleases(adminDb, { dryRun: true });
+    assert.equal(dry.created.length, registry.size + 1);
+    assert.equal((await adminDb.collection("learning_releases").get()).size, 0, "dry run");
+
+    const first = await publishReleases(adminDb);
+    assert.equal(first.created.length, registry.size + 1);
+    const [id] = registry.keys();
+    const control = await adminDb.doc(`learning_releases/${id}`).get();
+    assert.equal(control.get("manifestDigest"), registry.get(id).digest);
+    for (const archived of archivedOnPublish)
+      assert.equal(
+        (await adminDb.doc(`learning_releases/${archived}`).get()).get("status"),
+        "archived",
+      );
+
+    // A deliberate status change survives a second run, which writes nothing.
+    await adminDb.doc(`learning_releases/${id}`).update({ status: "withdrawn" });
+    const second = await publishReleases(adminDb);
+    assert.deepEqual(second.created, []);
+    assert.equal((await adminDb.doc(`learning_releases/${id}`).get()).get("status"), "withdrawn");
+
+    // Another digest aborts the whole run: the deleted control is not recreated.
+    await adminDb.doc(`learning_releases/${id}`).update({ manifestDigest: "f".repeat(64) });
+    const [, other] = registry.keys();
+    await adminDb.doc(`learning_releases/${other}`).delete();
+    await assert.rejects(publishReleases(adminDb), /another digest/);
+    assert.equal((await adminDb.doc(`learning_releases/${other}`).get()).exists, false);
   });
 });
 

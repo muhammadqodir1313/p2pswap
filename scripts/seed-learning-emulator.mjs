@@ -18,26 +18,9 @@ export async function seedLearningReleases(db) {
   assertLearningFixtureTarget();
   if (db.databaseId !== "(default)")
     throw new Error("Learning fixtures require the default demo database.");
-  const { registry } = await import("../functions/lib/learning/publication.js");
-  await db.runTransaction(async (tx) => {
-    const entries = [...registry.values()];
-    const snapshots = await tx.getAll(
-      ...entries.map((entry) => db.doc(`learning_releases/${entry.id}`)),
-    );
-    for (const [index, snapshot] of snapshots.entries()) {
-      const { digest } = entries[index];
-      if (!snapshot.exists) {
-        const status = ["cpp-fundamentals-v1", "interface-fundamentals-v1"].includes(
-          entries[index].id,
-        )
-          ? "archived"
-          : "published";
-        tx.create(snapshot.ref, { schemaVersion: 1, manifestDigest: digest, status });
-      } else if (snapshot.get("manifestDigest") !== digest || snapshot.get("schemaVersion") !== 1) {
-        throw new Error("Existing learning release has a different manifest.");
-      }
-    }
-  });
+  const { publishReleases } = await import("../functions/lib/learning/releases.js");
+  // V2 controls are written by the demo session itself, only when V2 is on.
+  await publishReleases(db, { v2: false });
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
