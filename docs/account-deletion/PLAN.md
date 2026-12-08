@@ -4,6 +4,16 @@ Status: **a plan only.** No code, Rules, Auth setting or data is changed. Each *
 
 The founder chose "Avval reja": inventory the data first, then decide how to delete it.
 
+## Decisions (8 December 2026)
+The founder accepted the plan's recommendations ("Accept recommendations"):
+1. **Chat:** anonymize the deleted user's messages. A conversation is deleted only when both sides are gone.
+2. **Grace period:** 14 days. Signing in during that time cancels the deletion.
+3. **PeerPoints ledger:** kept, pseudonymized. The retention **period** is still open; it goes with the legal review.
+4. **Reports:** kept for a fixed period, then deleted. The **period** is still open; it goes with the legal review.
+5. **An open moderator case** against the user blocks deletion until the case is closed.
+
+This does **not** authorize building it. Changing the chat, calendar, Auth and Rules areas still needs its own go-ahead.
+
 ## 1. What exists today
 | Erase | What it removes | Entry point |
 | --- | --- | --- |
