@@ -660,5 +660,34 @@ test("Guruh: create, join by code, assign, turn in, return, resubmit, accept", a
   const finalProfile = await fixture.db.doc(`profiles/${student.uid}`).get();
   assert.equal(finalProfile.get("peercoins"), 10);
 
+  // 23. Account deletion (docs/account-deletion/): request with the typed phrase, cancel, request
+  // again; then the due job runs (the 14-day wait is skipped here) and the Auth user is gone.
+  const leaver = await fixture.learner({ profile: { first_name: "Ketuvchi", last_name: "DEMO" } });
+  const lp = await session(leaver);
+  await lp.goto(origin + "/profile");
+  const deletion = lp.getByRole("region", { name: "Akkauntni o‘chirish" });
+  const confirm = deletion.getByLabel(/Tasdiqlash uchun/);
+  const deleteButton = deletion.getByRole("button", { name: "Akkauntni o‘chirish" });
+  await expect(deleteButton).toBeDisabled({ timeout: 15000 });
+  await confirm.fill("O‘CHIRISH");
+  await deleteButton.click();
+  await expect(deletion.getByText(/kuni o‘chiriladi/)).toBeVisible({ timeout: 15000 });
+  await shot(lp, "41-account-deletion-pending");
+  assert.equal((await fixture.db.doc(`profiles/${leaver.uid}`).get()).get("is_active"), false);
+  await deletion.getByRole("button", { name: "O‘chirishni bekor qilish" }).click();
+  await expect(deleteButton).toBeVisible({ timeout: 15000 });
+  assert.equal((await fixture.db.doc(`profiles/${leaver.uid}`).get()).get("is_active"), true);
+  await deletion.getByLabel(/Tasdiqlash uchun/).fill("O‘CHIRISH");
+  await deleteButton.click();
+  await expect(deletion.getByText(/kuni o‘chiriladi/)).toBeVisible({ timeout: 15000 });
+  await lp.close();
+  const { createAccountDeletionService } = await import("../functions/lib/account/deletion.js");
+  const deleter = createAccountDeletionService(fixture.db, fixture.auth, {
+    clock: () => Date.now() + 15 * 24 * 60 * 60_000,
+  });
+  assert.deepEqual(await deleter.run(leaver.uid), { state: "done" });
+  assert.equal((await fixture.db.doc(`profiles/${leaver.uid}`).get()).exists, false);
+  await assert.rejects(fixture.auth.getUser(leaver.uid));
+
   assert.deepEqual(errors, []);
 });

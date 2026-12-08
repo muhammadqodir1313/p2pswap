@@ -1,7 +1,8 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.classroomPostDelete = exports.classroomPostSave = exports.classroomAssignmentCopy = exports.classroomExportCsv = exports.classroomGradebook = exports.classroomInviteCoteacher = exports.classroomUpdate = exports.classroomSetTeacher = exports.classroomRotateCode = exports.classroomRestore = exports.classroomPreviewJoin = exports.classroomMemberAction = exports.classroomListMine = exports.classroomLearningAccess = exports.classroomLeave = exports.classroomJoin = exports.classroomGet = exports.classroomCreate = exports.classroomUnsubmit = exports.classroomTurnIn = exports.classroomSubmissionGet = exports.classroomReviewQueue = exports.classroomReview = exports.classroomDraftSave = exports.classroomComment = exports.classroomAssignmentState = exports.classroomAssignmentSave = exports.classroomAssignmentList = exports.classroomAssignmentGet = exports.classroomAttendanceSave = exports.classroomAttendanceList = exports.classroomArchive = exports.spendLearningGems = exports.getLearningGems = exports.exchangeLearningGems = exports.claimLearningGems = exports.markLearningV2 = exports.cancelLearningV2 = exports.submitLearningV2 = exports.beginLearningV2 = exports.enrollLearningV2 = exports.getLearningV2 = exports.repairLearningXpSummary = exports.reconcileLearningXp = exports.getLearningXpSummary = exports.requestLearningErase = exports.submitVerifiedLearningAttempt = exports.beginVerifiedLearningAttempt = exports.enrollLearningCourse = exports.getLearningSession = void 0;
-exports.adminResolveSession = exports.adminSetUserPlan = exports.cancelSubscription = exports.requestSubscriptionUpgrade = exports.autoResolveStaleSessions = exports.weeklyReset = exports.reportUser = exports.confirmSessionAttendance = exports.createSwapRequest = exports.completeSession = exports.PLAN_LIMITS = exports.confirmCalendarSessionAttendance = exports.getMyActivityCounts = exports.reportChatRequest = exports.acknowledgeChatNotification = exports.unblockChatUser = exports.blockChatUser = exports.cancelChatRequest = exports.rejectChatRequest = exports.acceptChatRequest = exports.createChatRequest = exports.sendPrivateMessage = exports.initializeConversationReads = exports.markConversationRead = exports.exchangeSessionSignal = exports.classroomTeacherRequests = exports.classroomTeacherRequest = exports.classroomSimilarity = exports.classroomSetClassOnly = exports.classroomPurge = exports.classroomAdminAudit = exports.classroomAdminResolve = exports.classroomAdminFreeze = exports.classroomAdminReports = exports.classroomEraseMine = exports.classroomReport = exports.classroomDeleteCancel = exports.classroomDelete = exports.classroomFileDiscard = exports.classroomFileGet = exports.classroomFileUpload = exports.classroomTemplateDelete = exports.classroomTemplateList = exports.classroomTemplateSave = exports.classroomNotificationsRead = exports.classroomNotifications = exports.classroomPostList = void 0;
+exports.accountDeletionStatus = exports.accountDeletionCancel = exports.accountDeletionRequest = exports.adminResolveSession = exports.adminSetUserPlan = exports.cancelSubscription = exports.requestSubscriptionUpgrade = exports.autoResolveStaleSessions = exports.weeklyReset = exports.reportUser = exports.confirmSessionAttendance = exports.createSwapRequest = exports.completeSession = exports.PLAN_LIMITS = exports.confirmCalendarSessionAttendance = exports.getMyActivityCounts = exports.reportChatRequest = exports.acknowledgeChatNotification = exports.unblockChatUser = exports.blockChatUser = exports.cancelChatRequest = exports.rejectChatRequest = exports.acceptChatRequest = exports.createChatRequest = exports.sendPrivateMessage = exports.initializeConversationReads = exports.markConversationRead = exports.exchangeSessionSignal = exports.classroomTeacherRequests = exports.classroomTeacherRequest = exports.classroomSimilarity = exports.classroomSetClassOnly = exports.classroomPurge = exports.classroomAdminAudit = exports.classroomAdminResolve = exports.classroomAdminFreeze = exports.classroomAdminReports = exports.classroomEraseMine = exports.classroomReport = exports.classroomDeleteCancel = exports.classroomDelete = exports.classroomFileDiscard = exports.classroomFileGet = exports.classroomFileUpload = exports.classroomTemplateDelete = exports.classroomTemplateList = exports.classroomTemplateSave = exports.classroomNotificationsRead = exports.classroomNotifications = exports.classroomPostList = void 0;
+exports.accountDeletionSweep = void 0;
 exports.getChatDb = getChatDb;
 exports.getDb = getDb;
 exports.isCallerAdmin = isCallerAdmin;
@@ -12,6 +13,8 @@ exports.resolveAdminSession = resolveAdminSession;
 const session_availability_1 = require("./session-availability");
 const room_exchange_1 = require("./room-exchange");
 const app_1 = require("firebase-admin/app");
+const auth_1 = require("firebase-admin/auth");
+const deletion_1 = require("./account/deletion");
 const firestore_1 = require("firebase-admin/firestore");
 const https_1 = require("firebase-functions/v2/https");
 const scheduler_1 = require("firebase-functions/v2/scheduler");
@@ -1091,4 +1094,27 @@ async function resolveAdminSession(request, db) {
         }
     });
 }
+// Account deletion (docs/account-deletion/PLAN.md). Off unless PEERSWAP_ACCOUNT_DELETION=true.
+function accountDeletion() {
+    if (process.env.PEERSWAP_ACCOUNT_DELETION !== "true")
+        throw new https_1.HttpsError("failed-precondition", "Akkauntni o‘chirish hozircha yoqilmagan.", {
+            reason: "disabled",
+        });
+    return (0, deletion_1.createAccountDeletionService)(getDb(), (0, auth_1.getAuth)(app));
+}
+function accountUid(request) {
+    const uid = request.auth?.uid;
+    if (!uid)
+        throw new https_1.HttpsError("unauthenticated", "Avval tizimga kiring.");
+    return uid;
+}
+exports.accountDeletionRequest = (0, https_1.onCall)({ cors: true }, (request) => accountDeletion().request(accountUid(request), request.data, request.auth?.token.auth_time));
+exports.accountDeletionCancel = (0, https_1.onCall)({ cors: true }, (request) => accountDeletion().cancel(accountUid(request)));
+exports.accountDeletionStatus = (0, https_1.onCall)({ cors: true }, (request) => accountDeletion().mine(accountUid(request)));
+exports.accountDeletionSweep = (0, scheduler_1.onSchedule)({ schedule: "every day 04:00", timeZone: "Asia/Tashkent" }, async () => {
+    if (process.env.PEERSWAP_ACCOUNT_DELETION !== "true")
+        return;
+    const results = await accountDeletion().sweep();
+    firebase_functions_1.logger.info("accountDeletionSweep", { jobs: Object.keys(results).length });
+});
 //# sourceMappingURL=index.js.map

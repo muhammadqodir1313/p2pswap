@@ -4,6 +4,8 @@ import {
 } from "./session-availability";
 import { assertRoomIdentity, roomExchange } from "./room-exchange";
 import { initializeApp } from "firebase-admin/app";
+import { getAuth } from "firebase-admin/auth";
+import { createAccountDeletionService } from "./account/deletion";
 import { getFirestore, FieldValue } from "firebase-admin/firestore";
 import { onCall, HttpsError, type CallableRequest } from "firebase-functions/v2/https";
 import { onSchedule } from "firebase-functions/v2/scheduler";
@@ -1382,3 +1384,36 @@ export async function resolveAdminSession(
     }
   });
 }
+
+// Account deletion (docs/account-deletion/PLAN.md). Off unless PEERSWAP_ACCOUNT_DELETION=true.
+function accountDeletion() {
+  if (process.env.PEERSWAP_ACCOUNT_DELETION !== "true")
+    throw new HttpsError("failed-precondition", "Akkauntni o‘chirish hozircha yoqilmagan.", {
+      reason: "disabled",
+    });
+  return createAccountDeletionService(getDb(), getAuth(app));
+}
+
+function accountUid(request: CallableRequest) {
+  const uid = request.auth?.uid;
+  if (!uid) throw new HttpsError("unauthenticated", "Avval tizimga kiring.");
+  return uid;
+}
+
+export const accountDeletionRequest = onCall({ cors: true }, (request) =>
+  accountDeletion().request(accountUid(request), request.data, request.auth?.token.auth_time),
+);
+export const accountDeletionCancel = onCall({ cors: true }, (request) =>
+  accountDeletion().cancel(accountUid(request)),
+);
+export const accountDeletionStatus = onCall({ cors: true }, (request) =>
+  accountDeletion().mine(accountUid(request)),
+);
+export const accountDeletionSweep = onSchedule(
+  { schedule: "every day 04:00", timeZone: "Asia/Tashkent" },
+  async () => {
+    if (process.env.PEERSWAP_ACCOUNT_DELETION !== "true") return;
+    const results = await accountDeletion().sweep();
+    logger.info("accountDeletionSweep", { jobs: Object.keys(results).length });
+  },
+);

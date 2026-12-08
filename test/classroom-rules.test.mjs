@@ -1497,6 +1497,8 @@ describe("classroom rules evaluated by the Firestore emulator", () => {
         `classrooms/${classId}/attendance/2026-12-07`,
         `claims_audit/x`,
         `learning_access/${uid}`,
+        `account_deletions/${uid}`,
+        `account_deletions_done/x`,
       ]) {
         await assertFails(getDoc(doc(db, path)));
         await assertFails(setDoc(doc(db, path), { state: "active" }));

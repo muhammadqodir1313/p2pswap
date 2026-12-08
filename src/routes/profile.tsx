@@ -22,6 +22,7 @@ import { useAuth, useRequireAuth } from "@/lib/auth";
 import { useTranslation, POPULAR_SPOKEN_LANGUAGES } from "@/lib/i18n";
 import { fetchProfile, type SkillKind } from "@/lib/peerswap";
 import { learningV2Enabled, learningXpEnabled } from "@/features/learning/preview";
+import { AccountDeletion } from "@/features/account/AccountDeletion";
 
 const ProfileLearningXp =
   import.meta.env.DEV && learningV2Enabled
@@ -540,6 +541,7 @@ function ProfilePage() {
             </div>
           </section>
         </div>
+        <AccountDeletion />
       </div>
     </AppShell>
   );

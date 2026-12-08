@@ -191,6 +191,9 @@ function launchEnvironment({ stage, evidence, mode, headed, node22, node24, java
     // Classroom ("Guruh", docs/classroom/): client and server flag move together.
     VITE_CLASSROOM: String(process.env.VITE_CLASSROOM === "true"),
     PEERSWAP_CLASSROOM: String(process.env.VITE_CLASSROOM === "true"),
+    // Account deletion (docs/account-deletion/): client and server flag move together.
+    VITE_ACCOUNT_DELETION: String(process.env.VITE_ACCOUNT_DELETION === "true"),
+    PEERSWAP_ACCOUNT_DELETION: String(process.env.VITE_ACCOUNT_DELETION === "true"),
     VITE_LEARNING_COURSE_LAB: String(process.env.VITE_LEARNING_COURSE_LAB === "true"),
     VITE_LEARNING_LESSON_MECHANICS: String(process.env.VITE_LEARNING_LESSON_MECHANICS === "true"),
     PEERSWAP_LEARNING_XP_ACTIVATED_AT: String(Date.now()),

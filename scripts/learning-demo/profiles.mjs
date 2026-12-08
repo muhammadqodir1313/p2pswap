@@ -73,7 +73,7 @@ export const profiles = {
   },
   // Classroom (docs/classroom/): groups, join codes, practical tasks and human review.
   classroom: {
-    flags: { VITE_LEARNING_V2: "true", VITE_CLASSROOM: "true" },
+    flags: { VITE_LEARNING_V2: "true", VITE_CLASSROOM: "true", VITE_ACCOUNT_DELETION: "true" },
     suites: ["e2e/classroom.browser.mjs"],
   },
 };
