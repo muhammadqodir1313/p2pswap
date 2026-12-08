@@ -139,8 +139,8 @@ test("private XP learning, quiz, milestones and profile reflect real Firestore r
   await capture("01-learning");
   await page.goto(root + "/learn/paths/cpp-foundations");
   await verify(35, "learning");
-  await expect(page.locator(".journey-map")).toBeVisible();
-  await capture("02-journey");
+  await expect(page.getByRole("region", { name: "Yo‘ldagi kurslar" })).toBeVisible();
+  await capture("02-path");
   await open("/profile", "profile", 35);
   await capture("04-profile");
   await enroll(cpp);

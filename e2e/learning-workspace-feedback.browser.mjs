@@ -211,8 +211,8 @@ test("authenticated quiz distinguishes selection, checking, error and verified o
   await expect(complete).toBeVisible();
   await screenshot(page, "18-completion");
   await complete.getByRole("link", { name: "O‘quv yo‘liga qaytish" }).click();
-  await expect(page.locator('.journey-node[data-state-kind="verified"]')).toHaveCount(1);
-  await screenshot(page, "19-updated-journey");
+  await expect(page.getByText(/^1 \/ \d+ dars yakunlandi/)).toBeVisible();
+  await screenshot(page, "19-updated-path");
 
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(cpp);

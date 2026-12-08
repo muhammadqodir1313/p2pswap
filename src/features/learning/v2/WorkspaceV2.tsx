@@ -24,7 +24,7 @@ import {
 } from "../activities/feedback-audio";
 import { openDraft } from "../workspace/drafts";
 import { previewDocument } from "../workspace/preview-document";
-import { learningLessonMechanicsEnabled, learningV2RefinementEnabled } from "../preview";
+import { learningLessonMechanicsEnabled } from "../preview";
 import {
   canStart,
   local,
@@ -192,7 +192,7 @@ export function WorkspaceV2({
       key={[workingKey(owner), lesson.revision, edition, section].join(":")}
       owner={owner}
       lesson={lesson}
-      refined={learningV2RefinementEnabled && edition === refinement.id}
+      refined={edition === refinement.id}
       section={section}
       progress={progress}
       refresh={() => query.refetch()}

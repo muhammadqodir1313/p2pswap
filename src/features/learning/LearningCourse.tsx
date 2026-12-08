@@ -12,7 +12,7 @@ import { catalog, contentCopy, publishedCourse } from "./content/catalog";
 import { courseLessons, type CourseRelease, type OutlineNode } from "./content/schema";
 import { VerifiedCoursePanel } from "./persistence/ProgressPanels";
 import { journeyPilots } from "./journey-pilot/pilots";
-import { learningSqlJourneyEnabled } from "./preview";
+import { learningV2Enabled } from "./preview";
 import { useCourseEnrollment } from "./persistence/scope";
 import { lessonProgress, nextRequired } from "./persistence/publication";
 import {
@@ -46,7 +46,7 @@ export function LearningCourse({
 
   const first = courseLessons(course)[0];
   // Universal Journey pilot: a published course whose path opens in the Crafted Journey.
-  const journeyPath = learningSqlJourneyEnabled
+  const journeyPath = learningV2Enabled
     ? manifest.paths.find(
         (path) =>
           path.status === "published" &&

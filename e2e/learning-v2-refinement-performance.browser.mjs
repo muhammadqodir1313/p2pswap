@@ -63,7 +63,7 @@ test("measure matched V2 route readiness with five fresh and ten repeated page s
         pilot.course.id +
         "/lessons/cascade?release=" +
         pilot.id +
-        (process.env.VITE_LEARNING_V2_REFINEMENT === "false" ? "" : "&edition=web-layout-study-r2"),
+        "&edition=web-layout-study-r2",
       [
         ["workspace-shell", ".lv2 h1"],
         ["theory-first-content", ".lv2 h2[tabindex]"],

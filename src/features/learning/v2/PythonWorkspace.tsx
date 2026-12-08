@@ -20,7 +20,6 @@ import type { CourseLesson } from "../content/course/types";
 import type { Words } from "../content/expanded/types";
 import { useLearningScope } from "../persistence/scope";
 import { openDraft } from "../workspace/drafts";
-import { learningInteractiveEnabled } from "../preview";
 import { learningRunnerEnabled } from "../runner/flags";
 import { RunnerScope } from "../runner/runner-scope";
 import type { TestSummary } from "../runner/CodeRunner";
@@ -117,7 +116,7 @@ export function PythonWorkspace({
   const questions = courseQuestions(lesson.id);
   const questionIds = questions.map(({ id }) => id);
   const [recoveryDraft] = useState(() =>
-    learningInteractiveEnabled && owner && questions.length
+    owner && questions.length
       ? openDraft(
           {
             environment: owner.scope.api.key,
@@ -139,8 +138,8 @@ export function PythonWorkspace({
   const inReview = recovery.next >= questions.length && recovery.missed.length > 0;
   const activeQuestion =
     questions[recovery.next] ?? questions.find(({ id }) => id === recovery.missed[0]);
-  const exercise = learningInteractiveEnabled ? activeQuestion?.question : lesson.practice;
-  const quizReady = learningInteractiveEnabled && questions.length > 0 && !activeQuestion;
+  const exercise = activeQuestion?.question;
+  const quizReady = questions.length > 0 && !activeQuestion;
   const finished = quizReady && practiced;
   const [recoverySaved, setRecoverySaved] = useState(true);
   const [answer, setAnswer] = useState("");
@@ -386,7 +385,7 @@ export function PythonWorkspace({
     const steps = [
       {
         label: t("Questions", "Savollar"),
-        done: quizReady || (!learningInteractiveEnabled && verdict === true),
+        done: quizReady,
       },
       ...(lesson.ordering ? [{ label: t("Arrange", "Tartiblash"), done: ordered }] : []),
       ...(lesson.debug ? [{ label: t("Debug", "Xatoni tuzatish"), done: debugged }] : []),
@@ -413,14 +412,14 @@ export function PythonWorkspace({
             ))}
           </ol>
         )}
-        {learningInteractiveEnabled && activeQuestion && (
+        {activeQuestion && (
           <p className="lv2-python-muted" role="status">
             {inReview
               ? t("Review remaining", "Takrorlash uchun qoldi") + " · " + recovery.missed.length
               : t("Question", "Savol") + " " + (recovery.next + 1) + " / " + questions.length}
           </p>
         )}
-        {learningInteractiveEnabled && !recoverySaved && (
+        {!recoverySaved && (
           <p role="status">
             {t(
               "Quiz progress could only be kept for this visit.",
@@ -515,9 +514,8 @@ export function PythonWorkspace({
             </p>
           </>
         )}
-        {(finished || (!learningInteractiveEnabled && verdict === true)) && (
+        {finished && (
           <div className="lv2-python-actions">
-            {!finished && nextLink}
             <button type="button" className="lr-action" onClick={() => choose("code")}>
               <Code2 aria-hidden="true" />
               {t("Open code practice", "Kod mashqini ochish")}
@@ -536,11 +534,10 @@ export function PythonWorkspace({
         data-verdict={state}
         onSubmit={(event) => {
           event.preventDefault();
-          if (!answer.trim() || (learningInteractiveEnabled && verdict !== undefined)) return;
+          if (!answer.trim() || verdict !== undefined) return;
           const correct = item.answers.includes(answer.trim());
           setVerdict(correct);
           playFeedback(correct ? "correct" : "incorrect", Symbol());
-          if (correct && !learningInteractiveEnabled) onPractice();
         }}
       >
         <h3>{kinds[item.kind]}</h3>
@@ -561,7 +558,7 @@ export function PythonWorkspace({
                   name="python-answer"
                   value={choice}
                   checked={answer === choice}
-                  disabled={learningInteractiveEnabled && verdict !== undefined}
+                  disabled={verdict !== undefined}
                   onChange={() => changeAnswer(choice)}
                 />
                 <code>{choice}</code>
@@ -579,13 +576,13 @@ export function PythonWorkspace({
               spellCheck={false}
               data-verdict={state}
               aria-invalid={verdict === false || undefined}
-              readOnly={learningInteractiveEnabled && verdict !== undefined}
+              readOnly={verdict !== undefined}
               onChange={({ target }) => changeAnswer(target.value)}
             />
           </>
         )}
         <div className="lv2-python-actions">
-          {learningInteractiveEnabled && verdict !== undefined ? (
+          {verdict !== undefined ? (
             <button type="button" className="lv2-button" onClick={continueQuiz}>
               {t("Continue", "Davom etish")} <ArrowRight aria-hidden="true" />
             </button>
@@ -621,21 +618,9 @@ export function PythonWorkspace({
           {verdict === false && (
             <p>
               <CircleAlert size={18} aria-hidden="true" />
-              {learningInteractiveEnabled ? (
-                <>
-                  <strong>{t("Review this answer", "Javobni tahlil qiling")}</strong>{" "}
-                  {word(item.feedback)}{" "}
-                  {t(
-                    "This question will come back in review.",
-                    "Bu savol takrorlashda yana chiqadi.",
-                  )}
-                </>
-              ) : (
-                t(
-                  "Try again. Trace the snippet or open a hint.",
-                  "Yana urinib ko‘ring. Kodni qadam bilan kuzating yoki ko‘rsatmani oching.",
-                )
-              )}
+              <strong>{t("Review this answer", "Javobni tahlil qiling")}</strong>{" "}
+              {word(item.feedback)}{" "}
+              {t("This question will come back in review.", "Bu savol takrorlashda yana chiqadi.")}
             </p>
           )}
         </div>

@@ -202,17 +202,16 @@ test("immersive lessons preserve verified progress and contain local browser exe
   await shot("06-submissions");
   await workspace.getByRole("link", { name: "O‘quv yo‘liga qaytish" }).click();
   await expect(page).toHaveURL(/cpp-foundations/);
-  const passed = page.locator(".journey-node[data-state-kind=verified]");
-  await expect(passed).toHaveCount(1);
-  await shot("19-journey-after");
+  const passed = page.getByText(/^1 \/ 20 dars yakunlandi/);
+  await expect(passed).toBeVisible();
+  await shot("19-path-after");
   await page.goBack();
   await expect(workspace).toBeVisible();
   await page.goForward();
-  await expect(passed).toHaveCount(1);
-  await passed.click();
+  await expect(passed).toBeVisible();
   await page
-    .getByRole("dialog")
-    .getByRole("link", { name: /^Darsni (takrorlash|ko‘rib chiqish|qayta ko‘rish)$/ })
+    .getByRole("link", { name: /^Matn va sonni chiqarish/ })
+    .first()
     .click();
   await expect(workspace).toBeVisible();
   await expect(page).toHaveURL(/cpp-output\?release=cpp-fundamentals-v2/);

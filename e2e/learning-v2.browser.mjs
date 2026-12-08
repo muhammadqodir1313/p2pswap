@@ -10,15 +10,6 @@ import { pilot } from "../functions/lib/learning/v2-pilot.js";
 
 const origin = "http://127.0.0.1:3000";
 const enabled = process.env.VITE_LEARNING_V2 === "true";
-const refined = enabled && process.env.VITE_LEARNING_V2_REFINEMENT !== "false";
-// With the crafted Journey on, the HTML va CSS path opens in the shared Crafted Journey.
-const craftedPath =
-  refined &&
-  process.env.VITE_LEARNING_REBUILD !== "false" &&
-  process.env.VITE_LEARNING_INTERACTIVE === "true" &&
-  process.env.VITE_LEARNING_JOURNEY_POLISH !== "false" &&
-  process.env.VITE_LEARNING_JOURNEY_CRAFTED !== "false" &&
-  process.env.VITE_LEARNING_HTML_CSS_JOURNEY !== "false";
 const courseId = "web-layout-v2-pilot";
 const workspace = (id) =>
   origin + "/learn/courses/" + courseId + "/lessons/" + id + "?release=web-layout-v2-pilot-r1";
@@ -80,16 +71,14 @@ test("Learning V2 owned pilot proves browser mastery, award states, accessibilit
   const functionsBase = "http://127.0.0.1:5187/demo-peerswap-chat-ui/us-central1/";
   const progressEndpoint = functionsBase + "getLearningV2";
   const progressGate = Promise.withResolvers();
-  if (refined) {
-    await page.route(
-      progressEndpoint,
-      async (route) => {
-        await progressGate.promise;
-        await route.continue();
-      },
-      { times: 1 },
-    );
-  }
+  await page.route(
+    progressEndpoint,
+    async (route) => {
+      await progressGate.promise;
+      await route.continue();
+    },
+    { times: 1 },
+  );
   const catalogStart = performance.now();
   await page.goto(origin + "/learn/catalog");
   if (!enabled) {
@@ -115,14 +104,12 @@ test("Learning V2 owned pilot proves browser mastery, award states, accessibilit
   await expect(
     page.getByRole("heading", { name: "O‘rganish yo‘nalishlari", exact: true }),
   ).toBeVisible();
-  if (refined) {
-    try {
-      await expect(page.locator(".lv2-facts [role=status]")).toHaveText("Natijalar yuklanmoqda…");
-    } finally {
-      progressGate.resolve();
-    }
-    await expect(page.locator(".lv2-facts [role=status]")).toHaveText("0/2");
+  try {
+    await expect(page.locator(".lv2-facts [role=status]")).toHaveText("Natijalar yuklanmoqda…");
+  } finally {
+    progressGate.resolve();
   }
+  await expect(page.locator(".lv2-facts [role=status]")).toHaveText("0/2");
   await balance(0);
   timings.catalogMs = Math.round(performance.now() - catalogStart);
   await capture("01-v2-catalog");
@@ -140,51 +127,42 @@ test("Learning V2 owned pilot proves browser mastery, award states, accessibilit
   ).toBeVisible();
   timings.overviewMs = Math.round(performance.now() - overviewStart);
   const masteryMeter = page.getByRole("progressbar", { name: "Tasdiqlangan o‘zlashtirish" });
-  if (refined) {
-    await page.route(
-      progressEndpoint,
-      (route) => (route.request().method() === "POST" ? route.abort() : route.continue()),
-      { times: 1 },
-    );
-    await page.reload();
-    const retry = page.getByRole("button", { name: "Natijalarni qayta yuklash" });
-    await expect(page.getByText("Tasdiqlangan natijalar mavjud emas")).toBeVisible();
-    await expect(masteryMeter).toHaveCount(0);
-    await expect(page.getByRole("button", { name: "Kursni boshlash" })).toBeDisabled();
-    await retry.focus();
-    await expect(retry).toBeFocused();
-    await page.keyboard.press("Enter");
-    await expect(masteryMeter).toHaveAttribute("value", "0");
-  }
+  await page.route(
+    progressEndpoint,
+    (route) => (route.request().method() === "POST" ? route.abort() : route.continue()),
+    { times: 1 },
+  );
+  await page.reload();
+  const retry = page.getByRole("button", { name: "Natijalarni qayta yuklash" });
+  await expect(page.getByText("Tasdiqlangan natijalar mavjud emas")).toBeVisible();
+  await expect(masteryMeter).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Kursni boshlash" })).toBeDisabled();
+  await retry.focus();
+  await expect(retry).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(masteryMeter).toHaveAttribute("value", "0");
   await capture("02-v2-overview");
   await page.getByRole("button", { name: "Kursni boshlash" }).click();
   const journeyStart = performance.now();
   await page.getByRole("link", { name: "O‘quv yo‘lini ochish" }).click();
-  if (craftedPath) {
-    await expect(page.locator("#pilot-journey-title")).toBeVisible();
-    await expect(page.getByRole("button", { name: /· Navbatdagi$/ })).toHaveCount(1);
-    await expect(page.getByRole("button", { name: /· Yopiq · Talab/ })).toHaveCount(1);
-  } else {
-    await expect(page.getByRole("heading", { name: "Sizning o‘quv yo‘lingiz" })).toBeVisible();
-    await expect(page.getByText(/Yopiq · Talab/)).toBeVisible();
-  }
+  await expect(page.locator("#pilot-journey-title")).toBeVisible();
+  await expect(page.getByRole("button", { name: /· Navbatdagi$/ })).toHaveCount(1);
+  await expect(page.getByRole("button", { name: /· Yopiq · Talab/ })).toHaveCount(1);
   timings.journeyMs = Math.round(performance.now() - journeyStart);
   await capture("03-v2-journey");
   await page.goto(workspace("flex"));
   await expect(page.getByText(/Avval o‘zlashtiring/)).toBeVisible();
   await capture("11-v2-locked");
   const workspaceStart = performance.now();
-  const edition = refined ? "&edition=web-layout-study-r2" : "";
+  const edition = "&edition=web-layout-study-r2";
   await page.goto(workspace("cascade") + edition);
   await expect(page.getByRole("heading", { name: "Nazariya va misol" })).toBeVisible();
   timings.workspaceMs = Math.round(performance.now() - workspaceStart);
   await capture("04-v2-theory");
-  if (refined) {
-    const cascade = page.locator('[data-visualization="cascade-selector-lab"]');
-    await cascade.getByLabel("Tekshiriladigan element").selectOption("register");
-    await expect(cascade).toContainText("#61449a");
-    await capture("18-v2-cascade");
-  }
+  const cascade = page.locator('[data-visualization="cascade-selector-lab"]');
+  await cascade.getByLabel("Tekshiriladigan element").selectOption("register");
+  await expect(cascade).toContainText("#61449a");
+  await capture("18-v2-cascade");
   await page.getByRole("button", { name: "Mashqqa o‘tish" }).click();
   await expect(page.locator('iframe[sandbox=""]')).toBeVisible();
   await page.getByLabel("Mashq CSS kodi").fill(".controls button { color: teal; }");
@@ -264,13 +242,11 @@ test("Learning V2 owned pilot proves browser mastery, award states, accessibilit
   await expect(page.getByLabel("Mashq CSS kodi")).toHaveValue(".controls button { color: teal; }");
   await page.goto(workspace("flex") + edition);
   await expect(page.getByRole("heading", { name: "Nazariya va misol" })).toBeVisible();
-  if (refined) {
-    const flex = page.locator('[data-visualization="flex-wrap-lab"]');
-    await flex.getByLabel("Idish kengligi").selectOption("340");
-    await flex.getByLabel("Yordamni ko‘rinishda boshiga o‘tkazish").check();
-    await expect(flex).toContainText("Yordam, Yozilish, Jadval");
-    await capture("19-v2-flex");
-  }
+  const flex = page.locator('[data-visualization="flex-wrap-lab"]');
+  await flex.getByLabel("Idish kengligi").selectOption("340");
+  await flex.getByLabel("Yordamni ko‘rinishda boshiga o‘tkazish").check();
+  await expect(flex).toContainText("Yordam, Yozilish, Jadval");
+  await capture("19-v2-flex");
   await page.getByRole("button", { name: "Mashqqa o‘tish" }).click();
   await page.getByRole("button", { name: "Bilim tekshiruviga o‘tish" }).click();
   await grade("flex-width", 5);
@@ -299,17 +275,15 @@ test("Learning V2 owned pilot proves browser mastery, award states, accessibilit
   await expect(page.getByRole("heading", { name: "Takrorlash", exact: true })).toBeVisible();
   await balance(10);
   await capture("15-v2-review");
-  if (refined) {
-    await page.goto(workspace("flex") + edition + "&section=project");
-    await expect(page.getByText("O‘quv loyihasi · 0 XP")).toBeVisible();
-    await expect(page.locator(".lv2-project iframe")).toHaveAttribute("sandbox", "");
-    await balance(10);
-    await capture("20-v2-project");
-    await page.goto(workspace("flex"));
-    await expect(page.locator(".lv2-workspace")).toBeVisible();
-    await expect(page.locator("[data-visualization]")).toHaveCount(0);
-    await balance(10);
-  }
+  await page.goto(workspace("flex") + edition + "&section=project");
+  await expect(page.getByText("O‘quv loyihasi · 0 XP")).toBeVisible();
+  await expect(page.locator(".lv2-project iframe")).toHaveAttribute("sandbox", "");
+  await balance(10);
+  await capture("20-v2-project");
+  await page.goto(workspace("flex"));
+  await expect(page.locator(".lv2-workspace")).toBeVisible();
+  await expect(page.locator("[data-visualization]")).toHaveCount(0);
+  await balance(10);
   await page.getByRole("tab", { name: "Ma’lumotnoma" }).click();
   for (const width of [320, 390, 768, 1024, 1440, 1920]) {
     await page.setViewportSize({ width, height: width <= 390 ? 460 : 900 });
@@ -322,19 +296,17 @@ test("Learning V2 owned pilot proves browser mastery, award states, accessibilit
   await page.getByRole("button", { name: "Qorong‘i mavzuni yoqish" }).click();
   await expect(page.getByRole("heading", { name: "Ma’lumotnoma" })).toBeVisible();
   await capture("09-v2-mobile-dark-uz");
-  if (refined) {
-    await page.goto(origin + "/learn/courses/" + courseId);
-    await expect(masteryMeter).toHaveAttribute("value", "2");
-    await expect(page.getByText("Tasdiqlangan o‘zlashtirish: 2/2")).toBeVisible();
-    await page.emulateMedia({ forcedColors: "active" });
-    await expect(masteryMeter).toBeVisible();
-    assert.notEqual(
-      await masteryMeter.evaluate((element) => getComputedStyle(element).appearance),
-      "none",
-    );
-    await page.emulateMedia({ forcedColors: null });
-    await capture("21-v2-course-mobile-mastered");
-  }
+  await page.goto(origin + "/learn/courses/" + courseId);
+  await expect(masteryMeter).toHaveAttribute("value", "2");
+  await expect(page.getByText("Tasdiqlangan o‘zlashtirish: 2/2")).toBeVisible();
+  await page.emulateMedia({ forcedColors: "active" });
+  await expect(masteryMeter).toBeVisible();
+  assert.notEqual(
+    await masteryMeter.evaluate((element) => getComputedStyle(element).appearance),
+    "none",
+  );
+  await page.emulateMedia({ forcedColors: null });
+  await capture("21-v2-course-mobile-mastered");
   await page.goto(origin + "/profile");
   await balance(10);
   await capture("10-v2-profile");

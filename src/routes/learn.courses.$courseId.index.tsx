@@ -2,11 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { lazy, Suspense } from "react";
 import { pinnedReleaseSearch } from "@/features/learning/content/catalog";
 import { LearningCourse } from "@/features/learning/LearningCourse";
-import {
-  learningProductionBuild,
-  learningV2Enabled,
-  learningV2RefinementEnabled,
-} from "@/features/learning/preview";
+import { learningProductionBuild, learningV2Enabled } from "@/features/learning/preview";
 import { pythonStudyCourse } from "@/features/learning/v2/python-study-id";
 import { AppLoading } from "@/components/AppHeader";
 
@@ -19,7 +15,7 @@ const CourseV2 =
       )
     : null;
 const PythonStudy =
-  import.meta.env.DEV && learningV2RefinementEnabled
+  import.meta.env.DEV && learningV2Enabled
     ? lazy(() => import("@/features/learning/v2/PythonStudy"))
     : null;
 

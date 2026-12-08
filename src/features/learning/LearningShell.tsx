@@ -6,7 +6,6 @@ import { useWorkspaceTheme } from "@/components/workspace/useWorkspaceTheme";
 import { LearningPersistence } from "./persistence/session";
 import { learningV2Enabled, learningWorkspaceEnabled, learningXpEnabled } from "./preview";
 import "./learning.css";
-import { learningRebuildEnabled } from "./preview";
 import { pythonStudyCourse } from "./v2/python-study-id";
 
 const LearningXp =
@@ -30,7 +29,7 @@ export function LearningShell() {
       {lesson &&
       (learningWorkspaceEnabled ||
         (learningV2Enabled && lesson.params.courseId === "web-layout-v2-pilot") ||
-        (learningRebuildEnabled &&
+        (learningV2Enabled &&
           lesson.params.courseId === pythonStudyCourse &&
           !lesson.search.release)) ? (
         <main

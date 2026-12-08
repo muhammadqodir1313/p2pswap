@@ -298,16 +298,7 @@ async function main() {
         "test/learning-rules.test.mjs",
         ...(process.env.VITE_LEARNING_WORKSPACE === "true"
           ? ["e2e/learning-immersive.browser.mjs", "e2e/learning-workspace-feedback.browser.mjs"]
-          : [
-              process.env.VITE_LEARNING_JOURNEY === "true"
-                ? "e2e/learning-journey.browser.mjs"
-                : "e2e/learning-expansion.browser.mjs",
-              ...(process.env.VITE_LEARNING_JOURNEY === "true" &&
-              process.env.VITE_LEARNING_JOURNEY_3D !== "false"
-                ? ["e2e/learning-journey-3d.browser.mjs"]
-                : []),
-              "e2e/learning-persistence.browser.mjs",
-            ]),
+          : ["e2e/learning-expansion.browser.mjs", "e2e/learning-persistence.browser.mjs"]),
         "e2e/discovery.browser.mjs",
         "e2e/chat-requests.browser.mjs",
       ];
@@ -325,12 +316,8 @@ async function main() {
               [
                 "e2e/learning-v2-refinement-performance.browser.mjs",
                 "e2e/learning-v2-reviewer.browser.mjs",
-                "e2e/learning-v2-3d.browser.mjs",
-                "e2e/learning-python-study.browser.mjs",
-                "e2e/learning-rebuild.browser.mjs",
-                ...(process.env.VITE_LEARNING_INTERACTIVE === "true"
-                  ? ["e2e/learning-interactive.browser.mjs", "e2e/journey-polish.browser.mjs"]
-                  : []),
+                "e2e/learning-interactive.browser.mjs",
+                "e2e/journey-polish.browser.mjs",
               ].includes(test)) ||
             test === "test/learning-xp-performance.http.mjs" ||
             (process.env.VITE_LEARNING_WORKSPACE === "true" &&

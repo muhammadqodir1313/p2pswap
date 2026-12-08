@@ -1,5 +1,5 @@
 // Browser Python runner: execution, limits, cancellation, reset, isolation, public tests, lazy
-// loading and mobile. Flags: VITE_LEARNING_V2, VITE_LEARNING_XP, VITE_LEARNING_JOURNEY and
+// loading and mobile. Flags: VITE_LEARNING_V2, VITE_LEARNING_XP and
 // VITE_LEARNING_RUNNER (scripts/learning-demo/profiles.mjs, profile "runner").
 // Every program here is synthetic. Nothing is graded, stored or rewarded.
 import assert from "node:assert/strict";

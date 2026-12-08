@@ -4,17 +4,21 @@ import { ArrowLeft, BookOpen } from "lucide-react";
 import { CraftedJourney, type JourneyUnit } from "../course-ui/CraftedJourney";
 import type { JourneyEntry } from "../course-ui/journey-entry";
 import type { NodeState } from "../course-ui/lesson-kind";
-import { canStart, local, pilot, requiredLessons, useLanguage, usePilot } from "./client";
-import { studyEdition } from "./JourneyMapV2";
-import { learningV2RefinementEnabled } from "../preview";
+import {
+  canStart,
+  local,
+  pilot,
+  requiredLessons,
+  studyEdition,
+  useLanguage,
+  usePilot,
+} from "./client";
 import "./v2.css";
 import "./learning-rebuild.css";
 import "../journey-pilot/course-journey.css";
 
 const projectLessonId = "flex";
-const search = learningV2RefinementEnabled
-  ? ({ release: pilot.id, edition: studyEdition } as const)
-  : { release: pilot.id };
+const search = { release: pilot.id, edition: studyEdition } as const;
 
 /**
  * Adapter that shows the HTML va CSS V2 pilot in the shared Crafted Journey, like the Python and

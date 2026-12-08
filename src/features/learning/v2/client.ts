@@ -48,6 +48,8 @@ type Pilot = {
   competencies: { id: string; requires: string[]; objective: Bilingual }[];
 };
 export const pilot = data as unknown as Pilot;
+/** Study edition of the HTML va CSS pilot lessons (lesson route `edition` search). */
+export const studyEdition = "web-layout-study-r2";
 
 const xpValue = z.number().int().nonnegative().max(1_000_000_000);
 const lessonState = z.object({

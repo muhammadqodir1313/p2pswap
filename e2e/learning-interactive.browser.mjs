@@ -55,11 +55,7 @@ test("continuous Python journey, resumable formative recovery and disabled execu
   await expect(page.locator(".lr-chapters > section")).toHaveCount(12);
   await expect(page.locator(".lr-node")).toHaveCount(65);
   const current = page.getByRole("button", { name: "Python qanday ishlaydi? · Navbatdagi" });
-  const polish = process.env.VITE_LEARNING_JOURNEY_POLISH !== "false";
-  await expect(current).toHaveAttribute(
-    polish ? "aria-current" : "aria-pressed",
-    polish ? "step" : "true",
-  );
+  await expect(current).toHaveAttribute("aria-current", "step");
   await capture("journey-desktop");
   await page.locator("#chapter-py-start").evaluate((element) => element.scrollIntoView());
   await capture("journey-first-chapter");
@@ -76,20 +72,15 @@ test("continuous Python journey, resumable formative recovery and disabled execu
   }
   await page.setViewportSize({ width: 390, height: 800 });
   await capture("journey-mobile");
-  if (process.env.VITE_LEARNING_JOURNEY_CRAFTED === "false") {
-    await page.getByRole("combobox", { name: "Modul" }).selectOption("py-projects");
-    await page.getByRole("button", { name: "Modulga o‘tish" }).press("Enter");
-  } else {
-    // Crafted layout: the course card's units become a row of scrollable chips on mobile.
-    const unit = page
-      .getByRole("navigation", { name: "Bo‘limlar" })
-      .getByRole("button", { name: /Yakuniy loyihalar/ });
-    await unit.scrollIntoViewIfNeeded();
-    await expect(unit).toBeVisible();
-    assert.ok((await unit.boundingBox()).height >= 44, "Unit chip is a 44 px touch target");
-    await capture("journey-mobile-units");
-    await unit.press("Enter");
-  }
+  // The course card's units become a row of scrollable chips on mobile.
+  const unit = page
+    .getByRole("navigation", { name: "Bo‘limlar" })
+    .getByRole("button", { name: /Yakuniy loyihalar/ });
+  await unit.scrollIntoViewIfNeeded();
+  await expect(unit).toBeVisible();
+  assert.ok((await unit.boundingBox()).height >= 44, "Unit chip is a 44 px touch target");
+  await capture("journey-mobile-units");
+  await unit.press("Enter");
   await expect(page.locator("#chapter-py-projects")).toBeFocused();
   await page.getByRole("button", { name: /kitob qarzlari hisoboti · Yopiq/ }).click();
   await expect(page.getByText(/Avval Funksiyalar va ro‘yxatlarni mashq qiling/)).toBeVisible();
@@ -101,9 +92,7 @@ test("continuous Python journey, resumable formative recovery and disabled execu
   await page.getByRole("button", { name: "Ro‘yxat ko‘rinishi" }).press("Enter");
   await expect(page.locator('.lr-map[data-outline="true"]')).toHaveCount(12);
   await current.press("Enter");
-  await page
-    .getByRole("link", { name: polish ? "Darsni boshlash" : "Darsni ochish", exact: true })
-    .click();
+  await page.getByRole("link", { name: "Darsni boshlash", exact: true }).click();
   await expect(page).toHaveURL(lesson);
   const check = page.getByRole("button", { name: "Javobni tekshirish" });
   const advance = page.getByRole("button", { name: "Davom etish", exact: true });

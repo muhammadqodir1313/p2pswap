@@ -3,7 +3,6 @@ import { Code2, Lightbulb, Play } from "lucide-react";
 import { auth } from "@/lib/firebase";
 import { useWorkspaceTheme } from "@/components/workspace/useWorkspaceTheme";
 import { useLearningScope } from "../persistence/scope";
-import { learningInteractiveEnabled } from "../preview";
 import { learningRunnerEnabled } from "../runner/flags";
 import type { TestSummary } from "../runner/CodeRunner";
 import { draftLimit, openDraft, type DraftSaveStatus } from "../workspace/drafts";
@@ -217,7 +216,7 @@ export default function PythonEditor({
           />
         </Suspense>
       )}
-      {learningInteractiveEnabled && !learningRunnerEnabled && (
+      {!learningRunnerEnabled && (
         <section className="lr-code-results" aria-labelledby="python-output">
           <h3 id="python-output">{t("Program output", "Dastur chiqishi")}</h3>
           <p>{t("No run results yet.", "Hozircha bajarish natijasi yo‘q.")}</p>

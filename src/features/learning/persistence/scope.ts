@@ -2,7 +2,6 @@ import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { createContext, useContext } from "react";
 import type { LearningApi, LearningSession } from "./api";
 import { verifiedRelease } from "./publication";
-import { learningJourneyEnabled } from "../preview";
 
 export type PrivateScope = {
   uid: string;
@@ -24,7 +23,6 @@ export function useLearningJourneyAccess() {
   const scope = useLearningScope();
   const code = (scope?.error as { code?: string } | null)?.code;
   return Boolean(
-    learningJourneyEnabled &&
     scope &&
     (scope.session ||
       (scope.error &&

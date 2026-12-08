@@ -1,16 +1,7 @@
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useMutation } from "@tanstack/react-query";
-import {
-  ArrowLeft,
-  ArrowRight,
-  BookOpen,
-  Clock3,
-  Code2,
-  Layers,
-  LockKeyhole,
-  Search,
-} from "lucide-react";
+import { ArrowRight, BookOpen, Clock3, Code2, Layers, LockKeyhole, Search } from "lucide-react";
 import {
   canStart,
   pilot,
@@ -20,16 +11,11 @@ import {
   type Bilingual,
   type Progress,
   local,
+  studyEdition,
   useLanguage,
 } from "./client";
 import { Balance } from "./Balance";
-import { JourneyMapV2, studyEdition } from "./JourneyMapV2";
-import {
-  learningCourseLabEnabled,
-  learningRebuildEnabled,
-  learningSqlJourneyEnabled,
-  learningV2RefinementEnabled,
-} from "../preview";
+import { learningCourseLabEnabled } from "../preview";
 import { catalog, pathCourses } from "../content/catalog";
 import { courseLessons } from "../content/schema";
 import { journeyPilots } from "../journey-pilot/pilots";
@@ -47,31 +33,26 @@ const planned: { id: string; title: Bilingual }[] = [
 ];
 // Published courses shown through the shared Crafted Journey pilot (SQL). Their catalog entry
 // replaces the "planned" placeholder and opens the existing path route.
-const journeyTracks = learningSqlJourneyEnabled
-  ? Object.entries(journeyPilots).flatMap(([pathId, config]) => {
-      const path = catalog.success
-        ? catalog.data.paths.find((item) => item.pathId === pathId && item.status === "published")
-        : undefined;
-      const course = path && catalog.success ? pathCourses(catalog.data, path)[0] : undefined;
-      return path && course ? [{ pathId, discipline: config.discipline, path, course }] : [];
-    })
-  : [];
+const journeyTracks = Object.entries(journeyPilots).flatMap(([pathId, config]) => {
+  const path = catalog.success
+    ? catalog.data.paths.find((item) => item.pathId === pathId && item.status === "published")
+    : undefined;
+  const course = path && catalog.success ? pathCourses(catalog.data, path)[0] : undefined;
+  return path && course ? [{ pathId, discipline: config.discipline, path, course }] : [];
+});
 const duration = pilot.lessons.reduce((sum, lesson) => sum + lesson.minutes, 0);
 const courseLink = {
   to: "/learn/courses/$courseId",
   params: { courseId: pilot.course.id },
 } as const;
 const journeyLink = { to: "/learn/paths/$pathId", params: { pathId: pilot.track.id } } as const;
-const studySearch = learningV2RefinementEnabled
-  ? ({ release: pilot.id, edition: studyEdition } as const)
-  : { release: pilot.id };
+const studySearch = { release: pilot.id, edition: studyEdition } as const;
 
 function masteryReadout(progress: Progress | undefined, pending: boolean | undefined) {
   const count = pilot.lessons.filter(({ id }) => progress?.lessonStates[id]?.mastered).length;
   return {
     count,
-    status:
-      progress || !learningV2RefinementEnabled ? "confirmed" : pending ? "pending" : "unavailable",
+    status: progress ? "confirmed" : pending ? "pending" : "unavailable",
   } as const;
 }
 
@@ -105,7 +86,6 @@ export function CatalogV2() {
   const showCourse =
     filter !== "planned" && (matches(pilot.track.title) || matches(pilot.course.title));
   const showPython =
-    learningV2RefinementEnabled &&
     filter !== "planned" &&
     matches({ en: "Python for beginners", uz: "Boshlovchilar uchun Python" });
   const shownJourneys =
@@ -116,7 +96,7 @@ export function CatalogV2() {
     filter !== "available"
       ? planned.filter(
           ({ id, title }) =>
-            (!learningV2RefinementEnabled || id !== "python") &&
+            id !== "python" &&
             !journeyTracks.some(({ discipline }) => discipline === id) &&
             matches(title),
         )
@@ -125,11 +105,7 @@ export function CatalogV2() {
     (lesson) => canStart(lesson, progress) && !progress?.lessonStates[lesson.id]?.mastered,
   );
   return (
-    <div
-      className="lv2 lv2-page"
-      data-rebuild={learningRebuildEnabled ? "catalog" : undefined}
-      data-learning-page={learningV2RefinementEnabled ? "catalog" : undefined}
-    >
+    <div className="lv2 lv2-page" data-rebuild="catalog" data-learning-page="catalog">
       <Header />
       <section className="lv2-catalog-hero" aria-labelledby="lv2-catalog-title">
         <div>
@@ -175,9 +151,7 @@ export function CatalogV2() {
         </label>
       </div>
       {showPython && (
-        <article
-          className={learningRebuildEnabled ? "lv2-feature lr-catalog-feature" : "lv2-feature"}
-        >
+        <article className="lv2-feature lr-catalog-feature">
           <div>
             <div className="lv2-meta">
               <Code2 size={18} aria-hidden="true" />{" "}
@@ -204,7 +178,7 @@ export function CatalogV2() {
       {shownJourneys.map(({ pathId, path, course }) => (
         <article
           key={pathId}
-          className={learningRebuildEnabled ? "lv2-feature lr-catalog-feature" : "lv2-feature"}
+          className="lv2-feature lr-catalog-feature"
           data-journey-pilot={pathId}
         >
           <div>
@@ -226,9 +200,7 @@ export function CatalogV2() {
         </article>
       ))}
       {showCourse && (
-        <article
-          className={learningRebuildEnabled ? "lv2-feature lr-catalog-feature" : "lv2-feature"}
-        >
+        <article className="lv2-feature lr-catalog-feature">
           <div>
             <div className="lv2-meta">
               <Code2 size={18} aria-hidden="true" /> {pilot.track.title[locale]} <span>·</span>{" "}
@@ -250,7 +222,7 @@ export function CatalogV2() {
               <div>
                 <dt>{t("Verified mastery", "Tasdiqlangan o‘zlashtirish")}</dt>
                 <dd>
-                  <span role={learningV2RefinementEnabled ? "status" : undefined}>
+                  <span role="status">
                     {mastery.status === "confirmed"
                       ? `${mastery.count}/${pilot.lessons.length}`
                       : mastery.status === "pending"
@@ -260,17 +232,15 @@ export function CatalogV2() {
                 </dd>
               </div>
             </dl>
-            {learningV2RefinementEnabled && (
-              <div className="lv2-course-readout">
-                <strong>{pilot.lessons[0]?.objective[locale]}</strong>
-                <small>
-                  {t(
-                    "Entry knowledge: basic selectors, box widths and source order.",
-                    "Kirish bilimi: asosiy selektorlar, element kengligi va kod tartibi.",
-                  )}
-                </small>
-              </div>
-            )}
+            <div className="lv2-course-readout">
+              <strong>{pilot.lessons[0]?.objective[locale]}</strong>
+              <small>
+                {t(
+                  "Entry knowledge: basic selectors, box widths and source order.",
+                  "Kirish bilimi: asosiy selektorlar, element kengligi va kod tartibi.",
+                )}
+              </small>
+            </div>
             <Link className="lv2-button" {...courseLink}>
               {t("Explore course", "Kursni ko‘rish")} <ArrowRight size={17} aria-hidden="true" />
             </Link>
@@ -321,10 +291,7 @@ export function CourseV2() {
   const projectLesson = pilot.lessons.find(({ id }) => id === "flex");
   const projectReady = Boolean(progress?.enrolled && mastery.count === pilot.lessons.length);
   return (
-    <div
-      className="lv2 lv2-page"
-      data-learning-page={learningV2RefinementEnabled ? "course" : undefined}
-    >
+    <div className="lv2 lv2-page" data-learning-page="course">
       <Header />
       <section className="lv2-overview" aria-labelledby="lv2-course-title">
         <div>
@@ -373,7 +340,7 @@ export function CourseV2() {
             <Layers size={18} aria-hidden="true" /> {pilot.modules.length} {t("module", "modul")}
           </div>
           <p>
-            <span role={learningV2RefinementEnabled ? "status" : undefined}>
+            <span role="status">
               {mastery.status === "confirmed"
                 ? `${t("Verified mastery", "Tasdiqlangan o‘zlashtirish")}: ${mastery.count}/${pilot.lessons.length}`
                 : mastery.status === "pending"
@@ -444,7 +411,7 @@ export function CourseV2() {
           )}
         </p>
       </section>
-      {learningV2RefinementEnabled && projectLesson && (
+      {projectLesson && (
         <section className="lv2-outline">
           <h2>{t("Toolbar mini-project", "Panel mini-loyihasi")}</h2>
           <p>
@@ -467,95 +434,6 @@ export function CourseV2() {
             </p>
           )}
         </section>
-      )}
-    </div>
-  );
-}
-
-export function JourneyV2() {
-  const locale = useLanguage();
-  const t = local(locale);
-  const { query, progress, pending } = usePilot();
-  return (
-    <div
-      className="lv2 lv2-page"
-      data-learning-page={learningV2RefinementEnabled ? "journey" : undefined}
-    >
-      <Header />
-      <div className="lv2-course-back">
-        <Link {...courseLink}>
-          <ArrowLeft size={16} aria-hidden="true" /> {t("Course overview", "Kurs tavsifi")}
-        </Link>
-      </div>
-      <h1>{t("Your learning journey", "Sizning o‘quv yo‘lingiz")}</h1>
-      <p className="lv2-measure">{pilot.course.summary[locale]}</p>
-      {query.isError && (
-        <p role="alert">
-          {t("Progress is unavailable.", "Natijalarni yuklab bo‘lmadi.")}{" "}
-          <button className="lv2-text-button" onClick={() => void query.refetch()}>
-            {t("Retry", "Qayta urinish")}
-          </button>
-        </p>
-      )}
-      {!progress?.enrolled && (
-        <Link className="lv2-button" {...courseLink}>
-          {t("Start from course overview", "Kurs tavsifidan boshlash")}
-        </Link>
-      )}
-      {learningV2RefinementEnabled ? (
-        <JourneyMapV2 progress={progress} pending={pending} />
-      ) : (
-        pilot.modules.map((module) => (
-          <details key={module.id} className="lv2-module" open>
-            <summary>{module.title[locale]}</summary>
-            <ol>
-              {module.lessonIds.flatMap((id) => {
-                const lesson = pilot.lessons.find((item) => id === item.id);
-                if (!lesson) return [];
-                const ready = Boolean(progress?.enrolled && canStart(lesson, progress));
-                const status = ready
-                  ? progress?.lessonStates[id]?.mastered
-                    ? t("Mastered · Review available", "O‘zlashtirilgan · Takrorlash mumkin")
-                    : t("Available", "Mavjud")
-                  : !progress?.enrolled
-                    ? t("Enrollment required", "Kursga yozilish kerak")
-                    : t("Locked · Requires", "Yopiq · Talab") +
-                      " " +
-                      requiredLessons(lesson)
-                        .map(({ title }) => title[locale])
-                        .join(", ");
-                const Icon = ready ? BookOpen : LockKeyhole;
-                return [
-                  <li key={id}>
-                    <span className="lv2-node" data-ready={ready || undefined}>
-                      <Icon size={19} aria-hidden="true" />
-                    </span>
-                    <div>
-                      <h3>
-                        {ready ? (
-                          <Link
-                            to="/learn/courses/$courseId/lessons/$lessonId"
-                            params={{ courseId: pilot.course.id, lessonId: id }}
-                            search={studySearch}
-                          >
-                            {lesson.title[locale]}
-                          </Link>
-                        ) : (
-                          lesson.title[locale]
-                        )}
-                      </h3>
-                      <p>{lesson.objective[locale]}</p>
-                      <span>{status}</span>
-                    </div>
-                    <span>
-                      {lesson.minutes} {t("min", "daq")}
-                    </span>
-                  </li>,
-                ];
-              })}
-            </ol>
-          </details>
-        ))
       )}
     </div>
   );

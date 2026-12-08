@@ -21,8 +21,6 @@ import {
   VerifiedPathProgress,
 } from "./persistence/ProgressPanels";
 import { Outline } from "./LearningCourse";
-import { LearningJourney } from "./LearningJourney";
-import { useLearningJourneyAccess } from "./persistence/scope";
 import {
   CourseList,
   CourseMetadata,
@@ -244,14 +242,11 @@ function PathList({ paths, manifest }: { paths: PathRelease[]; manifest: Learnin
 export function LearningPath({
   pathId,
   releaseId,
-  current,
 }: {
   pathId: string;
   releaseId?: string | undefined;
-  current?: string | undefined;
 }) {
   const { t, interfaceLanguage } = useTranslation();
-  const journeyAccess = useLearningJourneyAccess();
   if (!catalog.success) return <LearningResourceError />;
   const manifest = catalog.data;
   const path = manifest.paths.find(
@@ -265,36 +260,22 @@ export function LearningPath({
   if (!path) return <LearningState title={t("learning.pathUnavailable")} />;
   const courses = pathCourses(manifest, path);
   const skills = [...new Set(courses.flatMap((course) => course.skillIds))];
-  const curriculum = <PathCurriculum courses={courses} path={path} manifest={manifest} />;
   return (
     <>
       <Link className="learning-back" to="/learn">
         {t("learning.backLearning")}
       </Link>
-      {journeyAccess ? (
-        <LearningJourney
-          key={path.releaseId}
-          path={path}
-          courses={courses}
-          manifest={manifest}
-          current={current}
-          curriculum={curriculum}
-        />
-      ) : (
-        <>
-          <LearningHeading
-            title={contentCopy(path.title, interfaceLanguage)}
-            description={contentCopy(path.summary, interfaceLanguage)}
-          />
-          <PeerAssistance skillIds={skills} origin={path.pathId} />
-          <p className="learning-muted">
-            {t("learning.estimatedEffort")}{" "}
-            {courses.reduce((total, course) => total + course.estimatedMinutes, 0)}{" "}
-            {t("learning.minutes")}
-          </p>
-          {curriculum}
-        </>
-      )}
+      <LearningHeading
+        title={contentCopy(path.title, interfaceLanguage)}
+        description={contentCopy(path.summary, interfaceLanguage)}
+      />
+      <PeerAssistance skillIds={skills} origin={path.pathId} />
+      <p className="learning-muted">
+        {t("learning.estimatedEffort")}{" "}
+        {courses.reduce((total, course) => total + course.estimatedMinutes, 0)}{" "}
+        {t("learning.minutes")}
+      </p>
+      <PathCurriculum courses={courses} path={path} manifest={manifest} />
     </>
   );
 }

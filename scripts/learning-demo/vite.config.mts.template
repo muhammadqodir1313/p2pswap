@@ -26,12 +26,6 @@ const include = [
       (language) => "monaco-editor/languages/definitions/" + language + "/register.js",
     ),
   ] : []),
-  ...(process.env.VITE_LEARNING_JOURNEY === "true" ? [
-    "@radix-ui/react-popover",
-    "@react-three/fiber",
-    "three",
-    "three/addons/utils/BufferGeometryUtils.js",
-  ] : []),
 ];
 
 // node_modules is a junction to the checkout, and the demo's containment blocks reads outside the

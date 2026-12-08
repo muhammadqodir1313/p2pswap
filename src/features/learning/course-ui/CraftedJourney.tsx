@@ -1,15 +1,6 @@
 import { useEffect, useState, type CSSProperties, type MouseEvent, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
-import {
-  ArrowRight,
-  Check,
-  LayoutGrid,
-  List,
-  LockKeyhole,
-  MapPin,
-  Play,
-  Sparkles,
-} from "lucide-react";
+import { ArrowRight, Check, LayoutGrid, List, LockKeyhole, Play, Sparkles } from "lucide-react";
 import { local, useLanguage } from "../v2/client";
 import { JourneyConnectors } from "./JourneyConnectors";
 import {
@@ -55,32 +46,21 @@ function LessonAnchor({
   );
 }
 
-/**
- * One lesson node. `polish` opens a compact preview popover (Escape and outside clicks close it);
- * without it the node selects the lesson and `detail` renders below it.
- */
-export function JourneyNode({
+/** One lesson node with a compact preview popover (Escape and outside clicks close it). */
+function JourneyNode({
   entry,
   idPrefix,
-  crafted,
-  polish,
   outline,
   shift,
   cue,
-  selected,
   onSelect,
-  detail,
 }: {
   entry: JourneyEntry;
   idPrefix: string;
-  crafted: boolean;
-  polish: boolean;
   outline: boolean;
   shift?: number | undefined;
   cue?: string | undefined;
-  selected?: boolean | undefined;
   onSelect?: () => void | undefined;
-  detail?: ReactNode | undefined;
 }) {
   const t = local(useLanguage());
   const minutes = (value: number) => " · " + value + " " + t("min", "daqiqa");
@@ -89,7 +69,7 @@ export function JourneyNode({
   const { state } = entry;
   return (
     <li
-      style={crafted && shift !== undefined ? ({ "--shift": shift } as CSSProperties) : undefined}
+      style={shift !== undefined ? ({ "--shift": shift } as CSSProperties) : undefined}
       data-reached={entry.reached ? "" : undefined}
     >
       <button
@@ -98,22 +78,15 @@ export function JourneyNode({
         id={"node-" + previewId}
         data-state={state}
         data-kind={entry.kind}
-        data-project={polish && entry.project ? "" : undefined}
+        data-project={entry.project ? "" : undefined}
         aria-label={entry.title + " · " + entry.stateLabel}
-        aria-current={polish && state === "current" ? "step" : undefined}
-        aria-describedby={polish && state === "locked" ? previewId + "-lock" : undefined}
-        aria-pressed={polish ? undefined : selected}
-        popoverTarget={polish ? previewId : undefined}
+        aria-current={state === "current" ? "step" : undefined}
+        aria-describedby={state === "locked" ? previewId + "-lock" : undefined}
+        popoverTarget={previewId}
         onClick={onSelect}
       >
         <span className="lr-node-face" aria-hidden="true">
-          {state === "locked" ? (
-            <LockKeyhole />
-          ) : state === "current" && !crafted ? (
-            <MapPin />
-          ) : (
-            <Icon />
-          )}
+          {state === "locked" ? <LockKeyhole /> : <Icon />}
         </span>
         {(finished(state) || state === "recommended") && (
           <span className="lr-node-badge" data-badge={state} aria-hidden="true">
@@ -124,68 +97,59 @@ export function JourneyNode({
           {entry.number}
         </span>
       </button>
-      {crafted && state === "current" && !outline && cue && (
+      {state === "current" && !outline && cue && (
         <span className="lr-node-cue" aria-hidden="true">
           {cue}
         </span>
       )}
-      {(outline || crafted) && (
-        <span className={crafted ? "lr-node-label" : undefined}>
-          {entry.title}{" "}
-          <small>
-            {entry.stateLabel}
-            {crafted && entry.minutes !== undefined ? minutes(entry.minutes) : ""}
-          </small>
+      <span className="lr-node-label">
+        {entry.title}{" "}
+        <small>
+          {entry.stateLabel}
+          {entry.minutes !== undefined ? minutes(entry.minutes) : ""}
+        </small>
+      </span>
+      <div
+        id={previewId}
+        popover="auto"
+        role="group"
+        aria-labelledby={previewId + "-title"}
+        className="lr-node-preview"
+        data-state={state}
+      >
+        <span className="lr-preview-kind">
+          <Icon aria-hidden="true" />
+          {entry.kindLabel}
+          {entry.minutes !== undefined && minutes(entry.minutes)}
         </span>
-      )}
-      {polish ? (
-        <div
-          id={previewId}
-          popover="auto"
-          role="group"
-          aria-labelledby={previewId + "-title"}
-          className="lr-node-preview"
-          data-state={state}
-        >
-          <span className="lr-preview-kind">
-            <Icon aria-hidden="true" />
-            {entry.kindLabel}
-            {crafted && entry.minutes !== undefined && minutes(entry.minutes)}
-          </span>
-          <h3 id={previewId + "-title"}>{entry.title}</h3>
-          {state === "locked" ? (
-            <p id={previewId + "-lock"}>{entry.lockReason}</p>
-          ) : (
-            <>
-              {entry.objective && (
-                <p className="lr-preview-goal">{firstSentence(entry.objective)}</p>
-              )}
-              <p className="lr-preview-state" data-state={state}>
-                {entry.stateLabel}
-                {!crafted && entry.minutes !== undefined && minutes(entry.minutes)}
-              </p>
-              <LessonAnchor
-                className="lv2-button"
-                link={entry.link}
-                onClick={(event) =>
-                  event.currentTarget.closest<HTMLElement>("[popover]")?.hidePopover()
-                }
-              >
-                {entry.actionLabel}
-                <ArrowRight aria-hidden="true" />
-              </LessonAnchor>
-            </>
-          )}
-        </div>
-      ) : (
-        detail
-      )}
+        <h3 id={previewId + "-title"}>{entry.title}</h3>
+        {state === "locked" ? (
+          <p id={previewId + "-lock"}>{entry.lockReason}</p>
+        ) : (
+          <>
+            {entry.objective && <p className="lr-preview-goal">{firstSentence(entry.objective)}</p>}
+            <p className="lr-preview-state" data-state={state}>
+              {entry.stateLabel}
+            </p>
+            <LessonAnchor
+              className="lv2-button"
+              link={entry.link}
+              onClick={(event) =>
+                event.currentTarget.closest<HTMLElement>("[popover]")?.hidePopover()
+              }
+            >
+              {entry.actionLabel}
+              <ArrowRight aria-hidden="true" />
+            </LessonAnchor>
+          </>
+        )}
+      </div>
     </li>
   );
 }
 
 /** One module's lesson list with measured connectors (none in the outline view). */
-export function JourneyLessonPath({
+function JourneyLessonPath({
   version,
   outline,
   children,
@@ -388,8 +352,6 @@ export function CraftedJourney({
                       key={entry.id}
                       entry={entry}
                       idPrefix={idPrefix}
-                      crafted
-                      polish
                       outline={outline}
                       shift={pathShift[(entry.number - 1) % pathShift.length]}
                       cue={cue}
