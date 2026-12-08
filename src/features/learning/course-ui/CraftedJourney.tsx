@@ -187,13 +187,6 @@ export type JourneyUnit = {
   done: number;
   total: number;
   entries: JourneyEntry[];
-  /**
-   * "map" draws the Crafted path. "list" is for modules not yet on the map: plain links to the
-   * existing lesson route, so every module stays reachable.
-   */
-  mode: "map" | "list";
-  /** Shown above a "list" module. */
-  listNote?: ReactNode | undefined;
 };
 
 /**
@@ -319,7 +312,6 @@ export function CraftedJourney({
               key={unit.id}
               data-chapter={unit.id}
               data-motif={unit.motif}
-              data-mode={unit.mode}
               aria-label={unit.title}
             >
               <header className="lr-unit">
@@ -340,45 +332,22 @@ export function CraftedJourney({
                   </svg>
                 )}
               </header>
-              {unit.mode === "map" ? (
-                <JourneyLessonPath
-                  version={[outline, unit.id, ...unit.entries.map((entry) => entry.state)].join(
-                    "|",
-                  )}
-                  outline={outline}
-                >
-                  {unit.entries.map((entry) => (
-                    <JourneyNode
-                      key={entry.id}
-                      entry={entry}
-                      idPrefix={idPrefix}
-                      outline={outline}
-                      shift={pathShift[(entry.number - 1) % pathShift.length]}
-                      cue={cue}
-                      onSelect={() => setActive(unit.id)}
-                    />
-                  ))}
-                </JourneyLessonPath>
-              ) : (
-                <div className="cu-unit-list">
-                  {unit.listNote}
-                  <ol aria-label={t("Module lessons", "Modul darslari")}>
-                    {unit.entries.map((entry) => (
-                      <li key={entry.id} data-state={entry.state}>
-                        <LessonAnchor className="cu-unit-link" link={entry.link}>
-                          <span>{entry.title}</span>
-                          <small>
-                            {entry.stateLabel}
-                            {entry.minutes !== undefined &&
-                              " · " + entry.minutes + " " + t("min", "daqiqa")}
-                          </small>
-                          <ArrowRight aria-hidden="true" />
-                        </LessonAnchor>
-                      </li>
-                    ))}
-                  </ol>
-                </div>
-              )}
+              <JourneyLessonPath
+                version={[outline, unit.id, ...unit.entries.map((entry) => entry.state)].join("|")}
+                outline={outline}
+              >
+                {unit.entries.map((entry) => (
+                  <JourneyNode
+                    key={entry.id}
+                    entry={entry}
+                    idPrefix={idPrefix}
+                    outline={outline}
+                    shift={pathShift[(entry.number - 1) % pathShift.length]}
+                    cue={cue}
+                    onSelect={() => setActive(unit.id)}
+                  />
+                ))}
+              </JourneyLessonPath>
             </section>
           ))}
         </div>

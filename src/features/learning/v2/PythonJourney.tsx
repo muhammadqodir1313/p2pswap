@@ -150,7 +150,6 @@ export default function PythonJourney({
           done,
           total: chapter.lessons.length,
           entries: chapter.lessons.map((item, at) => entry(chapter, item, at)),
-          mode: "map" as const,
         };
       })}
     />

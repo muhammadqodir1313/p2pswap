@@ -18,7 +18,7 @@ import { Balance } from "./Balance";
 import { learningCourseLabEnabled } from "../preview";
 import { catalog, pathCourses } from "../content/catalog";
 import { courseLessons } from "../content/schema";
-import { journeyPilots } from "../journey-pilot/pilots";
+import { catalogHidden, journeyPilots } from "../journey-pilot/pilots";
 import { CourseLab } from "./CourseLab";
 import { pythonStudyCourse } from "./python-study-id";
 import "./v2.css";
@@ -34,11 +34,14 @@ const planned: { id: string; title: Bilingual }[] = [
 // Published courses shown through the shared Crafted Journey pilot (SQL). Their catalog entry
 // replaces the "planned" placeholder and opens the existing path route.
 const journeyTracks = Object.entries(journeyPilots).flatMap(([pathId, config]) => {
+  if (catalogHidden.has(config.discipline)) return [];
   const path = catalog.success
     ? catalog.data.paths.find((item) => item.pathId === pathId && item.status === "published")
     : undefined;
   const course = path && catalog.success ? pathCourses(catalog.data, path)[0] : undefined;
-  return path && course ? [{ pathId, discipline: config.discipline, path, course }] : [];
+  return path && course
+    ? [{ pathId, discipline: config.discipline, kicker: config.kicker, path, course }]
+    : [];
 });
 const duration = pilot.lessons.reduce((sum, lesson) => sum + lesson.minutes, 0);
 const courseLink = {
@@ -175,7 +178,7 @@ export function CatalogV2() {
           </div>
         </article>
       )}
-      {shownJourneys.map(({ pathId, path, course }) => (
+      {shownJourneys.map(({ pathId, kicker, course }) => (
         <article
           key={pathId}
           className="lv2-feature lr-catalog-feature"
@@ -183,8 +186,7 @@ export function CatalogV2() {
         >
           <div>
             <div className="lv2-meta">
-              <Code2 size={18} aria-hidden="true" /> {path.title[locale] ?? path.title["uz"]} ·{" "}
-              {t("Beginner", "Boshlang‘ich")}
+              <Code2 size={18} aria-hidden="true" /> {kicker} · {t("Beginner", "Boshlang‘ich")}
             </div>
             <h2>{course.title[locale] ?? course.title["uz"]}</h2>
             <p>{course.summary[locale] ?? course.summary["uz"]}</p>

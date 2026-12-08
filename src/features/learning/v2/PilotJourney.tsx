@@ -113,7 +113,6 @@ export default function PilotJourney() {
       done,
       total: entries.length,
       entries,
-      mode: "map",
     };
   });
   const mastered = pilot.lessons.filter(({ id }) => progress?.lessonStates[id]?.mastered).length;

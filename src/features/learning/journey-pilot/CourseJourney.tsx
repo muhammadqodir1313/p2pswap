@@ -20,7 +20,8 @@ import "./course-journey.css";
 const motif = (index: number) => index % 5;
 
 /**
- * Adapter that shows a published expanded path (SQL in the pilot) in the shared Crafted Journey.
+ * Adapter that shows a published expanded path (C++, SQL, networks and others) in the shared
+ * Crafted Journey.
  * Lesson ids, routes and progress are the existing ones: structure from the catalog release,
  * objectives and durations from the authored course source, states and Resume from the
  * server-verified enrollment (`useJourneyProgress`). It adds no content and writes nothing.
@@ -107,7 +108,7 @@ export default function CourseJourney({
         state,
         stateLabel,
         kindLabel: code
-          ? t("SQL lesson with code", "SQL kodi bilan dars")
+          ? t("Lesson with code", "Kod bilan dars")
           : t("Concept lesson", "Tushuncha darsi"),
         actionLabel:
           state === "verified"
@@ -124,7 +125,6 @@ export default function CourseJourney({
     const total = entries.length;
     const done = entries.filter(({ state }) => state === "verified").length;
     const minutes = entries.reduce((sum, entry) => sum + (entry.minutes ?? 0), 0);
-    const onMap = pilot.mapModules.includes(id);
     return {
       id,
       title: contentCopy(module.title, interfaceLanguage),
@@ -138,19 +138,6 @@ export default function CourseJourney({
       done,
       total,
       entries,
-      mode: onMap ? "map" : "list",
-      ...(onMap
-        ? {}
-        : {
-            listNote: (
-              <p>
-                {t(
-                  "This module opens through the lesson list for now.",
-                  "Bu modul hozircha darslar ro‘yxati orqali ochiladi.",
-                )}
-              </p>
-            ),
-          }),
     };
   });
   const resumeEntry = units.flatMap(({ entries }) => entries).find(({ id }) => id === resumeId);

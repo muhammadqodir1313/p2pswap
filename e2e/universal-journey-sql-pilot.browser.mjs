@@ -2,9 +2,8 @@
 // Part 1: unfinished Python ordering and debugging work survives tab switches, mobile rotation
 // and the desktop/mobile layout change; explicit Reset restores the start; lesson and account
 // switches never show another lesson's or learner's work.
-// Part 2: the SQL path opens in the shared Crafted Journey from the catalog; three modules
-// ("relational-data", "reading-data", "aggregation") are drawn on the map, the other modules
-// stay reachable through lesson links; previews, keyboard, Escape, the outline view, Resume from the server-verified progress
+// Part 2: the SQL path opens in the shared Crafted Journey from the catalog with all five modules
+// on the map, and the other expanded courses open in the same Journey; previews, keyboard, Escape, the outline view, Resume from the server-verified progress
 // source, a real SELECT in the existing SQL workspace and the way back to the Journey.
 // Flags: profile "sql-pilot". Local practice awards nothing: the suite asserts that no reward or
 // verified-attempt Function is called while practising, and that no request leaves loopback.
@@ -359,21 +358,21 @@ test("Universal Journey SQL pilot and Python practice memory", async (t) => {
   // Entry through the normal catalog.
   await sql.goto(app + "/learn/catalog");
   const card = sql.locator("[data-journey-pilot=sql-foundations]");
+  // The catalog lists every expanded course except Python and HTML va CSS, which have V2 cards.
+  await expect(sql.locator("[data-journey-pilot]")).toHaveCount(5);
   await expect(card).toContainText("SQL asoslari");
-  await expect(sql.locator(".lv2-track-index")).not.toContainText("SQL");
+  // No planned placeholders are left: every expanded course has a card.
+  await expect(sql.locator(".lv2-track-index")).toHaveCount(0);
   await shot(sql, "sql-catalog");
   learner.requests.length = 0;
   let started = Date.now();
   await card.getByRole("link", { name: "O‘quv yo‘lini ochish" }).click();
   await expect(sql).toHaveURL(/\/learn\/paths\/sql-foundations$/);
-  await expect(sql.locator(".lr-node")).toHaveCount(9);
-  await expect(sql.locator(".cu-connectors path")).toHaveCount(6);
+  await expect(sql.locator(".lr-node")).toHaveCount(15);
+  await expect(sql.locator(".cu-connectors path")).toHaveCount(10);
   const journeyMs = Date.now() - started;
-  await expect(sql.locator(".cu-unit-link")).toHaveCount(6);
-  await expect(sql.locator("[data-chapter=relational-data]")).toHaveAttribute("data-mode", "map");
-  await expect(sql.locator("[data-chapter=reading-data]")).toHaveAttribute("data-mode", "map");
-  await expect(sql.locator("[data-chapter=aggregation]")).toHaveAttribute("data-mode", "map");
-  await expect(sql.locator("[data-chapter=relationships]")).toHaveAttribute("data-mode", "list");
+  // Every module is on the map, the later ones included.
+  await expect(sql.locator("[data-chapter=relationships] .lr-node")).toHaveCount(3);
   await expect(node(sql, "sql-select")).toHaveAttribute("data-state", "available");
   await expect(node(sql, "sql-databases")).toHaveAttribute("data-state", "current");
   await expect(node(sql, "sql-databases")).toHaveAttribute("aria-current", "step");
@@ -383,7 +382,7 @@ test("Universal Journey SQL pilot and Python practice memory", async (t) => {
   await expect(sql.locator(".lr-course-progress")).toContainText(
     "15 ta darsdan 0 tasi tasdiqlangan",
   );
-  check("catalog → SQL Journey: 9 map nodes in three modules, 6 lesson links elsewhere");
+  check("catalog → SQL Journey: 15 map nodes in five modules");
 
   // Preview by keyboard: Enter opens, Escape closes and focus stays on the node.
   await node(sql, "sql-rows-columns").focus();
@@ -429,12 +428,8 @@ test("Universal Journey SQL pilot and Python practice memory", async (t) => {
     const report = await connectorReport(sql);
     assert.deepEqual(
       report,
-      [
-        { nodes: 3, problems: [] },
-        { nodes: 3, problems: [] },
-        { nodes: 3, problems: [] },
-      ],
-      `three modules on the map, connectors at ${name}px`,
+      Array.from({ length: 5 }, () => ({ nodes: 3, problems: [] })),
+      `five modules on the map, connectors at ${name}px`,
     );
     const overflow = await sql.evaluate(
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
@@ -476,7 +471,7 @@ test("Universal Journey SQL pilot and Python practice memory", async (t) => {
   await outline.click();
   await expect(outline).toHaveAttribute("aria-pressed", "true");
   await expect(sql.locator(".cu-connectors")).toHaveCount(0);
-  await expect(sql.locator(".lr-map[data-outline=true] .lr-node")).toHaveCount(9);
+  await expect(sql.locator(".lr-map[data-outline=true] .lr-node")).toHaveCount(15);
   await shot(sql, "sql-journey-outline");
   await outline.click();
   check("outline view lists the pilot lessons without the map");
@@ -532,8 +527,12 @@ test("Universal Journey SQL pilot and Python practice memory", async (t) => {
   await expect(node(sql, "sql-rows-columns")).toBeFocused();
   check("lesson → back to its Journey module with the lesson focused");
 
-  // Modules outside the pilot keep their existing lesson route.
-  await sql.locator(".cu-unit-link", { hasText: "Jadvallar orasidagi munosabatlar" }).click();
+  // A later module opens its lesson from the map like the first ones.
+  await node(sql, "sql-relationships").click();
+  await sql
+    .locator("#sql-preview-sql-relationships")
+    .getByRole("link", { name: /^Darsni (boshlash|davom ettirish|takrorlash)$/ })
+    .click();
   await expect(sql).toHaveURL(/\/learn\/courses\/sql-fundamentals\/lessons\/sql-relationships$/);
   await expect(
     sql.getByRole("heading", { name: "Jadvallar orasidagi munosabatlar" }),
@@ -551,6 +550,21 @@ test("Universal Journey SQL pilot and Python practice memory", async (t) => {
   await sql.goto(sqlJourney + "?current=sql-fundamentals-v1:sql-keys");
   await expect(node(sql, "sql-keys")).toBeFocused();
   check("lessons outside the pilot open by link and by direct URL; deep link focuses a node");
+  // Every other expanded course opens in the same Crafted Journey.
+  for (const [pathId, course, lessons] of [
+    ["cpp-foundations", "cpp", 20],
+    ["python-foundations", "python", 20],
+    ["web-foundations", "web", 20],
+    ["design-foundations", "design", 15],
+    ["marketing-foundations", "marketing", 15],
+    ["networks-foundations", "networks", 15],
+  ]) {
+    await sql.goto(app + "/learn/paths/" + pathId);
+    await expect(sql.locator(`[data-course=${course}] .lr-node`)).toHaveCount(lessons);
+    await expect(sql.locator(".lr-node[data-state=current]")).toHaveCount(1);
+    await shot(sql, pathId + "-journey");
+  }
+  check("C++, Python, HTML va CSS, design, marketing and networks open in the Crafted Journey");
   assert.deepEqual(learner.remote, [], "no remote requests");
   assert.deepEqual(learner.errors, [], "no page errors");
   await learner.context.close();
