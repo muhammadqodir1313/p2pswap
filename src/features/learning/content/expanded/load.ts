@@ -10,6 +10,7 @@ const loadDiscipline = {
   design: () => import("./design.ts").then((content) => content.designModules),
   sql: () => import("./sql.ts").then((content) => content.sqlModules),
   marketing: () => import("./marketing.ts").then((content) => content.marketingModules),
+  networks: () => import("./networks.ts").then((content) => content.networksModules),
 } satisfies Record<string, () => Promise<ExpansionModule[]>>;
 
 /** Authored modules of one expanded discipline (objectives, examples), loaded on demand. */

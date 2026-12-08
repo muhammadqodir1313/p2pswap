@@ -10,6 +10,7 @@ import { webAnswers } from "../functions/lib/learning/expanded/web.js";
 import { sqlAnswers } from "../functions/lib/learning/expanded/sql.js";
 import { designAnswers } from "../functions/lib/learning/expanded/design.js";
 import { marketingAnswers } from "../functions/lib/learning/expanded/marketing.js";
+import { networksAnswers } from "../functions/lib/learning/expanded/networks.js";
 
 const root = "http://127.0.0.1:3000";
 const curricula = [
@@ -19,6 +20,7 @@ const curricula = [
   ["design", "Interfeys dizayni asoslari", 15],
   ["sql", "SQL asoslari", 15],
   ["marketing", "Raqamli marketing asoslari", 15],
+  ["networks", "Kompyuter tarmoqlari asoslari", 15],
 ];
 const path = (id) => root + "/learn/paths/" + id + "-foundations";
 const lesson = (course, id) => root + "/learn/courses/" + course + "/lessons/" + id;
@@ -283,6 +285,16 @@ test("authenticated six-path Learning journey, pinned history, responsive practi
   await checklist.getByRole("button", { name: "Bajardim deb belgilash" }).click();
   await expect(page.getByText("Bajardim deb belgilandi", { exact: true })).toBeVisible();
   await expect(page.getByText("Dars yakunlandi.", { exact: true })).toHaveCount(0);
+
+  // Computer Networks: a concept lesson whose check is verified by the server like the others.
+  await page.goto(path("networks"));
+  await start(page);
+  await page.goto(lesson("networks-fundamentals", "net-ipv4-subnet"));
+  await expect(page.getByRole("heading", { name: "IPv4 va tarmoq niqobi" })).toBeVisible();
+  const subnet = networksAnswers["net-ipv4-subnet"];
+  await submit(page, "net-ipv4-subnet", subnet === "a" ? "b" : "a", "wrong");
+  await submit(page, "net-ipv4-subnet", subnet);
+  await expect(page.getByText("Dars yakunlandi.", { exact: true })).toBeVisible();
 
   await page.goto(root + "/learn");
   await expect(

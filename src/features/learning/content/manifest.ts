@@ -24,6 +24,11 @@ export const pilotManifest = {
       aliases: ["Marketing"],
     },
     {
+      id: "computer-networks",
+      label: { uz: "Kompyuter tarmoqlari", en: "Computer Networks" },
+      aliases: ["Networking", "Tarmoqlar"],
+    },
+    {
       id: "interface-design",
       label: { uz: "Interfeys dizayni", en: "Interface Design" },
       aliases: ["UI", "maket"],

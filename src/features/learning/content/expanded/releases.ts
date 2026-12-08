@@ -107,6 +107,23 @@ const definitions = {
       "Write a campaign objective, calculate a relevant metric and interpret the result with care.",
     ],
   ],
+  networks: [
+    "networks-fundamentals",
+    "networks-foundations",
+    1,
+    "other-skills",
+    "computer-networks",
+    undefined,
+    ["Kompyuter tarmoqlari asoslari", "Computer Networks Fundamentals"],
+    [
+      "Xayoliy kutubxona tarmog‘i misolida qurilmalar, qatlamlar va manzillashni o‘rganing.",
+      "Learn devices, layers and addressing through a fictional library network.",
+    ],
+    [
+      "Kichik tarmoqni rejalashtiring, manzillarni hisoblang va ulanish muammosini bosqichma-bosqich toping.",
+      "Plan a small network, work out its addresses and trace a connection problem step by step.",
+    ],
+  ],
 } satisfies Record<
   Discipline,
   [string, string, number, string, string, ExpandedLanguage | undefined, Words, Words, Words]

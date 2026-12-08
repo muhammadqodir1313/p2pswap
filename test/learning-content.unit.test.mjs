@@ -32,7 +32,7 @@ test("all published learning references resolve to validated Uzbek lesson module
       count++;
     }
   }
-  assert.equal(count, 107);
+  assert.equal(count, 122);
   await assert.rejects(loadLesson("missing-revision"));
 });
 

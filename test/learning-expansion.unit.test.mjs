@@ -38,6 +38,7 @@ import { webAnswers } from "../functions/src/learning/expanded/web.ts";
 import { designAnswers } from "../functions/src/learning/expanded/design.ts";
 import { sqlAnswers } from "../functions/src/learning/expanded/sql.ts";
 import { marketingAnswers } from "../functions/src/learning/expanded/marketing.ts";
+import { networksAnswers } from "../functions/src/learning/expanded/networks.ts";
 
 const required = [
   ["cpp", "cpp-foundations", "cpp-fundamentals-v2", 20, cppAnswers],
@@ -46,6 +47,7 @@ const required = [
   ["design", "design-foundations", "interface-fundamentals-v2", 15, designAnswers],
   ["sql", "sql-foundations", "sql-fundamentals-v1", 15, sqlAnswers],
   ["marketing", "marketing-foundations", "marketing-fundamentals-v1", 15, marketingAnswers],
+  ["networks", "networks-foundations", "networks-fundamentals-v1", 15, networksAnswers],
 ];
 const sections = ["objective-copy", "explanation", "worked-example", "task", "summary"];
 const placeholders = /lorem ipsum|coming soon|placeholder text|tarjima kerak|tez orada|TODO/i;
@@ -110,7 +112,7 @@ test("every expanded discipline connects substantive bilingual content and exact
       assert.ok(assessment.options.some((option) => option.id === answers[reference.id]));
     }
   }
-  assert.equal(lessonIds.size, 105);
+  assert.equal(lessonIds.size, 120);
   for (const lesson of Object.keys(chapterPractice)) assert.ok(lessonIds.has(lesson), lesson);
 });
 

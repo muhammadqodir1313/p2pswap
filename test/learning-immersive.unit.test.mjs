@@ -20,7 +20,7 @@ test("all expanded lesson addresses open their pinned bilingual body and require
   const published = catalog.data.paths.filter(
     (path) => path.status === "published" && path.pathId.endsWith("-foundations"),
   );
-  assert.equal(published.length, 6);
+  assert.equal(published.length, 7);
   let count = 0;
   for (const path of published) {
     for (const course of pathCourses(catalog.data, path)) {
@@ -48,7 +48,7 @@ test("all expanded lesson addresses open their pinned bilingual body and require
       }
     }
   }
-  assert.equal(count, 105);
+  assert.equal(count, 120);
 });
 
 test("instructional SQL accepts bounded joins and aggregates and binds filter literals", () => {

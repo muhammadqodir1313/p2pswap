@@ -613,4 +613,94 @@ export const curriculum = {
       ],
     },
   ],
+  networks: [
+    {
+      id: "network-basics",
+      title: ["Tarmoq asoslari", "Network basics"],
+      lessons: [
+        {
+          id: "net-what-is",
+          title: ["Kompyuter tarmog‘i nima?", "What is a computer network?"],
+          minutes: 9,
+        },
+        {
+          id: "net-lan-wan",
+          title: ["LAN, WAN va internet", "LAN, WAN and the internet"],
+          minutes: 9,
+        },
+        {
+          id: "net-devices",
+          title: ["Switch, router va kirish nuqtasi", "Switches, routers and access points"],
+          minutes: 10,
+        },
+      ],
+    },
+    {
+      id: "network-layers",
+      title: ["Qatlamli modellar", "Layered models"],
+      lessons: [
+        {
+          id: "net-osi",
+          title: ["OSI modelining yetti qatlami", "The seven layers of the OSI model"],
+          minutes: 11,
+        },
+        { id: "net-tcpip", title: ["TCP/IP modeli", "The TCP/IP model"], minutes: 10 },
+        {
+          id: "net-packets",
+          title: ["Paketlar va inkapsulyatsiya", "Packets and encapsulation"],
+          minutes: 10,
+        },
+      ],
+    },
+    {
+      id: "network-addressing",
+      title: ["Manzillash", "Addressing"],
+      lessons: [
+        { id: "net-mac-ip", title: ["MAC va IP manzillar", "MAC and IP addresses"], minutes: 10 },
+        {
+          id: "net-ipv4-subnet",
+          title: ["IPv4 va tarmoq niqobi", "IPv4 and subnet masks"],
+          minutes: 11,
+        },
+        { id: "net-dhcp-dns", title: ["DHCP va DNS", "DHCP and DNS"], minutes: 10 },
+      ],
+    },
+    {
+      id: "network-transport",
+      title: ["Transport va ilovalar", "Transport and applications"],
+      lessons: [
+        { id: "net-tcp-udp", title: ["TCP va UDP", "TCP and UDP"], minutes: 10 },
+        { id: "net-ports", title: ["Portlar va xizmatlar", "Ports and services"], minutes: 9 },
+        {
+          id: "net-http",
+          title: ["Veb-so‘rov qanday yo‘l bosadi", "How a web request travels"],
+          minutes: 11,
+        },
+      ],
+    },
+    {
+      id: "network-project",
+      title: ["Amaliy tarmoq", "Practical networking"],
+      lessons: [
+        {
+          id: "net-troubleshoot",
+          title: [
+            "ping va traceroute bilan tekshirish",
+            "Troubleshooting with ping and traceroute",
+          ],
+          minutes: 11,
+        },
+        {
+          id: "net-security-basics",
+          title: ["Xavfsiz tarmoq asoslari", "Network security basics"],
+          minutes: 10,
+        },
+        {
+          id: "net-office-plan",
+          title: ["Amaliy loyiha: kichik ofis tarmog‘i", "Project: plan a small office network"],
+          minutes: 12,
+        },
+      ],
+    },
+  ],
 } satisfies Record<string, ModuleInventory[]>;
