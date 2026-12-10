@@ -359,7 +359,7 @@ test("Universal Journey SQL pilot and Python practice memory", async (t) => {
   await sql.goto(app + "/learn/catalog");
   const card = sql.locator("[data-journey-pilot=sql-foundations]");
   // The catalog lists every expanded course except Python and HTML va CSS, which have V2 cards.
-  await expect(sql.locator("[data-journey-pilot]")).toHaveCount(5);
+  await expect(sql.locator("[data-journey-pilot]")).toHaveCount(6);
   await expect(card).toContainText("SQL asoslari");
   // No planned placeholders are left: every expanded course has a card.
   await expect(sql.locator(".lv2-track-index")).toHaveCount(0);
@@ -558,13 +558,17 @@ test("Universal Journey SQL pilot and Python practice memory", async (t) => {
     ["design-foundations", "design", 15],
     ["marketing-foundations", "marketing", 15],
     ["networks-foundations", "networks", 15],
+    ["dsa-foundations", "dsa", 15],
+    ["prompt-foundations", "prompt", 15],
   ]) {
     await sql.goto(app + "/learn/paths/" + pathId);
     await expect(sql.locator(`[data-course=${course}] .lr-node`)).toHaveCount(lessons);
     await expect(sql.locator(".lr-node[data-state=current]")).toHaveCount(1);
     await shot(sql, pathId + "-journey");
   }
-  check("C++, Python, HTML va CSS, design, marketing and networks open in the Crafted Journey");
+  check(
+    "C++, Python, HTML va CSS, design, marketing, networks, DSA and prompt engineering open in the Crafted Journey",
+  );
   assert.deepEqual(learner.remote, [], "no remote requests");
   assert.deepEqual(learner.errors, [], "no page errors");
   await learner.context.close();

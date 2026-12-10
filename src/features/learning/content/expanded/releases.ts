@@ -124,6 +124,40 @@ const definitions = {
       "Plan a small network, work out its addresses and trace a connection problem step by step.",
     ],
   ],
+  dsa: [
+    "dsa-fundamentals",
+    "dsa-foundations",
+    1,
+    "programming",
+    "data-structures-algorithms",
+    "python",
+    ["Ma’lumotlar tuzilmalari va algoritmlar", "Data Structures and Algorithms"],
+    [
+      "Ro‘yxat, stek, navbat, lug‘at, daraxt va graflarni qisqa Python misollarida o‘rganing.",
+      "Learn lists, stacks, queues, dictionaries, trees and graphs through short Python examples.",
+    ],
+    [
+      "Algoritm murakkabligini Big O bilan baholang va vazifaga mos tuzilmani tanlang.",
+      "Estimate an algorithm's cost with Big O and choose the right structure for a task.",
+    ],
+  ],
+  prompt: [
+    "prompt-fundamentals",
+    "prompt-foundations",
+    1,
+    "ai-data",
+    "prompt-engineering",
+    undefined,
+    ["Prompt muhandisligi asoslari", "Prompt Engineering Fundamentals"],
+    [
+      "Xayoliy kutubxona misolida sun’iy intellekt yordamchisiga aniq va xavfsiz ko‘rsatma yozishni o‘rganing.",
+      "Learn to write clear, safe instructions for an AI assistant through a fictional library.",
+    ],
+    [
+      "Prompt shablonini tuzing, natijani mezonlar bilan baholang va to‘qima javoblarni kamaytiring.",
+      "Build a prompt template, evaluate output against criteria and reduce made-up answers.",
+    ],
+  ],
 } satisfies Record<
   Discipline,
   [string, string, number, string, string, ExpandedLanguage | undefined, Words, Words, Words]

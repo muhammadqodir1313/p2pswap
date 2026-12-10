@@ -24,9 +24,19 @@ export const pilotManifest = {
       aliases: ["Marketing"],
     },
     {
+      id: "data-structures-algorithms",
+      label: { uz: "Ma’lumotlar tuzilmalari va algoritmlar", en: "Data Structures and Algorithms" },
+      aliases: ["DSA", "Algoritmlar"],
+    },
+    {
       id: "computer-networks",
       label: { uz: "Kompyuter tarmoqlari", en: "Computer Networks" },
       aliases: ["Networking", "Tarmoqlar"],
+    },
+    {
+      id: "prompt-engineering",
+      label: { uz: "Prompt muhandisligi", en: "Prompt Engineering" },
+      aliases: ["Prompting", "Prompt yozish"],
     },
     {
       id: "interface-design",

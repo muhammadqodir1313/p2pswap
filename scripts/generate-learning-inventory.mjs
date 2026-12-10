@@ -7,6 +7,8 @@ import { designModules } from "../src/features/learning/content/expanded/design.
 import { sqlModules } from "../src/features/learning/content/expanded/sql.ts";
 import { marketingModules } from "../src/features/learning/content/expanded/marketing.ts";
 import { networksModules } from "../src/features/learning/content/expanded/networks.ts";
+import { dsaModules } from "../src/features/learning/content/expanded/dsa.ts";
+import { promptModules } from "../src/features/learning/content/expanded/prompt.ts";
 
 const tracks = {
   cpp: cppModules,
@@ -16,6 +18,8 @@ const tracks = {
   sql: sqlModules,
   marketing: marketingModules,
   networks: networksModules,
+  dsa: dsaModules,
+  prompt: promptModules,
 };
 const entries = Object.entries(tracks).map(([id, modules]) => [
   id,

@@ -703,4 +703,165 @@ export const curriculum = {
       ],
     },
   ],
+  dsa: [
+    {
+      id: "dsa-basics",
+      title: ["Algoritm asoslari", "Algorithm basics"],
+      lessons: [
+        { id: "dsa-what-is", title: ["Algoritm nima?", "What is an algorithm?"], minutes: 10 },
+        { id: "dsa-big-o", title: ["Murakkablik va Big O", "Complexity and Big O"], minutes: 11 },
+        { id: "dsa-arrays", title: ["Massivlar va ro‘yxatlar", "Arrays and lists"], minutes: 10 },
+      ],
+    },
+    {
+      id: "dsa-linear",
+      title: ["Chiziqli tuzilmalar", "Linear structures"],
+      lessons: [
+        { id: "dsa-stack", title: ["Stek (LIFO)", "Stacks (LIFO)"], minutes: 10 },
+        { id: "dsa-queue", title: ["Navbat (FIFO)", "Queues (FIFO)"], minutes: 10 },
+        { id: "dsa-linked-list", title: ["Bog‘langan ro‘yxat", "Linked lists"], minutes: 11 },
+      ],
+    },
+    {
+      id: "dsa-search-sort",
+      title: ["Qidirish va saralash", "Searching and sorting"],
+      lessons: [
+        { id: "dsa-linear-search", title: ["Chiziqli qidiruv", "Linear search"], minutes: 9 },
+        { id: "dsa-binary-search", title: ["Ikkilik qidiruv", "Binary search"], minutes: 11 },
+        { id: "dsa-sorting", title: ["Saralash algoritmlari", "Sorting algorithms"], minutes: 12 },
+      ],
+    },
+    {
+      id: "dsa-hash-trees",
+      title: ["Xesh-jadvallar va daraxtlar", "Hash tables and trees"],
+      lessons: [
+        {
+          id: "dsa-hash-table",
+          title: ["Xesh-jadval va lug‘at", "Hash tables and dictionaries"],
+          minutes: 10,
+        },
+        {
+          id: "dsa-trees",
+          title: ["Daraxtlar va ikkilik qidiruv daraxti", "Trees and binary search trees"],
+          minutes: 12,
+        },
+        { id: "dsa-recursion", title: ["Rekursiya", "Recursion"], minutes: 11 },
+      ],
+    },
+    {
+      id: "dsa-graphs-project",
+      title: ["Graflar va amaliy loyiha", "Graphs and project"],
+      lessons: [
+        {
+          id: "dsa-graphs",
+          title: ["Graflar va qo‘shnilik ro‘yxati", "Graphs and adjacency lists"],
+          minutes: 10,
+        },
+        {
+          id: "dsa-bfs",
+          title: ["Kenglik bo‘yicha qidiruv (BFS)", "Breadth-first search (BFS)"],
+          minutes: 12,
+        },
+        {
+          id: "dsa-project",
+          title: [
+            "Amaliy loyiha: to‘g‘ri tuzilmani tanlash",
+            "Project: choose the right structure",
+          ],
+          minutes: 12,
+        },
+      ],
+    },
+  ],
+  prompt: [
+    {
+      id: "prompt-basics",
+      title: ["Prompt asoslari", "Prompt basics"],
+      lessons: [
+        { id: "pe-what-is", title: ["Prompt nima?", "What is a prompt?"], minutes: 9 },
+        {
+          id: "pe-how-models-work",
+          title: ["Til modeli qanday javob beradi", "How a language model answers"],
+          minutes: 10,
+        },
+        { id: "pe-clear-task", title: ["Aniq vazifa yozish", "Writing a clear task"], minutes: 9 },
+      ],
+    },
+    {
+      id: "prompt-structure",
+      title: ["Prompt tuzilishi", "Prompt structure"],
+      lessons: [
+        { id: "pe-context", title: ["Kontekst va rol", "Context and role"], minutes: 10 },
+        {
+          id: "pe-format",
+          title: ["Natija formatini belgilash", "Specifying the output format"],
+          minutes: 10,
+        },
+        {
+          id: "pe-examples",
+          title: ["Namunalar: zero-shot va few-shot", "Examples: zero-shot and few-shot"],
+          minutes: 11,
+        },
+      ],
+    },
+    {
+      id: "prompt-techniques",
+      title: ["Prompt usullari", "Prompting techniques"],
+      lessons: [
+        {
+          id: "pe-step-by-step",
+          title: ["Vazifani bosqichlarga bo‘lish", "Breaking a task into steps"],
+          minutes: 11,
+        },
+        {
+          id: "pe-constraints",
+          title: ["Cheklovlar va uslub", "Constraints and style"],
+          minutes: 9,
+        },
+        {
+          id: "pe-iteration",
+          title: ["Promptni takomillashtirish", "Iterating on a prompt"],
+          minutes: 10,
+        },
+      ],
+    },
+    {
+      id: "prompt-reliability",
+      title: ["Ishonchlilik va xavfsizlik", "Reliability and safety"],
+      lessons: [
+        {
+          id: "pe-hallucination",
+          title: ["To‘qima javoblar va tekshirish", "Made-up answers and verification"],
+          minutes: 11,
+        },
+        {
+          id: "pe-delimiters",
+          title: ["Ko‘rsatma va ma’lumotni ajratish", "Separating instructions from data"],
+          minutes: 10,
+        },
+        {
+          id: "pe-safety",
+          title: ["Maxfiylik va prompt injection", "Privacy and prompt injection"],
+          minutes: 12,
+        },
+      ],
+    },
+    {
+      id: "prompt-project",
+      title: ["Amaliy loyiha", "Practical project"],
+      lessons: [
+        {
+          id: "pe-templates",
+          title: ["Qayta ishlatiladigan shablon", "Reusable prompt templates"],
+          minutes: 10,
+        },
+        { id: "pe-evaluation", title: ["Natijani baholash", "Evaluating the output"], minutes: 11 },
+        {
+          id: "pe-project",
+          title: ["Loyiha: kutubxona yordamchisi", "Project: a library assistant prompt"],
+          minutes: 13,
+        },
+      ],
+    },
+  ],
 } satisfies Record<string, ModuleInventory[]>;

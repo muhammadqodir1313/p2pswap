@@ -11,6 +11,8 @@ import { sqlAnswers } from "../functions/lib/learning/expanded/sql.js";
 import { designAnswers } from "../functions/lib/learning/expanded/design.js";
 import { marketingAnswers } from "../functions/lib/learning/expanded/marketing.js";
 import { networksAnswers } from "../functions/lib/learning/expanded/networks.js";
+import { dsaAnswers } from "../functions/lib/learning/expanded/dsa.js";
+import { promptAnswers } from "../functions/lib/learning/expanded/prompt.js";
 
 const root = "http://127.0.0.1:3000";
 const curricula = [
@@ -21,6 +23,8 @@ const curricula = [
   ["sql", "SQL asoslari", 15],
   ["marketing", "Raqamli marketing asoslari", 15],
   ["networks", "Kompyuter tarmoqlari asoslari", 15],
+  ["dsa", "Ma’lumotlar tuzilmalari va algoritmlar", 15],
+  ["prompt", "Prompt muhandisligi asoslari", 15],
 ];
 const path = (id) => root + "/learn/paths/" + id + "-foundations";
 const lesson = (course, id) => root + "/learn/courses/" + course + "/lessons/" + id;
@@ -294,6 +298,26 @@ test("authenticated six-path Learning journey, pinned history, responsive practi
   const subnet = networksAnswers["net-ipv4-subnet"];
   await submit(page, "net-ipv4-subnet", subnet === "a" ? "b" : "a", "wrong");
   await submit(page, "net-ipv4-subnet", subnet);
+  await expect(page.getByText("Dars yakunlandi.", { exact: true })).toBeVisible();
+
+  // Data Structures and Algorithms: a Python-example lesson with a server-verified check.
+  await page.goto(path("dsa"));
+  await start(page);
+  await page.goto(lesson("dsa-fundamentals", "dsa-binary-search"));
+  await expect(page.getByRole("heading", { name: "Ikkilik qidiruv" })).toBeVisible();
+  const sorted = dsaAnswers["dsa-binary-search"];
+  await submit(page, "dsa-binary-search", sorted === "a" ? "b" : "a", "wrong");
+  await submit(page, "dsa-binary-search", sorted);
+  await expect(page.getByText("Dars yakunlandi.", { exact: true })).toBeVisible();
+
+  // Prompt Engineering: a concept lesson whose check is verified by the server like the others.
+  await page.goto(path("prompt"));
+  await start(page);
+  await page.goto(lesson("prompt-fundamentals", "pe-hallucination"));
+  await expect(page.getByRole("heading", { name: "To‘qima javoblar va tekshirish" })).toBeVisible();
+  const grounded = promptAnswers["pe-hallucination"];
+  await submit(page, "pe-hallucination", grounded === "a" ? "b" : "a", "wrong");
+  await submit(page, "pe-hallucination", grounded);
   await expect(page.getByText("Dars yakunlandi.", { exact: true })).toBeVisible();
 
   await page.goto(root + "/learn");

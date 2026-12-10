@@ -6,6 +6,8 @@ export const learningPeerSkills = {
   sql: "SQL",
   "digital-marketing": "Digital Marketing",
   "computer-networks": "Computer Networks",
+  "data-structures-algorithms": "Data Structures & Algorithms",
+  "prompt-engineering": "Prompt Engineering",
 } as const;
 
 export type LearningPeerSkill = keyof typeof learningPeerSkills;
@@ -18,6 +20,8 @@ const aliases: Record<LearningPeerSkill, readonly string[]> = {
   sql: ["sqlite", "postgresql"],
   "digital-marketing": ["marketing", "raqamli marketing"],
   "computer-networks": ["networking", "kompyuter tarmoqlari", "tarmoqlar"],
+  "data-structures-algorithms": ["dsa", "algoritmlar", "ma’lumotlar tuzilmalari"],
+  "prompt-engineering": ["prompting", "prompt muhandisligi", "prompt yozish"],
 };
 
 export const learningOrigins = [
@@ -28,6 +32,8 @@ export const learningOrigins = [
   "sql-foundations",
   "marketing-foundations",
   "networks-foundations",
+  "dsa-foundations",
+  "prompt-foundations",
   "expense-calculator",
 ] as const;
 export type LearningOrigin = (typeof learningOrigins)[number];

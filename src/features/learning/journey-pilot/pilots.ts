@@ -11,6 +11,8 @@ const kickers: Record<Discipline, string> = {
   sql: "SQL",
   marketing: "Marketing",
   networks: "Tarmoqlar",
+  dsa: "Algoritmlar",
+  prompt: "Prompt",
 };
 
 /**
