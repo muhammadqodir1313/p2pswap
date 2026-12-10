@@ -52,3 +52,15 @@ Before the test fix, the same profile failed at the Prompt Engineering step with
 - No phone or screen-reader test of the certificate page beyond the profile's desktop run.
 - Pilot (V2) Journey courses such as `web-layout-v2-pilot` and the Python study course use a different progress store and do not have certificates yet.
 - Resume upload and resume generation are not started. They need their own decisions.
+
+## Visual redesign (10 December 2026)
+
+The founder said the certificate looked like a blank page and asked for the landing page's animated patterns behind it.
+
+- Ink ground (`#0b0b0c`) with the landing's lime light strands as two corner fans that keep clear of the text, plus soft corner glows.
+- Orbit seal around the award mark, taken from the landing's exchange-orbit line.
+- Hairline lime inner frame; the learner's name set in the landing's Georgia italic over a lime rule; the course name in lime.
+- Motion: the strands and the orbit draw in once on load (2.4 s), then rest. No loop, so no pause control. Under `prefers-reduced-motion` and in print nothing animates.
+- Print: landscape, no margin, `print-color-adjust: exact`, so the dark ground prints.
+- Checks: typecheck 0, lint 0 errors, unit 363/363, build 0, `expansion` profile pass. Evidence: `evidence/certificate-ink.png` (gitignored).
+- Not checked by eye: a phone width and a real print preview.
