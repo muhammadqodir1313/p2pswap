@@ -48,6 +48,15 @@ export {
   spendLearningGems,
 } from "./learning/gem-callables";
 export {
+  resumeDownload,
+  resumeGet,
+  resumePublic,
+  resumeRemoveFile,
+  resumeSave,
+  resumeSetPublic,
+  resumeUpload,
+} from "./resume/callables";
+export {
   classroomArchive,
   classroomAttendanceList,
   classroomAttendanceSave,

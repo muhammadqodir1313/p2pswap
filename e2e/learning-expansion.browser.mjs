@@ -437,6 +437,60 @@ test("authenticated six-path Learning journey, pinned history, responsive practi
     await learnerProfile.update({ plan });
   }
 
+  // Resume (founder decisions 2026-12-10): form + profile data, PDF store, opt-in public link.
+  await page.goto(root + "/learn/resume");
+  await expect(page.getByRole("heading", { level: 1, name: "Rezyume" })).toBeVisible();
+  const resumeDoc = page.locator(".resume-document");
+  await expect(resumeDoc).toContainText("C++ asoslari");
+  await page.getByLabel("Lavozim yoki sarlavha").fill("Junior C++ dasturchi");
+  await page.getByRole("button", { name: "Qo‘shish" }).first().click();
+  await page.getByRole("button", { name: "Saqlash", exact: true }).click();
+  await expect(page.getByRole("status").filter({ hasText: "Tajriba qatorida" })).toBeVisible();
+  await page.getByLabel("Lavozim", { exact: true }).fill("Stajyor");
+  await page.getByRole("button", { name: "Saqlash", exact: true }).click();
+  await expect(page.getByText("Rezyume saqlandi.")).toBeVisible();
+  await page.getByLabel("PDF fayl tanlash").setInputFiles({
+    name: "cv.pdf",
+    mimeType: "application/pdf",
+    buffer: Buffer.from("%PDF-1.4\n% PeerSwap test resume\n%%EOF\n"),
+  });
+  await expect(page.getByText("Saqlangan fayl: cv.pdf")).toBeVisible();
+  const [download] = await Promise.all([
+    page.waitForEvent("download"),
+    page.getByRole("button", { name: "PDF ni yuklab olish" }).click(),
+  ]);
+  assert.equal(download.suggestedFilename(), "cv.pdf");
+  await page.getByLabel("PDF fayl tanlash").setInputFiles({
+    name: "cv.pdf",
+    mimeType: "application/pdf",
+    buffer: Buffer.from("not a pdf"),
+  });
+  await expect(page.getByText("Faqat PDF fayl yuklash mumkin.")).toBeVisible();
+  await page.getByLabel("Rezyumeni havola orqali ochiq qilish").click();
+  await expect(page.getByText("Ochiq havola yaratildi.")).toBeVisible();
+  const publicUrl = await page.locator('a[href*="/resume/"]').getAttribute("href");
+  assert.match(publicUrl, /\/resume\/[a-f0-9]{32}$/);
+  await page.screenshot({ path: join(process.env.QA_RESULTS, "resume.png"), fullPage: true });
+  const stranger = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  try {
+    const visitor = await stranger.newPage();
+    await visitor.goto(publicUrl);
+    await expect(
+      visitor.getByRole("heading", { level: 1, name: "Expansion Learner" }),
+    ).toBeVisible();
+    await expect(visitor.locator(".resume-document")).toContainText("Junior C++ dasturchi");
+    await expect(visitor.locator(".resume-document")).toContainText("Stajyor");
+    await expect(visitor.getByText("cv.pdf")).toHaveCount(0);
+    await visitor.screenshot({ path: join(process.env.QA_RESULTS, "resume-public.png") });
+    await page.getByLabel("Rezyumeni havola orqali ochiq qilish").click();
+    await expect(page.getByText("Ochiq havola o‘chirildi.")).toBeVisible();
+    await visitor.reload();
+    await expect(visitor.getByText("Bu rezyume topilmadi yoki egasi uni yopgan.")).toBeVisible();
+  } finally {
+    await stranger.close();
+  }
+  assert.equal((await fixture.db.collection("resume_links").get()).size, 0);
+
   await page.evaluate(async () => (await import("/src/lib/firebase.ts")).auth.signOut());
   await expect(page).toHaveURL(/login/);
   await signIn(page, next);

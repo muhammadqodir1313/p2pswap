@@ -11,6 +11,7 @@ import { createClassroomSafetyService } from "../classroom/safety";
 import { assertFreshAuth } from "../classroom/policy";
 import { eraseClaims, type ClaimAuth } from "../learning/claims";
 import { hash } from "../chat-keys";
+import { createResumeService } from "../resume/service";
 
 // Account deletion (docs/account-deletion/PLAN.md, founder decisions 8 December 2026).
 // A request starts a 14-day grace period: the profile is hidden and chat is closed, and signing in
@@ -284,6 +285,7 @@ export function createAccountDeletionService(
   }
 
   async function roles(uid: string) {
+    await createResumeService(db).eraseLink(uid);
     await writeAll(
       db,
       [

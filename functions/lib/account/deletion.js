@@ -9,6 +9,7 @@ const safety_1 = require("../classroom/safety");
 const policy_1 = require("../classroom/policy");
 const claims_1 = require("../learning/claims");
 const chat_keys_1 = require("../chat-keys");
+const service_1 = require("../resume/service");
 exports.deletionPolicy = {
     graceMs: 14 * 24 * 60 * 60_000,
     confirmPhrase: "O‘CHIRISH",
@@ -234,6 +235,7 @@ function createAccountDeletionService(db, auth, options = {}) {
         await writeAll(db, writes);
     }
     async function roles(uid) {
+        await (0, service_1.createResumeService)(db).eraseLink(uid);
         await writeAll(db, [
             `learning_access/${uid}`,
             `classroom_teachers/${uid}`,

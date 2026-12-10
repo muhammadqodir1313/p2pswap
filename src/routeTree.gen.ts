@@ -30,6 +30,8 @@ import { Route as GroupsAdminRouteImport } from './routes/groups.admin'
 import { Route as GroupsJoinRouteImport } from './routes/groups.join'
 import { Route as LearnIndexRouteImport } from './routes/learn.index'
 import { Route as LearnCatalogRouteImport } from './routes/learn.catalog'
+import { Route as LearnResumeRouteImport } from './routes/learn.resume'
+import { Route as ResumeSlugRouteImport } from './routes/resume.$slug'
 import { Route as GroupsClassIdIndexRouteImport } from './routes/groups.$classId.index'
 import { Route as LearnCertificatesReleaseIdRouteImport } from './routes/learn.certificates.$releaseId'
 import { Route as LearnPathsPathIdRouteImport } from './routes/learn.paths.$pathId'
@@ -142,6 +144,16 @@ const LearnCatalogRoute = LearnCatalogRouteImport.update({
   path: '/catalog',
   getParentRoute: () => LearnRoute,
 } as any)
+const LearnResumeRoute = LearnResumeRouteImport.update({
+  id: '/resume',
+  path: '/resume',
+  getParentRoute: () => LearnRoute,
+} as any)
+const ResumeSlugRoute = ResumeSlugRouteImport.update({
+  id: '/resume/$slug',
+  path: '/resume/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const GroupsClassIdIndexRoute = GroupsClassIdIndexRouteImport.update({
   id: '/$classId/',
   path: '/$classId/',
@@ -197,6 +209,8 @@ export interface FileRoutesByFullPath {
   '/groups/admin': typeof GroupsAdminRoute
   '/groups/join': typeof GroupsJoinRoute
   '/learn/catalog': typeof LearnCatalogRoute
+  '/learn/resume': typeof LearnResumeRoute
+  '/resume/$slug': typeof ResumeSlugRoute
   '/groups/': typeof GroupsIndexRoute
   '/learn/': typeof LearnIndexRoute
   '/learn/certificates/$releaseId': typeof LearnCertificatesReleaseIdRoute
@@ -224,6 +238,8 @@ export interface FileRoutesByTo {
   '/groups/admin': typeof GroupsAdminRoute
   '/groups/join': typeof GroupsJoinRoute
   '/learn/catalog': typeof LearnCatalogRoute
+  '/learn/resume': typeof LearnResumeRoute
+  '/resume/$slug': typeof ResumeSlugRoute
   '/groups': typeof GroupsIndexRoute
   '/learn': typeof LearnIndexRoute
   '/learn/certificates/$releaseId': typeof LearnCertificatesReleaseIdRoute
@@ -254,6 +270,8 @@ export interface FileRoutesById {
   '/groups/admin': typeof GroupsAdminRoute
   '/groups/join': typeof GroupsJoinRoute
   '/learn/catalog': typeof LearnCatalogRoute
+  '/learn/resume': typeof LearnResumeRoute
+  '/resume/$slug': typeof ResumeSlugRoute
   '/groups/': typeof GroupsIndexRoute
   '/learn/': typeof LearnIndexRoute
   '/learn/certificates/$releaseId': typeof LearnCertificatesReleaseIdRoute
@@ -285,6 +303,8 @@ export interface FileRouteTypes {
     | '/groups/admin'
     | '/groups/join'
     | '/learn/catalog'
+    | '/learn/resume'
+    | '/resume/$slug'
     | '/groups/'
     | '/learn/'
     | '/learn/certificates/$releaseId'
@@ -312,6 +332,8 @@ export interface FileRouteTypes {
     | '/groups/admin'
     | '/groups/join'
     | '/learn/catalog'
+    | '/learn/resume'
+    | '/resume/$slug'
     | '/groups'
     | '/learn'
     | '/learn/certificates/$releaseId'
@@ -341,6 +363,8 @@ export interface FileRouteTypes {
     | '/groups/admin'
     | '/groups/join'
     | '/learn/catalog'
+    | '/learn/resume'
+    | '/resume/$slug'
     | '/groups/'
     | '/learn/'
     | '/learn/certificates/$releaseId'
@@ -368,6 +392,7 @@ export interface RootRouteChildren {
   SessionsRoute: typeof SessionsRoute
   SignupRoute: typeof SignupRoute
   SubscriptionRoute: typeof SubscriptionRoute
+  ResumeSlugRoute: typeof ResumeSlugRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -519,6 +544,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LearnCatalogRouteImport
       parentRoute: typeof LearnRoute
     }
+    '/learn/resume': {
+      id: '/learn/resume'
+      path: '/resume'
+      fullPath: '/learn/resume'
+      preLoaderRoute: typeof LearnResumeRouteImport
+      parentRoute: typeof LearnRoute
+    }
+    '/resume/$slug': {
+      id: '/resume/$slug'
+      path: '/resume/$slug'
+      fullPath: '/resume/$slug'
+      preLoaderRoute: typeof ResumeSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/groups/$classId/': {
       id: '/groups/$classId/'
       path: '/$classId'
@@ -585,6 +624,7 @@ const GroupsRouteWithChildren =
 
 interface LearnRouteChildren {
   LearnCatalogRoute: typeof LearnCatalogRoute
+  LearnResumeRoute: typeof LearnResumeRoute
   LearnIndexRoute: typeof LearnIndexRoute
   LearnCertificatesReleaseIdRoute: typeof LearnCertificatesReleaseIdRoute
   LearnPathsPathIdRoute: typeof LearnPathsPathIdRoute
@@ -594,6 +634,7 @@ interface LearnRouteChildren {
 
 const LearnRouteChildren: LearnRouteChildren = {
   LearnCatalogRoute: LearnCatalogRoute,
+  LearnResumeRoute: LearnResumeRoute,
   LearnIndexRoute: LearnIndexRoute,
   LearnCertificatesReleaseIdRoute: LearnCertificatesReleaseIdRoute,
   LearnPathsPathIdRoute: LearnPathsPathIdRoute,
@@ -621,6 +662,7 @@ const rootRouteChildren: RootRouteChildren = {
   SessionsRoute: SessionsRoute,
   SignupRoute: SignupRoute,
   SubscriptionRoute: SubscriptionRoute,
+  ResumeSlugRoute: ResumeSlugRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

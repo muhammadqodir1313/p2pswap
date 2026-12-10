@@ -95,6 +95,9 @@ export function LearningCatalog({
   return (
     <>
       <LearningHeading title={t("learning.catalog")} description={t("learning.catalogIntro")} />
+      <Button variant="outline" asChild className="justify-self-start">
+        <Link to="/learn/resume">{t("resume.open")}</Link>
+      </Button>
       <CatalogForm manifest={manifest} filters={filters} update={update} />
       <LearningProgressHome compact />
       <PathList paths={paths} manifest={manifest} />
