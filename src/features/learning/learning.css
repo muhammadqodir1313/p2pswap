@@ -759,16 +759,20 @@
 }
 
 @media print {
-  body * {
+  /* Only the certificate page; other Learning pages (the resume) own their print rules. */
+  body:has(.learning-certificate) * {
     visibility: hidden;
   }
-  .learning-certificate,
-  .learning-certificate * {
+  body:has(.learning-certificate) .learning-certificate,
+  body:has(.learning-certificate) .learning-certificate * {
     visibility: visible;
   }
-  @page {
+  @page certificate {
     size: landscape;
     margin: 0;
+  }
+  html:has(.learning-certificate) {
+    page: certificate;
   }
   .learning-certificate {
     position: absolute;

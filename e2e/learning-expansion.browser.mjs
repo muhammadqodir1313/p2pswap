@@ -429,6 +429,25 @@ test("authenticated six-path Learning journey, pinned history, responsive practi
   }
 
   // Certificates: completed course, locked below Pro, shown on Pro (founder decision 2026-12-10).
+  // Phone width without sideways scroll, plus the print output as a PDF, for visual review.
+  const phoneAndPrint = async (target, name) => {
+    await target.setViewportSize({ width: 390, height: 844 });
+    await target.waitForTimeout(300);
+    const overflow = await target.evaluate(
+      () => document.documentElement.scrollWidth - window.innerWidth,
+    );
+    assert.ok(overflow <= 0, name + " scrolls sideways at 390px by " + overflow + "px");
+    await target.screenshot({
+      path: join(process.env.QA_RESULTS, name + "-390.png"),
+      fullPage: true,
+    });
+    await target.setViewportSize({ width: 1440, height: 900 });
+    await target.pdf({
+      path: join(process.env.QA_RESULTS, name + ".pdf"),
+      printBackground: true,
+      preferCSSPageSize: true,
+    });
+  };
   const certificate = root + "/learn/certificates/cpp-fundamentals-v1";
   await page.goto(certificate);
   await expect(
@@ -445,6 +464,7 @@ test("authenticated six-path Learning journey, pinned history, responsive practi
     await expect(page.getByText("C++ asoslari").first()).toBeVisible();
     await expect(page.locator(".learning-certificate")).toContainText(/\d{1,2}-[a-z]+, \d{4}/);
     await page.screenshot({ path: join(process.env.QA_RESULTS, "certificate.png") });
+    await phoneAndPrint(page, "certificate");
   } finally {
     await learnerProfile.update({ plan });
   }
@@ -483,6 +503,7 @@ test("authenticated six-path Learning journey, pinned history, responsive practi
   const publicUrl = await page.locator('a[href*="/resume/"]').getAttribute("href");
   assert.match(publicUrl, /\/resume\/[a-f0-9]{32}$/);
   await page.screenshot({ path: join(process.env.QA_RESULTS, "resume.png"), fullPage: true });
+  await phoneAndPrint(page, "resume");
   const stranger = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   try {
     const visitor = await stranger.newPage();
@@ -494,6 +515,7 @@ test("authenticated six-path Learning journey, pinned history, responsive practi
     await expect(visitor.locator(".resume-document")).toContainText("Stajyor");
     await expect(visitor.getByText("cv.pdf")).toHaveCount(0);
     await visitor.screenshot({ path: join(process.env.QA_RESULTS, "resume-public.png") });
+    await phoneAndPrint(visitor, "resume-public");
     await page.getByLabel("Rezyumeni havola orqali ochiq qilish").click();
     await expect(page.getByText("Ochiq havola o‘chirildi.")).toBeVisible();
     await visitor.reload();

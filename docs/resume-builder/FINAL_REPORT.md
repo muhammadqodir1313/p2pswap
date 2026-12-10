@@ -66,3 +66,10 @@ The founder asked for the resume to get the same landing-page look as the certif
 - They draw in once and rest; under reduced motion and in print they don't animate. Print is A4, no margin, colours kept.
 - Checks: typecheck 0, lint 0 errors, unit 363/363, build 0, `expansion` profile pass (owner page, public page, certificate). Evidence: `evidence/resume-ink.png`, `evidence/resume-public-ink.png` (gitignored).
 - Not checked by eye: phone width, a real print preview, and the centred print button on the public page (added after the last screenshot).
+
+## Phone and print check (10 December 2026)
+
+- The `expansion` e2e now opens the owner and public resume pages at 390px, fails on sideways scroll, and saves full-page shots plus printed PDFs.
+- 390px: no sideways scroll; the editor and preview stack in one column; form rows fall back to one column.
+- Print bugs found and fixed: the document stretched to the full page height (large gaps between sections), the hidden form still took up height (an empty second page), the app's dark background printed under the resume, and the certificate's print rules made the owner page print blank and landscape. The resume now removes everything outside the document with `display: none` and keeps the document only as tall as its content. Its ancestors print white, and a named `@page resume` sets A4 portrait.
+- Printed PDFs (owner and public): one A4 portrait page, colours kept.

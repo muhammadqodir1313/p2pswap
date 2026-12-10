@@ -64,3 +64,10 @@ The founder said the certificate looked like a blank page and asked for the land
 - Print: landscape, no margin, `print-color-adjust: exact`, so the dark ground prints.
 - Checks: typecheck 0, lint 0 errors, unit 363/363, build 0, `expansion` profile pass. Evidence: `evidence/certificate-ink.png` (gitignored).
 - Not checked by eye: a phone width and a real print preview.
+
+## Phone and print check (10 December 2026)
+
+- The `expansion` e2e now opens the certificate at 390px, fails if the page scrolls sideways, and saves a full-page shot plus a printed PDF (`certificate-390.png`, `certificate.pdf`).
+- 390px: no sideways scroll; the name wraps onto two lines; the strands stay in the corners.
+- Print bug found and fixed: the certificate's `body * { visibility: hidden }` and `@page { size: landscape }` applied to every Learning page, so the resume printed blank and landscape. Both are now scoped to the certificate page only (`body:has(.learning-certificate)` and a named `@page certificate`).
+- Printed PDF: one landscape page, colours kept.
