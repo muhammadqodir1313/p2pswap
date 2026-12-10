@@ -55,3 +55,14 @@ The last profile run came after a CSS-only change that widened the form fields; 
 - Not tested on a phone or with a screen reader. Print and PDF output were checked only as page screenshots.
 - No AI reading of uploaded resumes: that needs its own decision (outside service, personal data, cost).
 - Production use needs a separate decision, like Classroom.
+
+## Visual redesign (10 December 2026)
+
+The founder asked for the resume to get the same landing-page look as the certificate.
+
+- Builder page: an ink hero band with the landing's light strands; on screens 1180px and wider, the form on the left and a live preview on the right that stays in view while scrolling. Experience and education rows lay their fields out in two columns, with a lime edge.
+- Resume document: always white paper, in every theme, so the screen matches the print. An ink name band with the strands, the name in Georgia italic and the headline in lime. Sections have lime markers, experience has a timeline rule, skills are lime chips and completed courses have check marks.
+- The strands are a shared component (`src/features/learning/LightStrands.tsx`) with their own stylesheet, so they also work on the public `/resume/<slug>` page, which does not load `learning.css`. The certificate uses the same component.
+- They draw in once and rest; under reduced motion and in print they don't animate. Print is A4, no margin, colours kept.
+- Checks: typecheck 0, lint 0 errors, unit 363/363, build 0, `expansion` profile pass (owner page, public page, certificate). Evidence: `evidence/resume-ink.png`, `evidence/resume-public-ink.png` (gitignored).
+- Not checked by eye: phone width, a real print preview, and the centred print button on the public page (added after the last screenshot).
