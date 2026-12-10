@@ -92,7 +92,14 @@ function ReleaseProgress({
           style={{ transform: `translateX(${percent - 100}%)` }}
         />
       </Progress.Root>
-      {item.status === "completed" && <p role="status">{t("learning.progress.courseComplete")}</p>}
+      {item.status === "completed" && (
+        <>
+          <p role="status">{t("learning.progress.courseComplete")}</p>
+          <Link to="/learn/certificates/$releaseId" params={{ releaseId: item.courseReleaseId }}>
+            {t("learning.certificate.open")}
+          </Link>
+        </>
+      )}
     </>
   );
 }

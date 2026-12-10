@@ -601,3 +601,82 @@
     display: none;
   }
 }
+
+.learning-certificate {
+  display: grid;
+  justify-items: center;
+  gap: 0.75rem;
+  max-width: 52rem;
+  margin: 1.5rem auto 0;
+  padding: 3rem 2rem;
+  border: 2px solid var(--primary);
+  outline: 1px solid var(--border);
+  outline-offset: 6px;
+  border-radius: 16px;
+  background: var(--card);
+  text-align: center;
+}
+
+.learning-certificate h1 {
+  font-size: 1.75rem;
+  font-weight: 700;
+}
+
+.learning-certificate-mark {
+  width: 3rem;
+  height: 3rem;
+  color: var(--primary);
+}
+
+.learning-certificate-kicker {
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+
+.learning-certificate-name,
+.learning-certificate-course {
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.learning-certificate-fine {
+  max-width: 36rem;
+  font-size: 0.8rem;
+  color: var(--muted-foreground);
+}
+
+.learning-certificate-note {
+  display: grid;
+  justify-items: start;
+  gap: 0.75rem;
+  max-width: 40rem;
+  margin: 1.5rem auto 0;
+  padding: 1.5rem;
+}
+
+.learning-certificate-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  .learning-certificate,
+  .learning-certificate * {
+    visibility: visible;
+  }
+  .learning-certificate {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    max-width: none;
+  }
+}

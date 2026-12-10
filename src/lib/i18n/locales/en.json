@@ -306,6 +306,21 @@
         "incorrect": "Incorrect answer",
         "reported": "Marked as done"
       }
+    },
+    "certificate": {
+      "open": "Open certificate",
+      "loading": "Loading certificate…",
+      "unavailable": "The certificate can’t be shown right now.",
+      "back": "Back to course",
+      "incomplete": "The certificate opens once every checked task in the course is done.",
+      "lockedTitle": "Certificates are on the Pro plan",
+      "lockedBody": "You finished “{{course}}”. Switch to Pro to open and download the certificate.",
+      "upgrade": "See plans",
+      "heading": "Certificate of course completion",
+      "presented": "This certifies that",
+      "completed": "has completed the course:",
+      "scope": "This certificate means every checked task in the course was done. It does not certify mastery or a skill level.",
+      "print": "Print or save as PDF"
     }
   },
   "activityCounts": {

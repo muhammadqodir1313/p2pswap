@@ -31,6 +31,7 @@ import { Route as GroupsJoinRouteImport } from './routes/groups.join'
 import { Route as LearnIndexRouteImport } from './routes/learn.index'
 import { Route as LearnCatalogRouteImport } from './routes/learn.catalog'
 import { Route as GroupsClassIdIndexRouteImport } from './routes/groups.$classId.index'
+import { Route as LearnCertificatesReleaseIdRouteImport } from './routes/learn.certificates.$releaseId'
 import { Route as LearnPathsPathIdRouteImport } from './routes/learn.paths.$pathId'
 import { Route as GroupsClassIdTasksAssignmentIdRouteImport } from './routes/groups.$classId.tasks.$assignmentId'
 import { Route as LearnCoursesCourseIdIndexRouteImport } from './routes/learn.courses.$courseId.index'
@@ -146,6 +147,12 @@ const GroupsClassIdIndexRoute = GroupsClassIdIndexRouteImport.update({
   path: '/$classId/',
   getParentRoute: () => GroupsRoute,
 } as any)
+const LearnCertificatesReleaseIdRoute =
+  LearnCertificatesReleaseIdRouteImport.update({
+    id: '/certificates/$releaseId',
+    path: '/certificates/$releaseId',
+    getParentRoute: () => LearnRoute,
+  } as any)
 const LearnPathsPathIdRoute = LearnPathsPathIdRouteImport.update({
   id: '/paths/$pathId',
   path: '/paths/$pathId',
@@ -192,6 +199,7 @@ export interface FileRoutesByFullPath {
   '/learn/catalog': typeof LearnCatalogRoute
   '/groups/': typeof GroupsIndexRoute
   '/learn/': typeof LearnIndexRoute
+  '/learn/certificates/$releaseId': typeof LearnCertificatesReleaseIdRoute
   '/learn/paths/$pathId': typeof LearnPathsPathIdRoute
   '/groups/$classId/': typeof GroupsClassIdIndexRoute
   '/groups/$classId/tasks/$assignmentId': typeof GroupsClassIdTasksAssignmentIdRoute
@@ -218,6 +226,7 @@ export interface FileRoutesByTo {
   '/learn/catalog': typeof LearnCatalogRoute
   '/groups': typeof GroupsIndexRoute
   '/learn': typeof LearnIndexRoute
+  '/learn/certificates/$releaseId': typeof LearnCertificatesReleaseIdRoute
   '/learn/paths/$pathId': typeof LearnPathsPathIdRoute
   '/groups/$classId': typeof GroupsClassIdIndexRoute
   '/groups/$classId/tasks/$assignmentId': typeof GroupsClassIdTasksAssignmentIdRoute
@@ -247,6 +256,7 @@ export interface FileRoutesById {
   '/learn/catalog': typeof LearnCatalogRoute
   '/groups/': typeof GroupsIndexRoute
   '/learn/': typeof LearnIndexRoute
+  '/learn/certificates/$releaseId': typeof LearnCertificatesReleaseIdRoute
   '/learn/paths/$pathId': typeof LearnPathsPathIdRoute
   '/groups/$classId/': typeof GroupsClassIdIndexRoute
   '/groups/$classId/tasks/$assignmentId': typeof GroupsClassIdTasksAssignmentIdRoute
@@ -277,6 +287,7 @@ export interface FileRouteTypes {
     | '/learn/catalog'
     | '/groups/'
     | '/learn/'
+    | '/learn/certificates/$releaseId'
     | '/learn/paths/$pathId'
     | '/groups/$classId/'
     | '/groups/$classId/tasks/$assignmentId'
@@ -303,6 +314,7 @@ export interface FileRouteTypes {
     | '/learn/catalog'
     | '/groups'
     | '/learn'
+    | '/learn/certificates/$releaseId'
     | '/learn/paths/$pathId'
     | '/groups/$classId'
     | '/groups/$classId/tasks/$assignmentId'
@@ -331,6 +343,7 @@ export interface FileRouteTypes {
     | '/learn/catalog'
     | '/groups/'
     | '/learn/'
+    | '/learn/certificates/$releaseId'
     | '/learn/paths/$pathId'
     | '/groups/$classId/'
     | '/groups/$classId/tasks/$assignmentId'
@@ -513,6 +526,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof GroupsClassIdIndexRouteImport
       parentRoute: typeof GroupsRoute
     }
+    '/learn/certificates/$releaseId': {
+      id: '/learn/certificates/$releaseId'
+      path: '/certificates/$releaseId'
+      fullPath: '/learn/certificates/$releaseId'
+      preLoaderRoute: typeof LearnCertificatesReleaseIdRouteImport
+      parentRoute: typeof LearnRoute
+    }
     '/learn/paths/$pathId': {
       id: '/learn/paths/$pathId'
       path: '/paths/$pathId'
@@ -566,6 +586,7 @@ const GroupsRouteWithChildren =
 interface LearnRouteChildren {
   LearnCatalogRoute: typeof LearnCatalogRoute
   LearnIndexRoute: typeof LearnIndexRoute
+  LearnCertificatesReleaseIdRoute: typeof LearnCertificatesReleaseIdRoute
   LearnPathsPathIdRoute: typeof LearnPathsPathIdRoute
   LearnCoursesCourseIdIndexRoute: typeof LearnCoursesCourseIdIndexRoute
   LearnCoursesCourseIdLessonsLessonIdRoute: typeof LearnCoursesCourseIdLessonsLessonIdRoute
@@ -574,6 +595,7 @@ interface LearnRouteChildren {
 const LearnRouteChildren: LearnRouteChildren = {
   LearnCatalogRoute: LearnCatalogRoute,
   LearnIndexRoute: LearnIndexRoute,
+  LearnCertificatesReleaseIdRoute: LearnCertificatesReleaseIdRoute,
   LearnPathsPathIdRoute: LearnPathsPathIdRoute,
   LearnCoursesCourseIdIndexRoute: LearnCoursesCourseIdIndexRoute,
   LearnCoursesCourseIdLessonsLessonIdRoute:

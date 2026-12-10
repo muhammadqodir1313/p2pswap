@@ -311,6 +311,10 @@ test("authenticated six-path Learning journey, pinned history, responsive practi
   await expect(page.getByText("Dars yakunlandi.", { exact: true })).toBeVisible();
 
   // Prompt Engineering: a concept lesson whose check is verified by the server like the others.
+  // This test starts more than issuesPerMinute (12) attempts within one minute; reset the
+  // emulator-only per-minute counters so the next attempts are not refused as quota.
+  const limits = await fixture.db.collection("profiles/" + learner.uid + "/learning_limits").get();
+  for (const doc of limits.docs) if (doc.id.startsWith("issue-")) await doc.ref.delete();
   await page.goto(path("prompt"));
   await start(page);
   await page.goto(lesson("prompt-fundamentals", "pe-hallucination"));
@@ -410,6 +414,27 @@ test("authenticated six-path Learning journey, pinned history, responsive practi
     await expect(page.locator(".peer-app")).toHaveAttribute("data-peer-theme", "app-dark");
     await expect(page.locator(selector).first()).toBeVisible();
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(1440);
+  }
+
+  // Certificates: completed course, locked below Pro, shown on Pro (founder decision 2026-12-10).
+  const certificate = root + "/learn/certificates/cpp-fundamentals-v1";
+  await page.goto(certificate);
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Sertifikat Pro tarifida" }),
+  ).toBeVisible();
+  const learnerProfile = fixture.db.doc("profiles/" + learner.uid);
+  const plan = (await learnerProfile.get()).get("plan") ?? "free";
+  await learnerProfile.update({ plan: "pro" });
+  try {
+    await page.goto(certificate);
+    await expect(
+      page.getByRole("heading", { level: 1, name: "Kursni tugatganlik sertifikati" }),
+    ).toBeVisible();
+    await expect(page.getByText("C++ asoslari").first()).toBeVisible();
+    await expect(page.locator(".learning-certificate")).toContainText(/\d{1,2}-[a-z]+, \d{4}/);
+    await page.screenshot({ path: join(process.env.QA_RESULTS, "certificate.png") });
+  } finally {
+    await learnerProfile.update({ plan });
   }
 
   await page.evaluate(async () => (await import("/src/lib/firebase.ts")).auth.signOut());

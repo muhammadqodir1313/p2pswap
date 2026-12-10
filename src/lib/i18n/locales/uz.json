@@ -359,6 +359,21 @@
       "generation": "O‘rganish holati o‘zgardi. Yangilab ko‘ring.",
       "eligibility": "Bu hisob uchun tekshiriladigan o‘rganish yoqilmagan.",
       "fallback": "Tekshiriladigan o‘rganish hozir mavjud emas. Mashqni davom ettirishingiz mumkin."
+    },
+    "certificate": {
+      "open": "Sertifikatni ochish",
+      "loading": "Sertifikat yuklanmoqda…",
+      "unavailable": "Sertifikatni hozir ko‘rsatib bo‘lmaydi.",
+      "back": "Kursga qaytish",
+      "incomplete": "Sertifikat kursning barcha tekshiriladigan topshiriqlari bajarilgandan keyin ochiladi.",
+      "lockedTitle": "Sertifikat Pro tarifida",
+      "lockedBody": "Siz «{{course}}» kursini tugatdingiz. Sertifikatni ochish va yuklab olish uchun Pro tarifiga o‘ting.",
+      "upgrade": "Tariflarni ko‘rish",
+      "heading": "Kursni tugatganlik sertifikati",
+      "presented": "Ushbu sertifikat",
+      "completed": "quyidagi kursni tugatganini tasdiqlaydi:",
+      "scope": "Sertifikat kursdagi barcha tekshiriladigan topshiriqlar bajarilganini bildiradi. U mavzuni o‘zlashtirganlik yoki malaka darajasini tasdiqlamaydi.",
+      "print": "Chop etish yoki PDF saqlash"
     }
   },
   "nav": {
