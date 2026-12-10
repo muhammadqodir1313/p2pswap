@@ -13,6 +13,7 @@ const loadDiscipline = {
   networks: () => import("./networks.ts").then((content) => content.networksModules),
   dsa: () => import("./dsa.ts").then((content) => content.dsaModules),
   prompt: () => import("./prompt.ts").then((content) => content.promptModules),
+  pm: () => import("./pm.ts").then((content) => content.pmModules),
 } satisfies Record<string, () => Promise<ExpansionModule[]>>;
 
 /** Authored modules of one expanded discipline (objectives, examples), loaded on demand. */

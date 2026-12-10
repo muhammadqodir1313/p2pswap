@@ -158,6 +158,23 @@ const definitions = {
       "Build a prompt template, evaluate output against criteria and reduce made-up answers.",
     ],
   ],
+  pm: [
+    "pm-fundamentals",
+    "pm-foundations",
+    1,
+    "other-skills",
+    "project-management",
+    undefined,
+    ["Loyiha boshqaruvi asoslari", "Project Management Fundamentals"],
+    [
+      "Xayoliy maktabning o‘qish burchagi loyihasida maqsad, reja, jadval va jamoani boshqarishni o‘rganing.",
+      "Learn to manage goals, plans, schedules and people through a fictional school reading-corner project.",
+    ],
+    [
+      "Kichik loyiha uchun bir sahifalik reja tuzing: maqsad, muhim nuqtalar, rollar, xavflar va o‘zgarishlar tartibi.",
+      "Build a one-page plan for a small project: goal, milestones, roles, risks and change control.",
+    ],
+  ],
 } satisfies Record<
   Discipline,
   [string, string, number, string, string, ExpandedLanguage | undefined, Words, Words, Words]

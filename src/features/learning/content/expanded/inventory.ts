@@ -864,4 +864,83 @@ export const curriculum = {
       ],
     },
   ],
+  pm: [
+    {
+      id: "pm-basics",
+      title: ["Loyiha boshqaruvi asoslari", "Project management basics"],
+      lessons: [
+        { id: "pm-what-is", title: ["Loyiha nima?", "What is a project?"], minutes: 9 },
+        {
+          id: "pm-constraints",
+          title: ["Ko‘lam, vaqt va xarajat", "Scope, time and cost"],
+          minutes: 10,
+        },
+        {
+          id: "pm-lifecycle",
+          title: ["Loyihaning hayot sikli", "The project life cycle"],
+          minutes: 10,
+        },
+      ],
+    },
+    {
+      id: "pm-planning",
+      title: ["Rejalash", "Planning"],
+      lessons: [
+        { id: "pm-goals", title: ["Aniq maqsad qo‘yish", "Setting a clear goal"], minutes: 9 },
+        {
+          id: "pm-wbs",
+          title: ["Ishni bo‘laklarga ajratish", "Breaking down the work"],
+          minutes: 11,
+        },
+        { id: "pm-estimation", title: ["Vaqtni baholash", "Estimating time"], minutes: 11 },
+      ],
+    },
+    {
+      id: "pm-scheduling",
+      title: ["Jadval tuzish", "Scheduling"],
+      lessons: [
+        {
+          id: "pm-dependencies",
+          title: ["Ishlar orasidagi bog‘liqlik", "Dependencies between tasks"],
+          minutes: 10,
+        },
+        { id: "pm-critical-path", title: ["Kritik yo‘l", "The critical path"], minutes: 12 },
+        {
+          id: "pm-milestones",
+          title: ["Muhim nuqtalar va Gantt jadvali", "Milestones and the Gantt chart"],
+          minutes: 10,
+        },
+      ],
+    },
+    {
+      id: "pm-people",
+      title: ["Odamlar va xavflar", "People and risks"],
+      lessons: [
+        {
+          id: "pm-stakeholders",
+          title: ["Manfaatdor tomonlar va rollar", "Stakeholders and roles"],
+          minutes: 10,
+        },
+        { id: "pm-communication", title: ["Holat hisoboti", "The status report"], minutes: 9 },
+        { id: "pm-risks", title: ["Xavflarni boshqarish", "Managing risks"], minutes: 11 },
+      ],
+    },
+    {
+      id: "pm-agile-project",
+      title: ["Moslashuvchan usullar va yakuniy loyiha", "Agile methods and final project"],
+      lessons: [
+        {
+          id: "pm-agile",
+          title: ["Agile, Scrum va Kanban", "Agile, Scrum and Kanban"],
+          minutes: 12,
+        },
+        { id: "pm-change", title: ["O‘zgarishlarni boshqarish", "Managing changes"], minutes: 10 },
+        {
+          id: "pm-project",
+          title: ["Yakuniy loyiha: bir sahifalik reja", "Final project: a one-page plan"],
+          minutes: 14,
+        },
+      ],
+    },
+  ],
 } satisfies Record<string, ModuleInventory[]>;

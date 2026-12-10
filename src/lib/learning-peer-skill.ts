@@ -8,6 +8,7 @@ export const learningPeerSkills = {
   "computer-networks": "Computer Networks",
   "data-structures-algorithms": "Data Structures & Algorithms",
   "prompt-engineering": "Prompt Engineering",
+  "project-management": "Project Management",
 } as const;
 
 export type LearningPeerSkill = keyof typeof learningPeerSkills;
@@ -22,6 +23,7 @@ const aliases: Record<LearningPeerSkill, readonly string[]> = {
   "computer-networks": ["networking", "kompyuter tarmoqlari", "tarmoqlar"],
   "data-structures-algorithms": ["dsa", "algoritmlar", "ma’lumotlar tuzilmalari"],
   "prompt-engineering": ["prompting", "prompt muhandisligi", "prompt yozish"],
+  "project-management": ["pm", "loyiha boshqaruvi", "loyiha rahbarligi"],
 };
 
 export const learningOrigins = [
@@ -34,6 +36,7 @@ export const learningOrigins = [
   "networks-foundations",
   "dsa-foundations",
   "prompt-foundations",
+  "pm-foundations",
   "expense-calculator",
 ] as const;
 export type LearningOrigin = (typeof learningOrigins)[number];

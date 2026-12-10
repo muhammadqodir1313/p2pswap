@@ -7,6 +7,7 @@ import { marketingAnswers } from "./marketing";
 import { networksAnswers } from "./networks";
 import { dsaAnswers } from "./dsa";
 import { promptAnswers } from "./prompt";
+import { pmAnswers } from "./pm";
 
 function release(
   courseId: string,
@@ -42,4 +43,5 @@ export const expandedPublications = [
   release("networks-fundamentals", 1, "18BDA212231EFB61F73626E83C55BFA8", networksAnswers),
   release("dsa-fundamentals", 1, "EC58A0383884A6D28D450F08881BD755", dsaAnswers),
   release("prompt-fundamentals", 1, "A33458D8308F1F52FFD025909E5F6E60", promptAnswers),
+  release("pm-fundamentals", 1, "4A410E5B69885A107186CDFF1C5C874D", pmAnswers),
 ];

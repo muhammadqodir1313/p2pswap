@@ -13,6 +13,7 @@ import { marketingAnswers } from "../functions/lib/learning/expanded/marketing.j
 import { networksAnswers } from "../functions/lib/learning/expanded/networks.js";
 import { dsaAnswers } from "../functions/lib/learning/expanded/dsa.js";
 import { promptAnswers } from "../functions/lib/learning/expanded/prompt.js";
+import { pmAnswers } from "../functions/lib/learning/expanded/pm.js";
 
 const root = "http://127.0.0.1:3000";
 const curricula = [
@@ -25,6 +26,7 @@ const curricula = [
   ["networks", "Kompyuter tarmoqlari asoslari", 15],
   ["dsa", "Ma’lumotlar tuzilmalari va algoritmlar", 15],
   ["prompt", "Prompt muhandisligi asoslari", 15],
+  ["pm", "Loyiha boshqaruvi asoslari", 15],
 ];
 const path = (id) => root + "/learn/paths/" + id + "-foundations";
 const lesson = (course, id) => root + "/learn/courses/" + course + "/lessons/" + id;
@@ -322,6 +324,16 @@ test("authenticated six-path Learning journey, pinned history, responsive practi
   const grounded = promptAnswers["pe-hallucination"];
   await submit(page, "pe-hallucination", grounded === "a" ? "b" : "a", "wrong");
   await submit(page, "pe-hallucination", grounded);
+  await expect(page.getByText("Dars yakunlandi.", { exact: true })).toBeVisible();
+
+  // Project Management: a concept course with server-verified checks.
+  await page.goto(path("pm"));
+  await start(page);
+  await page.goto(lesson("pm-fundamentals", "pm-critical-path"));
+  await expect(page.getByRole("heading", { name: "Kritik yo‘l" })).toBeVisible();
+  const critical = pmAnswers["pm-critical-path"];
+  await submit(page, "pm-critical-path", critical === "a" ? "b" : "a", "wrong");
+  await submit(page, "pm-critical-path", critical);
   await expect(page.getByText("Dars yakunlandi.", { exact: true })).toBeVisible();
 
   await page.goto(root + "/learn");

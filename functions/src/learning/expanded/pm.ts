@@ -1,0 +1,17 @@
+export const pmAnswers = {
+  "pm-what-is": "b",
+  "pm-constraints": "c",
+  "pm-lifecycle": "a",
+  "pm-goals": "c",
+  "pm-wbs": "b",
+  "pm-estimation": "b",
+  "pm-dependencies": "a",
+  "pm-critical-path": "c",
+  "pm-milestones": "a",
+  "pm-stakeholders": "b",
+  "pm-communication": "c",
+  "pm-risks": "b",
+  "pm-agile": "a",
+  "pm-change": "b",
+  "pm-project": "c",
+} as const;

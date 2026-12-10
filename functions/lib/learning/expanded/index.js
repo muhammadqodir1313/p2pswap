@@ -10,6 +10,7 @@ const marketing_1 = require("./marketing");
 const networks_1 = require("./networks");
 const dsa_1 = require("./dsa");
 const prompt_1 = require("./prompt");
+const pm_1 = require("./pm");
 function release(courseId, version, salt, answers) {
     return {
         id: courseId + "-v" + version,
@@ -38,5 +39,6 @@ exports.expandedPublications = [
     release("networks-fundamentals", 1, "18BDA212231EFB61F73626E83C55BFA8", networks_1.networksAnswers),
     release("dsa-fundamentals", 1, "EC58A0383884A6D28D450F08881BD755", dsa_1.dsaAnswers),
     release("prompt-fundamentals", 1, "A33458D8308F1F52FFD025909E5F6E60", prompt_1.promptAnswers),
+    release("pm-fundamentals", 1, "4A410E5B69885A107186CDFF1C5C874D", pm_1.pmAnswers),
 ];
 //# sourceMappingURL=index.js.map

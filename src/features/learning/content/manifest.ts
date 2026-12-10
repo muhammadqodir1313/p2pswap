@@ -34,6 +34,11 @@ export const pilotManifest = {
       aliases: ["Networking", "Tarmoqlar"],
     },
     {
+      id: "project-management",
+      label: { uz: "Loyiha boshqaruvi", en: "Project Management" },
+      aliases: ["PM", "Loyiha rahbarligi"],
+    },
+    {
       id: "prompt-engineering",
       label: { uz: "Prompt muhandisligi", en: "Prompt Engineering" },
       aliases: ["Prompting", "Prompt yozish"],

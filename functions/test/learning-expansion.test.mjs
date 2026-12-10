@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { registry, grade, canonicalAnswer, advanceProgress } from "../lib/learning/publication.js";
 
-test("four historical release digests stay pinned and nine expanded releases have distinct verified coverage", () => {
+test("four historical release digests stay pinned and ten expanded releases have distinct verified coverage", () => {
   const previous = {
     "cpp-fundamentals-v1": "9aadf059c0351c0f0bdb86c67767335463f882be612543e48d9055cd9ca96ab8",
     "interface-fundamentals-v1": "a3cdae26dbfeaf92d5d3292f9ce728f2d32de47b7a6026336e69fd8fb7617190",
@@ -14,7 +14,7 @@ test("four historical release digests stay pinned and nine expanded releases hav
   const expanded = [...registry.values()].filter((entry) => !Object.hasOwn(previous, entry.id));
   assert.deepEqual(
     expanded.map((release) => release.required.length).sort(),
-    [15, 15, 15, 15, 15, 15, 20, 20, 20],
+    [15, 15, 15, 15, 15, 15, 15, 20, 20, 20],
   );
   assert.equal(
     new Set([...registry.values()].map((release) => release.digest)).size,

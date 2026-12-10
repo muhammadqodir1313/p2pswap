@@ -13,6 +13,7 @@ const kickers: Record<Discipline, string> = {
   networks: "Tarmoqlar",
   dsa: "Algoritmlar",
   prompt: "Prompt",
+  pm: "Loyiha",
 };
 
 /**
