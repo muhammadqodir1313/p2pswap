@@ -787,3 +787,9 @@
     animation: none;
   }
 }
+
+/* Networks step lessons (docs/networks-course-steps/) sit on the page, not on a card. */
+.learning-steps.lv2 {
+  background: transparent;
+  color: inherit;
+}

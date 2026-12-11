@@ -1,13 +1,25 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { lessonSteps } from "../src/features/learning/content/python-course/steps.ts";
+import { networksSteps } from "../src/features/learning/content/expanded/networks-steps.ts";
+import { networksModules } from "../src/features/learning/content/expanded/networks.ts";
 
 const moduleOne = ["py-basics", "py-print", "py-comments", "py-errors-read", "py-sequence"];
+const networksOne = networksModules[0].lessons.map((lesson) => lesson.id);
 
 test("Python module 1 has short step lessons with one right answer per question", () => {
   assert.deepEqual(Object.keys(lessonSteps).sort(), [...moduleOne].sort());
-  for (const id of moduleOne) {
-    const steps = lessonSteps[id];
+  checkSteps(lessonSteps, moduleOne);
+});
+
+test("networks module 1 has short step lessons for its published lessons", () => {
+  assert.deepEqual(Object.keys(networksSteps).sort(), [...networksOne].sort());
+  checkSteps(networksSteps, networksOne);
+});
+
+function checkSteps(byLesson, ids) {
+  for (const id of ids) {
+    const steps = byLesson[id];
     assert.ok(steps.length >= 4 && steps.length <= 8, id + ": 4-8 steps");
     assert.ok(
       steps.some((step) => step.kind === "quiz"),
@@ -28,4 +40,4 @@ test("Python module 1 has short step lessons with one right answer per question"
       assert.ok(step.why[0].trim(), id + ": every question explains the answer");
     }
   }
-});
+}

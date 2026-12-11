@@ -216,5 +216,46 @@ test("network lab: build a network, configure a router by commands and ping", as
     "href",
     /\/learn\/lab\/ip-addressing$/,
   );
+
+  // Networks course module 1: short steps come before the published lesson text.
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(root + "/learn/courses/networks-fundamentals/lessons/net-devices");
+  const stepsBox = page.locator(".learning-steps");
+  const next = stepsBox.getByRole("button", { name: "Davom etish" });
+  await expect(stepsBox.getByRole("heading", { name: /Kommutator \(switch\)/ })).toBeVisible();
+  await next.click();
+  await next.click();
+  await stepsBox.getByRole("button", { name: "Marshrutizator" }).click();
+  await expect(stepsBox.getByRole("status")).toContainText("Unchalik emas");
+  await stepsBox.getByRole("button", { name: "Kommutator" }).click();
+  await expect(stepsBox.getByRole("status")).toContainText("To‘g‘ri!");
+  await capture("course-steps-quiz");
+  await next.click();
+  await next.click();
+  await stepsBox.getByRole("button", { name: "Marshrutizator" }).click();
+  await next.click();
+  await stepsBox.getByRole("button", { name: "Tugatish" }).click();
+  await expect(stepsBox).toContainText("Pastda darsning to‘liq matni");
+  await expect(page.locator(".learning-reading")).toBeVisible();
+  // Let the finish card fade in before measuring contrast.
+  await stepsBox.evaluate((el) =>
+    Promise.all(el.getAnimations({ subtree: true }).map((a) => a.finished)),
+  );
+  const axeSteps = await new AxeBuilder({ page })
+    .include(".learning-steps")
+    .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
+    .analyze();
+  assert.deepEqual(
+    axeSteps.violations.map(({ id }) => id),
+    [],
+  );
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(root + "/learn/courses/networks-fundamentals/lessons/net-what-is");
+  await expect(page.locator(".learning-steps").getByRole("progressbar")).toBeVisible();
+  await expect
+    .poll(() => page.evaluate(() => document.documentElement.scrollWidth - innerWidth))
+    .toBeLessThanOrEqual(0);
+  await page.waitForTimeout(800);
+  await capture("course-steps-390");
   assert.deepEqual(errors, []);
 });

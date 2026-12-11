@@ -24,6 +24,10 @@ import { useCourseEnrollment, useLearningJourneyAccess } from "./persistence/sco
 import { lessonProgress } from "./persistence/publication";
 import { learningProductionBuild, learningWorkspaceEnabled } from "./preview";
 import { taskForLesson } from "./netlab/tasks.ts";
+import { networksSteps } from "./content/expanded/networks-steps.ts";
+import { LessonSteps } from "./course-ui/LessonSteps";
+import "./v2/v2.css";
+import "./v2/learning-rebuild.css";
 import "./activities/activity.css";
 
 const ImmersiveLesson =
@@ -112,6 +116,7 @@ export function LearningLesson({
   const index = lessons.findIndex((item) => item.id === lessonId);
   const lesson = lessons[index];
   const labTask = courseId === "networks-fundamentals" ? taskForLesson(lessonId) : undefined;
+  const steps = courseId === "networks-fundamentals" ? networksSteps[lessonId] : undefined;
   const query = useQuery({
     queryKey: ["learning-content", lesson?.revisionId],
     enabled: Boolean(lesson),
@@ -233,6 +238,17 @@ export function LearningLesson({
         <div className="learning-workspace-content">
           {interfaceLanguage === "en" && blocks && lessonLanguage === "uz" && (
             <p className="learning-muted">{t("learning.languageUz")}</p>
+          )}
+          {steps && (
+            <div className="lv2 learning-steps" data-rebuild="lesson">
+              <LessonSteps
+                key={lesson.id}
+                steps={steps}
+                title={[contentCopy(lesson.title, "uz"), contentCopy(lesson.title, "en")]}
+                onFinish={() => {}}
+                done={<p className="learning-muted">{t("learning.steps.done")}</p>}
+              />
+            </div>
           )}
           {query.isPending ? (
             <div className="learning-reading" role="status">

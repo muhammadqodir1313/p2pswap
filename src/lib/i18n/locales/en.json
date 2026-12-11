@@ -1,5 +1,6 @@
 {
   "learning": {
+    "steps": { "done": "The short part is done. The full lesson text and the check question are below." },
     "xp": {
       "title": "Learning XP",
       "value": "{{value}} XP",
