@@ -1,0 +1,31 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { lessonSteps } from "../src/features/learning/content/python-course/steps.ts";
+
+const moduleOne = ["py-basics", "py-print", "py-comments", "py-errors-read", "py-sequence"];
+
+test("Python module 1 has short step lessons with one right answer per question", () => {
+  assert.deepEqual(Object.keys(lessonSteps).sort(), [...moduleOne].sort());
+  for (const id of moduleOne) {
+    const steps = lessonSteps[id];
+    assert.ok(steps.length >= 4 && steps.length <= 8, id + ": 4-8 steps");
+    assert.ok(
+      steps.some((step) => step.kind === "quiz"),
+      id + ": at least one question",
+    );
+    assert.equal(steps[0].kind, "read", id + ": starts with an explanation");
+    for (const step of steps) {
+      const text = step.kind === "read" ? step.text : step.prompt;
+      assert.ok(text[0].trim() && text[1].trim(), id + ": Uzbek and English text");
+      assert.ok(text[0].length <= 220, id + ": one short idea per step");
+      if (step.kind !== "quiz") continue;
+      assert.ok(Number.isInteger(step.answer), id + ": answer is an index");
+      assert.ok(step.answer >= 0 && step.answer < step.choices.length, id + ": answer in range");
+      const labels = step.choices.map((choice) =>
+        typeof choice === "string" ? choice : choice[0],
+      );
+      assert.equal(new Set(labels).size, labels.length, id + ": choices are distinct");
+      assert.ok(step.why[0].trim(), id + ": every question explains the answer");
+    }
+  }
+});

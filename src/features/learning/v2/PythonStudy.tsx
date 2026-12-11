@@ -20,6 +20,7 @@ import { useTranslation } from "@/lib/i18n";
 import { activateFeedbackAudio, setEnabled, useFeedbackSound } from "../activities/feedback-audio";
 import PythonJourney from "./PythonJourney";
 import { PythonWorkspace } from "./PythonWorkspace";
+import { LessonSteps } from "../course-ui/LessonSteps";
 import { local, useLanguage } from "./client";
 import { pythonStudyCourse, pythonStudyRelease } from "./python-study-id";
 import "./v2.css";
@@ -128,6 +129,9 @@ function Study({
   const previous = index > 0 ? lessons[index - 1] : undefined;
   const projectLocked = !practiced.has("py-combine");
   const resume = lessons.find(({ id }) => !practiced.has(id)) ?? lessons[0];
+  // Lessons with authored steps open as short steps; the full workspace is one click away.
+  const [fullLesson, setFullLesson] = useState<string>();
+  const stepMode = !!lesson?.steps && fullLesson !== lesson.id;
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     heading.current?.focus({ preventScroll: true });
@@ -147,11 +151,13 @@ function Study({
       aria-labelledby="python-study-title"
     >
       <nav className="lv2-python-nav" aria-label={t("Python navigation", "Python navigatsiyasi")}>
-        <Link className="lr-action" to="/learn/catalog">
-          <ArrowLeft size={17} aria-hidden="true" />{" "}
-          <span className="lr-nav-label">{t("Learning catalog", "O‘quv katalogi")}</span>
-        </Link>
-        {lessonId && (
+        {!stepMode && (
+          <Link className="lr-action" to="/learn/catalog">
+            <ArrowLeft size={17} aria-hidden="true" />{" "}
+            <span className="lr-nav-label">{t("Learning catalog", "O‘quv katalogi")}</span>
+          </Link>
+        )}
+        {lessonId && !stepMode && (
           <Link className="lr-action" to={courseRoute} params={courseParams}>
             <BookOpen aria-hidden="true" />
             <span className="lr-nav-label">{t("Course outline", "Kurs rejasi")}</span>
@@ -163,7 +169,7 @@ function Study({
             <span className="lr-nav-label">{t("Journey", "O‘quv yo‘li")}</span>
           </Link>
         )}
-        {lesson && !(projectLocked && lesson.id === "py-project") && (
+        {lesson && !stepMode && !(projectLocked && lesson.id === "py-project") && (
           <span className="lr-lesson-order">
             {previous && (
               <Link
@@ -237,6 +243,49 @@ function Study({
             {t("Open prerequisite", "Kerakli darsni ochish")}
           </Link>
         </header>
+      ) : lesson?.steps && stepMode ? (
+        <>
+          <header className="ls-head">
+            <p>{module ? module.title[locale === "uz" ? 0 : 1] : "Python"}</p>
+            <h1 id="python-study-title" ref={heading} tabIndex={-1}>
+              {lesson.title[locale === "uz" ? 0 : 1]}
+            </h1>
+          </header>
+          <LessonSteps
+            key={lesson.id}
+            steps={lesson.steps}
+            title={lesson.title}
+            onFinish={() => storePractice(lesson.id)}
+            done={
+              <div className="ls-done-actions">
+                {next && !(next.id === "py-project" && projectLocked) && (
+                  <Link
+                    className="lv2-button"
+                    to={lessonRoute}
+                    params={{ ...courseParams, lessonId: next.id }}
+                  >
+                    {t("Next lesson", "Keyingi dars")}
+                    <ArrowRight aria-hidden="true" />
+                  </Link>
+                )}
+                <Link className="lr-action" {...journeyLink}>
+                  <Map aria-hidden="true" />
+                  {t("Journey", "O‘quv yo‘li")}
+                </Link>
+              </div>
+            }
+          />
+          <button type="button" className="ls-more" onClick={() => setFullLesson(lesson.id)}>
+            {t("More practice and code", "Batafsil mashqlar va kod")}
+          </button>
+          <p role="status" className="lv2-python-muted">
+            {!saved &&
+              t(
+                "Study mark is available for this visit only.",
+                "Mashq belgisi faqat shu tashrifda saqlanadi.",
+              )}
+          </p>
+        </>
       ) : lesson ? (
         <>
           <header className="lv2-python-intro lr-ws-head">

@@ -70,11 +70,29 @@ export type DebugTask = {
   explanation: Words;
 };
 
+/**
+ * Step-by-step lesson format (docs/lesson-steps/): one idea per screen, plain words, a tiny
+ * example and an instant check. A string choice is code or output and renders in monospace;
+ * a `Words` choice is prose. Formative only: nothing here is graded, rewarded or sent.
+ */
+export type LessonStep =
+  | { kind: "read"; text: Words; code?: string; output?: string }
+  | {
+      kind: "quiz";
+      prompt: Words;
+      code?: string;
+      choices: readonly (string | Words)[];
+      answer: number;
+      why: Words;
+    };
+
 export type CourseLesson = Omit<ExpansionLesson, "question" | "activity"> & {
   /** Optional "arrange the code" activity. */
   ordering?: OrderingTask;
   /** Optional practical debugging activity. */
   debug?: DebugTask;
+  /** Short step-by-step version of the lesson, shown before the full workspace. */
+  steps?: readonly LessonStep[];
   /** Lesson ids that should be practised first. Must appear earlier in the course. */
   requires?: readonly string[];
   /** Output of `example.source`, shown under the example and checked by the curriculum suite. */

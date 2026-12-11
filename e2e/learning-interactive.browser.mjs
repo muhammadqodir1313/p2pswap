@@ -94,6 +94,26 @@ test("continuous Python journey, resumable formative recovery and disabled execu
   await current.press("Enter");
   await page.getByRole("link", { name: "Darsni boshlash", exact: true }).click();
   await expect(page).toHaveURL(lesson);
+  // Module 1 opens as short steps: one idea or one question per card.
+  const more = page.getByRole("button", { name: "Batafsil mashqlar va kod" });
+  const stepNext = page.getByRole("button", { name: "Davom etish", exact: true });
+  await expect(page.getByRole("progressbar", { name: "Dars jarayoni" })).toBeVisible();
+  await expect(page.getByText("1/6")).toBeVisible();
+  await capture("steps-read");
+  await stepNext.click();
+  await expect(stepNext).toBeDisabled();
+  await page.getByRole("button", { name: /Ikki$/ }).click();
+  await expect(page.getByText("Unchalik emas. Boshqa javobni tanlang.")).toBeVisible();
+  await expect(stepNext).toBeDisabled();
+  await page.getByRole("button", { name: /Bir$/ }).click();
+  await expect(page.getByText(/^To‘g‘ri!/)).toBeVisible();
+  await expect(stepNext).toBeEnabled();
+  await capture("steps-quiz-correct");
+  const phone = page.viewportSize();
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await capture("steps-quiz-desktop");
+  await page.setViewportSize(phone);
+  await more.click();
   const check = page.getByRole("button", { name: "Javobni tekshirish" });
   const advance = page.getByRole("button", { name: "Davom etish", exact: true });
   const first = page.getByLabel("Ikkinchi satrda nima chiqadi?");
@@ -110,6 +130,7 @@ test("continuous Python journey, resumable formative recovery and disabled execu
   await advance.click();
   await expect(page.getByText("Takrorlash uchun qoldi · 2")).toBeVisible();
   await page.reload();
+  await more.click();
   await page.getByRole("button", { name: "Mashqqa o‘tish" }).click();
   await expect(page.getByText("Takrorlash uchun qoldi · 2")).toBeVisible();
   await expect(first).toHaveValue("");
@@ -142,6 +163,7 @@ test("continuous Python journey, resumable formative recovery and disabled execu
   await page.evaluate(async () => (await import("/src/lib/firebase.ts")).auth.signOut());
   await login(other);
   await page.goto(lesson);
+  await more.click();
   await page.getByRole("button", { name: "Mashqqa o‘tish" }).click();
   await expect(page.getByText("Savol 1 / 2")).toBeVisible();
   await expect(first).toHaveValue("");
@@ -150,7 +172,7 @@ test("continuous Python journey, resumable formative recovery and disabled execu
   for (let sample = 1; sample <= 10; sample++) {
     for (const [metric, target, ready] of [
       ["journey_nodes_visible", journey, page.locator(".lr-node").first()],
-      ["first_theory_visible", lesson, page.locator("#python-learn + p")],
+      ["first_step_visible", lesson, page.locator(".ls-card")],
     ]) {
       const start = performance.now();
       await page.goto(target);

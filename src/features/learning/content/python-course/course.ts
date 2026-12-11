@@ -9,6 +9,7 @@ import { lessonsB } from "./lessons-b.ts";
 import { lessonsC } from "./lessons-c.ts";
 import { projectLessons } from "./projects.ts";
 import { debugTasks, orderingTasks } from "./activities.ts";
+import { lessonSteps } from "./steps.ts";
 
 /**
  * Python Beginner study course (`python-beginner-study`). The 20 lessons shared with the
@@ -27,7 +28,13 @@ function lesson(id: string): CourseLesson {
   const found = baseLesson(id);
   const ordering = orderingTasks[id];
   const debug = debugTasks[id];
-  return { ...found, ...(ordering ? { ordering } : {}), ...(debug ? { debug } : {}) };
+  const steps = lessonSteps[id];
+  return {
+    ...found,
+    ...(ordering ? { ordering } : {}),
+    ...(debug ? { debug } : {}),
+    ...(steps ? { steps } : {}),
+  };
 }
 
 function baseLesson(id: string): CourseLesson {
