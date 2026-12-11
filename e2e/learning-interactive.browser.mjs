@@ -167,6 +167,22 @@ test("continuous Python journey, resumable formative recovery and disabled execu
   await page.getByRole("button", { name: "Mashqqa o‘tish" }).click();
   await expect(page.getByText("Savol 1 / 2")).toBeVisible();
   await expect(first).toHaveValue("");
+  // Later modules open as steps too: one lesson from modules 2, 5, 7 and 12.
+  for (const id of ["py-variables", "py-for", "py-lists", "py-classes"]) {
+    await page.goto(lesson.replace("py-basics", id));
+    await expect(page.locator(".ls-card")).toBeVisible();
+    await page.waitForTimeout(800);
+    await capture("steps-" + id + "-1");
+    await page.getByRole("button", { name: "Davom etish", exact: true }).click();
+    await page.waitForTimeout(800);
+    await capture("steps-" + id + "-2");
+  }
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(lesson.replace("py-basics", "py-for"));
+  await expect(page.locator(".ls-card")).toBeVisible();
+  await page.waitForTimeout(800);
+  await capture("steps-py-for-desktop");
+  await page.setViewportSize(phone);
   assert.deepEqual(prohibited, []);
   const samples = ["sample,metric,duration_ms"];
   for (let sample = 1; sample <= 10; sample++) {
