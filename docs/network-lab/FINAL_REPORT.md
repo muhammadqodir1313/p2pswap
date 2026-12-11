@@ -51,10 +51,37 @@ proprietary desktop app), so this is our own browser lab, "Tarmoq laboratoriyasi
 - Device pictures are our own SVGs in the classic network-diagram style (blue disc with four arrows for a
   router, blue box with crossing arrows for a switch, beige PC and server). No Cisco artwork was used.
 
+## Lab v2 and the lesson beside the lab (founder approval, 11 December 2026)
+
+The founder approved a lesson + lab screen (Coddy "LAN Labs" pattern studied for layout only; no content
+or assets copied) and Lab v2.
+
+- **Screen.** Every task opens with its short step lesson on the left (the same `LessonSteps` player as
+  Python module 1) and the task card (intro, addressing table, steps) under it; the lab is on the right.
+  "Darsni yashirish" gives the lab the full width, "To‘liq ekran" uses the browser Fullscreen API, and a
+  "Natija" card lists live checks with a "Tekshirish" button that names the next missing step. Below
+  1000 px the lesson and the lab are two tabs ("Dars", "Laboratoriya"). The lab column uses a container
+  query: the device panel sits beside the canvas only when the column is at least 960 px wide.
+- **Model.** Switches forward per VLAN: access ports carry one VLAN untagged, 802.1Q trunks carry all
+  VLANs tagged with native VLAN 1 untagged, and access ports drop tagged frames. Routers support
+  subinterfaces (`G0/0.10` + `encapsulation dot1Q`) and static routes (longest prefix first),
+  including pings from the router itself. When an address exists but cannot be reached at layer 2 the
+  hint says "boshqa VLAN da yoki port/kabel o‘chiq".
+- **CLI.** `vlan`, `name`, `no vlan`, `switchport mode access|trunk`,
+  `switchport access vlan` (creates a missing VLAN with the IOS message), `interface g0/0.10`,
+  `encapsulation dot1Q` (IOS refuses an address on a subinterface without it), `ip route` /
+  `no ip route`, `show vlan brief`, `show interfaces trunk`, `show ip route`. As in IOS, a global
+  command typed in a sub-mode (for example `interface fa0/2` from `(config-if)#`) runs and moves there.
+- **Tasks.** 4 *VLAN: bitta kommutator, ikki bo‘lim* (VLAN 10 SOTUV, VLAN 20 BUXGALTERIYA; PC-A must
+  reach PC-B and must not reach PC-C), 5 *Inter-VLAN: router-on-a-stick*, 6 *Statik marshrutlash: ikki
+  filial* (R1–R2 over 10.0.0.0/30, routes needed both ways). Tasks 1–3 also got short lessons.
+- **Not in the course yet.** Tasks 4–6 have no networks course lesson to link from: the course has no
+  VLAN or routing lessons. Adding them is the networks course rewrite (separate step).
+
 ## Model limits (by design, v1)
 
-- Layer 2: switches forward within one broadcast domain; no VLANs, STP or MAC tables yet.
-- Layer 3: routers know only directly connected networks (no static or dynamic routing yet).
+- Layer 2: no STP, MAC tables, port security or trunk allowed-VLAN lists.
+- Layer 3: no dynamic routing (RIP/OSPF), ACLs or NAT.
 - Hosts use static addressing only (no DHCP or DNS yet).
 - These are the v2 (VLAN, Inter-VLAN, static routing) and v3 (RIP/OSPF simplified, ACL, DHCP, DNS) scope.
 
@@ -72,7 +99,7 @@ proprietary desktop app), so this is our own browser lab, "Tarmoq laboratoriyasi
 |---|---|
 | `npm run typecheck` | pass |
 | `npm run lint` | 0 errors, 13 warnings (pre-existing) |
-| `npm run test:unit` | 369/369 (5 new in `test/netlab.unit.test.mjs`) |
+| `npm run test:unit` | 372/372 (8 in `test/netlab.unit.test.mjs`) |
 | `npm run build` | exit 0 |
 | `node scripts/learning-demo/verify-profiles.mjs netlab` | pass |
 

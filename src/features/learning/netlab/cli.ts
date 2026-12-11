@@ -6,9 +6,11 @@
 import {
   addressOf,
   isHost,
+  longName,
   parseIp,
   parseMask,
   ping,
+  portActive,
   runningConfig,
   status,
   updateDevice,
@@ -18,8 +20,8 @@ import {
   type Port,
 } from "./model.ts";
 
-export type Mode = "user" | "priv" | "config" | "if" | "line";
-export type Session = { mode: Mode; iface?: string; awaiting?: "enable" };
+export type Mode = "user" | "priv" | "config" | "if" | "line" | "vlan";
+export type Session = { mode: Mode; iface?: string; vlan?: number; awaiting?: "enable" };
 export type Result = { lab: Lab; session: Session; output: string; ping?: PingResult };
 
 export const newSession = (): Session => ({ mode: "user" });
@@ -31,8 +33,9 @@ export function prompt(device: Device, session: Session) {
     user: ">",
     priv: "#",
     config: "(config)#",
-    if: "(config-if)#",
+    if: session.iface?.includes(".") ? "(config-subif)#" : "(config-if)#",
     line: "(config-line)#",
+    vlan: "(config-vlan)#",
   };
   return device.name + suffix[session.mode];
 }
@@ -44,9 +47,9 @@ const incomplete = "% Incomplete command.";
 const is = (word: string | undefined, keyword: string) =>
   !!word && keyword.startsWith(word.toLowerCase());
 
-/** g0/0, gi0/0, GigabitEthernet0/0 → G0/0; fa0/1, f0/1 → Fa0/1; vlan 1, vlan1 → Vlan1. */
+/** g0/0, gi0/0, GigabitEthernet0/0 → G0/0; g0/0.10 → G0/0.10; fa0/1 → Fa0/1; vlan 1 → Vlan1. */
 export function interfaceName(words: string[]): string | undefined {
-  const match = /^([a-z]+)(\d+(?:\/\d+)?)$/.exec(words.join("").toLowerCase());
+  const match = /^([a-z]+)(\d+(?:\/\d+(?:\.\d+)?)?)$/.exec(words.join("").toLowerCase());
   if (!match) return undefined;
   const [, letters, number] = match as unknown as [string, string, string];
   if (number.includes("/")) {
@@ -58,11 +61,12 @@ export function interfaceName(words: string[]): string | undefined {
 
 const help: Readonly<Record<Mode, string>> = {
   user: "  enable      Imtiyozli rejimga o‘tish\n  ping        Echo so‘rovi yuborish\n  show        Ma’lumot ko‘rish\n  exit        Chiqish",
-  priv: "  configure terminal   Sozlash rejimi\n  show ip interface brief\n  show running-config\n  copy running-config startup-config\n  write memory\n  ping\n  disable",
+  priv: "  configure terminal   Sozlash rejimi\n  show ip interface brief\n  show vlan brief\n  show interfaces trunk\n  show ip route\n  show running-config\n  copy running-config startup-config\n  write memory\n  ping\n  disable",
   config:
-    "  hostname <nom>\n  enable secret <parol>\n  banner motd #matn#\n  interface <nom>\n  line console 0\n  ip default-gateway <ip>\n  exit | end",
-  if: "  ip address <ip> <maska>\n  no shutdown\n  shutdown\n  description <matn>\n  exit | end",
+    "  hostname <nom>\n  enable secret <parol>\n  banner motd #matn#\n  interface <nom>\n  line console 0\n  ip default-gateway <ip>\n  vlan <raqam>\n  ip route <tarmoq> <maska> <keyingi hop>\n  exit | end",
+  if: "  ip address <ip> <maska>\n  no shutdown\n  shutdown\n  description <matn>\n  switchport mode access | trunk\n  switchport access vlan <raqam>\n  encapsulation dot1Q <vlan>\n  exit | end",
   line: "  password <parol>\n  login\n  exit | end",
+  vlan: "  name <nom>\n  exit | end",
 };
 
 function pingText(target: string, result: PingResult) {
@@ -99,6 +103,61 @@ function briefTable(lab: Lab, device: Device) {
   ].join("\n");
 }
 
+const prefix = (mask: string) =>
+  mask
+    .split(".")
+    .reduce((bits, part) => bits + Number(part).toString(2).replace(/0/g, "").length, 0);
+
+function vlanTable(device: Device) {
+  const pad = (text: string, size: number) => text.padEnd(size);
+  const vlans: [string, string][] = [["1", "default"], ...Object.entries(device.vlans ?? {})];
+  const rows = vlans.flatMap(([vlan, name]) => {
+    const ports = device.ports
+      .filter((p) => p.mode !== "trunk" && String(p.vlan ?? 1) === vlan)
+      .map((p) => p.name);
+    const chunks = [];
+    for (let i = 0; i < ports.length; i += 4) chunks.push(ports.slice(i, i + 4).join(", "));
+    const head = pad(vlan, 5) + pad(name || "VLAN" + vlan.padStart(4, "0"), 33) + pad("active", 10);
+    return [head + (chunks[0] ?? ""), ...chunks.slice(1).map((c) => " ".repeat(48) + c)];
+  });
+  return [
+    "VLAN Name                             Status    Ports",
+    "---- -------------------------------- --------- -------------------------------",
+    ...rows,
+  ].join("\n");
+}
+
+function trunkTable(lab: Lab, device: Device) {
+  const trunks = device.ports.filter((p) => p.mode === "trunk" && portActive(lab, device, p));
+  if (!trunks.length) return "";
+  return [
+    "Port        Mode         Encapsulation  Status        Native vlan",
+    ...trunks.map((p) => p.name.padEnd(12) + "on           802.1q         trunking      1"),
+  ].join("\n");
+}
+
+function routeTable(lab: Lab, device: Device) {
+  const lines: string[] = [];
+  for (const port of device.ports) {
+    const at = addressOf(port);
+    if (!at || !portActive(lab, device, port)) continue;
+    const network = [24, 16, 8, 0].map((shift) => (at.network >>> shift) & 255).join(".");
+    lines.push(
+      `C    ${network}/${prefix(port.mask!)} is directly connected, ${longName(port.name)}`,
+    );
+    lines.push(`L    ${port.ip}/32 is directly connected, ${longName(port.name)}`);
+  }
+  for (const r of device.routes ?? [])
+    lines.push(`S    ${r.network}/${prefix(r.mask)} [1/0] via ${r.via}`);
+  return [
+    "Codes: L - local, C - connected, S - static",
+    "",
+    "Gateway of last resort is not set",
+    "",
+    ...lines,
+  ].join("\n");
+}
+
 /** Runs one line on a switch or router. */
 export function cisco(lab: Lab, id: string, session: Session, line: string): Result {
   const device = lab.devices.find((d) => d.id === id)!;
@@ -110,6 +169,11 @@ export function cisco(lab: Lab, id: string, session: Session, line: string): Res
     ...(result ? { ping: result } : {}),
   });
   const change = (fn: (d: Device) => Device) => updateDevice(lab, id, fn);
+  // Like IOS: a command unknown in a sub-mode runs in global configuration and moves there.
+  const parent = () => {
+    const result = cisco(lab, id, { mode: "config" }, line);
+    return result.output === invalid ? done(invalid) : result;
+  };
 
   if (session.awaiting === "enable") {
     return line === device.secret
@@ -129,7 +193,8 @@ export function cisco(lab: Lab, id: string, session: Session, line: string): Res
   if (is(w0, "end") && session.mode !== "user" && session.mode !== "priv")
     return done("", { mode: "priv" });
   if (is(w0, "exit")) {
-    if (session.mode === "if" || session.mode === "line") return done("", { mode: "config" });
+    if (session.mode === "if" || session.mode === "line" || session.mode === "vlan")
+      return done("", { mode: "config" });
     if (session.mode === "config") return done("", { mode: "priv" });
     return done("", { mode: "user" });
   }
@@ -149,6 +214,12 @@ export function cisco(lab: Lab, id: string, session: Session, line: string): Res
       if (session.mode === "user" && !is(w1, "ip")) return done(invalid);
       if (is(w1, "ip") && is(w2, "interface") && is(words[3], "brief"))
         return done(briefTable(lab, device));
+      if (is(w1, "ip") && is(w2, "route") && device.kind === "router")
+        return done(routeTable(lab, device));
+      if (session.mode === "priv" && w1 && is(w1, "vlan") && device.kind === "switch")
+        return done(vlanTable(device));
+      if (session.mode === "priv" && is(w1, "interfaces") && is(w2, "trunk"))
+        return done(trunkTable(lab, device));
       if (session.mode === "priv" && w1 && (is(w1, "running-config") || w1 === "run"))
         return done(
           "Building configuration...\n\nCurrent configuration:\n" + runningConfig(device),
@@ -214,6 +285,19 @@ export function cisco(lab: Lab, id: string, session: Session, line: string): Res
       const name = interfaceName(words.slice(1));
       const exists =
         name && (device.ports.some((p) => p.name === name) || (name === "Vlan1" && device.svi));
+      // A router subinterface (G0/0.10) is created the first time it is entered.
+      const sub =
+        name &&
+        !exists &&
+        device.kind === "router" &&
+        name.includes(".") &&
+        device.ports.some((p) => p.name === name.split(".")[0]);
+      if (sub)
+        return done(
+          "",
+          { mode: "if", iface: name },
+          change((d) => ({ ...d, ports: [...d.ports, { name, up: true }] })),
+        );
       if (!name || !exists) return done(invalid);
       return done("", { mode: "if", iface: name });
     }
@@ -227,7 +311,59 @@ export function cisco(lab: Lab, id: string, session: Session, line: string): Res
       );
     }
     if (is(w0, "no") && is(w1, "ip") && is(w2, "domain-lookup")) return done("");
+    if (is(w0, "vlan") && device.kind === "switch") {
+      const vlan = Number(w1);
+      if (!w1) return done(incomplete);
+      if (!Number.isInteger(vlan) || vlan < 1 || vlan > 1005) return done(invalid);
+      return done(
+        "",
+        { mode: "vlan", vlan },
+        vlan === 1 ? lab : change((d) => ({ ...d, vlans: { [vlan]: "", ...d.vlans } })),
+      );
+    }
+    if (is(w0, "no") && is(w1, "vlan") && device.kind === "switch") {
+      const { [w2 ?? ""]: _gone, ...rest } = device.vlans ?? {};
+      return done(
+        "",
+        session,
+        change((d) => ({ ...d, vlans: rest })),
+      );
+    }
+    const routing =
+      is(w0, "ip") && is(w1, "route") ? 2 : is(w0, "no") && is(w1, "ip") && is(w2, "route") ? 3 : 0;
+    if (routing && device.kind === "router") {
+      const [network, mask, via] = words.slice(routing);
+      if (!network || !mask || !via) return done(incomplete);
+      if (parseIp(network) === undefined || parseIp(via) === undefined) return done(invalid);
+      if (parseMask(mask) === undefined) return done("%Inconsistent address and mask");
+      const same = (x: { network: string; mask: string; via: string }) =>
+        x.network === network && x.mask === mask && x.via === via;
+      return done(
+        "",
+        session,
+        change((d) => ({
+          ...d,
+          routes:
+            routing === 2
+              ? [...(d.routes ?? []).filter((x) => !same(x)), { network, mask, via }]
+              : (d.routes ?? []).filter((x) => !same(x)),
+        })),
+      );
+    }
     return done(invalid);
+  }
+
+  if (session.mode === "vlan") {
+    if (is(w0, "name")) {
+      if (!w1) return done(incomplete);
+      if (session.vlan === 1) return done("%Default VLAN 1 may not have its name changed.");
+      return done(
+        "",
+        session,
+        change((d) => ({ ...d, vlans: { ...d.vlans, [session.vlan!]: w1 } })),
+      );
+    }
+    return parent();
   }
 
   if (session.mode === "line") {
@@ -245,7 +381,7 @@ export function cisco(lab: Lab, id: string, session: Session, line: string): Res
         session,
         change((d) => ({ ...d, consoleLogin: true })),
       );
-    return done(invalid);
+    return parent();
   }
 
   // Interface mode.
@@ -258,9 +394,46 @@ export function cisco(lab: Lab, id: string, session: Session, line: string): Res
   const label = (session.iface ?? "")
     .replace(/^G(?=\d)/, "GigabitEthernet")
     .replace(/^Fa(?=\d)/, "FastEthernet");
+  const current = device.ports.find((p) => p.name === session.iface);
+  if (is(w0, "switchport") && device.kind === "switch" && current) {
+    if (is(w1, "mode") && w2 && (is(w2, "access") || is(w2, "trunk")))
+      return done(
+        "",
+        session,
+        edit((p) => ({ ...p, mode: is(w2, "access") ? "access" : "trunk" })),
+      );
+    if (is(w1, "access") && is(w2, "vlan")) {
+      const vlan = Number(words[3]);
+      if (!words[3]) return done(incomplete);
+      if (!Number.isInteger(vlan) || vlan < 1 || vlan > 1005) return done(invalid);
+      const known = vlan === 1 || String(vlan) in (device.vlans ?? {});
+      const next = edit((p) => ({ ...p, vlan }));
+      return done(
+        known ? "" : `% Access VLAN does not exist. Creating vlan ${vlan}`,
+        session,
+        known ? next : updateDevice(next, id, (d) => ({ ...d, vlans: { ...d.vlans, [vlan]: "" } })),
+      );
+    }
+    return done(invalid);
+  }
+  if (is(w0, "encapsulation") && session.iface?.includes(".")) {
+    const vlan = Number(w2);
+    if (!is(w1, "dot1q") || !w1) return done(invalid);
+    if (!w2) return done(incomplete);
+    if (!Number.isInteger(vlan) || vlan < 1 || vlan > 4094) return done(invalid);
+    return done(
+      "",
+      session,
+      edit((p) => ({ ...p, dot1q: vlan })),
+    );
+  }
   if (is(w0, "ip") && is(w1, "address")) {
     const [, , ip, mask] = words;
     if (!ip || !mask) return done(incomplete);
+    if (session.iface?.includes(".") && !current?.dot1q)
+      return done(
+        "% Configuring IP routing on a LAN subinterface is only allowed if that\nsubinterface is already configured as part of an IEEE 802.10, IEEE 802.1Q,\nor ISL vLAN.",
+      );
     if (parseIp(ip) === undefined) return done(invalid);
     if (parseMask(mask) === undefined) return done("% Bad mask " + mask + " for address " + ip);
     return done(
@@ -301,7 +474,7 @@ export function cisco(lab: Lab, id: string, session: Session, line: string): Res
       session,
       edit(({ ip: _ip, mask: _mask, ...p }) => p),
     );
-  return done(invalid);
+  return parent();
 }
 
 /** Runs one line on a host's command prompt. */

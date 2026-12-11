@@ -1,5 +1,6 @@
 /**
- * Lab tasks for network practicals 1–3 (docs/network-lab/). Each check reads only the lab
+ * Lab tasks for network practicals 1–6 (docs/network-lab/). Each task has a short step lesson shown
+ * beside the lab. Each check reads only the lab
  * state, so progress is recomputed after every change. Formative: no grade, no XP.
  */
 import {
@@ -9,17 +10,21 @@ import {
   createDevice,
   isHost,
   ping,
+  updateDevice,
   type Device,
   type Kind,
   type Lab,
 } from "./model.ts";
+import type { LessonStep } from "../content/course/types";
 
 export type Check = { label: string; test: (lab: Lab) => boolean };
 export type LabTask = {
   id: string;
   title: string;
-  /** The networks lesson this task follows. */
-  lessonId: string;
+  /** The networks course lesson this task follows, when the course has one. */
+  lessonId?: string;
+  /** Short theory shown beside the lab. */
+  lesson: readonly LessonStep[];
   intro: string;
   steps: readonly string[];
   /** Addressing table shown with the task. */
@@ -32,6 +37,38 @@ const byName = (lab: Lab, name: string) => lab.devices.find((d) => d.name === na
 const hosts = (lab: Lab) => lab.devices.filter(isHost);
 const pings = (lab: Lab, from: Device | undefined, to: string) =>
   !!from && ping(lab, from.id, to).ok;
+
+const read = (uz: string, en: string, code?: string): LessonStep => ({
+  kind: "read",
+  text: [uz, en],
+  ...(code ? { code } : {}),
+});
+const quiz = (
+  prompt: [string, string],
+  choices: string[],
+  answer: number,
+  why: [string, string],
+): LessonStep => ({ kind: "quiz", prompt, choices, answer, why });
+
+/** Sets an interface or host address in a starter lab. */
+const set = (lab: Lab, name: string, change: (d: Device) => Device) =>
+  updateDevice(lab, byName(lab, name)!.id, change);
+const hostAt = (ip: string, mask: string, gateway?: string) => (d: Device) => ({
+  ...d,
+  ports: [{ ...d.ports[0]!, ip, mask }],
+  ...(gateway ? { gateway } : {}),
+});
+const portAt = (port: string, ip: string, mask: string) => (d: Device) => ({
+  ...d,
+  ports: d.ports.map((p) => (p.name === port ? { ...p, ip, mask, up: true } : p)),
+});
+const access = (ports: Record<string, number>, vlans: Record<string, string>) => (d: Device) => ({
+  ...d,
+  vlans,
+  ports: d.ports.map((p) =>
+    p.name in ports ? { ...p, mode: "access" as const, vlan: ports[p.name]! } : p,
+  ),
+});
 
 function build(spec: [Kind, string, number, number][], wires: [string, string][]): Lab {
   let lab: Lab = { devices: [], links: [] };
@@ -50,6 +87,30 @@ export const labTasks: readonly LabTask[] = [
     id: "first-network",
     title: "Birinchi tarmoq",
     lessonId: "net-devices",
+    lesson: [
+      read(
+        "Kommutator (switch) bitta xonadagi qurilmalarni bir tarmoqqa ulaydi. Har kompyuter kabel bilan uning portlaridan biriga ulanadi.",
+        "A switch joins the devices in one room into one network. Each computer is cabled to one of its ports.",
+      ),
+      read(
+        "Bir tarmoqdagi qurilmalarning IP manzili bir xil “tarmoq qismi”ga ega bo‘ladi. /24 maskada (255.255.255.0) bu birinchi uch raqam: 192.168.1.10 va 192.168.1.11 bir tarmoqda.",
+        "Devices in one network share the network part of their address. With a /24 mask that is the first three numbers.",
+      ),
+      read(
+        "ping — “sen bormisan?” degan savol. Javob kelsa, ikki qurilma o‘rtasida yo‘l bor.",
+        "ping asks “are you there?”. A reply means there is a path between the two devices.",
+        "C:\\>ping 192.168.1.11\nReply from 192.168.1.11: bytes=32 time<1ms TTL=128",
+      ),
+      quiz(
+        [
+          "Qaysi manzil 192.168.1.10/24 bilan bir tarmoqda?",
+          "Which address is in the same /24 network as 192.168.1.10?",
+        ],
+        ["192.168.2.10", "192.168.1.200", "10.168.1.10"],
+        1,
+        ["Birinchi uch raqam bir xil: 192.168.1.", "The first three numbers match: 192.168.1."],
+      ),
+    ],
     intro:
       "Ikki kompyuterni kommutator orqali ulang va ular bir-birini “ko‘rishini” ping bilan tekshiring.",
     steps: [
@@ -91,6 +152,34 @@ export const labTasks: readonly LabTask[] = [
     id: "switch-setup",
     title: "Kommutatorni dastlabki sozlash",
     lessonId: "net-mac-ip",
+    lesson: [
+      read(
+        "Yangi kommutator nomsiz va parolsiz keladi. Uni sozlash buyruq satrida (CLI) bo‘ladi va rejimlarga bo‘lingan.",
+        "A new switch has no name and no password. You configure it in the command line, which has modes.",
+        "Switch>            foydalanuvchi rejimi\nSwitch#            imtiyozli rejim (enable)\nSwitch(config)#    sozlash rejimi (configure terminal)",
+      ),
+      read(
+        "enable secret — imtiyozli rejim paroli. line console 0 ichida password va login — konsol paroli. banner motd — kirishdagi ogohlantirish.",
+        "enable secret protects privileged mode; password and login under line console 0 protect the console; banner motd is the login notice.",
+      ),
+      read(
+        "Kommutatorga masofadan ulanish uchun unga boshqaruv manzili beriladi: interface vlan 1 ga ip address va no shutdown.",
+        "To manage the switch remotely, give interface vlan 1 an address and turn it on.",
+        "S1(config)#interface vlan 1\nS1(config-if)#ip address 192.168.1.2 255.255.255.0\nS1(config-if)#no shutdown",
+      ),
+      quiz(
+        [
+          "Sozlamalar qayta yoqilganda yo‘qolmasligi uchun nima qilinadi?",
+          "What keeps the settings after a reload?",
+        ],
+        ["exit", "copy running-config startup-config", "show running-config"],
+        1,
+        [
+          "running-config xotirada turadi; startup-config ga nusxa olinsa saqlanadi.",
+          "running-config lives in memory; copying it to startup-config saves it.",
+        ],
+      ),
+    ],
     intro:
       "Kommutatorga nom, parol va boshqaruv manzili bering. Hammasi buyruq satrida, xuddi haqiqiy Cisco qurilmasidagidek.",
     steps: [
@@ -155,6 +244,33 @@ export const labTasks: readonly LabTask[] = [
     id: "ip-addressing",
     title: "IP manzillash: ikki tarmoqni ulash",
     lessonId: "net-ipv4-subnet",
+    lesson: [
+      read(
+        "Ikki xil tarmoq o‘zaro to‘g‘ridan-to‘g‘ri gaplasha olmaydi. Ularni marshrutizator (router) bog‘laydi: har tarmoqqa bittadan interfeysi qaraydi.",
+        "Two different networks cannot talk directly. A router joins them, with one interface in each.",
+      ),
+      read(
+        "Router interfeyslari o‘chiq holda keladi. Manzil bergandan keyin no shutdown bilan yoqiladi.",
+        "Router interfaces start switched off. After addressing them, turn them on with no shutdown.",
+        "R1(config)#interface g0/0\nR1(config-if)#ip address 192.168.10.1 255.255.255.0\nR1(config-if)#no shutdown",
+      ),
+      read(
+        "Kompyuter boshqa tarmoqqa paketni shlyuzga (default gateway) yuboradi. Shlyuz — o‘z tarmog‘idagi router interfeysining manzili.",
+        "A computer sends traffic for other networks to its default gateway: the router interface on its own network.",
+      ),
+      quiz(
+        [
+          "PC-A (192.168.10.10) uchun shlyuz qaysi?",
+          "Which gateway does PC-A (192.168.10.10) use?",
+        ],
+        ["192.168.20.1", "192.168.10.1", "192.168.10.10"],
+        1,
+        [
+          "Shlyuz o‘z tarmog‘ida bo‘lishi kerak: R1 G0/0 = 192.168.10.1.",
+          "The gateway must be on its own network: R1 G0/0.",
+        ],
+      ),
+    ],
     intro:
       "Ikki xona — ikki tarmoq. Marshrutizator ularni bog‘laydi. Jadval bo‘yicha manzillarni bering va PC-A dan PC-B ga ping qiling.",
     steps: [
@@ -227,6 +343,313 @@ export const labTasks: readonly LabTask[] = [
       {
         label: "PC-A dan PC-B ga ping o‘tadi",
         test: (lab) => pings(lab, byName(lab, "PC-A"), "192.168.20.10"),
+      },
+    ],
+  },
+  {
+    id: "vlan-basics",
+    title: "VLAN: bitta kommutator, ikki bo‘lim",
+    intro:
+      "Sotuv va buxgalteriya bitta S1 kommutatorida. VLAN bilan ularni ajrating: PC-A PC-B ni ko‘rsin, PC-C ni ko‘rmasin.",
+    lesson: [
+      read(
+        "VLAN — bitta kommutatorni bir nechta alohida tarmoqqa bo‘lish. Har VLAN o‘z broadcast domeniga ega: bir VLAN dagi kompyuter boshqasidagini ko‘rmaydi.",
+        "A VLAN splits one switch into separate networks. Each VLAN is its own broadcast domain.",
+      ),
+      read(
+        "VLAN avval yaratiladi va nom beriladi.",
+        "First create and name the VLAN.",
+        "S1(config)#vlan 10\nS1(config-vlan)#name SOTUV",
+      ),
+      read(
+        "Keyin port shu VLAN ga beriladi. Kompyuter ulangan port — access port.",
+        "Then assign the port. A port with a computer is an access port.",
+        "S1(config)#interface fa0/1\nS1(config-if)#switchport mode access\nS1(config-if)#switchport access vlan 10",
+      ),
+      read(
+        "Tekshirish: show vlan brief har VLAN va uning portlarini ko‘rsatadi. Hamma port boshida VLAN 1 (default) da turadi.",
+        "Check with show vlan brief. Every port starts in VLAN 1 (default).",
+      ),
+      quiz(
+        [
+          "PC-A VLAN 10 da, PC-C VLAN 20 da, IP lari bir tarmoqda. Ping o‘tadimi?",
+          "PC-A is in VLAN 10, PC-C in VLAN 20, same subnet. Does ping work?",
+        ],
+        ["Ha, IP bir tarmoqda", "Yo‘q, VLAN lar ajratilgan", "Faqat bir tomonga"],
+        1,
+        [
+          "VLAN lar 2-sathda ajratilgan: ular orasida router bo‘lmasa, paket o‘tmaydi.",
+          "VLANs are separated at layer 2; without a router nothing crosses.",
+        ],
+      ),
+    ],
+    steps: [
+      "S1 ni tanlang, Buyruq satrida: enable, configure terminal.",
+      "vlan 10, name SOTUV, exit. So‘ng vlan 20, name BUXGALTERIYA, exit.",
+      "interface fa0/1: switchport mode access, switchport access vlan 10. fa0/2 ni ham VLAN 10 ga bering.",
+      "fa0/3 va fa0/4 ni VLAN 20 ga bering. end, show vlan brief bilan tekshiring.",
+      "PC-A dan: ping 192.168.1.12 (o‘tadi) va ping 192.168.1.13 (o‘tmasligi kerak).",
+    ],
+    table: [
+      ["Qurilma", "Port", "IP manzil", "VLAN"],
+      ["PC-A", "S1 Fa0/1", "192.168.1.11 /24", "10 SOTUV"],
+      ["PC-B", "S1 Fa0/2", "192.168.1.12 /24", "10 SOTUV"],
+      ["PC-C", "S1 Fa0/3", "192.168.1.13 /24", "20 BUXGALTERIYA"],
+      ["PC-D", "S1 Fa0/4", "192.168.1.14 /24", "20 BUXGALTERIYA"],
+    ],
+    starter: () => {
+      let lab = build(
+        [
+          ["switch", "S1", 450, 130],
+          ["pc", "PC-A", 150, 420],
+          ["pc", "PC-B", 350, 420],
+          ["pc", "PC-C", 550, 420],
+          ["pc", "PC-D", 750, 420],
+        ],
+        [
+          ["S1", "PC-A"],
+          ["S1", "PC-B"],
+          ["S1", "PC-C"],
+          ["S1", "PC-D"],
+        ],
+      );
+      for (const [name, ip] of [
+        ["PC-A", "192.168.1.11"],
+        ["PC-B", "192.168.1.12"],
+        ["PC-C", "192.168.1.13"],
+        ["PC-D", "192.168.1.14"],
+      ] as const)
+        lab = set(lab, name, hostAt(ip, "255.255.255.0"));
+      return lab;
+    },
+    checks: [
+      {
+        label: "VLAN 10 SOTUV yaratilgan",
+        test: (lab) => byName(lab, "S1")?.vlans?.["10"]?.toUpperCase() === "SOTUV",
+      },
+      {
+        label: "VLAN 20 BUXGALTERIYA yaratilgan",
+        test: (lab) => byName(lab, "S1")?.vlans?.["20"]?.toUpperCase() === "BUXGALTERIYA",
+      },
+      {
+        label: "Fa0/1 va Fa0/2 — VLAN 10, Fa0/3 va Fa0/4 — VLAN 20",
+        test: (lab) => {
+          const ports = byName(lab, "S1")?.ports ?? [];
+          const vlan = (name: string) => ports.find((p) => p.name === name)?.vlan;
+          return (
+            vlan("Fa0/1") === 10 &&
+            vlan("Fa0/2") === 10 &&
+            vlan("Fa0/3") === 20 &&
+            vlan("Fa0/4") === 20
+          );
+        },
+      },
+      {
+        label: "PC-A dan PC-B ga ping o‘tadi",
+        test: (lab) => pings(lab, byName(lab, "PC-A"), "192.168.1.12"),
+      },
+      {
+        label: "PC-A dan PC-C ga ping o‘tmaydi (VLAN lar ajratilgan)",
+        test: (lab) => {
+          const ports = byName(lab, "S1")?.ports ?? [];
+          return (
+            ports.some((p) => p.vlan === 20) && !pings(lab, byName(lab, "PC-A"), "192.168.1.13")
+          );
+        },
+      },
+    ],
+  },
+  {
+    id: "inter-vlan",
+    title: "Inter-VLAN: router-on-a-stick",
+    intro:
+      "VLAN lar ajratilgan, lekin sotuv va buxgalteriya baribir gaplashishi kerak. R1 bitta kabel orqali ikkala VLAN ga shlyuz bo‘ladi.",
+    lesson: [
+      read(
+        "Har VLAN — alohida IP tarmoq. Ularni router bog‘laydi, xuddi ikki xonani bog‘lagandek.",
+        "Each VLAN is its own IP network, and a router joins them.",
+      ),
+      read(
+        "Har VLAN ga alohida kabel tortish o‘rniga bitta trunk ishlatiladi. Trunk port barcha VLAN larni olib o‘tadi: har paketga 802.1Q yorlig‘i (tag) qo‘shiladi.",
+        "Instead of one cable per VLAN, one trunk carries all VLANs, tagging each frame with 802.1Q.",
+        "S1(config)#interface fa0/3\nS1(config-if)#switchport mode trunk",
+      ),
+      read(
+        "Router tomonda bitta fizik port subinterfeyslarga bo‘linadi. Har subinterfeys bitta VLAN ning shlyuzi.",
+        "On the router, one physical port is split into subinterfaces, one gateway per VLAN.",
+        "R1(config)#interface g0/0.10\nR1(config-subif)#encapsulation dot1Q 10\nR1(config-subif)#ip address 192.168.10.1 255.255.255.0",
+      ),
+      read(
+        "Fizik port G0/0 ni no shutdown bilan yoqishni unutmang: subinterfeyslar u orqali ishlaydi.",
+        "Turn on the physical port G0/0 with no shutdown: the subinterfaces run over it.",
+      ),
+      quiz(
+        [
+          "Subinterfeysga IP berishdan oldin qaysi buyruq kerak?",
+          "Which command must come before the subinterface IP address?",
+        ],
+        ["switchport mode trunk", "encapsulation dot1Q 10", "no shutdown"],
+        1,
+        [
+          "Router avval subinterfeys qaysi VLAN niki ekanini bilishi kerak.",
+          "The router must first know which VLAN the subinterface belongs to.",
+        ],
+      ),
+    ],
+    steps: [
+      "S1 da: enable, configure terminal, interface fa0/3, switchport mode trunk, end.",
+      "R1 da: enable, configure terminal, interface g0/0, no shutdown, exit.",
+      "interface g0/0.10, encapsulation dot1Q 10, ip address 192.168.10.1 255.255.255.0, exit.",
+      "interface g0/0.20, encapsulation dot1Q 20, ip address 192.168.20.1 255.255.255.0, end.",
+      "PC-A dan: ping 192.168.20.10",
+    ],
+    table: [
+      ["Qurilma", "Interfeys", "IP manzil", "Shlyuz / VLAN"],
+      ["R1", "G0/0.10", "192.168.10.1 /24", "VLAN 10"],
+      ["R1", "G0/0.20", "192.168.20.1 /24", "VLAN 20"],
+      ["PC-A", "S1 Fa0/1", "192.168.10.10 /24", "192.168.10.1"],
+      ["PC-B", "S1 Fa0/2", "192.168.20.10 /24", "192.168.20.1"],
+    ],
+    starter: () => {
+      let lab = build(
+        [
+          ["router", "R1", 450, 100],
+          ["switch", "S1", 450, 270],
+          ["pc", "PC-A", 250, 440],
+          ["pc", "PC-B", 650, 440],
+        ],
+        [
+          ["S1", "PC-A"],
+          ["S1", "PC-B"],
+          ["S1", "R1"],
+        ],
+      );
+      lab = set(
+        lab,
+        "S1",
+        access({ "Fa0/1": 10, "Fa0/2": 20 }, { 10: "SOTUV", 20: "BUXGALTERIYA" }),
+      );
+      lab = set(lab, "PC-A", hostAt("192.168.10.10", "255.255.255.0", "192.168.10.1"));
+      return set(lab, "PC-B", hostAt("192.168.20.10", "255.255.255.0", "192.168.20.1"));
+    },
+    checks: [
+      {
+        label: "S1 Fa0/3 — trunk",
+        test: (lab) => byName(lab, "S1")?.ports.find((p) => p.name === "Fa0/3")?.mode === "trunk",
+      },
+      {
+        label: "R1 G0/0 yoqilgan",
+        test: (lab) => !!byName(lab, "R1")?.ports.find((p) => p.name === "G0/0")?.up,
+      },
+      ...[10, 20].map((vlan) => ({
+        label: `R1 G0/0.${vlan}: dot1Q ${vlan}, 192.168.${vlan}.1/24`,
+        test: (lab: Lab) => {
+          const p = byName(lab, "R1")?.ports.find((x) => x.name === "G0/0." + vlan);
+          return p?.dot1q === vlan && p.ip === `192.168.${vlan}.1` && p.mask === "255.255.255.0";
+        },
+      })),
+      {
+        label: "PC-A dan PC-B ga ping o‘tadi",
+        test: (lab) => pings(lab, byName(lab, "PC-A"), "192.168.20.10"),
+      },
+    ],
+  },
+  {
+    id: "static-routing",
+    title: "Statik marshrutlash: ikki filial",
+    intro:
+      "Ikki filial — ikki router. Har router faqat o‘ziga ulangan tarmoqlarni biladi. ip route bilan narigi filialga yo‘l ko‘rsating.",
+    lesson: [
+      read(
+        "Router faqat o‘ziga to‘g‘ridan-to‘g‘ri ulangan tarmoqlarni biladi. Uzoqdagi tarmoqqa yo‘lni unga aytish kerak.",
+        "A router only knows its directly connected networks. Remote networks must be taught.",
+      ),
+      read(
+        "Statik marshrut: “shu tarmoqqa borish uchun paketni shu qo‘shni routerga ber”.",
+        "A static route says: to reach this network, hand the packet to this neighbour.",
+        "R1(config)#ip route 192.168.2.0 255.255.255.0 10.0.0.2\n                    tarmoq      maska         keyingi hop",
+      ),
+      read(
+        "Javob ham qaytishi kerak: R2 ham R1 orqasidagi tarmoqni bilishi shart. Aks holda ping “so‘rov ketdi, javob kelmadi” bo‘ladi.",
+        "The reply must come back too, so R2 needs a route to R1's network as well.",
+      ),
+      read(
+        "show ip route marshrut jadvalini ko‘rsatadi: C — ulangan, L — routerning o‘z manzili, S — statik.",
+        "show ip route lists routes: C connected, L local, S static.",
+      ),
+      quiz(
+        [
+          "R1 dan 192.168.2.0/24 ga keyingi hop qaysi?",
+          "From R1, which next hop reaches 192.168.2.0/24?",
+        ],
+        ["10.0.0.1", "10.0.0.2", "192.168.2.1"],
+        1,
+        [
+          "Keyingi hop — qo‘shni R2 ning R1 ga qaragan manzili: 10.0.0.2.",
+          "The next hop is R2's address on the shared link: 10.0.0.2.",
+        ],
+      ),
+    ],
+    steps: [
+      "R1 da: enable, show ip route — 192.168.2.0 jadvalda yo‘qligini ko‘ring.",
+      "configure terminal, ip route 192.168.2.0 255.255.255.0 10.0.0.2, end.",
+      "R2 da: enable, configure terminal, ip route 192.168.1.0 255.255.255.0 10.0.0.1, end.",
+      "PC-A dan: ping 192.168.2.10",
+    ],
+    table: [
+      ["Qurilma", "Interfeys", "IP manzil", "Shlyuz"],
+      ["R1", "G0/0", "192.168.1.1 /24", "—"],
+      ["R1", "G0/1", "10.0.0.1 /30", "—"],
+      ["R2", "G0/0", "192.168.2.1 /24", "—"],
+      ["R2", "G0/1", "10.0.0.2 /30", "—"],
+      ["PC-A", "Fa0", "192.168.1.10 /24", "192.168.1.1"],
+      ["PC-B", "Fa0", "192.168.2.10 /24", "192.168.2.1"],
+    ],
+    starter: () => {
+      let lab = build(
+        [
+          ["router", "R1", 280, 130],
+          ["router", "R2", 620, 130],
+          ["switch", "S1", 280, 300],
+          ["switch", "S2", 620, 300],
+          ["pc", "PC-A", 280, 460],
+          ["pc", "PC-B", 620, 460],
+        ],
+        [
+          ["R1", "S1"],
+          ["R2", "S2"],
+          ["S1", "PC-A"],
+          ["S2", "PC-B"],
+          ["R1", "R2"],
+        ],
+      );
+      lab = set(lab, "R1", portAt("G0/0", "192.168.1.1", "255.255.255.0"));
+      lab = set(lab, "R1", portAt("G0/1", "10.0.0.1", "255.255.255.252"));
+      lab = set(lab, "R2", portAt("G0/0", "192.168.2.1", "255.255.255.0"));
+      lab = set(lab, "R2", portAt("G0/1", "10.0.0.2", "255.255.255.252"));
+      lab = set(lab, "PC-A", hostAt("192.168.1.10", "255.255.255.0", "192.168.1.1"));
+      return set(lab, "PC-B", hostAt("192.168.2.10", "255.255.255.0", "192.168.2.1"));
+    },
+    checks: [
+      {
+        label: "R1: 192.168.2.0/24 ga yo‘l 10.0.0.2 orqali",
+        test: (lab) =>
+          !!byName(lab, "R1")?.routes?.some(
+            (r) =>
+              r.network === "192.168.2.0" && r.mask === "255.255.255.0" && r.via === "10.0.0.2",
+          ),
+      },
+      {
+        label: "R2: 192.168.1.0/24 ga yo‘l 10.0.0.1 orqali",
+        test: (lab) =>
+          !!byName(lab, "R2")?.routes?.some(
+            (r) =>
+              r.network === "192.168.1.0" && r.mask === "255.255.255.0" && r.via === "10.0.0.1",
+          ),
+      },
+      {
+        label: "PC-A dan PC-B ga ping o‘tadi",
+        test: (lab) => pings(lab, byName(lab, "PC-A"), "192.168.2.10"),
       },
     ],
   },

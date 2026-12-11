@@ -1,12 +1,25 @@
 /**
  * Network lab model (docs/network-lab/): devices, ports, cables and a simplified IPv4 ping.
  * Pure data and functions, no React. It is a teaching model, not a real network stack:
- * switches are one flat VLAN, routers know only their connected networks, and every cable
- * works in both directions (auto-MDIX).
+ * switches forward per VLAN (access ports and 802.1Q trunks, native VLAN 1), routers know their
+ * connected networks, router-on-a-stick subinterfaces and static routes, and every cable works
+ * in both directions (auto-MDIX). No STP, MAC tables, ARP timing or dynamic routing.
  */
 
 export type Kind = "pc" | "laptop" | "server" | "switch" | "router";
-export type Port = { name: string; ip?: string; mask?: string; up: boolean; description?: string };
+export type Port = {
+  name: string;
+  ip?: string;
+  mask?: string;
+  up: boolean;
+  description?: string;
+  /** Switch port: `switchport mode` and access VLAN (default 1). */
+  mode?: "access" | "trunk";
+  vlan?: number;
+  /** Router subinterface (G0/0.10): `encapsulation dot1Q` VLAN. */
+  dot1q?: number;
+};
+export type StaticRoute = { network: string; mask: string; via: string };
 export type Device = {
   id: string;
   kind: Kind;
@@ -22,6 +35,10 @@ export type Device = {
   banner?: string;
   consolePassword?: string;
   consoleLogin?: boolean;
+  /** Switch VLAN database: VLAN number → name (VLAN 1 is implicit). */
+  vlans?: Record<string, string>;
+  /** Router static routes (`ip route`). */
+  routes?: StaticRoute[];
   /** Running configuration text at the last `copy running-config startup-config`. */
   startup?: string;
 };
@@ -89,8 +106,11 @@ export const linkAt = (lab: Lab, device: string, port: string) =>
       (a.device === device && a.port === port) || (b.device === device && b.port === port),
   );
 
+/** Physical port of an interface: G0/0.10 → G0/0. */
+export const physical = (name: string) => name.split(".")[0]!;
+
 export const freePort = (lab: Lab, device: Device) =>
-  device.ports.find(({ name }) => !linkAt(lab, device.id, name));
+  device.ports.find(({ name }) => !name.includes(".") && !linkAt(lab, device.id, name));
 
 /** Joins the first free port of each device. Returns the reason in Uzbek when it cannot. */
 export function connect(lab: Lab, from: string, to: string): Lab | string {
@@ -158,6 +178,10 @@ export const sameNetwork = (ip: number, at: { mask: number; network: number }) =
 /** The interface is switched on and, for a physical port, has a cable whose other end is on. */
 export function portActive(lab: Lab, device: Device, port: Port): boolean {
   if (!port.up) return false;
+  if (port.name.includes(".")) {
+    const parent = device.ports.find((p) => p.name === physical(port.name));
+    return !!parent && portActive(lab, device, parent);
+  }
   if (port.name === "Vlan1")
     return device.ports.some((p) => p.up && peerOf(lab, device.id, p.name) !== undefined);
   return peerOf(lab, device.id, port.name) !== undefined;
@@ -180,28 +204,58 @@ type Endpoint = { device: Device; port: Port; path: string[] };
 
 /**
  * Everything reachable at layer 2 from one interface: through cables and across switches,
- * stopping at hosts, router ports and switch management interfaces.
+ * stopping at hosts, router interfaces and switch management interfaces. Frames keep their
+ * VLAN: access ports carry one VLAN untagged, trunks carry every VLAN tagged (VLAN 1 untagged).
  */
 function segment(lab: Lab, device: Device, port: Port): Endpoint[] {
   const found: Endpoint[] = [];
   const seen = new Set<string>([device.id]);
-  const queue: { device: Device; port: string; path: string[] }[] = [];
+  const queue: { device: Device; port: string; tag?: number; path: string[] }[] = [];
+  const carries = (p: Port, vlan: number) => p.mode === "trunk" || (p.vlan ?? 1) === vlan;
   if (port.name === "Vlan1") {
-    for (const p of device.ports) queue.push({ device, port: p.name, path: [device.id] });
-  } else queue.push({ device, port: port.name, path: [device.id] });
+    seen.add(device.id + ":1");
+    for (const p of device.ports)
+      if (carries(p, 1)) queue.push({ device, port: p.name, path: [device.id] });
+  } else
+    queue.push({
+      device,
+      port: physical(port.name),
+      ...(port.name.includes(".") && port.dot1q ? { tag: port.dot1q } : {}),
+      path: [device.id],
+    });
   while (queue.length) {
-    const { device: at, port: out, path } = queue.shift()!;
+    const { device: at, port: out, tag, path } = queue.shift()!;
     const peer = peerOf(lab, at.id, out);
-    if (!peer || seen.has(peer.device.id)) continue;
-    seen.add(peer.device.id);
-    const next = [...path, peer.device.id];
-    if (peer.device.kind !== "switch") {
-      found.push({ device: peer.device, port: peer.port, path: next });
+    if (!peer) continue;
+    const { device: next, port: inPort } = peer;
+    const trail = [...path, next.id];
+    if (next.kind === "switch") {
+      // An access port drops tagged frames; a trunk reads the tag (untagged = native VLAN 1).
+      const vlan =
+        inPort.mode === "trunk" ? (tag ?? 1) : tag === undefined ? (inPort.vlan ?? 1) : undefined;
+      if (vlan === undefined || seen.has(next.id + ":" + vlan)) continue;
+      seen.add(next.id + ":" + vlan);
+      if (vlan === 1 && next.svi?.up) found.push({ device: next, port: next.svi, path: trail });
+      for (const p of next.ports)
+        if (p.name !== inPort.name && carries(p, vlan))
+          queue.push({
+            device: next,
+            port: p.name,
+            ...(p.mode === "trunk" && vlan !== 1 ? { tag: vlan } : {}),
+            path: trail,
+          });
       continue;
     }
-    if (peer.device.svi?.up) found.push({ device: peer.device, port: peer.device.svi, path: next });
-    for (const p of peer.device.ports)
-      if (p.name !== peer.port.name) queue.push({ device: peer.device, port: p.name, path: next });
+    if (seen.has(next.id)) continue;
+    if (tag === undefined) {
+      seen.add(next.id);
+      found.push({ device: next, port: inPort, path: trail });
+    } else if (next.kind === "router") {
+      const sub = next.ports.find(
+        (p) => p.name.startsWith(inPort.name + ".") && p.dot1q === tag && p.up,
+      );
+      if (sub) found.push({ device: next, port: sub, path: trail });
+    }
   }
   return found;
 }
@@ -249,7 +303,9 @@ function route(
     if (hit) return { ok: true, path: [...path, ...hit.path.slice(1)] };
     return {
       ok: false,
-      reason: `${formatIp(target)} javob bermadi: bu manzil shu tarmoqda topilmadi.`,
+      reason: owner(lab, target)
+        ? `${formatIp(target)} bor, lekin unga 2-sathda yo‘l yo‘q: boshqa VLAN da yoki port/kabel o‘chiq.`
+        : `${formatIp(target)} javob bermadi: bu manzil shu tarmoqda topilmadi.`,
       path,
     };
   }
@@ -305,21 +361,61 @@ function across(
     const at = addressOf(port);
     return at && port.up && sameNetwork(target, at);
   });
-  if (!out)
-    return { ok: false, reason: `${router.name}: ${formatIp(target)} tarmog‘iga yo‘l yo‘q.`, path };
-  return route(lab, router, out, target, path, hops + 1);
+  if (out) return route(lab, router, out, target, path, hops + 1);
+  const next = staticRoute(router, target);
+  if (!next)
+    return {
+      ok: false,
+      reason: `${router.name}: ${formatIp(target)} tarmog‘iga yo‘l yo‘q (ip route kerak).`,
+      path,
+    };
+  const exit = exitTowards(lab, router, next.via);
+  if (!exit)
+    return {
+      ok: false,
+      reason: `${router.name}: keyingi hop ${next.via} ulangan tarmoqlarda emas.`,
+      path,
+    };
+  const hop = segment(lab, router, exit).find(
+    ({ port }) => addressOf(port)?.ip === parseIp(next.via),
+  );
+  if (!hop || hop.device.kind !== "router")
+    return { ok: false, reason: `${router.name}: keyingi hop ${next.via} javob bermadi.`, path };
+  return across(lab, hop.device, target, [...path, ...hop.path.slice(1)], hops + 1);
+}
+
+/** The most specific static route to an address. */
+function staticRoute(router: Device, target: number) {
+  return (router.routes ?? [])
+    .map((r) => ({ r, mask: parseMask(r.mask), network: parseIp(r.network) }))
+    .filter(
+      (x): x is { r: StaticRoute; mask: number; network: number } =>
+        x.mask !== undefined &&
+        x.network !== undefined &&
+        sameNetwork(target, { mask: x.mask, network: x.network }),
+    )
+    .sort((a, b) => b.mask - a.mask)[0]?.r;
+}
+
+/** The live router interface on the same network as a next-hop address. */
+function exitTowards(lab: Lab, router: Device, via: string) {
+  const hop = parseIp(via);
+  return router.ports.find((p) => {
+    const at = addressOf(p);
+    return hop !== undefined && at && portActive(lab, router, p) && sameNetwork(hop, at);
+  });
 }
 
 export const formatIp = (ip: number) =>
   [24, 16, 8, 0].map((shift) => (ip >>> shift) & 255).join(".");
 
 /** Picks the interface a device sends from: the one on the target's network, else the first. */
-function source(device: Device, target: number) {
+function source(lab: Lab, device: Device, target: number) {
   const ports = interfaces(device).filter((p) => addressOf(p));
-  return (
-    ports.find((p) => sameNetwork(target, addressOf(p)!)) ??
-    (device.kind === "router" ? undefined : ports[0])
-  );
+  const direct = ports.find((p) => sameNetwork(target, addressOf(p)!));
+  if (direct || device.kind !== "router") return direct ?? ports[0];
+  const next = staticRoute(device, target);
+  return next && exitTowards(lab, device, next.via);
 }
 
 /** Echo request and reply. `path` is the request path, for the packet animation. */
@@ -330,7 +426,7 @@ export function ping(lab: Lab, from: string, to: string): PingResult {
   if (target === undefined) return { ok: false, reason: `"${to}" IP manzil emas.`, path: [] };
   const own = interfaces(device).find((p) => addressOf(p)?.ip === target);
   if (own) return { ok: true, path: [device.id] };
-  const port = source(device, target);
+  const port = source(lab, device, target);
   if (!port)
     return {
       ok: false,
@@ -340,7 +436,10 @@ export function ping(lab: Lab, from: string, to: string): PingResult {
           : `${device.name}: avval IP manzil va maskani kiriting.`,
       path: [device.id],
     };
-  const there = route(lab, device, port, target, [device.id]);
+  const there =
+    device.kind === "router" && !sameNetwork(target, addressOf(port)!)
+      ? across(lab, device, target, [device.id], 0)
+      : route(lab, device, port, target, [device.id]);
   if (!there.ok) return there;
   const back = owner(lab, target);
   const sender = addressOf(port)!.ip;
@@ -362,22 +461,30 @@ export function status(lab: Lab, device: Device, port: Port) {
     : { status: "down", protocol: "down" };
 }
 
-const longName = (name: string) =>
+export const longName = (name: string) =>
   name.replace(/^G(?=\d)/, "GigabitEthernet").replace(/^Fa(?=\d)/, "FastEthernet");
 
 export function runningConfig(device: Device): string {
   const lines = ["!", "hostname " + device.name, "!"];
   if (device.secret) lines.push("enable secret 5 $1$mERr$" + "*".repeat(8), "!");
+  for (const [vlan, name] of Object.entries(device.vlans ?? {}))
+    lines.push("vlan " + vlan, ...(name ? [" name " + name] : []), "!");
   for (const port of device.kind === "switch" && device.svi
     ? [...device.ports, device.svi]
     : device.ports) {
     lines.push("interface " + (port.name === "Vlan1" ? "Vlan1" : longName(port.name)));
     if (port.description) lines.push(" description " + port.description);
+    if (port.dot1q) lines.push(" encapsulation dot1Q " + port.dot1q);
+    if (port.vlan && port.vlan !== 1) lines.push(" switchport access vlan " + port.vlan);
+    if (port.mode) lines.push(" switchport mode " + port.mode);
     if (port.ip && port.mask) lines.push(" ip address " + port.ip + " " + port.mask);
     else if (port.name === "Vlan1" || device.kind === "router") lines.push(" no ip address");
     if (!port.up) lines.push(" shutdown");
     lines.push("!");
   }
+  for (const r of device.routes ?? [])
+    lines.push("ip route " + r.network + " " + r.mask + " " + r.via);
+  if (device.routes?.length) lines.push("!");
   if (device.kind === "switch" && device.gateway)
     lines.push("ip default-gateway " + device.gateway, "!");
   if (device.banner) lines.push("banner motd ^C" + device.banner + "^C", "!");

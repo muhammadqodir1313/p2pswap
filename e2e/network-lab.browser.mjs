@@ -134,11 +134,80 @@ test("network lab: build a network, configure a router by commands and ping", as
   await page.reload();
   await expect(page.getByText("Natija · 5/5")).toBeVisible();
 
+  // Lab v2: the VLAN lesson beside the lab, configured by commands.
+  await page.goto(root + "/learn/lab");
+  await page
+    .getByRole("listitem")
+    .filter({ hasText: "VLAN: bitta kommutator" })
+    .getByRole("link")
+    .click();
+  await expect(page).toHaveURL(/\/learn\/lab\/vlan-basics$/);
+  const lessonPane = page.getByRole("complementary", { name: "Dars" });
+  await expect(lessonPane.getByRole("progressbar", { name: "Dars jarayoni" })).toBeVisible();
+  await expect(lessonPane.getByRole("cell", { name: "20 BUXGALTERIYA" }).first()).toBeVisible();
+  await page.waitForTimeout(800);
+  await capture("vlan-split");
+  await page.getByRole("button", { name: "S1", exact: false }).filter({ hasText: "S1" }).click();
+  const term = page.locator("#nl-command");
+  for (const line of [
+    "enable",
+    "conf t",
+    "vlan 10",
+    "name SOTUV",
+    "vlan 20",
+    "name BUXGALTERIYA",
+    "int fa0/1",
+    "switchport mode access",
+    "switchport access vlan 10",
+    "int fa0/2",
+    "switchport access vlan 10",
+    "int fa0/3",
+    "switchport access vlan 20",
+    "int fa0/4",
+    "switchport access vlan 20",
+    "end",
+    "show vlan brief",
+  ]) {
+    await term.fill(line);
+    await term.press("Enter");
+  }
+  await expect(page.getByLabel("Buyruq natijalari")).toContainText(
+    /20\s+BUXGALTERIYA\s+active\s+Fa0\/3, Fa0\/4/,
+  );
+  await page.getByRole("button", { name: "Kompyuter PC-A" }).click();
+  await page.getByRole("button", { name: "Buyruq satri" }).click();
+  await term.fill("ping 192.168.1.13");
+  await term.press("Enter");
+  await expect(page.getByLabel("Buyruq natijalari")).toContainText("boshqa VLAN da");
+  await page.getByRole("button", { name: "Tekshirish" }).click();
+  await expect(page.getByText("Natija · 5/5")).toBeVisible();
+  await expect(page.getByText("Topshiriq bajarildi!")).toBeVisible();
+  await capture("vlan-done");
+  await page.getByRole("button", { name: "Darsni yashirish" }).click();
+  await expect(lessonPane).toBeHidden();
+  await page.getByRole("button", { name: "To‘liq ekran" }).click();
+  await expect(page.getByRole("button", { name: "Kichraytirish" })).toBeVisible();
+  await capture("vlan-fullscreen");
+  await page.getByRole("button", { name: "Kichraytirish" }).click();
+  await page.getByRole("button", { name: "Darsni ko‘rsatish" }).click();
+  const axeSplit = await new AxeBuilder({ page })
+    .include(".nl-editor")
+    .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
+    .analyze();
+  assert.deepEqual(
+    axeSplit.violations.map(({ id }) => id),
+    [],
+  );
+
   await page.setViewportSize({ width: 390, height: 844 });
   await expect
     .poll(() => page.evaluate(() => document.documentElement.scrollWidth - innerWidth))
     .toBeLessThanOrEqual(0);
-  await capture("task-3-390");
+  await capture("vlan-390-lesson");
+  await page.getByRole("button", { name: "Laboratoriya", exact: true }).click();
+  await expect(lessonPane).toBeHidden();
+  await expect(page.getByRole("button", { name: "Kompyuter PC-A" })).toBeVisible();
+  await capture("vlan-390-lab");
   await page.goto(root + "/learn/courses/networks-fundamentals/lessons/net-ipv4-subnet");
   await expect(
     page.getByRole("heading", { name: "Amaliyot: tarmoq laboratoriyasi" }),

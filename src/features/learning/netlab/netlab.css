@@ -196,7 +196,9 @@
   align-items: center;
   gap: 0.75rem;
 }
-.nl-bar h1 {
+.nl-editor .nl-bar h1 {
+  max-width: none;
+  letter-spacing: -0.01em;
   margin: 0;
   font-size: clamp(1.2rem, 2.4vw, 1.6rem);
 }
@@ -219,9 +221,113 @@
   gap: 1rem;
   align-items: start;
 }
-@media (min-width: 1100px) {
+/* The lab column decides its own layout: device panel beside the canvas only when there is room. */
+.nl-work {
+  container-type: inline-size;
+  min-inline-size: 0;
+}
+@container (min-width: 960px) {
   .nl-layout {
-    grid-template-columns: minmax(0, 1fr) 23rem;
+    grid-template-columns: minmax(0, 1fr) 22rem;
+  }
+}
+
+/* ---- Lesson beside the lab (docs/network-lab/) */
+.nl-split {
+  display: grid;
+  gap: 1rem;
+  align-items: start;
+}
+.nl-split[data-lesson] {
+  grid-template-columns: minmax(18rem, 24rem) minmax(0, 1fr);
+}
+.nl-lesson {
+  position: sticky;
+  inset-block-start: 1rem;
+  display: grid;
+  gap: 1rem;
+  max-block-size: calc(100dvh - 2rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-inline-end: 0.25rem;
+}
+.nl-lesson.lv2 {
+  background: transparent;
+  color: inherit;
+}
+.nl-lesson .ls {
+  inline-size: 100%;
+}
+.nl-lesson .ls .ls-text {
+  font-size: 1.1rem;
+  line-height: 1.5;
+}
+.nl-lesson-next {
+  margin: 0;
+  font-weight: 600;
+}
+.nl-panes {
+  display: none;
+}
+.nl-verdict {
+  margin: 0;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--nl-line);
+  border-radius: 0.7rem;
+  font-weight: 600;
+}
+.nl-results h2 {
+  font-size: 1.05rem;
+}
+.nl-editor:fullscreen {
+  overflow-y: auto;
+  padding: 1rem;
+  background: var(--background, #0b0b0c);
+}
+.nl-editor:fullscreen .nl-bar h1 {
+  max-width: none;
+  font-size: 1.25rem;
+}
+.nl-editor:fullscreen .nl-lesson {
+  max-block-size: calc(100dvh - 6rem);
+}
+@media (max-width: 999px) {
+  .nl-split[data-lesson] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .nl-lesson {
+    position: static;
+    max-block-size: none;
+    overflow: visible;
+  }
+  .nl-panes {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.3rem;
+    padding: 0.25rem;
+    border-radius: 0.8rem;
+    background: color-mix(in srgb, var(--foreground, #fff) 6%, transparent);
+  }
+  .nl-panes button {
+    min-block-size: 44px;
+    border: 0;
+    border-radius: 0.6rem;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .nl-panes button[aria-pressed="true"] {
+    background: var(--nl-lime);
+    color: var(--nl-ink);
+  }
+  .nl-split[data-lesson][data-pane="lesson"] .nl-work,
+  .nl-split[data-lesson][data-pane="lab"] .nl-lesson {
+    display: none;
+  }
+  .nl-wide-only {
+    display: none;
   }
 }
 .nl-stage {
@@ -643,4 +749,7 @@
 }
 .nl-tool-device[aria-pressed="true"] small {
   color: inherit;
+}
+.nl-lesson .nl-table th {
+  overflow-wrap: normal;
 }

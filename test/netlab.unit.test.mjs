@@ -120,12 +120,123 @@ test("ip addressing: router joins two networks", () => {
 });
 
 test("every task has steps, checks and a lesson", () => {
-  assert.equal(labTasks.length, 3);
+  assert.equal(labTasks.length, 6);
   for (const task of labTasks) {
-    assert.ok(task.steps.length && task.checks.length && task.lessonId.startsWith("net-"));
+    assert.ok(task.steps.length && task.checks.length && task.lesson.length >= 3);
+    assert.ok(
+      task.lesson.some((step) => step.kind === "quiz"),
+      task.id + " has a question",
+    );
     assert.ok(
       task.checks.some((check) => !check.test(task.starter())),
       task.id + " starts unsolved",
     );
   }
+});
+
+test("VLANs isolate ports on one switch", () => {
+  const task = taskById("vlan-basics");
+  let lab = task.starter();
+  const pcA = named(lab, "PC-A").id;
+  assert.ok(ping(lab, pcA, "192.168.1.13").ok, "one flat VLAN before configuration");
+  let out;
+  ({ lab, outputs: out } = type(lab, "S1", [
+    "en",
+    "conf t",
+    "vlan 10",
+    "name SOTUV",
+    "exit",
+    "vlan 20",
+    "name BUXGALTERIYA",
+    "exit",
+    "int fa0/1",
+    "switchport mode access",
+    "switchport access vlan 10",
+    "int fa0/2",
+    "sw acc vlan 10",
+    "int fa0/3",
+    "switchport access vlan 20",
+    "int fa0/4",
+    "switchport access vlan 30",
+  ]));
+  assert.equal(out.at(-1), "% Access VLAN does not exist. Creating vlan 30");
+  assert.equal(task.checks.filter((c) => c.test(lab)).length, 4, "Fa0/4 is still in VLAN 30");
+  ({ lab, outputs: out } = type(lab, "S1", [
+    "en",
+    "conf t",
+    "int fa0/4",
+    "sw acc vlan 20",
+    "do show vlan brief",
+  ]));
+  assert.match(out.at(-1), /^10\s+SOTUV\s+active\s+Fa0\/1, Fa0\/2$/m);
+  assert.match(out.at(-1), /^20\s+BUXGALTERIYA\s+active\s+Fa0\/3, Fa0\/4$/m);
+  assert.deepEqual(passed(task, lab), []);
+  assert.ok(!ping(lab, pcA, "192.168.1.13").ok);
+});
+
+test("router-on-a-stick joins VLANs over a trunk", () => {
+  const task = taskById("inter-vlan");
+  let lab = task.starter();
+  let out;
+  ({ lab, outputs: out } = type(lab, "R1", [
+    "en",
+    "conf t",
+    "int g0/0",
+    "no shut",
+    "int g0/0.10",
+    "ip address 192.168.10.1 255.255.255.0",
+  ]));
+  assert.match(out.at(-1), /only allowed if that/);
+  ({ lab } = type(lab, "R1", [
+    "en",
+    "conf t",
+    "int g0/0.10",
+    "encapsulation dot1Q 10",
+    "ip address 192.168.10.1 255.255.255.0",
+    "int g0/0.20",
+    "encapsulation dot1q 20",
+    "ip add 192.168.20.1 255.255.255.0",
+  ]));
+  const pcA = named(lab, "PC-A").id;
+  assert.ok(!ping(lab, pcA, "192.168.20.10").ok, "no trunk yet: tagged frames are dropped");
+  ({ lab, outputs: out } = type(lab, "S1", [
+    "en",
+    "conf t",
+    "int fa0/3",
+    "switchport mode trunk",
+    "end",
+    "show interfaces trunk",
+  ]));
+  assert.match(out.at(-1), /Fa0\/3\s+on\s+802\.1q\s+trunking\s+1/);
+  assert.deepEqual(passed(task, lab), []);
+  const path = ping(lab, pcA, "192.168.20.10").path.map(
+    (id) => lab.devices.find((d) => d.id === id).name,
+  );
+  assert.deepEqual(path, ["PC-A", "S1", "R1", "S1", "PC-B"]);
+});
+
+test("static routes are needed in both directions", () => {
+  const task = taskById("static-routing");
+  let lab = task.starter();
+  const pcA = named(lab, "PC-A").id;
+  assert.match(ping(lab, pcA, "192.168.2.10").reason, /ip route kerak/);
+  let out;
+  ({ lab, outputs: out } = type(lab, "R1", [
+    "en",
+    "conf t",
+    "ip route 192.168.2.0 255.255.255.0 10.0.0.2",
+    "end",
+    "show ip route",
+  ]));
+  assert.match(out.at(-1), /^S {4}192\.168\.2\.0\/24 \[1\/0\] via 10\.0\.0\.2$/m);
+  assert.match(out.at(-1), /^C {4}10\.0\.0\.0\/30 is directly connected, GigabitEthernet0\/1$/m);
+  assert.match(ping(lab, pcA, "192.168.2.10").reason, /Javob qaytmadi/);
+  ({ lab } = type(lab, "R2", ["en", "conf t", "ip route 192.168.1.0 255.255.255.0 10.0.0.1"]));
+  assert.deepEqual(passed(task, lab), []);
+  assert.ok(
+    type(lab, "R1", ["en", "ping 192.168.2.10"]).outputs[1].includes("!!!!!"),
+    "router pings via its static route",
+  );
+  ({ lab } = type(lab, "R1", ["en", "conf t", "no ip route 192.168.2.0 255.255.255.0 10.0.0.2"]));
+  assert.ok(!ping(lab, pcA, "192.168.2.10").ok);
 });

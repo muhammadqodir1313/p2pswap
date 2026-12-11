@@ -6,6 +6,10 @@ import {
   CircleCheck,
   Circle,
   FolderOpen,
+  Maximize2,
+  Minimize2,
+  PanelLeftClose,
+  PanelLeftOpen,
   Plus,
   RotateCcw,
   Settings2,
@@ -30,9 +34,12 @@ import {
   type Kind,
   type Lab,
 } from "./model.ts";
+import { LessonSteps } from "../course-ui/LessonSteps";
 import { DeviceGlyph } from "./DeviceGlyph.tsx";
 import { deleteProject, loadProjects, saveProject, type Project } from "./store.ts";
 import { labTasks, taskById, type LabTask } from "./tasks.ts";
+import "../v2/v2.css";
+import "../v2/learning-rebuild.css";
 import "./netlab.css";
 
 const W = 900;
@@ -166,6 +173,24 @@ export function NetLabEditor({ labId }: { labId: string }) {
   const [message, setMessage] = useState("");
   const [stored, setStored] = useState(true);
   const [packet, setPacket] = useState<Packet>();
+  const [showLesson, setShowLesson] = useState(true);
+  const [pane, setPane] = useState<"lesson" | "lab">("lesson");
+  const [verdict, setVerdict] = useState("");
+  const [full, setFull] = useState(false);
+  const root = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const sync = () => setFull(document.fullscreenElement === root.current);
+    document.addEventListener("fullscreenchange", sync);
+    return () => document.removeEventListener("fullscreenchange", sync);
+  }, []);
+  useEffect(() => setVerdict(""), [lab]);
+  const toggleFull = () => {
+    if (document.fullscreenElement) void document.exitFullscreen();
+    else
+      void root.current
+        ?.requestFullscreen?.()
+        .catch(() => setMessage("To‘liq ekran bu brauzerda ishlamadi."));
+  };
   const canvas = useRef<HTMLDivElement>(null);
   type Drag = { id: string; x: number; y: number; ox: number; oy: number; moved: boolean };
   const drag = useRef<Drag | undefined>(undefined);
@@ -287,9 +312,10 @@ export function NetLabEditor({ labId }: { labId: string }) {
 
   const packetAt = packet ? at(packet.path[packet.step]!) : undefined;
   const passed = task ? done(task, lab) : 0;
+  const missing = task?.checks.find((check) => !check.test(lab));
 
   return (
-    <div className="nl-editor">
+    <div className="nl-editor" ref={root}>
       <header className="nl-bar">
         <Link className="nl-icon-link" to="/learn/lab">
           <ArrowLeft aria-hidden="true" /> Laboratoriya
@@ -314,6 +340,25 @@ export function NetLabEditor({ labId }: { labId: string }) {
         {task && (
           <button
             type="button"
+            className="nl-ghost nl-wide-only"
+            aria-pressed={!showLesson}
+            onClick={() => setShowLesson(!showLesson)}
+          >
+            {showLesson ? (
+              <PanelLeftClose aria-hidden="true" />
+            ) : (
+              <PanelLeftOpen aria-hidden="true" />
+            )}
+            {showLesson ? "Darsni yashirish" : "Darsni ko‘rsatish"}
+          </button>
+        )}
+        <button type="button" className="nl-ghost" aria-pressed={full} onClick={toggleFull}>
+          {full ? <Minimize2 aria-hidden="true" /> : <Maximize2 aria-hidden="true" />}
+          {full ? "Kichraytirish" : "To‘liq ekran"}
+        </button>
+        {task && (
+          <button
+            type="button"
             className="nl-ghost"
             onClick={() => {
               setLab(task.starter());
@@ -326,186 +371,31 @@ export function NetLabEditor({ labId }: { labId: string }) {
         )}
       </header>
 
-      <div className="nl-layout">
-        <div className="nl-stage">
-          <div className="nl-toolbar" role="toolbar" aria-label="Qurilmalar va asboblar">
-            {palette.map((kind) => (
-              <button
-                key={kind}
-                type="button"
-                className="nl-tool nl-tool-device"
-                onClick={() => add(kind)}
-              >
-                <DeviceGlyph kind={kind} />
-                <span>
-                  <strong>{kindLabel[kind]}</strong>
-                  <small>{deviceModel[kind]}</small>
-                </span>
-              </button>
-            ))}
-            <span className="nl-divider" aria-hidden="true" />
-            <button
-              type="button"
-              className="nl-tool"
-              aria-pressed={cable}
-              onClick={() => {
-                setCable(!cable);
-                setCableFrom(undefined);
-                setMessage(cable ? "" : "Kabel: birinchi qurilmani bosing.");
-              }}
-            >
-              <Cable aria-hidden="true" /> Kabel
-            </button>
-            <button
-              type="button"
-              className="nl-tool"
-              disabled={!device && !selectedLink}
-              onClick={remove}
-            >
-              <Trash2 aria-hidden="true" /> O‘chirish
-            </button>
-          </div>
-          <p className="nl-message" role="status" aria-live="polite">
-            {message}
-          </p>
-          <div className="nl-canvas-scroll">
-            <div
-              ref={canvas}
-              className="nl-canvas"
-              data-cable={cable || undefined}
-              onClick={(e) => {
-                if (e.target === e.currentTarget) {
-                  setSelected(undefined);
-                  setSelectedLink(undefined);
-                }
-              }}
-            >
-              <svg viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
-                {lab.links.map((link) => {
-                  const a = at(link.a.device);
-                  const b = at(link.b.device);
-                  if (!a || !b) return null;
-                  const pa = a.ports.find((p) => p.name === link.a.port);
-                  const pb = b.ports.find((p) => p.name === link.b.port);
-                  const live = !!pa && !!pb && portActive(lab, a, pa) && portActive(lab, b, pb);
-                  const label = (
-                    from: Device,
-                    to: Device,
-                    name: string,
-                    up: boolean | undefined,
-                  ) => {
-                    const x = from.x + (to.x - from.x) * 0.34;
-                    const y = from.y + (to.y - from.y) * 0.34;
-                    return (
-                      <g>
-                        <circle
-                          cx={x}
-                          cy={y}
-                          r={5}
-                          data-up={up ? "" : undefined}
-                          className="nl-port-dot"
-                        />
-                        <text x={x + 9} y={y + 5} className="nl-port-label">
-                          {name}
-                        </text>
-                      </g>
-                    );
-                  };
-                  return (
-                    <g
-                      key={link.id}
-                      className="nl-link"
-                      data-live={live || undefined}
-                      data-selected={selectedLink === link.id || undefined}
-                    >
-                      <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} />
-                      {label(a, b, link.a.port, pa?.up)}
-                      {label(b, a, link.b.port, pb?.up)}
-                    </g>
-                  );
-                })}
-                {packetAt && (
-                  <circle
-                    className="nl-packet"
-                    data-ok={packet!.ok || undefined}
-                    r={14}
-                    style={{ transform: `translate(${packetAt.x}px, ${packetAt.y}px)` }}
-                  />
-                )}
-              </svg>
-              {lab.links.map((link) => {
-                const a = at(link.a.device);
-                const b = at(link.b.device);
-                if (!a || !b) return null;
-                return (
-                  <button
-                    key={link.id}
-                    type="button"
-                    className="nl-link-hit"
-                    aria-label={`Kabel: ${a.name} ${link.a.port} — ${b.name} ${link.b.port}`}
-                    aria-pressed={selectedLink === link.id}
-                    style={{
-                      left: `${((a.x + b.x) / 2 / W) * 100}%`,
-                      top: `${((a.y + b.y) / 2 / H) * 100}%`,
-                    }}
-                    onClick={() => {
-                      setSelected(undefined);
-                      setSelectedLink(link.id);
-                      setMessage("Kabel tanlandi. O‘chirish uchun “O‘chirish”ni bosing.");
-                    }}
-                  />
-                );
-              })}
-              {lab.devices.map((d) => {
-                return (
-                  <button
-                    key={d.id}
-                    type="button"
-                    className="nl-device"
-                    data-kind={d.kind}
-                    data-selected={selected === d.id || undefined}
-                    data-cable-from={cableFrom === d.id || undefined}
-                    aria-pressed={selected === d.id}
-                    aria-label={`${kindLabel[d.kind]} ${d.name}`}
-                    style={{ left: `${(d.x / W) * 100}%`, top: `${(d.y / H) * 100}%` }}
-                    onPointerDown={(e) => onPointerDown(e, d)}
-                    onPointerMove={onPointerMove}
-                    onPointerUp={onPointerUp}
-                    onKeyDown={(e) => onKeyDown(e, d)}
-                    onClick={() => {
-                      if (dragged.current) {
-                        dragged.current = false;
-                        return;
-                      }
-                      choose(d.id);
-                    }}
-                  >
-                    <DeviceGlyph kind={d.kind} />
-                    <span className="nl-device-name">
-                      <small>{deviceModel[d.kind]}</small>
-                      {d.name}
-                    </span>
-                  </button>
-                );
-              })}
-              {!lab.devices.length && (
-                <p className="nl-empty">Yuqoridagi paneldan qurilma qo‘shing.</p>
-              )}
-            </div>
-          </div>
+      {task && showLesson && (
+        <div className="nl-panes" role="group" aria-label="Oyna">
+          <button type="button" aria-pressed={pane === "lesson"} onClick={() => setPane("lesson")}>
+            Dars
+          </button>
+          <button type="button" aria-pressed={pane === "lab"} onClick={() => setPane("lab")}>
+            Laboratoriya
+          </button>
         </div>
+      )}
 
-        <aside className="nl-side">
-          {device && (
-            <DevicePanel
-              key={device.id}
-              lab={lab}
-              device={device}
-              onLab={setLab}
-              onPing={(path, ok) => setPacket({ path, ok, step: 0 })}
+      <div className="nl-split" data-lesson={(task && showLesson) || undefined} data-pane={pane}>
+        {task && showLesson && (
+          <aside className="lv2 nl-lesson" data-rebuild="lab" aria-label="Dars">
+            <LessonSteps
+              key={task.id}
+              steps={task.lesson}
+              title={[task.title, task.title]}
+              onFinish={() => {}}
+              done={
+                <p className="nl-lesson-next">
+                  Endi amaliyot: quyidagi topshiriqni laboratoriyada bajaring.
+                </p>
+              }
             />
-          )}
-          {task && (
             <section className="nl-card nl-task" aria-labelledby="nl-task-title">
               <h2 id="nl-task-title">Topshiriq</h2>
               <p>{task.intro}</p>
@@ -529,7 +419,7 @@ export function NetLabEditor({ labId }: { labId: string }) {
                   </tbody>
                 </table>
               )}
-              <details open={passed === 0}>
+              <details open>
                 <summary>Qadamlar</summary>
                 <ol>
                   {task.steps.map((step) => (
@@ -537,40 +427,244 @@ export function NetLabEditor({ labId }: { labId: string }) {
                   ))}
                 </ol>
               </details>
-              <h3>
-                Natija · {passed}/{task.checks.length}
-              </h3>
-              <ul className="nl-checks">
-                {task.checks.map((check) => {
-                  const ok = check.test(lab);
-                  return (
-                    <li key={check.label} data-ok={ok || undefined}>
-                      {ok ? <CircleCheck aria-hidden="true" /> : <Circle aria-hidden="true" />}
-                      {check.label}
-                      <span className="nl-sr">{ok ? " — bajarildi" : " — hali emas"}</span>
-                    </li>
-                  );
-                })}
-              </ul>
-              {passed === task.checks.length && (
-                <p className="nl-success" role="status">
-                  Topshiriq bajarildi! Laboratoriyaga qaytib keyingisini oching.
-                </p>
+            </section>
+          </aside>
+        )}
+        <div className="nl-work">
+          <div className="nl-layout">
+            <div className="nl-stage">
+              <div className="nl-toolbar" role="toolbar" aria-label="Qurilmalar va asboblar">
+                {palette.map((kind) => (
+                  <button
+                    key={kind}
+                    type="button"
+                    className="nl-tool nl-tool-device"
+                    onClick={() => add(kind)}
+                  >
+                    <DeviceGlyph kind={kind} />
+                    <span>
+                      <strong>{kindLabel[kind]}</strong>
+                      <small>{deviceModel[kind]}</small>
+                    </span>
+                  </button>
+                ))}
+                <span className="nl-divider" aria-hidden="true" />
+                <button
+                  type="button"
+                  className="nl-tool"
+                  aria-pressed={cable}
+                  onClick={() => {
+                    setCable(!cable);
+                    setCableFrom(undefined);
+                    setMessage(cable ? "" : "Kabel: birinchi qurilmani bosing.");
+                  }}
+                >
+                  <Cable aria-hidden="true" /> Kabel
+                </button>
+                <button
+                  type="button"
+                  className="nl-tool"
+                  disabled={!device && !selectedLink}
+                  onClick={remove}
+                >
+                  <Trash2 aria-hidden="true" /> O‘chirish
+                </button>
+              </div>
+              <p className="nl-message" role="status" aria-live="polite">
+                {message}
+              </p>
+              <div className="nl-canvas-scroll">
+                <div
+                  ref={canvas}
+                  className="nl-canvas"
+                  data-cable={cable || undefined}
+                  onClick={(e) => {
+                    if (e.target === e.currentTarget) {
+                      setSelected(undefined);
+                      setSelectedLink(undefined);
+                    }
+                  }}
+                >
+                  <svg viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
+                    {lab.links.map((link) => {
+                      const a = at(link.a.device);
+                      const b = at(link.b.device);
+                      if (!a || !b) return null;
+                      const pa = a.ports.find((p) => p.name === link.a.port);
+                      const pb = b.ports.find((p) => p.name === link.b.port);
+                      const live = !!pa && !!pb && portActive(lab, a, pa) && portActive(lab, b, pb);
+                      const label = (
+                        from: Device,
+                        to: Device,
+                        name: string,
+                        up: boolean | undefined,
+                      ) => {
+                        const x = from.x + (to.x - from.x) * 0.34;
+                        const y = from.y + (to.y - from.y) * 0.34;
+                        return (
+                          <g>
+                            <circle
+                              cx={x}
+                              cy={y}
+                              r={5}
+                              data-up={up ? "" : undefined}
+                              className="nl-port-dot"
+                            />
+                            <text x={x + 9} y={y + 5} className="nl-port-label">
+                              {name}
+                            </text>
+                          </g>
+                        );
+                      };
+                      return (
+                        <g
+                          key={link.id}
+                          className="nl-link"
+                          data-live={live || undefined}
+                          data-selected={selectedLink === link.id || undefined}
+                        >
+                          <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} />
+                          {label(a, b, link.a.port, pa?.up)}
+                          {label(b, a, link.b.port, pb?.up)}
+                        </g>
+                      );
+                    })}
+                    {packetAt && (
+                      <circle
+                        className="nl-packet"
+                        data-ok={packet!.ok || undefined}
+                        r={14}
+                        style={{ transform: `translate(${packetAt.x}px, ${packetAt.y}px)` }}
+                      />
+                    )}
+                  </svg>
+                  {lab.links.map((link) => {
+                    const a = at(link.a.device);
+                    const b = at(link.b.device);
+                    if (!a || !b) return null;
+                    return (
+                      <button
+                        key={link.id}
+                        type="button"
+                        className="nl-link-hit"
+                        aria-label={`Kabel: ${a.name} ${link.a.port} — ${b.name} ${link.b.port}`}
+                        aria-pressed={selectedLink === link.id}
+                        style={{
+                          left: `${((a.x + b.x) / 2 / W) * 100}%`,
+                          top: `${((a.y + b.y) / 2 / H) * 100}%`,
+                        }}
+                        onClick={() => {
+                          setSelected(undefined);
+                          setSelectedLink(link.id);
+                          setMessage("Kabel tanlandi. O‘chirish uchun “O‘chirish”ni bosing.");
+                        }}
+                      />
+                    );
+                  })}
+                  {lab.devices.map((d) => {
+                    return (
+                      <button
+                        key={d.id}
+                        type="button"
+                        className="nl-device"
+                        data-kind={d.kind}
+                        data-selected={selected === d.id || undefined}
+                        data-cable-from={cableFrom === d.id || undefined}
+                        aria-pressed={selected === d.id}
+                        aria-label={`${kindLabel[d.kind]} ${d.name}`}
+                        style={{ left: `${(d.x / W) * 100}%`, top: `${(d.y / H) * 100}%` }}
+                        onPointerDown={(e) => onPointerDown(e, d)}
+                        onPointerMove={onPointerMove}
+                        onPointerUp={onPointerUp}
+                        onKeyDown={(e) => onKeyDown(e, d)}
+                        onClick={() => {
+                          if (dragged.current) {
+                            dragged.current = false;
+                            return;
+                          }
+                          choose(d.id);
+                        }}
+                      >
+                        <DeviceGlyph kind={d.kind} />
+                        <span className="nl-device-name">
+                          <small>{deviceModel[d.kind]}</small>
+                          {d.name}
+                        </span>
+                      </button>
+                    );
+                  })}
+                  {!lab.devices.length && (
+                    <p className="nl-empty">Yuqoridagi paneldan qurilma qo‘shing.</p>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            <aside className="nl-side">
+              {device && (
+                <DevicePanel
+                  key={device.id}
+                  lab={lab}
+                  device={device}
+                  onLab={setLab}
+                  onPing={(path, ok) => setPacket({ path, ok, step: 0 })}
+                />
               )}
-            </section>
-          )}
-          {!device && !task && (
-            <section className="nl-card">
-              <h2>Qanday ishlaydi</h2>
-              <ol>
-                <li>Yuqoridan qurilma qo‘shing va suring.</li>
-                <li>“Kabel” bilan ikkita qurilmani ulang.</li>
-                <li>Qurilmani bosing: Sozlamalar yoki Buyruq satri ochiladi.</li>
-                <li>Kompyuterdan ping qiling va paket yo‘lini kuzating.</li>
-              </ol>
-            </section>
-          )}
-        </aside>
+              {task && (
+                <section className="nl-card nl-results" aria-labelledby="nl-results-title">
+                  <div className="nl-row">
+                    <h2 id="nl-results-title">
+                      Natija · {passed}/{task.checks.length}
+                    </h2>
+                    <button
+                      type="button"
+                      className="nl-button"
+                      onClick={() =>
+                        setVerdict(
+                          missing
+                            ? `${passed}/${task.checks.length} bajarildi. Keyingisi: ${missing.label}.`
+                            : "Topshiriq bajarildi! Laboratoriyaga qaytib keyingisini oching.",
+                        )
+                      }
+                    >
+                      Tekshirish
+                    </button>
+                  </div>
+                  <ul className="nl-checks">
+                    {task.checks.map((check) => {
+                      const ok = check.test(lab);
+                      return (
+                        <li key={check.label} data-ok={ok || undefined}>
+                          {ok ? <CircleCheck aria-hidden="true" /> : <Circle aria-hidden="true" />}
+                          {check.label}
+                          <span className="nl-sr">{ok ? " — bajarildi" : " — hali emas"}</span>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                  <p
+                    className={missing ? "nl-verdict" : "nl-success"}
+                    role="status"
+                    hidden={!verdict && !!missing}
+                  >
+                    {verdict || "Topshiriq bajarildi! Laboratoriyaga qaytib keyingisini oching."}
+                  </p>
+                </section>
+              )}
+              {!device && !task && (
+                <section className="nl-card">
+                  <h2>Qanday ishlaydi</h2>
+                  <ol>
+                    <li>Yuqoridan qurilma qo‘shing va suring.</li>
+                    <li>“Kabel” bilan ikkita qurilmani ulang.</li>
+                    <li>Qurilmani bosing: Sozlamalar yoki Buyruq satri ochiladi.</li>
+                    <li>Kompyuterdan ping qiling va paket yo‘lini kuzating.</li>
+                  </ol>
+                </section>
+              )}
+            </aside>
+          </div>
+        </div>
       </div>
     </div>
   );
