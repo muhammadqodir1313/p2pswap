@@ -1,7 +1,13 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { cisco, host, interfaceName, newSession } from "../src/features/learning/netlab/cli.ts";
-import { connect, createDevice, parseMask, ping } from "../src/features/learning/netlab/model.ts";
+import {
+  connect,
+  createDevice,
+  parseMask,
+  ping,
+  status,
+} from "../src/features/learning/netlab/model.ts";
 import { labTasks, taskById } from "../src/features/learning/netlab/tasks.ts";
 
 const named = (lab, name) => lab.devices.find((d) => d.name === name);
@@ -59,7 +65,7 @@ test("switch setup through the command line", () => {
   let { lab, outputs } = type(task.starter(), "Switch0", [
     "en",
     "conf t",
-    "hostname SW1",
+    "hostname S1",
     "enable secret cisco",
     "banner motd #Faqat ruxsat etilganlar#",
     "line con 0",
@@ -73,9 +79,9 @@ test("switch setup through the command line", () => {
   ]);
   assert.match(outputs[11], /changed state to up/);
   assert.deepEqual(passed(task, lab), ["Sozlama saqlangan (copy running-config startup-config)"]);
-  ({ lab } = type(lab, "SW1", ["enable", "cisco", "copy run start"]));
+  ({ lab } = type(lab, "S1", ["enable", "cisco", "copy run start"]));
   assert.deepEqual(passed(task, lab), []);
-  assert.equal(type(lab, "SW1", ["enable", "wrong"]).outputs[1], "% Access denied");
+  assert.equal(type(lab, "S1", ["enable", "wrong"]).outputs[1], "% Access denied");
 });
 
 test("ip addressing: router joins two networks", () => {
@@ -98,7 +104,14 @@ test("ip addressing: router joins two networks", () => {
   assert.deepEqual(passed(task, lab), []);
   const brief = type(lab, "R1", ["en", "show ip interface brief"]).outputs[1];
   assert.match(brief, /GigabitEthernet0\/0\s+192\.168\.10\.1\s+YES manual up\s+up/);
-  assert.match(brief, /GigabitEthernet0\/2\s+unassigned\s+YES unset\s+administratively down down/);
+  assert.equal(brief.split("\n").length, 3, "a Cisco 1941 has two onboard ports");
+  const fresh = createDevice({ devices: [], links: [] }, "router", 0, 0);
+  assert.deepEqual(status(lab, fresh, fresh.ports[0]), {
+    status: "administratively down",
+    protocol: "down",
+  });
+  const sw = createDevice({ devices: [], links: [] }, "switch", 0, 0);
+  assert.equal(sw.ports.length, 26, "a 2960-24TT has 24 FastEthernet and 2 GigabitEthernet ports");
   const noReturn = setHost(lab, "PC-B", "192.168.20.10", "255.255.255.0", undefined);
   assert.match(
     ping(noReturn, named(noReturn, "PC-A").id, "192.168.20.10").reason,

@@ -6,23 +6,18 @@ import {
   CircleCheck,
   Circle,
   FolderOpen,
-  Laptop,
-  Monitor,
-  Network,
   Plus,
   RotateCcw,
-  Router,
-  Server,
   Settings2,
   Terminal,
   Trash2,
-  type LucideIcon,
 } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { cisco, host, newSession, prompt, type Session } from "./cli.ts";
 import {
   connect,
   createDevice,
+  deviceModel,
   isHost,
   kindLabel,
   parseIp,
@@ -35,20 +30,14 @@ import {
   type Kind,
   type Lab,
 } from "./model.ts";
+import { DeviceGlyph } from "./DeviceGlyph.tsx";
 import { deleteProject, loadProjects, saveProject, type Project } from "./store.ts";
 import { labTasks, taskById, type LabTask } from "./tasks.ts";
 import "./netlab.css";
 
 const W = 900;
 const H = 560;
-const icons: Readonly<Record<Kind, LucideIcon>> = {
-  pc: Monitor,
-  laptop: Laptop,
-  server: Server,
-  switch: Network,
-  router: Router,
-};
-const palette: readonly Kind[] = ["pc", "laptop", "server", "switch", "router"];
+const palette: readonly Kind[] = ["router", "switch", "pc", "laptop", "server"];
 const done = (task: LabTask, lab: Lab) => task.checks.filter((check) => check.test(lab)).length;
 
 /** Lab home: practical tasks and the learner's own projects. */
@@ -340,15 +329,20 @@ export function NetLabEditor({ labId }: { labId: string }) {
       <div className="nl-layout">
         <div className="nl-stage">
           <div className="nl-toolbar" role="toolbar" aria-label="Qurilmalar va asboblar">
-            {palette.map((kind) => {
-              const Icon = icons[kind];
-              return (
-                <button key={kind} type="button" className="nl-tool" onClick={() => add(kind)}>
-                  <Icon aria-hidden="true" />
-                  {kindLabel[kind]}
-                </button>
-              );
-            })}
+            {palette.map((kind) => (
+              <button
+                key={kind}
+                type="button"
+                className="nl-tool nl-tool-device"
+                onClick={() => add(kind)}
+              >
+                <DeviceGlyph kind={kind} />
+                <span>
+                  <strong>{kindLabel[kind]}</strong>
+                  <small>{deviceModel[kind]}</small>
+                </span>
+              </button>
+            ))}
             <span className="nl-divider" aria-hidden="true" />
             <button
               type="button"
@@ -463,7 +457,6 @@ export function NetLabEditor({ labId }: { labId: string }) {
                 );
               })}
               {lab.devices.map((d) => {
-                const Icon = icons[d.kind];
                 return (
                   <button
                     key={d.id}
@@ -487,10 +480,11 @@ export function NetLabEditor({ labId }: { labId: string }) {
                       choose(d.id);
                     }}
                   >
-                    <span className="nl-device-icon">
-                      <Icon aria-hidden="true" />
+                    <DeviceGlyph kind={d.kind} />
+                    <span className="nl-device-name">
+                      <small>{deviceModel[d.kind]}</small>
+                      {d.name}
                     </span>
-                    <span className="nl-device-name">{d.name}</span>
                   </button>
                 );
               })}
@@ -610,7 +604,6 @@ function DevicePanel({
   useEffect(() => {
     output.current?.scrollTo({ top: output.current.scrollHeight });
   }, [log, tab]);
-  const Icon = icons[device.kind];
   const port = device.ports[0]!;
   const edit = (change: (d: Device) => Device) => onLab(updateDevice(lab, device.id, change));
 
@@ -654,10 +647,12 @@ function DevicePanel({
   return (
     <section className="nl-card nl-device-panel" aria-labelledby="nl-device-title">
       <header className="nl-device-head">
-        <Icon aria-hidden="true" />
+        <DeviceGlyph kind={device.kind} />
         <div>
           <h2 id="nl-device-title">{device.name}</h2>
-          <p className="nl-muted">{kindLabel[device.kind]}</p>
+          <p className="nl-muted">
+            {kindLabel[device.kind]} · {deviceModel[device.kind]}
+          </p>
         </div>
       </header>
       <div className="nl-tabs" role="group" aria-label="Qurilma oynasi">

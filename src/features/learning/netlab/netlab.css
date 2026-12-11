@@ -291,7 +291,7 @@
 .nl-canvas[data-cable] {
   cursor: crosshair;
 }
-.nl-canvas svg {
+.nl-canvas > svg {
   position: absolute;
   inset: 0;
   inline-size: 100%;
@@ -376,48 +376,42 @@
 .nl-device:active {
   cursor: grabbing;
 }
-.nl-device-icon {
-  display: grid;
-  place-items: center;
-  inline-size: clamp(2.6rem, 6vw, 3.6rem);
-  block-size: clamp(2.6rem, 6vw, 3.6rem);
-  border: 2px solid #2a2f27;
-  border-radius: 0.8rem;
-  background: #fff;
-  box-shadow: 0 3px 0 #2a2f27;
-}
-.nl-device[data-kind="switch"] .nl-device-icon {
-  background: #e4f0ff;
-}
-.nl-device[data-kind="router"] .nl-device-icon {
-  border-radius: 50%;
-  background: #fff3d6;
-}
-.nl-device-icon svg {
-  inline-size: 55%;
-  block-size: 55%;
+.nl-device .nl-glyph {
+  inline-size: clamp(3.2rem, 7vw, 4.4rem);
+  block-size: auto;
+  filter: drop-shadow(0 2px 1px rgb(0 0 0 / 0.25));
 }
 .nl-device-name {
+  display: grid;
+  justify-items: center;
   padding: 0.05rem 0.4rem;
   border-radius: 0.4rem;
   background: rgb(255 255 255 / 0.85);
   font-size: 0.8rem;
   font-weight: 700;
+  line-height: 1.2;
   white-space: nowrap;
 }
-.nl-device[data-selected] .nl-device-icon {
-  border-color: #4c7a00;
-  box-shadow:
-    0 0 0 4px var(--nl-lime),
-    0 3px 0 #4c7a00;
+.nl-device-name small {
+  color: #4a5045;
+  font-size: 0.68rem;
+  font-weight: 600;
 }
-.nl-device[data-cable-from] .nl-device-icon {
-  box-shadow: 0 0 0 4px #ffb020;
+.nl-device[data-selected] .nl-glyph {
+  border-radius: 0.6rem;
+  outline: 3px solid #4c7a00;
+  outline-offset: 3px;
+  background: color-mix(in srgb, var(--nl-lime) 45%, transparent);
+}
+.nl-device[data-cable-from] .nl-glyph {
+  border-radius: 0.6rem;
+  outline: 3px solid #ffb020;
+  outline-offset: 3px;
 }
 .nl-device:focus-visible {
   outline: none;
 }
-.nl-device:focus-visible .nl-device-icon {
+.nl-device:focus-visible .nl-glyph {
   outline: 3px solid #4c7a00;
   outline-offset: 3px;
 }
@@ -527,9 +521,9 @@
   gap: 0.7rem;
 }
 .nl-device-head > svg {
-  inline-size: 2rem;
-  block-size: 2rem;
-  color: var(--nl-lime);
+  inline-size: 3.2rem;
+  block-size: auto;
+  flex: none;
 }
 .nl-tabs {
   display: grid;
@@ -625,4 +619,28 @@
   color: #fff;
   font: inherit;
   outline: none;
+}
+.nl-tool-device {
+  gap: 0.5rem;
+  padding-block: 0.25rem;
+  text-align: start;
+}
+.nl-tool-device .nl-glyph {
+  inline-size: 2.4rem;
+  block-size: auto;
+  border-radius: 0.4rem;
+  background: var(--nl-paper);
+  padding: 0.15rem;
+}
+.nl-tool-device span {
+  display: grid;
+  line-height: 1.15;
+}
+.nl-tool-device small {
+  color: var(--muted-foreground, #c1c1c5);
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+.nl-tool-device[aria-pressed="true"] small {
+  color: inherit;
 }

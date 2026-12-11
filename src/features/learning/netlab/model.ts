@@ -39,6 +39,14 @@ export const kindLabel: Readonly<Record<Kind, string>> = {
   switch: "Kommutator",
   router: "Marshrutizator",
 };
+/** Packet Tracer default model for each device kind. */
+export const deviceModel: Readonly<Record<Kind, string>> = {
+  pc: "PC-PT",
+  laptop: "Laptop-PT",
+  server: "Server-PT",
+  switch: "2960-24TT",
+  router: "1941",
+};
 const namePrefix: Readonly<Record<Kind, string>> = {
   pc: "PC",
   laptop: "Laptop",
@@ -48,10 +56,14 @@ const namePrefix: Readonly<Record<Kind, string>> = {
 };
 
 function freshPorts(kind: Kind): Port[] {
+  // Catalyst 2960-24TT: 24 FastEthernet + 2 GigabitEthernet uplinks. Cisco 1941: two onboard GigabitEthernet.
   if (kind === "switch")
-    return Array.from({ length: 8 }, (_, i) => ({ name: `Fa0/${i + 1}`, up: true }));
-  if (kind === "router")
-    return Array.from({ length: 3 }, (_, i) => ({ name: `G0/${i}`, up: false }));
+    return [
+      ...Array.from({ length: 24 }, (_, i) => ({ name: `Fa0/${i + 1}`, up: true })),
+      { name: "G0/1", up: true },
+      { name: "G0/2", up: true },
+    ];
+  if (kind === "router") return [0, 1].map((i) => ({ name: `G0/${i}`, up: false }));
   return [{ name: "Fa0", up: true }];
 }
 

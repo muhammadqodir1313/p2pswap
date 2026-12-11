@@ -94,8 +94,8 @@ export const labTasks: readonly LabTask[] = [
     intro:
       "Kommutatorga nom, parol va boshqaruv manzili bering. Hammasi buyruq satrida, xuddi haqiqiy Cisco qurilmasidagidek.",
     steps: [
-      "SW1 ni tanlang va “Buyruq satri”ni oching. enable, so‘ng configure terminal yozing.",
-      "hostname SW1 — nom. enable secret cisco — imtiyozli rejim paroli.",
+      "S1 ni tanlang va “Buyruq satri”ni oching. enable, so‘ng configure terminal yozing.",
+      "hostname S1 — nom. enable secret cisco — imtiyozli rejim paroli.",
       "banner motd #Faqat ruxsat etilganlar#  — kirishdagi ogohlantirish.",
       "line console 0, keyin password class va login. So‘ng exit.",
       "interface vlan 1, ip address 192.168.1.2 255.255.255.0, no shutdown, end.",
@@ -103,7 +103,7 @@ export const labTasks: readonly LabTask[] = [
     ],
     table: [
       ["Qurilma", "Interfeys", "IP manzil", "Maska"],
-      ["SW1", "Vlan1", "192.168.1.2", "255.255.255.0"],
+      ["S1", "Vlan1", "192.168.1.2", "255.255.255.0"],
       ["PC0", "Fa0", "192.168.1.10", "255.255.255.0"],
     ],
     starter: () => {
@@ -124,17 +124,17 @@ export const labTasks: readonly LabTask[] = [
       };
     },
     checks: [
-      { label: "Kommutator nomi SW1", test: (lab) => !!byName(lab, "SW1") },
-      { label: "enable secret parol o‘rnatilgan", test: (lab) => !!byName(lab, "SW1")?.secret },
-      { label: "banner motd yozilgan", test: (lab) => !!byName(lab, "SW1")?.banner },
+      { label: "Kommutator nomi S1", test: (lab) => !!byName(lab, "S1") },
+      { label: "enable secret parol o‘rnatilgan", test: (lab) => !!byName(lab, "S1")?.secret },
+      { label: "banner motd yozilgan", test: (lab) => !!byName(lab, "S1")?.banner },
       {
         label: "Konsolga parol va login qo‘yilgan",
-        test: (lab) => !!byName(lab, "SW1")?.consolePassword && !!byName(lab, "SW1")?.consoleLogin,
+        test: (lab) => !!byName(lab, "S1")?.consolePassword && !!byName(lab, "S1")?.consoleLogin,
       },
       {
         label: "Vlan1: 192.168.1.2/24 va yoqilgan",
         test: (lab) => {
-          const svi = byName(lab, "SW1")?.svi;
+          const svi = byName(lab, "S1")?.svi;
           return svi?.ip === "192.168.1.2" && svi.mask === "255.255.255.0" && svi.up;
         },
       },
@@ -145,7 +145,7 @@ export const labTasks: readonly LabTask[] = [
       {
         label: "Sozlama saqlangan (copy running-config startup-config)",
         test: (lab) => {
-          const sw = byName(lab, "SW1");
+          const sw = byName(lab, "S1");
           return !!sw && configSaved(sw);
         },
       },
@@ -175,16 +175,16 @@ export const labTasks: readonly LabTask[] = [
       build(
         [
           ["router", "R1", 450, 110],
-          ["switch", "SW-A", 230, 270],
-          ["switch", "SW-B", 670, 270],
+          ["switch", "S1", 230, 270],
+          ["switch", "S2", 670, 270],
           ["pc", "PC-A", 230, 440],
           ["pc", "PC-B", 670, 440],
         ],
         [
-          ["R1", "SW-A"],
-          ["R1", "SW-B"],
-          ["SW-A", "PC-A"],
-          ["SW-B", "PC-B"],
+          ["R1", "S1"],
+          ["R1", "S2"],
+          ["S1", "PC-A"],
+          ["S2", "PC-B"],
         ],
       ),
     checks: [

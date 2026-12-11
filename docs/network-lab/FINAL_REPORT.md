@@ -40,6 +40,17 @@ proprietary desktop app), so this is our own browser lab, "Tarmoq laboratoriyasi
 - Links: "Tarmoq laboratoriyasi" button in the course catalog; a "Amaliyot: tarmoq laboratoriyasi" card on
   the three linked networks lessons.
 
+## Cisco look and names (founder feedback, same day)
+
+- Devices carry their Packet Tracer default models: router **1941**, switch **2960-24TT**, **PC-PT**,
+  **Laptop-PT**, **Server-PT**; the model shows on the toolbar, under each device and in the device panel.
+- Real port sets: 2960-24TT has Fa0/1–Fa0/24 plus G0/1–G0/2; 1941 has G0/0–G0/1 (down until
+  `no shutdown`); hosts have Fa0.
+- New devices get Packet Tracer default names (Router0, Switch0, PC0, Laptop0, Server0). Task devices
+  use Cisco Networking Academy lab names: R1, S1, S2, PC-A, PC-B.
+- Device pictures are our own SVGs in the classic network-diagram style (blue disc with four arrows for a
+  router, blue box with crossing arrows for a switch, beige PC and server). No Cisco artwork was used.
+
 ## Model limits (by design, v1)
 
 - Layer 2: switches forward within one broadcast domain; no VLANs, STP or MAC tables yet.
