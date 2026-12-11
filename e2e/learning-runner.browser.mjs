@@ -99,6 +99,7 @@ test("isolated browser Python runner", async (t) => {
   // ---- Lesson code activity.
   desktop.requests.length = 0;
   await page.goto(lesson);
+  await page.getByRole("button", { name: "Batafsil mashqlar va kod" }).click();
   await page.getByRole("button", { name: "Kod yozish", exact: true }).click();
   const runner = page.locator("section.learning-runner");
   await expect(runner).toBeVisible({ timeout: 20000 });
@@ -438,6 +439,7 @@ print("env", sorted(k for k in os.environ if "FIREBASE" in k or "TOKEN" in k or 
     await route.fulfill({ response, body });
   });
   await tampered.page.goto(lesson);
+  await tampered.page.getByRole("button", { name: "Batafsil mashqlar va kod" }).click();
   await tampered.page.getByRole("button", { name: "Kod yozish", exact: true }).click();
   await tampered.page.getByRole("button", { name: "Oddiy matn rejimi" }).click();
   await tampered.page.getByRole("textbox", { name: "Python kod muharriri" }).fill('print("x")');
@@ -454,6 +456,7 @@ print("env", sorted(k for k in os.environ if "FIREBASE" in k or "TOKEN" in k or 
   // ---- Mobile.
   const mobile = await open({ width: 390, height: 844 }, { isMobile: true, hasTouch: true });
   await mobile.page.goto(lesson);
+  await mobile.page.getByRole("button", { name: "Batafsil mashqlar va kod" }).click();
   await mobile.page.getByRole("button", { name: "Kod yozish", exact: true }).tap();
   await mobile.page.getByRole("button", { name: "Oddiy matn rejimi" }).tap();
   await mobile.page.getByRole("textbox", { name: "Python kod muharriri" }).fill('print("telefon")');

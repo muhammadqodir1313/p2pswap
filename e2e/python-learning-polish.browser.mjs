@@ -221,6 +221,7 @@ test("Python learning polish in the browser", async (t) => {
   const lesson = courseLesson("py-accumulate");
   started = Date.now();
   await page.goto(course + "/lessons/py-accumulate");
+  await page.getByRole("button", { name: "Batafsil mashqlar va kod" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(lesson.title[0]);
   await expect(page.locator(".immersive-monaco[data-editor-ready]")).toBeVisible({
     timeout: 20000,
@@ -258,6 +259,7 @@ test("Python learning polish in the browser", async (t) => {
   await page.keyboard.press("ArrowRight");
   await expect(divider).toHaveAttribute("aria-valuenow", String(before + 8));
   await page.reload();
+  await page.getByRole("button", { name: "Batafsil mashqlar va kod" }).click();
   await expect(divider).toHaveAttribute("aria-valuenow", String(before + 8));
   await page.keyboard.press("Home");
   await divider.focus();
@@ -476,6 +478,7 @@ test("Python learning polish in the browser", async (t) => {
 
   // Drafts survive tab switches and reloads.
   await page.reload();
+  await page.getByRole("button", { name: "Batafsil mashqlar va kod" }).click();
   await page.getByRole("button", { name: "Kod yozish", exact: true }).click();
   await page.getByRole("button", { name: "Oddiy matn rejimi" }).click();
   await expect(editor).toHaveValue(lesson.challenge.solution);
@@ -490,6 +493,7 @@ test("Python learning polish in the browser", async (t) => {
   const mobile = await open({ width: 390, height: 844 }, { isMobile: true, hasTouch: true });
   const phone = mobile.page;
   await phone.goto(course + "/lessons/py-functions");
+  await phone.getByRole("button", { name: "Batafsil mashqlar va kod" }).tap();
   await expect(phone.getByRole("heading", { level: 1 })).toBeVisible();
   const navHeight = await phone
     .locator(".lv2-python-nav")

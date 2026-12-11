@@ -92,6 +92,7 @@ test("Python curriculum in the browser", async (t) => {
 
   // ---- Learn tab of a new lesson: mistake note and the example output.
   await page.goto(course + "/lessons/py-slices");
+  await page.getByRole("button", { name: "Batafsil mashqlar va kod" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toContainText(
     courseLesson("py-slices").title[0],
   );
@@ -118,6 +119,7 @@ test("Python curriculum in the browser", async (t) => {
     const lesson = courseLesson(id);
     const { challenge } = lesson;
     await page.goto(course + "/lessons/" + id);
+    if (lesson.steps) await page.getByRole("button", { name: "Batafsil mashqlar va kod" }).click();
     await page.getByRole("button", { name: "Kod yozish", exact: true }).click();
     const panel = page.locator(".lr-challenge");
     await expect(panel.locator("p").first()).toHaveText(challenge.brief[0]);

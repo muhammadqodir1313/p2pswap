@@ -159,6 +159,7 @@ test("Python Journey preview, chapter identity and responsive interaction", asyn
     [],
   );
   await page.goto(course + "/lessons/py-combine");
+  await page.getByRole("button", { name: "Batafsil mashqlar va kod" }).click();
   await page.getByRole("button", { name: "Mashqqa o‘tish" }).click();
   await page.getByLabel("Nechta qiymat hisoblanadi?").fill("2");
   await page.getByRole("button", { name: "Javobni tekshirish" }).click();

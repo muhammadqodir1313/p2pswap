@@ -49,7 +49,21 @@ Coddy's lessons are not copied. Every step here is our own writing. Coddy is use
 
 Screenshots (local evidence, not committed): `steps-read.png` (390 px), `steps-quiz-correct.png` (390 px), `steps-quiz-desktop.png` (1440 px).
 
+## Modules 2–12 (founder approval, 11 December 2026)
+
+After reviewing module 1 the founder approved the format for the rest of the course ("Ha, yoz").
+
+- Every Python lesson except the 10 project lessons now has 4–6 steps:
+  `steps-b.ts` (modules 2–3), `steps-c.ts` (modules 4–6) and `steps-d.ts` (modules 7–12), merged in
+  `steps.ts`. 55 lessons in total. Project lessons keep their own project screen.
+- Steps follow each lesson's published explanation, example and common mistake.
+- Every code sample with a printed output, and every "Nima chiqadi?" question, was run with a local
+  CPython 3.14 during authoring (218 samples, 0 mismatches). This was an authoring check only: the app
+  still does not run or grade Python, and nothing is awarded for the steps.
+- Error lines show the first part of the CPython message; newer versions may add a hint after it
+  (for example "Did you mean: …").
+- `test/learning-lesson-steps.unit.test.mjs` now checks every non-project lesson.
+
 ## Not done yet
-- Modules 2–12 of Python still use the old screen. They move to steps after the founder reviews module 1.
 - The original Cybersecurity course is not written yet; it will use this format.
 - Not checked: Safari, Firefox, a real phone.

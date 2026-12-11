@@ -2,14 +2,18 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { lessonSteps } from "../src/features/learning/content/python-course/steps.ts";
 import { networksSteps } from "../src/features/learning/content/expanded/networks-steps.ts";
+import { pythonCourse } from "../src/features/learning/content/python-course/course.ts";
 import { networksModules } from "../src/features/learning/content/expanded/networks.ts";
 
-const moduleOne = ["py-basics", "py-print", "py-comments", "py-errors-read", "py-sequence"];
+const pythonLessons = pythonCourse.modules
+  .flatMap((module) => module.lessons)
+  .filter((lesson) => !lesson.project)
+  .map((lesson) => lesson.id);
 const networksAll = networksModules.flatMap((module) => module.lessons.map((lesson) => lesson.id));
 
-test("Python module 1 has short step lessons with one right answer per question", () => {
-  assert.deepEqual(Object.keys(lessonSteps).sort(), [...moduleOne].sort());
-  checkSteps(lessonSteps, moduleOne);
+test("every Python lesson except projects has short step lessons with one right answer", () => {
+  assert.deepEqual(Object.keys(lessonSteps).sort(), [...pythonLessons].sort());
+  checkSteps(lessonSteps, pythonLessons);
 });
 
 test("every networks lesson has a short step lesson", () => {

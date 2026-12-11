@@ -1,7 +1,10 @@
 import type { LessonStep } from "../course/types";
+import { stepsB } from "./steps-b.ts";
+import { stepsC } from "./steps-c.ts";
+import { stepsD } from "./steps-d.ts";
 
 /** Module 1 of the Python course, rewritten in the step format. */
-export const lessonSteps: Readonly<Record<string, readonly LessonStep[]>> = {
+const moduleOne: Readonly<Record<string, readonly LessonStep[]>> = {
   "py-basics": [
     {
       kind: "read",
@@ -294,4 +297,12 @@ export const lessonSteps: Readonly<Record<string, readonly LessonStep[]>> = {
       ],
     },
   ],
+};
+
+/** Step lessons by lesson id. Project lessons keep their own project screen. */
+export const lessonSteps: Readonly<Record<string, readonly LessonStep[]>> = {
+  ...moduleOne,
+  ...stepsB,
+  ...stepsC,
+  ...stepsD,
 };
