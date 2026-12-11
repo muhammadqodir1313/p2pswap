@@ -8,6 +8,7 @@ const design_1 = require("./design");
 const sql_1 = require("./sql");
 const marketing_1 = require("./marketing");
 const networks_1 = require("./networks");
+const cyber_1 = require("./cyber");
 const dsa_1 = require("./dsa");
 const prompt_1 = require("./prompt");
 const pm_1 = require("./pm");
@@ -37,6 +38,7 @@ exports.expandedPublications = [
     release("sql-fundamentals", 1, "0D0BA5F8FA48479BB235D5A17F2CED29", sql_1.sqlAnswers),
     release("marketing-fundamentals", 1, "F49BC0D4C81E4B5BBBDEA583F2AD6333", marketing_1.marketingAnswers),
     release("networks-fundamentals", 1, "18BDA212231EFB61F73626E83C55BFA8", networks_1.networksAnswers),
+    release("cyber-fundamentals", 1, "39A6234BDC1176C685AE77E0303044BC", cyber_1.cyberAnswers),
     release("dsa-fundamentals", 1, "EC58A0383884A6D28D450F08881BD755", dsa_1.dsaAnswers),
     release("prompt-fundamentals", 1, "A33458D8308F1F52FFD025909E5F6E60", prompt_1.promptAnswers),
     release("pm-fundamentals", 1, "4A410E5B69885A107186CDFF1C5C874D", pm_1.pmAnswers),

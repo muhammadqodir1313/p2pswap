@@ -34,6 +34,11 @@ export const pilotManifest = {
       aliases: ["Networking", "Tarmoqlar"],
     },
     {
+      id: "cybersecurity",
+      label: { uz: "Kiberxavfsizlik", en: "Cybersecurity" },
+      aliases: ["Cyber security", "Axborot xavfsizligi"],
+    },
+    {
       id: "project-management",
       label: { uz: "Loyiha boshqaruvi", en: "Project Management" },
       aliases: ["PM", "Loyiha rahbarligi"],

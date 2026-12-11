@@ -25,6 +25,7 @@ import { lessonProgress } from "./persistence/publication";
 import { learningProductionBuild, learningWorkspaceEnabled } from "./preview";
 import { taskForLesson } from "./netlab/tasks.ts";
 import { networksSteps } from "./content/expanded/networks-steps.ts";
+import { cyberSteps } from "./content/expanded/cyber-steps.ts";
 import { LessonSteps } from "./course-ui/LessonSteps";
 import "./v2/v2.css";
 import "./v2/learning-rebuild.css";
@@ -116,7 +117,12 @@ export function LearningLesson({
   const index = lessons.findIndex((item) => item.id === lessonId);
   const lesson = lessons[index];
   const labTask = courseId === "networks-fundamentals" ? taskForLesson(lessonId) : undefined;
-  const steps = courseId === "networks-fundamentals" ? networksSteps[lessonId] : undefined;
+  const steps =
+    courseId === "networks-fundamentals"
+      ? networksSteps[lessonId]
+      : courseId === "cyber-fundamentals"
+        ? cyberSteps[lessonId]
+        : undefined;
   const query = useQuery({
     queryKey: ["learning-content", lesson?.revisionId],
     enabled: Boolean(lesson),

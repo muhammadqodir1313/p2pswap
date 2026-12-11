@@ -11,6 +11,7 @@ const loadDiscipline = {
   sql: () => import("./sql.ts").then((content) => content.sqlModules),
   marketing: () => import("./marketing.ts").then((content) => content.marketingModules),
   networks: () => import("./networks.ts").then((content) => content.networksModules),
+  cyber: () => import("./cyber.ts").then((content) => content.cyberModules),
   dsa: () => import("./dsa.ts").then((content) => content.dsaModules),
   prompt: () => import("./prompt.ts").then((content) => content.promptModules),
   pm: () => import("./pm.ts").then((content) => content.pmModules),

@@ -11,6 +11,7 @@ import { sqlAnswers } from "../functions/lib/learning/expanded/sql.js";
 import { designAnswers } from "../functions/lib/learning/expanded/design.js";
 import { marketingAnswers } from "../functions/lib/learning/expanded/marketing.js";
 import { networksAnswers } from "../functions/lib/learning/expanded/networks.js";
+import { cyberAnswers } from "../functions/lib/learning/expanded/cyber.js";
 import { dsaAnswers } from "../functions/lib/learning/expanded/dsa.js";
 import { promptAnswers } from "../functions/lib/learning/expanded/prompt.js";
 import { pmAnswers } from "../functions/lib/learning/expanded/pm.js";
@@ -301,6 +302,52 @@ test("authenticated six-path Learning journey, pinned history, responsive practi
   await submit(page, "net-ipv4-subnet", subnet === "a" ? "b" : "a", "wrong");
   await submit(page, "net-ipv4-subnet", subnet);
   await expect(page.getByText("Dars yakunlandi.", { exact: true })).toBeVisible();
+
+  // Cybersecurity: short steps first, then the published text and a server-verified check.
+  const viewport = page.viewportSize();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(path("cyber"));
+  await start(page);
+  await page.goto(lesson("cyber-fundamentals", "cyber-phishing"));
+  const cyberSteps = page.locator(".learning-steps");
+  const cyberNext = cyberSteps.getByRole("button", { name: "Davom etish" });
+  await expect(cyberSteps.getByRole("progressbar")).toBeVisible();
+  await page.waitForTimeout(800);
+  await screenshot("09-cyber-steps-390");
+  await cyberNext.click();
+  await cyberNext.click();
+  await cyberSteps.getByRole("button", { name: "Xushmuomalalik" }).click();
+  await expect(cyberSteps.getByRole("status")).toContainText("Unchalik emas");
+  await cyberSteps.getByRole("button", { name: "Shoshiltirish" }).click();
+  await expect(cyberSteps.getByRole("status")).toContainText("To‘g‘ri!");
+  await page.waitForTimeout(800);
+  await screenshot("10-cyber-quiz-390");
+  await cyberNext.click();
+  await cyberNext.click();
+  await cyberSteps.getByRole("button", { name: "Havolani bosmay, xabar qilish" }).click();
+  await cyberSteps.getByRole("button", { name: "Tugatish" }).click();
+  await expect(cyberSteps).toContainText("Pastda darsning to‘liq matni");
+  await cyberSteps.evaluate((el) =>
+    Promise.all(el.getAnimations({ subtree: true }).map((a) => a.finished)),
+  );
+  const cyberAxe = await new AxeBuilder({ page })
+    .include(".learning-steps")
+    .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
+    .analyze();
+  assert.deepEqual(
+    cyberAxe.violations.map(({ id }) => id),
+    [],
+  );
+  const phishing = cyberAnswers["cyber-phishing"];
+  await submit(page, "cyber-phishing", phishing === "a" ? "b" : "a", "wrong");
+  await submit(page, "cyber-phishing", phishing);
+  await expect(page.getByText("Dars yakunlandi.", { exact: true })).toBeVisible();
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(lesson("cyber-fundamentals", "cyber-passwords"));
+  await expect(page.locator(".learning-steps").getByRole("progressbar")).toBeVisible();
+  await page.waitForTimeout(800);
+  await screenshot("11-cyber-steps-1440");
+  await page.setViewportSize(viewport);
 
   // Data Structures and Algorithms: a Python-example lesson with a server-verified check.
   await page.goto(path("dsa"));

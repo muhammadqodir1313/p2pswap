@@ -124,6 +124,23 @@ const definitions = {
       "Plan a small network, work out its addresses and trace a connection problem step by step.",
     ],
   ],
+  cyber: [
+    "cyber-fundamentals",
+    "cyber-foundations",
+    1,
+    "cybersecurity",
+    "cybersecurity",
+    undefined,
+    ["Kiberxavfsizlik asoslari", "Cybersecurity Fundamentals"],
+    [
+      "Xayoliy o‘quv markazi misolida hisoblar, qurilmalar va ma’lumotni himoya qilishni o‘rganing.",
+      "Learn to protect accounts, devices and data through a fictional learning centre.",
+    ],
+    [
+      "Fishingni taniy oling, hisoblarni himoyalang va kichik tashkilot uchun xavfsizlik rejasini tuzing.",
+      "Spot phishing, secure accounts and write a security plan for a small organisation.",
+    ],
+  ],
   dsa: [
     "dsa-fundamentals",
     "dsa-foundations",

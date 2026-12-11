@@ -7,6 +7,7 @@ import { designModules } from "../src/features/learning/content/expanded/design.
 import { sqlModules } from "../src/features/learning/content/expanded/sql.ts";
 import { marketingModules } from "../src/features/learning/content/expanded/marketing.ts";
 import { networksModules } from "../src/features/learning/content/expanded/networks.ts";
+import { cyberModules } from "../src/features/learning/content/expanded/cyber.ts";
 import { dsaModules } from "../src/features/learning/content/expanded/dsa.ts";
 import { promptModules } from "../src/features/learning/content/expanded/prompt.ts";
 import { pmModules } from "../src/features/learning/content/expanded/pm.ts";
@@ -19,6 +20,7 @@ const tracks = {
   sql: sqlModules,
   marketing: marketingModules,
   networks: networksModules,
+  cyber: cyberModules,
   dsa: dsaModules,
   prompt: promptModules,
   pm: pmModules,

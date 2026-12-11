@@ -4,6 +4,8 @@ import { lessonSteps } from "../src/features/learning/content/python-course/step
 import { networksSteps } from "../src/features/learning/content/expanded/networks-steps.ts";
 import { pythonCourse } from "../src/features/learning/content/python-course/course.ts";
 import { networksModules } from "../src/features/learning/content/expanded/networks.ts";
+import { cyberSteps } from "../src/features/learning/content/expanded/cyber-steps.ts";
+import { cyberModules } from "../src/features/learning/content/expanded/cyber.ts";
 
 const pythonLessons = pythonCourse.modules
   .flatMap((module) => module.lessons)
@@ -14,6 +16,12 @@ const networksAll = networksModules.flatMap((module) => module.lessons.map((less
 test("every Python lesson except projects has short step lessons with one right answer", () => {
   assert.deepEqual(Object.keys(lessonSteps).sort(), [...pythonLessons].sort());
   checkSteps(lessonSteps, pythonLessons);
+});
+
+test("every cybersecurity lesson has a short step lesson", () => {
+  const ids = cyberModules.flatMap((module) => module.lessons.map((lesson) => lesson.id));
+  assert.deepEqual(Object.keys(cyberSteps).sort(), [...ids].sort());
+  checkSteps(cyberSteps, ids);
 });
 
 test("every networks lesson has a short step lesson", () => {

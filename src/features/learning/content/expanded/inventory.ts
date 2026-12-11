@@ -703,6 +703,88 @@ export const curriculum = {
       ],
     },
   ],
+  cyber: [
+    {
+      id: "cyber-basics",
+      title: ["Kiberxavfsizlik asoslari", "Cybersecurity basics"],
+      lessons: [
+        {
+          id: "cyber-what-is",
+          title: ["Kiberxavfsizlik nima?", "What is cybersecurity?"],
+          minutes: 8,
+        },
+        {
+          id: "cyber-threats",
+          title: ["Tahdid, zaiflik va xavf", "Threat, vulnerability and risk"],
+          minutes: 9,
+        },
+        { id: "cyber-malware", title: ["Zararli dasturlar", "Malware"], minutes: 9 },
+      ],
+    },
+    {
+      id: "cyber-accounts",
+      title: ["Hisoblarni himoya qilish", "Protecting accounts"],
+      lessons: [
+        { id: "cyber-passwords", title: ["Kuchli parol", "Strong passwords"], minutes: 8 },
+        {
+          id: "cyber-mfa",
+          title: ["Ikki bosqichli tekshiruv", "Two-step verification"],
+          minutes: 8,
+        },
+        { id: "cyber-access", title: ["Eng kam huquq", "Least privilege"], minutes: 8 },
+      ],
+    },
+    {
+      id: "cyber-social",
+      title: ["Ijtimoiy muhandislik", "Social engineering"],
+      lessons: [
+        {
+          id: "cyber-phishing",
+          title: ["Fishing xatlarni tanish", "Spotting phishing messages"],
+          minutes: 9,
+        },
+        {
+          id: "cyber-pretexting",
+          title: ["Telefon va yuzma-yuz aldov", "Phone and in-person tricks"],
+          minutes: 8,
+        },
+        {
+          id: "cyber-links",
+          title: ["Havola va saytni tekshirish", "Checking links and sites"],
+          minutes: 9,
+        },
+      ],
+    },
+    {
+      id: "cyber-devices",
+      title: ["Qurilma va tarmoq himoyasi", "Device and network protection"],
+      lessons: [
+        { id: "cyber-updates", title: ["Yangilanishlar", "Updates"], minutes: 7 },
+        { id: "cyber-wifi", title: ["Wi-Fi xavfsizligi", "Wi-Fi safety"], minutes: 8 },
+        { id: "cyber-backup", title: ["Zaxira nusxa", "Backups"], minutes: 8 },
+      ],
+    },
+    {
+      id: "cyber-response",
+      title: ["Maxfiylik va hodisaga javob", "Privacy and incident response"],
+      lessons: [
+        { id: "cyber-privacy", title: ["Shaxsiy ma’lumot", "Personal data"], minutes: 8 },
+        {
+          id: "cyber-incident",
+          title: ["Hisob buzilsa nima qilish kerak?", "What to do if an account is hacked"],
+          minutes: 9,
+        },
+        {
+          id: "cyber-plan",
+          title: [
+            "Loyiha: Nur markazi uchun xavfsizlik rejasi",
+            "Project: a security plan for the Nur centre",
+          ],
+          minutes: 12,
+        },
+      ],
+    },
+  ],
   dsa: [
     {
       id: "dsa-basics",
