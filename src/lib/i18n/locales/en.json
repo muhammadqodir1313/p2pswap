@@ -697,5 +697,11 @@
       "file_type": "Only PDF files can be uploaded.",
       "file_size": "The file is larger than 3 MB or empty."
     }
+  },
+  "lab": {
+    "open": "Network lab",
+    "lessonTitle": "Practice: network lab",
+    "lessonBody": "Try what you learned in a virtual network: connect devices, configure them and ping.",
+    "lessonOpen": "Open the lab"
   }
 }

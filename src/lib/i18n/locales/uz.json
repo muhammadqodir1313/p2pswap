@@ -889,5 +889,11 @@
       "file_type": "Faqat PDF fayl yuklash mumkin.",
       "file_size": "Fayl 3 MB dan katta yoki bo‘sh."
     }
+  },
+  "lab": {
+    "open": "Tarmoq laboratoriyasi",
+    "lessonTitle": "Amaliyot: tarmoq laboratoriyasi",
+    "lessonBody": "Darsda o‘rganganingizni virtual tarmoqda sinab ko‘ring: qurilmalarni ulang, sozlang va ping qiling.",
+    "lessonOpen": "Laboratoriyani ochish"
   }
 }

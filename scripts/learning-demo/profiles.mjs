@@ -29,6 +29,8 @@ export const profiles = {
   },
   // Without V2: the expanded catalogue.
   expansion: { flags: {}, suites: ["e2e/learning-expansion.browser.mjs"] },
+  // Network lab (docs/network-lab/): canvas, Cisco-like command line and practical tasks 1–3.
+  netlab: { flags: {}, suites: ["e2e/network-lab.browser.mjs"] },
   // Course Lab, lesson bites, hint ladder and emulator-only gems.
   mechanics: {
     flags: {

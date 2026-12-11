@@ -1,0 +1,151 @@
+import assert from "node:assert/strict";
+import { mkdir } from "node:fs/promises";
+import { join } from "node:path";
+import { test } from "node:test";
+import AxeBuilder from "@axe-core/playwright";
+import { chromium, expect } from "@playwright/test";
+import { learningFixture } from "../test/learning-emulator-fixture.mjs";
+
+const root = "http://127.0.0.1:3000";
+
+test("network lab: build a network, configure a router by commands and ping", async (t) => {
+  const fixture = await learningFixture();
+  t.after(fixture.close);
+  const learner = await fixture.learner();
+  const browser = await chromium.launch({
+    channel: "chrome",
+    headless: true,
+    chromiumSandbox: true,
+  });
+  t.after(() => browser.close());
+  const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const page = await context.newPage();
+  const output = join(process.env.QA_RESULTS, "network-lab");
+  await mkdir(output, { recursive: true });
+  const capture = (name) => page.screenshot({ path: join(output, name + ".png") });
+  const errors = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+
+  await page.goto(root + "/login");
+  await page.locator("#email").fill(learner.email);
+  await page.locator("#password").fill(learner.password);
+  await page.locator('form button[type="submit"]').click();
+  await expect(page).toHaveURL(/dashboard/);
+
+  await page.goto(root + "/learn/catalog");
+  await page.getByRole("link", { name: "Tarmoq laboratoriyasi" }).click();
+  await expect(page.getByRole("heading", { name: "Tarmoq laboratoriyasi" })).toBeVisible();
+  await page.waitForTimeout(800);
+  await capture("home");
+
+  // Task 1: build from an empty canvas with the toolbar and the cable tool.
+  await page.getByRole("listitem").filter({ hasText: "Birinchi tarmoq" }).getByRole("link").click();
+  const toolbar = page.getByRole("toolbar", { name: "Qurilmalar va asboblar" });
+  await toolbar.getByRole("button", { name: "Kompyuter" }).click();
+  await toolbar.getByRole("button", { name: "Kompyuter" }).click();
+  await toolbar.getByRole("button", { name: "Kommutator" }).click();
+  const pc0 = page.getByRole("button", { name: "Kompyuter PC0" });
+  const before = await pc0.boundingBox();
+  await page.mouse.move(before.x + before.width / 2, before.y + before.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(before.x + 40, before.y + 260, { steps: 6 });
+  await page.mouse.up();
+  const after = await pc0.boundingBox();
+  assert.ok(after.y > before.y + 150, "a device can be dragged");
+  await toolbar.getByRole("button", { name: "Kabel" }).click();
+  for (const name of ["Kompyuter PC0", "Kommutator Switch0", "Kompyuter PC1", "Kommutator Switch0"])
+    await page.getByRole("button", { name }).click();
+  await expect(page.getByText("Ulandi: PC1 Fa0 — Switch0 Fa0/2")).toBeVisible();
+  await toolbar.getByRole("button", { name: "Kabel" }).click();
+  for (const [name, ip] of [
+    ["Kompyuter PC0", "192.168.1.10"],
+    ["Kompyuter PC1", "192.168.1.11"],
+  ]) {
+    await page.getByRole("button", { name }).click();
+    await page.getByLabel("IP manzil").fill(ip);
+    await page.getByLabel("Maska").fill("255.255.255.0");
+  }
+  await page.getByRole("button", { name: "Kompyuter PC0" }).click();
+  await page.getByRole("button", { name: "Buyruq satri" }).click();
+  await page.locator("#nl-command").fill("ping 192.168.1.11");
+  await page.locator("#nl-command").press("Enter");
+  await expect(page.getByLabel("Buyruq natijalari")).toContainText("Received = 4");
+  await expect(page.getByText("Natija · 4/4")).toBeVisible();
+  await capture("task-1-done");
+
+  // Task 3: configure the router by commands, the PCs by settings, then ping across.
+  await page.getByRole("link", { name: "Laboratoriya" }).click();
+  await expect(
+    page.getByRole("listitem").filter({ hasText: "Birinchi tarmoq" }).getByText("Bajarildi"),
+  ).toBeVisible();
+  await page.getByRole("listitem").filter({ hasText: "IP manzillash" }).getByRole("link").click();
+  await page.getByRole("button", { name: "Marshrutizator R1" }).click();
+  const command = page.locator("#nl-command");
+  for (const line of [
+    "enable",
+    "conf t",
+    "int g0/0",
+    "ip address 192.168.10.1 255.255.255.0",
+    "no shutdown",
+    "exit",
+    "int g0/1",
+    "ip address 192.168.20.1 255.255.255.0",
+    "no shut",
+    "end",
+    "show ip interface brief",
+  ]) {
+    await command.fill(line);
+    await command.press("Enter");
+  }
+  await expect(page.getByLabel("Buyruq natijalari")).toContainText(
+    /GigabitEthernet0\/1\s+192\.168\.20\.1\s+YES manual up\s+up/,
+  );
+  await capture("task-3-router-cli");
+  for (const [name, ip, gateway] of [
+    ["Kompyuter PC-A", "192.168.10.10", "192.168.10.1"],
+    ["Kompyuter PC-B", "192.168.20.10", "192.168.20.1"],
+  ]) {
+    await page.getByRole("button", { name }).click();
+    await page.getByLabel("IP manzil").fill(ip);
+    await page.getByLabel("Maska").fill("255.255.255.0");
+    await page.getByLabel("Shlyuz (gateway)").fill(gateway);
+  }
+  await page.getByRole("button", { name: "Kompyuter PC-A" }).click();
+  await page.getByRole("button", { name: "Buyruq satri" }).click();
+  await command.fill("ping 192.168.20.10");
+  await command.press("Enter");
+  await expect(page.locator(".nl-packet")).toBeVisible();
+  await page.waitForTimeout(700);
+  await capture("task-3-packet");
+  await expect(page.getByText("Topshiriq bajarildi!")).toBeVisible();
+  await expect(page.getByText("Natija · 5/5")).toBeVisible();
+  await capture("task-3-done");
+
+  const axe = await new AxeBuilder({ page })
+    .include(".nl-editor")
+    .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
+    .analyze();
+  assert.deepEqual(
+    axe.violations.map(({ id }) => id),
+    [],
+  );
+
+  // Saved on this device: a reload keeps the finished task.
+  await page.reload();
+  await expect(page.getByText("Natija · 5/5")).toBeVisible();
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect
+    .poll(() => page.evaluate(() => document.documentElement.scrollWidth - innerWidth))
+    .toBeLessThanOrEqual(0);
+  await capture("task-3-390");
+  await page.goto(root + "/learn/courses/networks-fundamentals/lessons/net-ipv4-subnet");
+  await expect(
+    page.getByRole("heading", { name: "Amaliyot: tarmoq laboratoriyasi" }),
+  ).toBeVisible();
+  await expect(page.getByRole("link", { name: "Laboratoriyani ochish" })).toHaveAttribute(
+    "href",
+    /\/learn\/lab\/ip-addressing$/,
+  );
+  assert.deepEqual(errors, []);
+});

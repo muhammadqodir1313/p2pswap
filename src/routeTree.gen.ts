@@ -34,6 +34,8 @@ import { Route as LearnResumeRouteImport } from './routes/learn.resume'
 import { Route as ResumeSlugRouteImport } from './routes/resume.$slug'
 import { Route as GroupsClassIdIndexRouteImport } from './routes/groups.$classId.index'
 import { Route as LearnCertificatesReleaseIdRouteImport } from './routes/learn.certificates.$releaseId'
+import { Route as LearnLabIndexRouteImport } from './routes/learn.lab.index'
+import { Route as LearnLabLabIdRouteImport } from './routes/learn.lab.$labId'
 import { Route as LearnPathsPathIdRouteImport } from './routes/learn.paths.$pathId'
 import { Route as GroupsClassIdTasksAssignmentIdRouteImport } from './routes/groups.$classId.tasks.$assignmentId'
 import { Route as LearnCoursesCourseIdIndexRouteImport } from './routes/learn.courses.$courseId.index'
@@ -165,6 +167,16 @@ const LearnCertificatesReleaseIdRoute =
     path: '/certificates/$releaseId',
     getParentRoute: () => LearnRoute,
   } as any)
+const LearnLabIndexRoute = LearnLabIndexRouteImport.update({
+  id: '/lab/',
+  path: '/lab/',
+  getParentRoute: () => LearnRoute,
+} as any)
+const LearnLabLabIdRoute = LearnLabLabIdRouteImport.update({
+  id: '/lab/$labId',
+  path: '/lab/$labId',
+  getParentRoute: () => LearnRoute,
+} as any)
 const LearnPathsPathIdRoute = LearnPathsPathIdRouteImport.update({
   id: '/paths/$pathId',
   path: '/paths/$pathId',
@@ -214,8 +226,10 @@ export interface FileRoutesByFullPath {
   '/groups/': typeof GroupsIndexRoute
   '/learn/': typeof LearnIndexRoute
   '/learn/certificates/$releaseId': typeof LearnCertificatesReleaseIdRoute
+  '/learn/lab/$labId': typeof LearnLabLabIdRoute
   '/learn/paths/$pathId': typeof LearnPathsPathIdRoute
   '/groups/$classId/': typeof GroupsClassIdIndexRoute
+  '/learn/lab/': typeof LearnLabIndexRoute
   '/groups/$classId/tasks/$assignmentId': typeof GroupsClassIdTasksAssignmentIdRoute
   '/learn/courses/$courseId/': typeof LearnCoursesCourseIdIndexRoute
   '/learn/courses/$courseId/lessons/$lessonId': typeof LearnCoursesCourseIdLessonsLessonIdRoute
@@ -243,8 +257,10 @@ export interface FileRoutesByTo {
   '/groups': typeof GroupsIndexRoute
   '/learn': typeof LearnIndexRoute
   '/learn/certificates/$releaseId': typeof LearnCertificatesReleaseIdRoute
+  '/learn/lab/$labId': typeof LearnLabLabIdRoute
   '/learn/paths/$pathId': typeof LearnPathsPathIdRoute
   '/groups/$classId': typeof GroupsClassIdIndexRoute
+  '/learn/lab': typeof LearnLabIndexRoute
   '/groups/$classId/tasks/$assignmentId': typeof GroupsClassIdTasksAssignmentIdRoute
   '/learn/courses/$courseId': typeof LearnCoursesCourseIdIndexRoute
   '/learn/courses/$courseId/lessons/$lessonId': typeof LearnCoursesCourseIdLessonsLessonIdRoute
@@ -275,8 +291,10 @@ export interface FileRoutesById {
   '/groups/': typeof GroupsIndexRoute
   '/learn/': typeof LearnIndexRoute
   '/learn/certificates/$releaseId': typeof LearnCertificatesReleaseIdRoute
+  '/learn/lab/$labId': typeof LearnLabLabIdRoute
   '/learn/paths/$pathId': typeof LearnPathsPathIdRoute
   '/groups/$classId/': typeof GroupsClassIdIndexRoute
+  '/learn/lab/': typeof LearnLabIndexRoute
   '/groups/$classId/tasks/$assignmentId': typeof GroupsClassIdTasksAssignmentIdRoute
   '/learn/courses/$courseId/': typeof LearnCoursesCourseIdIndexRoute
   '/learn/courses/$courseId/lessons/$lessonId': typeof LearnCoursesCourseIdLessonsLessonIdRoute
@@ -308,8 +326,10 @@ export interface FileRouteTypes {
     | '/groups/'
     | '/learn/'
     | '/learn/certificates/$releaseId'
+    | '/learn/lab/$labId'
     | '/learn/paths/$pathId'
     | '/groups/$classId/'
+    | '/learn/lab/'
     | '/groups/$classId/tasks/$assignmentId'
     | '/learn/courses/$courseId/'
     | '/learn/courses/$courseId/lessons/$lessonId'
@@ -337,8 +357,10 @@ export interface FileRouteTypes {
     | '/groups'
     | '/learn'
     | '/learn/certificates/$releaseId'
+    | '/learn/lab/$labId'
     | '/learn/paths/$pathId'
     | '/groups/$classId'
+    | '/learn/lab'
     | '/groups/$classId/tasks/$assignmentId'
     | '/learn/courses/$courseId'
     | '/learn/courses/$courseId/lessons/$lessonId'
@@ -368,8 +390,10 @@ export interface FileRouteTypes {
     | '/groups/'
     | '/learn/'
     | '/learn/certificates/$releaseId'
+    | '/learn/lab/$labId'
     | '/learn/paths/$pathId'
     | '/groups/$classId/'
+    | '/learn/lab/'
     | '/groups/$classId/tasks/$assignmentId'
     | '/learn/courses/$courseId/'
     | '/learn/courses/$courseId/lessons/$lessonId'
@@ -572,6 +596,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LearnCertificatesReleaseIdRouteImport
       parentRoute: typeof LearnRoute
     }
+    '/learn/lab/': {
+      id: '/learn/lab/'
+      path: '/lab'
+      fullPath: '/learn/lab/'
+      preLoaderRoute: typeof LearnLabIndexRouteImport
+      parentRoute: typeof LearnRoute
+    }
+    '/learn/lab/$labId': {
+      id: '/learn/lab/$labId'
+      path: '/lab/$labId'
+      fullPath: '/learn/lab/$labId'
+      preLoaderRoute: typeof LearnLabLabIdRouteImport
+      parentRoute: typeof LearnRoute
+    }
     '/learn/paths/$pathId': {
       id: '/learn/paths/$pathId'
       path: '/paths/$pathId'
@@ -627,7 +665,9 @@ interface LearnRouteChildren {
   LearnResumeRoute: typeof LearnResumeRoute
   LearnIndexRoute: typeof LearnIndexRoute
   LearnCertificatesReleaseIdRoute: typeof LearnCertificatesReleaseIdRoute
+  LearnLabLabIdRoute: typeof LearnLabLabIdRoute
   LearnPathsPathIdRoute: typeof LearnPathsPathIdRoute
+  LearnLabIndexRoute: typeof LearnLabIndexRoute
   LearnCoursesCourseIdIndexRoute: typeof LearnCoursesCourseIdIndexRoute
   LearnCoursesCourseIdLessonsLessonIdRoute: typeof LearnCoursesCourseIdLessonsLessonIdRoute
 }
@@ -637,7 +677,9 @@ const LearnRouteChildren: LearnRouteChildren = {
   LearnResumeRoute: LearnResumeRoute,
   LearnIndexRoute: LearnIndexRoute,
   LearnCertificatesReleaseIdRoute: LearnCertificatesReleaseIdRoute,
+  LearnLabLabIdRoute: LearnLabLabIdRoute,
   LearnPathsPathIdRoute: LearnPathsPathIdRoute,
+  LearnLabIndexRoute: LearnLabIndexRoute,
   LearnCoursesCourseIdIndexRoute: LearnCoursesCourseIdIndexRoute,
   LearnCoursesCourseIdLessonsLessonIdRoute:
     LearnCoursesCourseIdLessonsLessonIdRoute,
