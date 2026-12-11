@@ -5,16 +5,16 @@ import { networksSteps } from "../src/features/learning/content/expanded/network
 import { networksModules } from "../src/features/learning/content/expanded/networks.ts";
 
 const moduleOne = ["py-basics", "py-print", "py-comments", "py-errors-read", "py-sequence"];
-const networksOne = networksModules[0].lessons.map((lesson) => lesson.id);
+const networksAll = networksModules.flatMap((module) => module.lessons.map((lesson) => lesson.id));
 
 test("Python module 1 has short step lessons with one right answer per question", () => {
   assert.deepEqual(Object.keys(lessonSteps).sort(), [...moduleOne].sort());
   checkSteps(lessonSteps, moduleOne);
 });
 
-test("networks module 1 has short step lessons for its published lessons", () => {
-  assert.deepEqual(Object.keys(networksSteps).sort(), [...networksOne].sort());
-  checkSteps(networksSteps, networksOne);
+test("every networks lesson has a short step lesson", () => {
+  assert.deepEqual(Object.keys(networksSteps).sort(), [...networksAll].sort());
+  checkSteps(networksSteps, networksAll);
 });
 
 function checkSteps(byLesson, ids) {

@@ -209,6 +209,9 @@ test("network lab: build a network, configure a router by commands and ping", as
   await expect(page.getByRole("button", { name: "Kompyuter PC-A" })).toBeVisible();
   await capture("vlan-390-lab");
   await page.goto(root + "/learn/courses/networks-fundamentals/lessons/net-ipv4-subnet");
+  await expect(page.locator(".learning-steps").getByText("IPv4 manzil 32 bitdan")).toBeVisible();
+  await page.waitForTimeout(800);
+  await capture("course-steps-subnet-390");
   await expect(
     page.getByRole("heading", { name: "Amaliyot: tarmoq laboratoriyasi" }),
   ).toBeVisible();
