@@ -110,7 +110,7 @@ const definitions = {
   networks: [
     "networks-fundamentals",
     "networks-foundations",
-    1,
+    2,
     "other-skills",
     "computer-networks",
     undefined,

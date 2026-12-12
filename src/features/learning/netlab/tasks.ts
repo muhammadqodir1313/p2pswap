@@ -352,6 +352,7 @@ export const labTasks: readonly LabTask[] = [
   },
   {
     id: "vlan-basics",
+    lessonId: "net-vlan",
     title: "VLAN: bitta kommutator, ikki bo‘lim",
     intro:
       "Sotuv va buxgalteriya bitta S1 kommutatorida. VLAN bilan ularni ajrating: PC-A PC-B ni ko‘rsin, PC-C ni ko‘rmasin.",
@@ -465,6 +466,7 @@ export const labTasks: readonly LabTask[] = [
   },
   {
     id: "inter-vlan",
+    lessonId: "net-inter-vlan",
     title: "Inter-VLAN: router-on-a-stick",
     intro:
       "VLAN lar ajratilgan, lekin sotuv va buxgalteriya baribir gaplashishi kerak. R1 bitta kabel orqali ikkala VLAN ga shlyuz bo‘ladi.",
@@ -560,6 +562,7 @@ export const labTasks: readonly LabTask[] = [
   },
   {
     id: "static-routing",
+    lessonId: "net-static-routing",
     title: "Statik marshrutlash: ikki filial",
     intro:
       "Ikki filial — ikki router. Har router faqat o‘ziga ulangan tarmoqlarni biladi. ip route bilan narigi filialga yo‘l ko‘rsating.",
@@ -757,6 +760,7 @@ export const labTasks: readonly LabTask[] = [
   },
   {
     id: "dns",
+    lessonId: "net-dhcp-dns",
     title: "DNS: nom bilan topish",
     intro:
       "O‘quv markazining ichki sayti 192.168.1.20 da. Xodimlar raqamni emas, sayt.nur.local nomini yozishi kerak.",
@@ -845,7 +849,7 @@ export const labTasks: readonly LabTask[] = [
   {
     id: "acl",
     title: "ACL: serverni himoyalash",
-    lessonId: "net-security-basics",
+    lessonId: "net-acl",
     intro:
       "Buxgalteriya serveri alohida tarmoqda. Mehmonlar kompyuteri (PC-A) unga kira olmasligi, xodim (PC-B) esa kira olishi kerak.",
     lesson: [
@@ -946,6 +950,7 @@ export const labTasks: readonly LabTask[] = [
   },
   {
     id: "ospf",
+    lessonId: "net-ospf",
     title: "OSPF: routerlar yo‘lni o‘zi topadi",
     intro:
       "Uch filial ketma-ket ulangan. Har routerga statik marshrut yozish o‘rniga OSPF yoqing — ular yo‘llarni bir-biriga o‘zi aytadi.",
@@ -1056,5 +1061,5 @@ export const labTasks: readonly LabTask[] = [
 ];
 
 export const taskById = (id: string) => labTasks.find((task) => task.id === id);
-export const taskForLesson = (lessonId: string) =>
-  labTasks.find((task) => task.lessonId === lessonId);
+export const tasksForLesson = (lessonId: string) =>
+  labTasks.filter((task) => task.lessonId === lessonId);

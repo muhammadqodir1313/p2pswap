@@ -14,7 +14,7 @@ test("four historical release digests stay pinned and eleven expanded releases h
   const expanded = [...registry.values()].filter((entry) => !Object.hasOwn(previous, entry.id));
   assert.deepEqual(
     expanded.map((release) => release.required.length).sort(),
-    [15, 15, 15, 15, 15, 15, 15, 15, 20, 20, 20],
+    [15, 15, 15, 15, 15, 15, 15, 20, 20, 20, 20],
   );
   assert.equal(
     new Set([...registry.values()].map((release) => release.digest)).size,

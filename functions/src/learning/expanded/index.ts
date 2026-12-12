@@ -41,7 +41,7 @@ export const expandedPublications = [
   release("interface-fundamentals", 2, "BA1A2621DC314242A94945FDDB963C44", designAnswers),
   release("sql-fundamentals", 1, "0D0BA5F8FA48479BB235D5A17F2CED29", sqlAnswers),
   release("marketing-fundamentals", 1, "F49BC0D4C81E4B5BBBDEA583F2AD6333", marketingAnswers),
-  release("networks-fundamentals", 1, "18BDA212231EFB61F73626E83C55BFA8", networksAnswers),
+  release("networks-fundamentals", 2, "C4D2F2F79DF045F27E62DAFACF7D8B97", networksAnswers),
   release("cyber-fundamentals", 1, "39A6234BDC1176C685AE77E0303044BC", cyberAnswers),
   release("dsa-fundamentals", 1, "EC58A0383884A6D28D450F08881BD755", dsaAnswers),
   release("prompt-fundamentals", 1, "A33458D8308F1F52FFD025909E5F6E60", promptAnswers),

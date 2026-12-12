@@ -48,7 +48,7 @@ test("all expanded lesson addresses open their pinned bilingual body and require
       }
     }
   }
-  assert.equal(count, 180);
+  assert.equal(count, 185);
 });
 
 test("instructional SQL accepts bounded joins and aggregates and binds filter literals", () => {

@@ -51,7 +51,7 @@ const required = [
   ["design", "design-foundations", "interface-fundamentals-v2", 15, designAnswers],
   ["sql", "sql-foundations", "sql-fundamentals-v1", 15, sqlAnswers],
   ["marketing", "marketing-foundations", "marketing-fundamentals-v1", 15, marketingAnswers],
-  ["networks", "networks-foundations", "networks-fundamentals-v1", 15, networksAnswers],
+  ["networks", "networks-foundations", "networks-fundamentals-v2", 20, networksAnswers],
   ["dsa", "dsa-foundations", "dsa-fundamentals-v1", 15, dsaAnswers],
   ["prompt", "prompt-foundations", "prompt-fundamentals-v1", 15, promptAnswers],
   ["pm", "pm-foundations", "pm-fundamentals-v1", 15, pmAnswers],
@@ -72,8 +72,14 @@ test("every expanded discipline connects substantive bilingual content and exact
     assert.ok(path.title.en && path.title.uz);
     const [course] = pathCourses(manifest, path);
     assert.equal(course.releaseId, releaseId);
-    assert.equal(course.outline.length, 5);
-    assert.ok(course.outline.every((module) => module.children.length === count / 5));
+    assert.deepEqual(
+      course.outline.map((module) => module.children.length),
+      curriculum[discipline].map((module) => module.lessons.length),
+    );
+    assert.equal(
+      course.outline.reduce((sum, module) => sum + module.children.length, 0),
+      count,
+    );
     assert.equal(
       course.estimatedMinutes,
       curriculum[discipline]
@@ -120,7 +126,7 @@ test("every expanded discipline connects substantive bilingual content and exact
       assert.ok(assessment.options.some((option) => option.id === answers[reference.id]));
     }
   }
-  assert.equal(lessonIds.size, 180);
+  assert.equal(lessonIds.size, 185);
   for (const lesson of Object.keys(chapterPractice)) assert.ok(lessonIds.has(lesson), lesson);
 });
 
@@ -156,7 +162,8 @@ test("journey preserves module sequence, loose lessons and nested sections acros
   for (const [, , release, count] of required) {
     const expanded = catalog.data.courses.find((candidate) => candidate.releaseId === release);
     const modules = journeyModules(expanded);
-    assert.equal(modules.length, 5);
+    // Networks v2 added a sixth module (switching and routing).
+    assert.equal(modules.length, release === "networks-fundamentals-v2" ? 6 : 5);
     assert.equal(modules.flatMap((module) => module.lessons).length, count);
     assert.deepEqual(
       modules.flatMap((module) => module.lessons),

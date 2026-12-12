@@ -24,7 +24,7 @@ const curricula = [
   ["design", "Interfeys dizayni asoslari", 15],
   ["sql", "SQL asoslari", 15],
   ["marketing", "Raqamli marketing asoslari", 15],
-  ["networks", "Kompyuter tarmoqlari asoslari", 15],
+  ["networks", "Kompyuter tarmoqlari asoslari", 20],
   ["dsa", "Ma’lumotlar tuzilmalari va algoritmlar", 15],
   ["prompt", "Prompt muhandisligi asoslari", 15],
   ["pm", "Loyiha boshqaruvi asoslari", 15],
@@ -167,7 +167,9 @@ test("authenticated six-path Learning journey, pinned history, responsive practi
       .locator("li.learning-course")
       .filter({ has: page.getByRole("link", { name: label, exact: true }) });
     await expect(item.getByText(count + " dars", { exact: true })).toBeVisible();
-    await expect(item.getByText("5 bo‘lim", { exact: true })).toBeVisible();
+    await expect(
+      item.getByText((id === "networks" ? 6 : 5) + " bo‘lim", { exact: true }),
+    ).toBeVisible();
     await expect(item.getByText("O‘zbekcha va inglizcha", { exact: true })).toBeVisible();
   }
   timing.catalogReadyMs = Math.round(performance.now() - catalogStarted);
@@ -183,7 +185,9 @@ test("authenticated six-path Learning journey, pinned history, responsive practi
   for (const [id, label, count] of curricula) {
     await page.goto(path(id));
     await expect(page.getByRole("heading", { level: 1, name: label })).toBeVisible();
-    await expect(page.locator(".learning-outline button[aria-expanded]")).toHaveCount(5);
+    await expect(page.locator(".learning-outline button[aria-expanded]")).toHaveCount(
+      id === "networks" ? 6 : 5,
+    );
     await expect(page.locator(".learning-outline a")).toHaveCount(count);
   }
 
@@ -302,6 +306,21 @@ test("authenticated six-path Learning journey, pinned history, responsive practi
   await submit(page, "net-ipv4-subnet", subnet === "a" ? "b" : "a", "wrong");
   await submit(page, "net-ipv4-subnet", subnet);
   await expect(page.getByText("Dars yakunlandi.", { exact: true })).toBeVisible();
+
+  // Networks v2: the switching and routing module, each lesson linked to its lab task.
+  await page.goto(lesson("networks-fundamentals", "net-ospf"));
+  await expect(page.getByRole("heading", { name: "OSPF: dinamik marshrutlash" })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Laboratoriyani ochish: OSPF/ })).toHaveAttribute(
+    "href",
+    /\/learn\/lab\/ospf$/,
+  );
+  const ospf = networksAnswers["net-ospf"];
+  await submit(page, "net-ospf", ospf === "a" ? "b" : "a", "wrong");
+  await submit(page, "net-ospf", ospf);
+  await expect(page.getByText("Dars yakunlandi.", { exact: true })).toBeVisible();
+  await screenshot("12-networks-ospf");
+  await page.goto(lesson("networks-fundamentals", "net-dhcp-dns"));
+  await expect(page.getByRole("link", { name: /Laboratoriyani ochish/ })).toHaveCount(2);
 
   // Cybersecurity: short steps first, then the published text and a server-verified check.
   const viewport = page.viewportSize();

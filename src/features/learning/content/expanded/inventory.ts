@@ -679,6 +679,35 @@ export const curriculum = {
       ],
     },
     {
+      id: "network-routing",
+      title: ["Kommutatsiya va marshrutlash", "Switching and routing"],
+      lessons: [
+        {
+          id: "net-vlan",
+          title: [
+            "VLAN: bitta kommutatorda bir nechta tarmoq",
+            "VLANs: several networks on one switch",
+          ],
+          minutes: 10,
+        },
+        {
+          id: "net-inter-vlan",
+          title: [
+            "Inter-VLAN: VLAN larni router bilan bog‘lash",
+            "Inter-VLAN: joining VLANs with a router",
+          ],
+          minutes: 11,
+        },
+        { id: "net-static-routing", title: ["Statik marshrutlash", "Static routing"], minutes: 11 },
+        {
+          id: "net-ospf",
+          title: ["OSPF: dinamik marshrutlash", "OSPF: dynamic routing"],
+          minutes: 12,
+        },
+        { id: "net-acl", title: ["ACL: kirishni cheklash", "ACLs: limiting access"], minutes: 11 },
+      ],
+    },
+    {
       id: "network-project",
       title: ["Amaliy tarmoq", "Practical networking"],
       lessons: [

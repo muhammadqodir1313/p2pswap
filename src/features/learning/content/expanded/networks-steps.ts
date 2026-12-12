@@ -895,4 +895,264 @@ export const networksSteps: Readonly<Record<string, readonly LessonStep[]>> = {
       ],
     },
   ],
+  "net-vlan": [
+    {
+      kind: "read",
+      text: [
+        "Odatda bitta kommutatordagi hamma qurilma bitta tarmoqda bo‘ladi va bir-birini ko‘radi.",
+        "Normally every device on one switch is in one network and can reach the others.",
+      ],
+    },
+    {
+      kind: "read",
+      text: [
+        "VLAN kommutatorni mantiqan bir nechta tarmoqqa bo‘ladi. Har port bitta VLAN ga biriktiriladi.",
+        "A VLAN splits a switch logically into several networks. Each port is assigned to one VLAN.",
+      ],
+      code: "S1(config)#vlan 10\nS1(config-vlan)#name ZAL\nS1(config)#interface fa0/1\nS1(config-if)#switchport access vlan 10",
+    },
+    {
+      kind: "quiz",
+      prompt: [
+        "PC-A VLAN 10 da, PC-C VLAN 20 da, router yo‘q. Ping o‘tadimi?",
+        "PC-A is in VLAN 10 and PC-C in VLAN 20, with no router. Does a ping work?",
+      ],
+      choices: [
+        ["Ha, kommutator bitta", "Yes, it is one switch"],
+        ["Yo‘q, VLAN lar alohida", "No, the VLANs are separate"],
+        ["Faqat Wi-Fi orqali", "Only over Wi-Fi"],
+      ],
+      answer: 1,
+      why: [
+        "Har VLAN — alohida tarmoq. Ularni faqat router bog‘laydi.",
+        "Each VLAN is a separate network. Only a router joins them.",
+      ],
+    },
+    {
+      kind: "read",
+      text: [
+        "Foydasi: begona qurilmalar xodimlar tarmog‘ini ko‘rmaydi, keng tarqatma xabarlar kamayadi.",
+        "The gain: outside devices cannot see the staff network, and broadcasts shrink.",
+      ],
+    },
+    {
+      kind: "read",
+      text: [
+        "show vlan brief qaysi port qaysi VLAN da ekanini ko‘rsatadi. Laboratoriyada sinab ko‘ring.",
+        "show vlan brief lists which port is in which VLAN. Try it in the lab.",
+      ],
+    },
+  ],
+  "net-inter-vlan": [
+    {
+      kind: "read",
+      text: [
+        "Har VLAN — alohida IP tarmoq. Ular gaplashishi uchun router kerak.",
+        "Each VLAN is its own IP network. A router is needed for them to talk.",
+      ],
+    },
+    {
+      kind: "read",
+      text: [
+        "Trunk port barcha VLAN larni bitta kabelda olib o‘tadi. Har kadrga 802.1Q yorlig‘i qo‘shiladi.",
+        "A trunk port carries every VLAN on one cable, tagging each frame with 802.1Q.",
+      ],
+      code: "S1(config-if)#switchport mode trunk",
+    },
+    {
+      kind: "read",
+      text: [
+        "Router porti subinterfeyslarga bo‘linadi. Har biri o‘z VLAN ining shlyuzi bo‘ladi.",
+        "The router port is split into subinterfaces, each the gateway of its VLAN.",
+      ],
+      code: "R1(config)#interface g0/0.10\nR1(config-subif)#encapsulation dot1Q 10\nR1(config-subif)#ip address 192.168.10.1 255.255.255.0",
+    },
+    {
+      kind: "quiz",
+      prompt: [
+        "Subinterfeysning VLAN ini qaysi buyruq belgilaydi?",
+        "Which command sets a subinterface's VLAN?",
+      ],
+      choices: ["switchport mode trunk", "ip address", "encapsulation dot1Q"],
+      answer: 2,
+      why: [
+        "encapsulation dot1Q VLAN raqamini beradi. Usiz IP manzil ham qabul qilinmaydi.",
+        "encapsulation dot1Q sets the VLAN number. Without it the IP address is refused.",
+      ],
+    },
+    {
+      kind: "read",
+      text: [
+        "Fizik port G0/0 ni no shutdown bilan yoqishni unutmang: subinterfeyslar u orqali ishlaydi.",
+        "Remember no shutdown on the physical port G0/0: the subinterfaces run over it.",
+      ],
+    },
+  ],
+  "net-static-routing": [
+    {
+      kind: "read",
+      text: [
+        "Router faqat o‘ziga to‘g‘ridan-to‘g‘ri ulangan tarmoqlarni biladi.",
+        "A router only knows the networks connected to it directly.",
+      ],
+    },
+    {
+      kind: "read",
+      text: [
+        "Statik marshrut: “shu tarmoqqa borish uchun paketni shu qo‘shniga ber”.",
+        "A static route says: to reach this network, give the packet to this neighbour.",
+      ],
+      code: "R1(config)#ip route 192.168.2.0 255.255.255.0 10.0.0.2",
+    },
+    {
+      kind: "quiz",
+      prompt: [
+        "R1 dan 192.168.2.0/24 ga keyingi hop qaysi? R2 ning R1 tomondagi manzili 10.0.0.2.",
+        "From R1, which next hop reaches 192.168.2.0/24? R2's address towards R1 is 10.0.0.2.",
+      ],
+      choices: ["10.0.0.1", "10.0.0.2", "192.168.2.1"],
+      answer: 1,
+      why: [
+        "Keyingi hop — qo‘shni routerning umumiy tarmoqdagi manzili.",
+        "The next hop is the neighbour's address on the shared link.",
+      ],
+    },
+    {
+      kind: "quiz",
+      prompt: [
+        "Marshrut faqat R1 da bor. Ping nima bo‘ladi?",
+        "Only R1 has a route. What happens to the ping?",
+      ],
+      choices: [
+        ["O‘tadi", "It works"],
+        ["So‘rov boradi, javob qaytmaydi", "The request goes, no reply returns"],
+        ["R1 o‘chadi", "R1 shuts down"],
+      ],
+      answer: 1,
+      why: [
+        "R2 ham R1 tarmog‘iga yo‘lni bilishi kerak, aks holda javob qaytmaydi.",
+        "R2 must also know the way to R1's network, or the reply never returns.",
+      ],
+    },
+    {
+      kind: "read",
+      text: [
+        "show ip route da S belgisi statik marshrutni bildiradi.",
+        "In show ip route, the letter S marks a static route.",
+      ],
+    },
+  ],
+  "net-ospf": [
+    {
+      kind: "read",
+      text: [
+        "Router ko‘paysa, statik marshrutlarni qo‘lda yozish qiyinlashadi va xato ko‘payadi.",
+        "With more routers, typing static routes by hand gets slow and error-prone.",
+      ],
+    },
+    {
+      kind: "read",
+      text: [
+        "OSPF da qo‘shni routerlar tanishadi va o‘z tarmoqlarini bir-biriga e’lon qiladi.",
+        "In OSPF, neighbouring routers meet and advertise their networks to each other.",
+      ],
+    },
+    {
+      kind: "read",
+      text: [
+        "network buyrug‘i qaysi interfeyslar OSPF da ishlashini aytadi. U wildcard bilan yoziladi.",
+        "The network command picks the interfaces that run OSPF, using a wildcard.",
+      ],
+      code: "R1(config)#router ospf 1\nR1(config-router)#network 10.0.0.0 0.0.0.3 area 0",
+    },
+    {
+      kind: "quiz",
+      prompt: ["/24 tarmoq uchun wildcard qaysi?", "Which wildcard matches a /24 network?"],
+      choices: ["0.0.0.255", "255.255.255.0", "0.0.0.3"],
+      answer: 0,
+      why: [
+        "Wildcard maskaning teskarisi: 255.255.255.0 → 0.0.0.255.",
+        "The wildcard is the inverse mask: 255.255.255.0 becomes 0.0.0.255.",
+      ],
+    },
+    {
+      kind: "quiz",
+      prompt: [
+        "Ikki router qo‘shni bo‘lmayapti. Qaysi biri sabab bo‘lishi mumkin?",
+        "Two routers will not become neighbours. Which could be the cause?",
+      ],
+      choices: [
+        ["Har xil area raqami", "Different area numbers"],
+        ["Har xil hostname", "Different hostnames"],
+        ["Har xil banner", "Different banners"],
+      ],
+      answer: 0,
+      why: [
+        "Qo‘shnilar bir xil area va bir xil tarmoqda bo‘lishi kerak.",
+        "Neighbours must share the area and the subnet.",
+      ],
+    },
+    {
+      kind: "read",
+      text: [
+        "show ip ospf neighbor qo‘shnilarni, show ip route esa O belgili yo‘llarni ko‘rsatadi.",
+        "show ip ospf neighbor lists neighbours; show ip route marks learned routes with O.",
+      ],
+    },
+  ],
+  "net-acl": [
+    {
+      kind: "read",
+      text: [
+        "ACL — routerdagi qoidalar ro‘yxati: permit o‘tkazadi, deny to‘xtatadi.",
+        "An ACL is a list of router rules: permit lets a packet through, deny stops it.",
+      ],
+    },
+    {
+      kind: "read",
+      text: [
+        "Qoidalar yuqoridan pastga tekshiriladi va birinchi mos kelgani ishlaydi.",
+        "Rules are checked from the top, and the first match wins.",
+      ],
+      code: "R1(config)#access-list 1 deny host 192.168.10.10\nR1(config)#access-list 1 permit any",
+    },
+    {
+      kind: "quiz",
+      prompt: [
+        "Oxirida permit any yozilmasa nima bo‘ladi?",
+        "What happens without a permit any line?",
+      ],
+      choices: [
+        ["Faqat bitta kompyuter to‘xtaydi", "Only one computer is blocked"],
+        ["Hamma paket to‘xtaydi", "Every packet is blocked"],
+        ["Hamma paket o‘tadi", "Every packet passes"],
+      ],
+      answer: 1,
+      why: [
+        "Ro‘yxat oxirida yashirin deny any turadi.",
+        "A hidden deny any sits at the end of the list.",
+      ],
+    },
+    {
+      kind: "read",
+      text: [
+        "Standart ACL faqat manbani ko‘radi. Uni manzilga yaqin interfeysga, out yo‘nalishda qo‘ying.",
+        "A standard ACL only sees the source. Put it on the interface nearest the destination, outbound.",
+      ],
+      code: "R1(config)#interface g0/1\nR1(config-if)#ip access-group 1 out",
+    },
+    {
+      kind: "quiz",
+      prompt: [
+        "Qaysi qoida bitta kompyuterni ko‘rsatadi?",
+        "Which rule matches exactly one computer?",
+      ],
+      choices: ["deny any", "deny host 192.168.10.10", "permit 192.168.10.0 0.0.0.255"],
+      answer: 1,
+      why: [
+        "host kalit so‘zi bitta manzilni bildiradi (wildcard 0.0.0.0).",
+        "The host keyword means one address (wildcard 0.0.0.0).",
+      ],
+    },
+  ],
 };

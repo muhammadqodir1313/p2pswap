@@ -762,6 +762,328 @@ export const networksModules: ExpansionModule[] = [
     ],
   },
   {
+    id: "network-routing",
+    title: ["Kommutatsiya va marshrutlash", "Switching and routing"],
+    lessons: [
+      {
+        id: "net-vlan",
+        title: [
+          "VLAN: bitta kommutatorda bir nechta tarmoq",
+          "VLANs: several networks on one switch",
+        ],
+        objective: [
+          "VLAN nima uchun kerakligini va kommutator portlari VLAN larga qanday bo‘linishini tushuntiring.",
+          "Explain why VLANs are used and how switch ports are split between them.",
+        ],
+        explanation: [
+          "Bog‘ kutubxonasida o‘quvchilar zali va xodimlar xonasi bitta kommutatorga ulangan. Odatda bitta kommutatordagi hamma qurilma bitta tarmoqda bo‘ladi va bir-birini ko‘radi. VLAN (virtual LAN) kommutatorni mantiqan bir nechta alohida tarmoqqa bo‘ladi: har bir port qaysidir VLAN ga biriktiriladi. VLAN 10 dagi kompyuter VLAN 20 dagi kompyuterga router bo‘lmasa yeta olmaydi. Bu xavfsizlikni oshiradi va keng tarqatma (broadcast) xabarlarni kamaytiradi.",
+          "In the Bog‘ library, the reading room and the staff office share one switch. Normally every device on a switch is in one network and can reach the others. A VLAN (virtual LAN) splits the switch logically into separate networks: each port is assigned to a VLAN. A computer in VLAN 10 cannot reach one in VLAN 20 without a router. This improves security and cuts down broadcast traffic.",
+        ],
+        example: {
+          caption: ["Kutubxona kommutatoridagi VLAN lar", "VLANs on the library switch"],
+          rows: [
+            [
+              ["VLAN 10 ZAL", "VLAN 10 ZAL"],
+              ["Fa0/1–Fa0/2: o‘quvchilar kompyuterlari.", "Fa0/1–Fa0/2: reader computers."],
+            ],
+            [
+              ["VLAN 20 XODIM", "VLAN 20 XODIM"],
+              ["Fa0/3–Fa0/4: xodimlar kompyuterlari.", "Fa0/3–Fa0/4: staff computers."],
+            ],
+            [
+              ["Buyruqlar", "Commands"],
+              [
+                "vlan 10, name ZAL, interface fa0/1, switchport access vlan 10.",
+                "vlan 10, name ZAL, interface fa0/1, switchport access vlan 10.",
+              ],
+            ],
+          ],
+        },
+        activity: [
+          "O‘quv markazi yoki ofis uchun ikki-uchta VLAN o‘ylab toping. Har biriga raqam, nom va unda turadigan qurilmalarni yozing.",
+          "Plan two or three VLANs for a training centre or an office. Give each a number, a name and the devices it holds.",
+        ],
+        question: {
+          prompt: [
+            "Bitta kommutatorda PC-A VLAN 10 da, PC-C VLAN 20 da. Router yo‘q. Ping natijasi qanday bo‘ladi?",
+            "On one switch, PC-A is in VLAN 10 and PC-C is in VLAN 20. There is no router. What does a ping do?",
+          ],
+          options: [
+            [
+              "Ping o‘tadi, chunki ular bitta kommutatorda.",
+              "It succeeds because they share a switch.",
+            ],
+            [
+              "Ping o‘tmaydi: VLAN lar alohida tarmoq.",
+              "It fails: the VLANs are separate networks.",
+            ],
+            ["Ping faqat kabel almashtirilsa o‘tadi.", "It only works after swapping cables."],
+          ],
+          explanation: [
+            "VLAN lar bitta kommutatorni alohida tarmoqlarga bo‘ladi. Ularni faqat router (yoki 3-sath kommutator) bog‘laydi.",
+            "VLANs split one switch into separate networks. Only a router (or a layer 3 switch) joins them.",
+          ],
+        },
+        summary: [
+          "VLAN kommutator portlarini alohida mantiqiy tarmoqlarga bo‘ladi.",
+          "A VLAN splits switch ports into separate logical networks.",
+        ],
+        minutes: 10,
+      },
+      {
+        id: "net-inter-vlan",
+        title: [
+          "Inter-VLAN: VLAN larni router bilan bog‘lash",
+          "Inter-VLAN: joining VLANs with a router",
+        ],
+        objective: [
+          "Trunk port va router subinterfeyslari VLAN lar orasida qanday yo‘l ochishini tushuntiring.",
+          "Explain how a trunk port and router subinterfaces route between VLANs.",
+        ],
+        explanation: [
+          "VLAN lar ajratilgan, lekin xodimlar o‘quvchilar zalidagi printerga chiqishi kerak. Har VLAN — alohida IP tarmoq, ularni router bog‘laydi. Har VLAN ga alohida kabel tortmaslik uchun kommutator va router orasida bitta trunk ishlatiladi: u barcha VLAN larni olib o‘tadi va har kadrga 802.1Q yorlig‘ini qo‘shadi. Router tomonda bitta fizik port subinterfeyslarga bo‘linadi (G0/0.10, G0/0.20). Har subinterfeys o‘z VLAN ining shlyuzi bo‘ladi. Bu usul “router-on-a-stick” deb ataladi.",
+          "The VLANs are separated, but staff still need the printer in the reading room. Each VLAN is its own IP network, and a router joins them. Instead of one cable per VLAN, one trunk links the switch and the router: it carries every VLAN and tags each frame with 802.1Q. On the router, one physical port is split into subinterfaces (G0/0.10, G0/0.20), each the gateway for its VLAN. This is called router-on-a-stick.",
+        ],
+        example: {
+          caption: ["Router-on-a-stick sozlamasi", "Router-on-a-stick setup"],
+          rows: [
+            [
+              ["Kommutator", "Switch"],
+              [
+                "Routerga qaragan port: switchport mode trunk.",
+                "The port facing the router: switchport mode trunk.",
+              ],
+            ],
+            [
+              ["G0/0.10", "G0/0.10"],
+              [
+                "encapsulation dot1Q 10, ip address 192.168.10.1 /24.",
+                "encapsulation dot1Q 10, ip address 192.168.10.1 /24.",
+              ],
+            ],
+            [
+              ["Kompyuterlar", "Computers"],
+              [
+                "VLAN 10 dagilarning shlyuzi 192.168.10.1, VLAN 20 dagilarniki 192.168.20.1.",
+                "Gateway 192.168.10.1 in VLAN 10 and 192.168.20.1 in VLAN 20.",
+              ],
+            ],
+          ],
+        },
+        activity: [
+          "Ikki VLAN uchun router subinterfeyslari jadvalini tuzing: nomi, dot1Q raqami, IP manzili va shu VLAN dagi kompyuterlar shlyuzi.",
+          "Draw up a router subinterface table for two VLANs: name, dot1Q number, IP address and the gateway its computers use.",
+        ],
+        question: {
+          prompt: [
+            "Router subinterfeysi G0/0.20 qaysi VLAN niki ekanini nima belgilaydi?",
+            "What decides which VLAN the subinterface G0/0.20 belongs to?",
+          ],
+          options: [
+            ["Subinterfeys nomidagi .20 raqami.", "The .20 in its name."],
+            ["Kommutatordagi port raqami.", "The port number on the switch."],
+            ["encapsulation dot1Q 20 buyrug‘i.", "The encapsulation dot1Q 20 command."],
+          ],
+          explanation: [
+            "VLAN ni encapsulation dot1Q buyrug‘i belgilaydi. Nomdagi raqam faqat qulaylik uchun mos qilib qo‘yiladi.",
+            "The encapsulation dot1Q command sets the VLAN. The number in the name only matches it for convenience.",
+          ],
+        },
+        summary: [
+          "Trunk barcha VLAN larni olib o‘tadi, router subinterfeyslari esa har VLAN ga shlyuz bo‘ladi.",
+          "A trunk carries every VLAN, and router subinterfaces act as each VLAN's gateway.",
+        ],
+        minutes: 11,
+      },
+      {
+        id: "net-static-routing",
+        title: ["Statik marshrutlash", "Static routing"],
+        objective: [
+          "Router uzoq tarmoqqa yo‘lni qanday bilishini va statik marshrut qanday yozilishini tushuntiring.",
+          "Explain how a router learns a path to a remote network and how a static route is written.",
+        ],
+        explanation: [
+          "Bog‘ kutubxonasining ikkinchi filiali ochildi: har filialda o‘z routeri bor, routerlar 10.0.0.0/30 tarmog‘i orqali ulangan. Router faqat o‘ziga to‘g‘ridan-to‘g‘ri ulangan tarmoqlarni biladi. Narigi filial tarmog‘iga yo‘lni unga aytish kerak. Statik marshrut shuni aytadi: “192.168.2.0/24 ga borish uchun paketni 10.0.0.2 ga ber”. Javob ham qaytishi uchun ikkinchi router ham birinchi filial tarmog‘iga yo‘lni bilishi shart.",
+          "The Bog‘ library opened a second branch: each branch has its own router, joined over 10.0.0.0/30. A router only knows the networks connected to it directly, so it must be told the path to the other branch. A static route says: to reach 192.168.2.0/24, hand the packet to 10.0.0.2. For the reply to come back, the second router needs a route to the first branch as well.",
+        ],
+        example: {
+          caption: ["Ikki filial marshrutlari", "Routes for two branches"],
+          rows: [
+            [
+              ["R1", "R1"],
+              [
+                "ip route 192.168.2.0 255.255.255.0 10.0.0.2",
+                "ip route 192.168.2.0 255.255.255.0 10.0.0.2",
+              ],
+            ],
+            [
+              ["R2", "R2"],
+              [
+                "ip route 192.168.1.0 255.255.255.0 10.0.0.1",
+                "ip route 192.168.1.0 255.255.255.0 10.0.0.1",
+              ],
+            ],
+            [
+              ["Tekshirish", "Check"],
+              [
+                "show ip route: S belgili qator statik marshrut.",
+                "show ip route: a line marked S is a static route.",
+              ],
+            ],
+          ],
+        },
+        activity: [
+          "Uchta filial zanjiri uchun (R1–R2–R3) har routerga qaysi statik marshrutlar kerakligini yozing. Nechta marshrut chiqdi?",
+          "For a chain of three branches (R1–R2–R3), list the static routes each router needs. How many did you get?",
+        ],
+        question: {
+          prompt: [
+            "R1 da R2 orqasidagi tarmoqqa marshrut bor, R2 da esa R1 tarmog‘iga marshrut yo‘q. PC-A dan PC-B ga ping nima bo‘ladi?",
+            "R1 has a route to the network behind R2, but R2 has no route back. What happens to a ping from PC-A to PC-B?",
+          ],
+          options: [
+            [
+              "So‘rov yetadi, lekin javob qaytmaydi: ping o‘tmaydi.",
+              "The request arrives but no reply returns: the ping fails.",
+            ],
+            ["Ping o‘tadi, bitta marshrut yetarli.", "It succeeds; one route is enough."],
+            ["Ping faqat R1 dan o‘tadi.", "It only works from R1."],
+          ],
+          explanation: [
+            "Ping ikki yo‘nalishli: R2 javobni R1 tarafga yuborish uchun ham marshrutni bilishi kerak.",
+            "A ping goes both ways: R2 also needs a route to send the reply back.",
+          ],
+        },
+        summary: [
+          "Statik marshrut routerga uzoq tarmoqqa keyingi hopni ko‘rsatadi; u ikki tomonda kerak.",
+          "A static route gives a router the next hop to a remote network, and it is needed on both sides.",
+        ],
+        minutes: 11,
+      },
+      {
+        id: "net-ospf",
+        title: ["OSPF: dinamik marshrutlash", "OSPF: dynamic routing"],
+        objective: [
+          "Dinamik marshrutlash statikdan nimasi bilan farq qilishini va OSPF qo‘shnilari qanday yo‘l almashishini tushuntiring.",
+          "Explain how dynamic routing differs from static routing and how OSPF neighbours share routes.",
+        ],
+        explanation: [
+          "Filiallar uchtaga yetganda statik marshrutlar ko‘payib ketdi, yangi tarmoq qo‘shilsa, har routerni qayta sozlash kerak. Dinamik marshrutlash protokoli bu ishni routerlarning o‘ziga topshiradi. OSPF da qo‘shni routerlar bir-birini topadi (neighbor), o‘z tarmoqlari haqida xabar almashadi va har biri eng qisqa yo‘lni o‘zi hisoblaydi. network buyrug‘i qaysi interfeyslar OSPF da ishlashini belgilaydi; u wildcard (teskari maska) bilan yoziladi.",
+          "With three branches, static routes multiplied, and every new network meant reconfiguring each router. A dynamic routing protocol hands that work to the routers. In OSPF, neighbouring routers find each other, exchange information about their networks, and each works out the shortest path itself. The network command chooses which interfaces run OSPF; it uses a wildcard (inverse mask).",
+        ],
+        example: {
+          caption: ["OSPF ni yoqish", "Turning on OSPF"],
+          rows: [
+            [
+              ["Buyruq", "Command"],
+              [
+                "router ospf 1, network 192.168.1.0 0.0.0.255 area 0",
+                "router ospf 1, network 192.168.1.0 0.0.0.255 area 0",
+              ],
+            ],
+            [
+              ["Wildcard", "Wildcard"],
+              ["/24 uchun 0.0.0.255, /30 uchun 0.0.0.3.", "0.0.0.255 for /24, 0.0.0.3 for /30."],
+            ],
+            [
+              ["Tekshirish", "Check"],
+              [
+                "show ip ospf neighbor va show ip route: O belgili qatorlar.",
+                "show ip ospf neighbor and show ip route: lines marked O.",
+              ],
+            ],
+          ],
+        },
+        activity: [
+          "Statik marshrut va OSPF ni solishtiring: sozlash vaqti, yangi tarmoq qo‘shilganda nima bo‘ladi, kabel uzilganda nima bo‘ladi. Har biri uchun bir jumla yozing.",
+          "Compare static routes and OSPF: setup time, adding a network, and a cable failure. Write one sentence for each.",
+        ],
+        question: {
+          prompt: [
+            "255.255.255.252 maskali tarmoq uchun OSPF network buyrug‘ida qaysi wildcard yoziladi?",
+            "Which wildcard goes in the OSPF network command for a 255.255.255.252 network?",
+          ],
+          options: [
+            ["255.255.255.252", "255.255.255.252"],
+            ["0.0.0.252", "0.0.0.252"],
+            ["0.0.0.3", "0.0.0.3"],
+          ],
+          explanation: [
+            "Wildcard — maskaning teskarisi: har oktetni 255 dan ayiramiz, 255 − 252 = 3.",
+            "The wildcard is the inverse mask: subtract each octet from 255, and 255 − 252 = 3.",
+          ],
+        },
+        summary: [
+          "OSPF da routerlar qo‘shnilar bilan yo‘l almashadi va marshrut jadvalini o‘zi to‘ldiradi.",
+          "In OSPF, routers share routes with neighbours and fill their routing tables themselves.",
+        ],
+        minutes: 12,
+      },
+      {
+        id: "net-acl",
+        title: ["ACL: kirishni cheklash", "ACLs: limiting access"],
+        objective: [
+          "Standart ACL qoidalari qanday tekshirilishini va ACL qaysi interfeysga qo‘yilishini tushuntiring.",
+          "Explain how standard ACL rules are checked and which interface an ACL belongs on.",
+        ],
+        explanation: [
+          "Kutubxonaning hisob-kitob serveri alohida tarmoqda. Mehmonlar kompyuteri unga kira olmasligi, xodimlar esa kira olishi kerak. ACL (access control list) — routerdagi qoidalar ro‘yxati: qaysi paket o‘tadi (permit), qaysi to‘xtaydi (deny). Qoidalar yuqoridan pastga tekshiriladi, birinchi mos kelgani ishlaydi. Ro‘yxat oxirida yashirin “deny any” bor. Standart ACL (1–99) faqat manba manzilini ko‘radi, shuning uchun uni manzilga yaqin interfeysga, chiquvchi yo‘nalishda qo‘yiladi.",
+          "The library's accounts server sits on its own network. The guest computer must not reach it, while staff must. An ACL (access control list) is a list of rules on a router: which packets pass (permit) and which stop (deny). Rules are checked from the top and the first match wins. A hidden deny any sits at the end. A standard ACL (1–99) only sees the source address, so it goes on the interface nearest the destination, outbound.",
+        ],
+        example: {
+          caption: ["Serverni himoyalovchi ACL", "An ACL that protects the server"],
+          rows: [
+            [
+              ["1-qoida", "Rule 1"],
+              [
+                "access-list 1 deny host 192.168.10.10 — mehmon kompyuteri.",
+                "access-list 1 deny host 192.168.10.10 — the guest computer.",
+              ],
+            ],
+            [
+              ["2-qoida", "Rule 2"],
+              [
+                "access-list 1 permit any — qolgan hamma.",
+                "access-list 1 permit any — everyone else.",
+              ],
+            ],
+            [
+              ["Qo‘llash", "Apply"],
+              ["interface g0/1, ip access-group 1 out.", "interface g0/1, ip access-group 1 out."],
+            ],
+          ],
+        },
+        activity: [
+          "O‘quv markazi uchun bitta ACL yozing: qaysi kompyuter qaysi serverga kira olmasligi kerak, qaysi qoidalar va qaysi interfeys. Qoidalar tartibini tekshiring.",
+          "Write one ACL for a training centre: who must not reach which server, the rules, and the interface. Check the order of the rules.",
+        ],
+        question: {
+          prompt: [
+            "ACL da faqat “access-list 1 deny host 192.168.10.10” bor va u interfeysga qo‘yilgan. Boshqa kompyuterlar serverga kira oladimi?",
+            "An ACL holds only “access-list 1 deny host 192.168.10.10” and is applied. Can the other computers reach the server?",
+          ],
+          options: [
+            ["Ha, faqat bitta kompyuter to‘xtatilgan.", "Yes, only one computer is blocked."],
+            [
+              "Yo‘q: oxiridagi yashirin deny any qolganlarni ham to‘xtatadi.",
+              "No: the hidden deny any at the end stops the rest too.",
+            ],
+            ["Faqat router qayta yuklangandan keyin.", "Only after the router restarts."],
+          ],
+          explanation: [
+            "Hech bir qoida mos kelmasa, yashirin deny any ishlaydi. Shuning uchun permit any qatori kerak.",
+            "When no rule matches, the hidden deny any applies. That is why the permit any line is needed.",
+          ],
+        },
+        summary: [
+          "ACL qoidalari tartib bilan tekshiriladi va oxirida yashirin deny any turadi.",
+          "ACL rules are checked in order, and a hidden deny any sits at the end.",
+        ],
+        minutes: 11,
+      },
+    ],
+  },
+  {
     id: "network-project",
     title: ["Amaliy tarmoq", "Practical networking"],
     lessons: [

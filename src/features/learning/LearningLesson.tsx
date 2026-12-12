@@ -23,7 +23,7 @@ import { LessonCurriculum } from "./LessonCurriculum";
 import { useCourseEnrollment, useLearningJourneyAccess } from "./persistence/scope";
 import { lessonProgress } from "./persistence/publication";
 import { learningProductionBuild, learningWorkspaceEnabled } from "./preview";
-import { taskForLesson } from "./netlab/tasks.ts";
+import { tasksForLesson } from "./netlab/tasks.ts";
 import { networksSteps } from "./content/expanded/networks-steps.ts";
 import { cyberSteps } from "./content/expanded/cyber-steps.ts";
 import { LessonSteps } from "./course-ui/LessonSteps";
@@ -116,7 +116,7 @@ export function LearningLesson({
   const lessons = course ? courseLessons(course) : [];
   const index = lessons.findIndex((item) => item.id === lessonId);
   const lesson = lessons[index];
-  const labTask = courseId === "networks-fundamentals" ? taskForLesson(lessonId) : undefined;
+  const labTasks = courseId === "networks-fundamentals" ? tasksForLesson(lessonId) : [];
   const steps =
     courseId === "networks-fundamentals"
       ? networksSteps[lessonId]
@@ -284,22 +284,30 @@ export function LearningLesson({
               assessment={query.data?.assessment}
             />
           )}
-          {labTask && (
+          {labTasks.length > 0 && (
             <section
               className="learning-panel learning-lab-card"
               aria-labelledby="learning-lab-title"
             >
               <h2 id="learning-lab-title">{t("lab.lessonTitle")}</h2>
               <p>{t("lab.lessonBody")}</p>
-              <p>
-                <strong>{labTask.title}</strong>
-              </p>
-              <Button asChild className="justify-self-start">
-                <Link to="/learn/lab/$labId" params={{ labId: labTask.id }}>
-                  {t("lab.lessonOpen")}
-                  <ArrowRight aria-hidden="true" />
-                </Link>
-              </Button>
+              {labTasks.map((labTask) => (
+                <div key={labTask.id} className="grid gap-2">
+                  <p>
+                    <strong>{labTask.title}</strong>
+                  </p>
+                  <Button asChild className="justify-self-start">
+                    <Link
+                      to="/learn/lab/$labId"
+                      params={{ labId: labTask.id }}
+                      aria-label={t("lab.lessonOpen") + ": " + labTask.title}
+                    >
+                      {t("lab.lessonOpen")}
+                      <ArrowRight aria-hidden="true" />
+                    </Link>
+                  </Button>
+                </div>
+              ))}
             </section>
           )}
           <PeerAssistance skillIds={course.skillIds} origin={path?.pathId} />

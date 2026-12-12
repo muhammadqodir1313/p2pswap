@@ -16,6 +16,11 @@ exports.networksAnswers = {
     "net-http": "a",
     "net-troubleshoot": "b",
     "net-security-basics": "c",
+    "net-vlan": "b",
+    "net-inter-vlan": "c",
+    "net-static-routing": "a",
+    "net-ospf": "c",
+    "net-acl": "b",
     "net-office-plan": "a",
 };
 //# sourceMappingURL=networks.js.map
