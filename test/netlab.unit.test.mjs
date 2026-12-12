@@ -120,7 +120,7 @@ test("ip addressing: router joins two networks", () => {
 });
 
 test("every task has steps, checks and a lesson", () => {
-  assert.equal(labTasks.length, 6);
+  assert.equal(labTasks.length, 10);
   for (const task of labTasks) {
     assert.ok(task.steps.length && task.checks.length && task.lesson.length >= 3);
     assert.ok(
@@ -239,4 +239,113 @@ test("static routes are needed in both directions", () => {
   );
   ({ lab } = type(lab, "R1", ["en", "conf t", "no ip route 192.168.2.0 255.255.255.0 10.0.0.2"]));
   assert.ok(!ping(lab, pcA, "192.168.2.10").ok);
+});
+
+const allPass = (task, lab) => task.checks.map((c) => [c.label, c.test(lab)]);
+const notDone = (task, lab) =>
+  allPass(task, lab)
+    .filter(([, ok]) => !ok)
+    .map(([label]) => label);
+const priv = (lines) => ["enable", "configure terminal", ...lines, "end"];
+
+test("DHCP: router pool gives addresses after the excluded range", () => {
+  const task = taskById("dhcp");
+  let lab = task.starter();
+  assert.match(host(lab, named(lab, "PC-A").id, "ipconfig /renew").output, /DHCP request failed/);
+  ({ lab } = type(
+    lab,
+    "R1",
+    priv([
+      "ip dhcp excluded-address 192.168.1.1 192.168.1.10",
+      "ip dhcp pool OFIS",
+      "network 192.168.1.0 255.255.255.0",
+      "default-router 192.168.1.1",
+      "dns-server 192.168.1.1",
+    ]),
+  ));
+  for (const name of ["PC-A", "PC-B"])
+    ({ lab } = host(lab, named(lab, name).id, "ipconfig /renew"));
+  assert.equal(named(lab, "PC-A").ports[0].ip, "192.168.1.11");
+  assert.equal(named(lab, "PC-B").ports[0].ip, "192.168.1.12");
+  assert.equal(named(lab, "PC-A").dns, "192.168.1.1");
+  assert.deepEqual(notDone(task, lab), []);
+  const shown = type(lab, "R1", ["enable", "show ip dhcp binding"]).outputs[1];
+  assert.match(shown, /192\.168\.1\.11\s+PC-A/);
+  assert.match(type(lab, "R1", ["enable", "show running-config"]).outputs[1], /ip dhcp pool OFIS/);
+});
+
+test("DNS: names resolve only with a record, the service and the client setting", () => {
+  const task = taskById("dns");
+  let lab = task.starter();
+  const pc = () => named(lab, "PC-A").id;
+  assert.match(host(lab, pc(), "ping sayt.nur.local").output, /could not find host/);
+  ({ lab } = type(lab, "R1", priv(["ip host sayt.nur.local 192.168.1.20"])));
+  lab = setHost(lab, "PC-A", "192.168.1.10", "255.255.255.0", "192.168.1.1");
+  lab = {
+    ...lab,
+    devices: lab.devices.map((d) => (d.name === "PC-A" ? { ...d, dns: "192.168.1.1" } : d)),
+  };
+  assert.match(host(lab, pc(), "nslookup sayt.nur.local").output, /ip dns server/);
+  ({ lab } = type(lab, "R1", priv(["ip dns server"])));
+  assert.match(host(lab, pc(), "nslookup sayt.nur.local").output, /Address:\s+192\.168\.1\.20$/);
+  assert.match(
+    host(lab, pc(), "ping sayt.nur.local").output,
+    /Pinging sayt\.nur\.local \[192\.168\.1\.20\]/,
+  );
+  assert.deepEqual(notDone(task, lab), []);
+});
+
+test("ACL: standard list blocks one host and keeps the implicit deny", () => {
+  const task = taskById("acl");
+  let lab = task.starter();
+  const pingServer = (name) => ping(lab, named(lab, name).id, "192.168.20.10").ok;
+  assert.ok(pingServer("PC-A") && pingServer("PC-B"));
+  ({ lab } = type(
+    lab,
+    "R1",
+    priv(["access-list 1 deny host 192.168.10.10", "interface g0/1", "ip access-group 1 out"]),
+  ));
+  // Only a deny line: the hidden deny any stops PC-B too.
+  assert.ok(!pingServer("PC-A") && !pingServer("PC-B"));
+  assert.match(ping(lab, named(lab, "PC-B").id, "192.168.20.10").reason, /yashirin deny/);
+  ({ lab } = type(lab, "R1", priv(["access-list 1 permit any"])));
+  assert.ok(!pingServer("PC-A") && pingServer("PC-B"));
+  assert.match(
+    type(lab, "R1", ["enable", "show access-lists"]).outputs[1],
+    /10 deny host 192\.168\.10\.10\n\s+20 permit any/,
+  );
+  assert.deepEqual(notDone(task, lab), []);
+});
+
+test("OSPF: three routers learn every network once all run it", () => {
+  const task = taskById("ospf");
+  let lab = task.starter();
+  const ospf = (name, nets) =>
+    ({ lab } = type(
+      lab,
+      name,
+      priv(["router ospf 1", ...nets.map((n) => "network " + n + " area 0")]),
+    ));
+  ospf("R1", ["192.168.1.0 0.0.0.255", "10.0.0.0 0.0.0.3"]);
+  ospf("R3", ["10.0.0.4 0.0.0.3", "192.168.3.0 0.0.0.255"]);
+  assert.ok(!ping(lab, named(lab, "PC-A").id, "192.168.3.10").ok, "R2 not in OSPF yet");
+  ospf("R2", ["10.0.0.0 0.0.0.3", "10.0.0.4 0.0.0.3"]);
+  assert.deepEqual(notDone(task, lab), []);
+  const routes = type(lab, "R1", ["enable", "show ip route"]).outputs[1];
+  assert.match(routes, /O {4}192\.168\.3\.0\/24 \[110\/3\] via 10\.0\.0\.2/);
+  assert.match(
+    type(lab, "R2", ["enable", "show ip ospf neighbor"]).outputs[1],
+    /R1 .*FULL[\s\S]*R3 .*FULL/,
+  );
+  // A wrong area keeps the routers apart.
+  ({ lab } = type(
+    lab,
+    "R3",
+    priv([
+      "router ospf 1",
+      "no network 10.0.0.4 0.0.0.3 area 0",
+      "network 10.0.0.4 0.0.0.3 area 1",
+    ]),
+  ));
+  assert.ok(!ping(lab, named(lab, "PC-A").id, "192.168.3.10").ok);
 });

@@ -4,8 +4,13 @@
  * "int g0/0", "no shut"). Output imitates the real devices so skills transfer.
  */
 import {
+  aclSource,
   addressOf,
   isHost,
+  ospfNeighbors,
+  ospfRoutes,
+  renew,
+  resolve,
   longName,
   parseIp,
   parseMask,
@@ -20,8 +25,15 @@ import {
   type Port,
 } from "./model.ts";
 
-export type Mode = "user" | "priv" | "config" | "if" | "line" | "vlan";
-export type Session = { mode: Mode; iface?: string; vlan?: number; awaiting?: "enable" };
+export type Mode = "user" | "priv" | "config" | "if" | "line" | "vlan" | "dhcp" | "router";
+export type Session = {
+  mode: Mode;
+  iface?: string;
+  vlan?: number;
+  /** DHCP pool name in (dhcp-config) mode. */
+  pool?: string;
+  awaiting?: "enable";
+};
 export type Result = { lab: Lab; session: Session; output: string; ping?: PingResult };
 
 export const newSession = (): Session => ({ mode: "user" });
@@ -36,6 +48,8 @@ export function prompt(device: Device, session: Session) {
     if: session.iface?.includes(".") ? "(config-subif)#" : "(config-if)#",
     line: "(config-line)#",
     vlan: "(config-vlan)#",
+    dhcp: "(dhcp-config)#",
+    router: "(config-router)#",
   };
   return device.name + suffix[session.mode];
 }
@@ -61,10 +75,12 @@ export function interfaceName(words: string[]): string | undefined {
 
 const help: Readonly<Record<Mode, string>> = {
   user: "  enable      Imtiyozli rejimga o‘tish\n  ping        Echo so‘rovi yuborish\n  show        Ma’lumot ko‘rish\n  exit        Chiqish",
-  priv: "  configure terminal   Sozlash rejimi\n  show ip interface brief\n  show vlan brief\n  show interfaces trunk\n  show ip route\n  show running-config\n  copy running-config startup-config\n  write memory\n  ping\n  disable",
+  priv: "  configure terminal   Sozlash rejimi\n  show ip interface brief\n  show vlan brief\n  show interfaces trunk\n  show ip route\n  show ip dhcp binding\n  show hosts\n  show access-lists\n  show ip ospf neighbor\n  show running-config\n  copy running-config startup-config\n  write memory\n  ping\n  disable",
   config:
-    "  hostname <nom>\n  enable secret <parol>\n  banner motd #matn#\n  interface <nom>\n  line console 0\n  ip default-gateway <ip>\n  vlan <raqam>\n  ip route <tarmoq> <maska> <keyingi hop>\n  exit | end",
-  if: "  ip address <ip> <maska>\n  no shutdown\n  shutdown\n  description <matn>\n  switchport mode access | trunk\n  switchport access vlan <raqam>\n  encapsulation dot1Q <vlan>\n  exit | end",
+    "  hostname <nom>\n  enable secret <parol>\n  banner motd #matn#\n  interface <nom>\n  line console 0\n  ip default-gateway <ip>\n  vlan <raqam>\n  ip route <tarmoq> <maska> <keyingi hop>\n  ip dhcp excluded-address <boshi> [oxiri]\n  ip dhcp pool <nom>\n  ip host <nom> <ip>\n  ip dns server\n  access-list <1-99> permit | deny <manba>\n  router ospf <raqam>\n  exit | end",
+  if: "  ip address <ip> <maska>\n  no shutdown\n  shutdown\n  description <matn>\n  switchport mode access | trunk\n  switchport access vlan <raqam>\n  encapsulation dot1Q <vlan>\n  ip access-group <raqam> in | out\n  exit | end",
+  dhcp: "  network <tarmoq> <maska>\n  default-router <ip>\n  dns-server <ip>\n  exit | end",
+  router: "  network <tarmoq> <wildcard> area <raqam>\n  exit | end",
   line: "  password <parol>\n  login\n  exit | end",
   vlan: "  name <nom>\n  exit | end",
 };
@@ -149,13 +165,50 @@ function routeTable(lab: Lab, device: Device) {
   }
   for (const r of device.routes ?? [])
     lines.push(`S    ${r.network}/${prefix(r.mask)} [1/0] via ${r.via}`);
+  for (const r of ospfRoutes(lab, device))
+    lines.push(`O    ${r.network}/${prefix(r.mask)} [110/${r.cost}] via ${r.via}`);
   return [
-    "Codes: L - local, C - connected, S - static",
+    "Codes: L - local, C - connected, S - static, O - OSPF",
     "",
     "Gateway of last resort is not set",
     "",
     ...lines,
   ].join("\n");
+}
+
+function bindingTable(lab: Lab, device: Device) {
+  const pools = device.dhcpPools ?? [];
+  const rows = lab.devices
+    .filter((d) => d.dhcp && d.ports[0]?.ip)
+    .filter((d) => {
+      const ip = parseIp(d.ports[0]!.ip)!;
+      return pools.some((p) => {
+        const mask = parseMask(p.mask);
+        return mask !== undefined && (ip & mask) >>> 0 === parseIp(p.network);
+      });
+    })
+    .map((d) => d.ports[0]!.ip!.padEnd(18) + d.name.padEnd(18) + "Automatic");
+  return ["IP address        Client            Type", ...rows].join("\n");
+}
+
+function aclTable(device: Device) {
+  return Object.entries(device.acls ?? {})
+    .map(([number, entries]) =>
+      [
+        "Standard IP access list " + number,
+        ...entries.map(
+          (e, i) =>
+            `    ${(i + 1) * 10} ${e.action} ${
+              e.wildcard === "255.255.255.255"
+                ? "any"
+                : e.wildcard === "0.0.0.0"
+                  ? "host " + e.source
+                  : e.source + " " + e.wildcard
+            }`,
+        ),
+      ].join("\n"),
+    )
+    .join("\n");
 }
 
 /** Runs one line on a switch or router. */
@@ -193,7 +246,7 @@ export function cisco(lab: Lab, id: string, session: Session, line: string): Res
   if (is(w0, "end") && session.mode !== "user" && session.mode !== "priv")
     return done("", { mode: "priv" });
   if (is(w0, "exit")) {
-    if (session.mode === "if" || session.mode === "line" || session.mode === "vlan")
+    if (["if", "line", "vlan", "dhcp", "router"].includes(session.mode))
       return done("", { mode: "config" });
     if (session.mode === "config") return done("", { mode: "priv" });
     return done("", { mode: "user" });
@@ -220,6 +273,31 @@ export function cisco(lab: Lab, id: string, session: Session, line: string): Res
         return done(vlanTable(device));
       if (session.mode === "priv" && is(w1, "interfaces") && is(w2, "trunk"))
         return done(trunkTable(lab, device));
+      if (device.kind === "router" && session.mode === "priv") {
+        if (is(w1, "ip") && is(w2, "dhcp") && is(words[3], "binding"))
+          return done(bindingTable(lab, device));
+        if (is(w1, "hosts"))
+          return done(
+            [
+              "Host                     Address",
+              ...Object.entries(device.hostTable ?? {}).map(([n, ip]) => n.padEnd(25) + ip),
+            ].join("\n"),
+          );
+        if (is(w1, "access-lists")) return done(aclTable(device));
+        if (is(w1, "ip") && is(w2, "ospf") && is(words[3], "neighbor"))
+          return done(
+            [
+              "Neighbor ID     State       Address         Interface",
+              ...ospfNeighbors(lab, device).map(
+                (n) =>
+                  n.device.name.padEnd(16) +
+                  "FULL        " +
+                  n.via.padEnd(16) +
+                  longName(n.out.name),
+              ),
+            ].join("\n"),
+          );
+      }
       if (session.mode === "priv" && w1 && (is(w1, "running-config") || w1 === "run"))
         return done(
           "Building configuration...\n\nCurrent configuration:\n" + runningConfig(device),
@@ -329,6 +407,10 @@ export function cisco(lab: Lab, id: string, session: Session, line: string): Res
         change((d) => ({ ...d, vlans: rest })),
       );
     }
+    if (device.kind === "router") {
+      const routerCommand = routerConfig(device, words, change, done, session);
+      if (routerCommand) return routerCommand;
+    }
     const routing =
       is(w0, "ip") && is(w1, "route") ? 2 : is(w0, "no") && is(w1, "ip") && is(w2, "route") ? 3 : 0;
     if (routing && device.kind === "router") {
@@ -351,6 +433,72 @@ export function cisco(lab: Lab, id: string, session: Session, line: string): Res
       );
     }
     return done(invalid);
+  }
+
+  if (session.mode === "dhcp") {
+    const pool = session.pool!;
+    const setPool = (fn: (p: NonNullable<Device["dhcpPools"]>[number]) => object) =>
+      change((d) => ({
+        ...d,
+        dhcpPools: (d.dhcpPools ?? []).map((p) => (p.name === pool ? { ...p, ...fn(p) } : p)),
+      }));
+    if (is(w0, "network")) {
+      if (!w1 || !w2) return done(incomplete);
+      if (parseIp(w1) === undefined || parseMask(w2) === undefined) return done(invalid);
+      return done(
+        "",
+        session,
+        setPool(() => ({ network: w1, mask: w2 })),
+      );
+    }
+    if (is(w0, "default-router") && w0.length >= 3) {
+      if (parseIp(w1) === undefined) return done(w1 ? invalid : incomplete);
+      return done(
+        "",
+        session,
+        setPool(() => ({ gateway: w1 })),
+      );
+    }
+    if (is(w0, "dns-server") && w0.length >= 3) {
+      if (parseIp(w1) === undefined) return done(w1 ? invalid : incomplete);
+      return done(
+        "",
+        session,
+        setPool(() => ({ dns: w1 })),
+      );
+    }
+    return parent();
+  }
+
+  if (session.mode === "router") {
+    if (is(w0, "network") || (is(w0, "no") && is(w1, "network"))) {
+      const off = is(w0, "no") ? 1 : 0;
+      const [network, wildcard, areaWord, area] = words.slice(1 + off);
+      if (!network || !wildcard || !areaWord || !area) return done(incomplete);
+      if (
+        parseIp(network) === undefined ||
+        parseIp(wildcard) === undefined ||
+        !is(areaWord, "area")
+      )
+        return done(invalid);
+      const same = (n: { network: string; wildcard: string; area: string }) =>
+        n.network === network && n.wildcard === wildcard && n.area === area;
+      return done(
+        "",
+        session,
+        change((d) => ({
+          ...d,
+          ospf: {
+            process: d.ospf?.process ?? "1",
+            networks: [
+              ...(d.ospf?.networks ?? []).filter((n) => !same(n)),
+              ...(off ? [] : [{ network, wildcard, area }]),
+            ],
+          },
+        })),
+      );
+    }
+    return parent();
   }
 
   if (session.mode === "vlan") {
@@ -427,6 +575,27 @@ export function cisco(lab: Lab, id: string, session: Session, line: string): Res
       edit((p) => ({ ...p, dot1q: vlan })),
     );
   }
+  const group =
+    is(w0, "ip") && is(w1, "access-group")
+      ? 2
+      : is(w0, "no") && is(w1, "ip") && is(w2, "access-group")
+        ? 3
+        : 0;
+  if (group && device.kind === "router") {
+    const [number, direction] = words.slice(group);
+    if (!number || !direction) return done(incomplete);
+    if (!/^\d+$/.test(number) || !(is(direction, "in") || is(direction, "out")))
+      return done(invalid);
+    const key = is(direction, "in") ? "aclIn" : "aclOut";
+    return done(
+      "",
+      session,
+      edit((p) => {
+        const { [key]: _old, ...rest } = p;
+        return group === 2 ? { ...rest, [key]: number } : rest;
+      }),
+    );
+  }
   if (is(w0, "ip") && is(w1, "address")) {
     const [, , ip, mask] = words;
     if (!ip || !mask) return done(incomplete);
@@ -477,6 +646,123 @@ export function cisco(lab: Lab, id: string, session: Session, line: string): Res
   return parent();
 }
 
+/** Global configuration commands only routers have: DHCP, DNS, ACLs and OSPF. */
+function routerConfig(
+  device: Device,
+  words: string[],
+  change: (fn: (d: Device) => Device) => Lab,
+  done: (output: string, next?: Session, nextLab?: Lab) => Result,
+  session: Session,
+): Result | undefined {
+  const [w0, w1, w2] = words;
+  const negate = is(w0, "no");
+  const rest = negate ? words.slice(1) : words;
+  const [a, b, c] = rest;
+  if (is(a, "ip") && is(b, "dhcp") && c && is(c, "excluded-address")) {
+    const [low, high] = rest.slice(3);
+    if (parseIp(low) === undefined || (high && parseIp(high) === undefined))
+      return done(low ? invalid : incomplete);
+    const range: [string, string] = [low!, high ?? low!];
+    return done(
+      "",
+      session,
+      change((d) => ({
+        ...d,
+        dhcpExcluded: [
+          ...(d.dhcpExcluded ?? []).filter(([x, y]) => x !== range[0] || y !== range[1]),
+          ...(negate ? [] : [range]),
+        ],
+      })),
+    );
+  }
+  if (is(a, "ip") && is(b, "dhcp") && c && is(c, "pool")) {
+    const name = rest[3];
+    if (!name) return done(incomplete);
+    if (negate)
+      return done(
+        "",
+        session,
+        change((d) => ({ ...d, dhcpPools: (d.dhcpPools ?? []).filter((p) => p.name !== name) })),
+      );
+    return done(
+      "",
+      { mode: "dhcp", pool: name },
+      device.dhcpPools?.some((p) => p.name === name)
+        ? change((d) => d)
+        : change((d) => ({ ...d, dhcpPools: [...(d.dhcpPools ?? []), { name }] })),
+    );
+  }
+  if (is(a, "ip") && b && is(b, "host") && b.length >= 2) {
+    const [name, ip] = rest.slice(2);
+    if (!name) return done(incomplete);
+    if (!negate && parseIp(ip) === undefined) return done(ip ? invalid : incomplete);
+    return done(
+      "",
+      session,
+      change((d) => {
+        const { [name.toLowerCase()]: _old, ...table } = d.hostTable ?? {};
+        return { ...d, hostTable: negate ? table : { ...table, [name.toLowerCase()]: ip! } };
+      }),
+    );
+  }
+  if (is(a, "ip") && b && is(b, "dns") && c && is(c, "server"))
+    return done(
+      "",
+      session,
+      change((d) => ({ ...d, dnsServer: !negate })),
+    );
+  if (a && is(a, "access-list") && a.length >= 3) {
+    const number = rest[1];
+    if (!number) return done(incomplete);
+    if (!/^\d+$/.test(number) || Number(number) < 1 || Number(number) > 99)
+      return done("% Bu laboratoriyada faqat standart ACL (1–99) bor.");
+    if (negate)
+      return done(
+        "",
+        session,
+        change((d) => {
+          const { [number]: _gone, ...acls } = d.acls ?? {};
+          return { ...d, acls };
+        }),
+      );
+    const action = rest[2];
+    if (!action || !(is(action, "permit") || is(action, "deny")))
+      return done(action ? invalid : incomplete);
+    const source = aclSource(rest.slice(3));
+    if (!source) return done(rest[3] ? invalid : incomplete);
+    return done(
+      "",
+      session,
+      change((d) => ({
+        ...d,
+        acls: {
+          ...d.acls,
+          [number]: [
+            ...(d.acls?.[number] ?? []),
+            { action: is(action, "permit") ? "permit" : "deny", ...source },
+          ],
+        },
+      })),
+    );
+  }
+  if (is(w0, "router") && is(w1, "ospf")) {
+    if (!w2) return done(incomplete);
+    if (!/^\d+$/.test(w2)) return done(invalid);
+    return done(
+      "",
+      { mode: "router" },
+      change((d) => ({ ...d, ospf: { process: w2, networks: d.ospf?.networks ?? [] } })),
+    );
+  }
+  if (negate && is(w1, "router") && is(w2, "ospf"))
+    return done(
+      "",
+      session,
+      change(({ ospf: _gone, ...d }) => d),
+    );
+  return undefined;
+}
+
 /** Runs one line on a host's command prompt. */
 export function host(lab: Lab, id: string, line: string): Omit<Result, "session"> {
   const device = lab.devices.find((d) => d.id === id)!;
@@ -486,8 +772,36 @@ export function host(lab: Lab, id: string, line: string): Omit<Result, "session"
   if (w0 === "help" || w0 === "?")
     return {
       lab,
-      output: "  ipconfig        IP sozlamalarini ko‘rish\n  ping <ip>       Ulanishni tekshirish",
+      output:
+        "  ipconfig           IP sozlamalarini ko‘rish\n  ipconfig /renew    Manzilni DHCP dan olish\n  ping <ip | nom>    Ulanishni tekshirish\n  nslookup <nom>     Nomni DNS orqali topish",
     };
+  if (w0 === "ipconfig" && w1 === "/renew") {
+    const next = renew(lab, id);
+    if (typeof next === "string")
+      return { lab, output: "DHCP request failed.\n\nMaslahat: " + next };
+    const got = next.devices.find((d) => d.id === id)!;
+    return {
+      lab: next,
+      output: [
+        "   IP Address......................: " + got.ports[0]!.ip,
+        "   Subnet Mask.....................: " + got.ports[0]!.mask,
+        "   Default Gateway.................: " + (got.gateway || "0.0.0.0"),
+        "   DNS Server......................: " + (got.dns || "0.0.0.0"),
+      ].join("\n"),
+    };
+  }
+  if (w0 === "nslookup") {
+    if (!w1) return { lab, output: "Foydalanish: nslookup <nom>" };
+    const found = resolve(lab, id, w1);
+    const server = device.dns || "0.0.0.0";
+    return {
+      lab,
+      output:
+        "ip" in found
+          ? `Server: [${server}]\nAddress:  ${server}\n\nName:   ${w1}\nAddress:  ${found.ip}`
+          : `Server: [${server}]\nAddress:  ${server}\n\n*** UnKnown can't find ${w1}: Non-existent domain\n\nMaslahat: ${found.reason}`,
+    };
+  }
   if (w0 === "ipconfig") {
     const port = device.ports[0]!;
     return {
@@ -498,11 +812,25 @@ export function host(lab: Lab, id: string, line: string): Omit<Result, "session"
         "   IPv4 Address. . . . . . . . . . : " + (port.ip || "0.0.0.0"),
         "   Subnet Mask . . . . . . . . . . : " + (port.mask || "0.0.0.0"),
         "   Default Gateway . . . . . . . . : " + (device.gateway || "0.0.0.0"),
+        ...(device.dns ? ["   DNS Server. . . . . . . . . . . : " + device.dns] : []),
       ].join("\n"),
     };
   }
   if (w0 === "ping") {
     if (!w1) return { lab, output: "Foydalanish: ping <ip manzil>" };
+    if (parseIp(w1) === undefined && /[a-z]/.test(w1)) {
+      const found = resolve(lab, id, w1);
+      if (!("ip" in found))
+        return {
+          lab,
+          output: `Ping request could not find host ${w1}. Please check the name and try again.\n\nMaslahat: ${found.reason}`,
+        };
+      const named = host(lab, id, "ping " + found.ip);
+      return {
+        ...named,
+        output: named.output.replace(`Pinging ${found.ip}`, `Pinging ${w1} [${found.ip}]`),
+      };
+    }
     const result = ping(lab, id, w1);
     const reply = () =>
       result.ok ? `Reply from ${w1}: bytes=32 time<1ms TTL=128` : "Request timed out.";

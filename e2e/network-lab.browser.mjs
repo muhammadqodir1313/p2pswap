@@ -260,5 +260,99 @@ test("network lab: build a network, configure a router by commands and ping", as
     .toBeLessThanOrEqual(0);
   await page.waitForTimeout(800);
   await capture("course-steps-390");
+
+  // Lab v3: DHCP, DNS and OSPF through the same command line.
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const cliOut = page.getByLabel("Buyruq natijalari");
+  const typeLines = async (lines) => {
+    for (const line of lines) {
+      await term.fill(line);
+      await term.press("Enter");
+    }
+  };
+  const openCli = async (name) => {
+    await page.getByRole("button", { name }).click();
+    await page.getByRole("button", { name: "Buyruq satri" }).click();
+  };
+  await page.goto(root + "/learn/lab");
+  await expect(
+    page.getByRole("heading", { name: "OSPF: routerlar yo‘lni o‘zi topadi" }),
+  ).toBeVisible();
+  await page.goto(root + "/learn/lab/dhcp");
+  await openCli("Marshrutizator R1");
+  await typeLines([
+    "enable",
+    "conf t",
+    "ip dhcp excluded-address 192.168.1.1 192.168.1.10",
+    "ip dhcp pool OFIS",
+    "network 192.168.1.0 255.255.255.0",
+    "default-router 192.168.1.1",
+    "dns-server 192.168.1.1",
+    "end",
+  ]);
+  for (const pc of ["Kompyuter PC-B", "Kompyuter PC-A"]) {
+    await openCli(pc);
+    await typeLines(["ipconfig /renew"]);
+  }
+  await expect(cliOut).toContainText("IP Address......................: 192.168.1.12");
+  await typeLines(["ping 192.168.1.11"]);
+  await expect(cliOut).toContainText("Reply from 192.168.1.11");
+  await page.getByRole("button", { name: "Sozlamalar" }).click();
+  await expect(page.getByText("Manzil DHCP dan olingan.")).toBeVisible();
+  await page.getByRole("button", { name: "Tekshirish" }).click();
+  await expect(page.getByText("Natija · 4/4")).toBeVisible();
+  await capture("v3-dhcp-done");
+
+  await page.goto(root + "/learn/lab/dns");
+  await openCli("Marshrutizator R1");
+  await typeLines([
+    "enable",
+    "conf t",
+    "ip host sayt.nur.local 192.168.1.20",
+    "ip dns server",
+    "end",
+  ]);
+  await page.getByRole("button", { name: "Kompyuter PC-A" }).click();
+  await page.getByRole("button", { name: "Sozlamalar" }).click();
+  await page.getByLabel("DNS server").fill("192.168.1.1");
+  await page.getByRole("button", { name: "Buyruq satri" }).click();
+  await typeLines(["nslookup sayt.nur.local", "ping sayt.nur.local"]);
+  await expect(cliOut).toContainText("Pinging sayt.nur.local [192.168.1.20]");
+  await page.getByRole("button", { name: "Tekshirish" }).click();
+  await expect(page.getByText("Natija · 4/4")).toBeVisible();
+  await capture("v3-dns-done");
+
+  await page.goto(root + "/learn/lab/ospf");
+  for (const [router, nets] of [
+    ["R1", ["192.168.1.0 0.0.0.255", "10.0.0.0 0.0.0.3"]],
+    ["R2", ["10.0.0.0 0.0.0.3", "10.0.0.4 0.0.0.3"]],
+    ["R3", ["10.0.0.4 0.0.0.3", "192.168.3.0 0.0.0.255"]],
+  ]) {
+    await openCli("Marshrutizator " + router);
+    await typeLines([
+      "enable",
+      "conf t",
+      "router ospf 1",
+      ...nets.map((n) => "network " + n + " area 0"),
+      "end",
+    ]);
+  }
+  await typeLines(["show ip route"]);
+  await expect(cliOut).toContainText("O    192.168.1.0/24 [110/3] via 10.0.0.5");
+  await openCli("Kompyuter PC-A");
+  await typeLines(["ping 192.168.3.10"]);
+  await expect(cliOut).toContainText("Reply from 192.168.3.10");
+  await page.getByRole("button", { name: "Tekshirish" }).click();
+  await expect(page.getByText("Natija · 4/4")).toBeVisible();
+  await page.waitForTimeout(600);
+  await capture("v3-ospf-done");
+  const axeV3 = await new AxeBuilder({ page })
+    .include(".nl-editor")
+    .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
+    .analyze();
+  assert.deepEqual(
+    axeV3.violations.map(({ id }) => id),
+    [],
+  );
   assert.deepEqual(errors, []);
 });

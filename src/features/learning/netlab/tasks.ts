@@ -1,11 +1,15 @@
 /**
- * Lab tasks for network practicals 1–6 (docs/network-lab/). Each task has a short step lesson shown
+ * Lab tasks for network practicals 1–10 (docs/network-lab/). Each task has a short step lesson shown
  * beside the lab. Each check reads only the lab
  * state, so progress is recomputed after every change. Formative: no grade, no XP.
  */
 import {
   addressOf,
   configSaved,
+  ospfNeighbors,
+  ospfRoutes,
+  parseIp,
+  resolve,
   connect,
   createDevice,
   isHost,
@@ -650,6 +654,402 @@ export const labTasks: readonly LabTask[] = [
       {
         label: "PC-A dan PC-B ga ping o‘tadi",
         test: (lab) => pings(lab, byName(lab, "PC-A"), "192.168.2.10"),
+      },
+    ],
+  },
+  {
+    id: "dhcp",
+    title: "DHCP: manzillarni avtomatik berish",
+    lessonId: "net-dhcp-dns",
+    intro:
+      "Ofisga yangi kompyuterlar keldi. Har biriga qo‘lda IP yozish o‘rniga R1 ni DHCP server qiling.",
+    lesson: [
+      read(
+        "DHCP — kompyuter tarmoqqa ulanganda unga IP manzil, maska, shlyuz va DNS server manzilini avtomatik beradigan xizmat.",
+        "DHCP hands a joining computer its address, mask, gateway and DNS server automatically.",
+      ),
+      read(
+        "Router ham DHCP server bo‘la oladi. Avval qo‘lda berilgan manzillar (router, printer, server) band qilinadi, keyin pul (pool) yoziladi.",
+        "A router can be the DHCP server. First reserve the fixed addresses, then define the pool.",
+        "R1(config)#ip dhcp excluded-address 192.168.1.1 192.168.1.10\nR1(config)#ip dhcp pool OFIS\nR1(dhcp-config)#network 192.168.1.0 255.255.255.0\nR1(dhcp-config)#default-router 192.168.1.1\nR1(dhcp-config)#dns-server 192.168.1.1",
+      ),
+      read(
+        "Kompyuterda ipconfig /renew manzil so‘raydi. Router berganlarini show ip dhcp binding ko‘rsatadi.",
+        "On a PC, ipconfig /renew asks for an address; show ip dhcp binding lists what the router gave.",
+      ),
+      quiz(
+        [
+          "excluded-address 192.168.1.1 192.168.1.10 dan keyin birinchi mijoz qaysi manzilni oladi?",
+          "After excluding .1 to .10, which address does the first client get?",
+        ],
+        ["192.168.1.1", "192.168.1.10", "192.168.1.11"],
+        2,
+        [
+          "1–10 band qilingan, shuning uchun birinchi bo‘sh manzil .11.",
+          ".1 to .10 are reserved, so the first free address is .11.",
+        ],
+      ),
+    ],
+    steps: [
+      "R1 da: enable, configure terminal, ip dhcp excluded-address 192.168.1.1 192.168.1.10",
+      "ip dhcp pool OFIS, network 192.168.1.0 255.255.255.0, default-router 192.168.1.1, dns-server 192.168.1.1, end.",
+      "PC-A va PC-B ning Buyruq satrida: ipconfig /renew",
+      "PC-A dan PC-B ga ping qiling. R1 da: show ip dhcp binding",
+    ],
+    table: [
+      ["Qurilma", "Interfeys", "IP manzil", "Izoh"],
+      ["R1", "G0/0", "192.168.1.1 /24", "Shlyuz va DHCP server"],
+      ["PC-A", "Fa0", "DHCP", "ipconfig /renew"],
+      ["PC-B", "Fa0", "DHCP", "ipconfig /renew"],
+    ],
+    starter: () => {
+      const lab = build(
+        [
+          ["router", "R1", 450, 100],
+          ["switch", "S1", 450, 270],
+          ["pc", "PC-A", 250, 440],
+          ["pc", "PC-B", 650, 440],
+        ],
+        [
+          ["R1", "S1"],
+          ["S1", "PC-A"],
+          ["S1", "PC-B"],
+        ],
+      );
+      return set(lab, "R1", portAt("G0/0", "192.168.1.1", "255.255.255.0"));
+    },
+    checks: [
+      {
+        label: "R1: 192.168.1.1–192.168.1.10 band qilingan",
+        test: (lab) =>
+          !!byName(lab, "R1")?.dhcpExcluded?.some(
+            ([low, high]) =>
+              (parseIp(low) ?? 0) <= (parseIp("192.168.1.1") ?? 0) &&
+              (parseIp(high) ?? 0) >= (parseIp("192.168.1.10") ?? 0),
+          ),
+      },
+      {
+        label: "R1: 192.168.1.0/24 puli, shlyuz 192.168.1.1",
+        test: (lab) =>
+          !!byName(lab, "R1")?.dhcpPools?.some(
+            (p) =>
+              p.network === "192.168.1.0" &&
+              p.mask === "255.255.255.0" &&
+              p.gateway === "192.168.1.1",
+          ),
+      },
+      {
+        label: "PC-A va PC-B manzilni DHCP dan olgan",
+        test: (lab) =>
+          ["PC-A", "PC-B"].every((name) => {
+            const d = byName(lab, name);
+            return !!d?.dhcp && !!addressOf(d.ports[0]) && d.gateway === "192.168.1.1";
+          }),
+      },
+      {
+        label: "PC-A dan PC-B ga ping o‘tadi",
+        test: (lab) => {
+          const b = byName(lab, "PC-B");
+          return !!b?.ports[0]?.ip && pings(lab, byName(lab, "PC-A"), b.ports[0].ip);
+        },
+      },
+    ],
+  },
+  {
+    id: "dns",
+    title: "DNS: nom bilan topish",
+    intro:
+      "O‘quv markazining ichki sayti 192.168.1.20 da. Xodimlar raqamni emas, sayt.nur.local nomini yozishi kerak.",
+    lesson: [
+      read(
+        "Odam nomni eslaydi, kompyuter raqamni. DNS nomni IP manzilga aylantiradi: sayt.nur.local → 192.168.1.20.",
+        "People remember names, computers use numbers. DNS turns a name into an address.",
+      ),
+      read(
+        "Kichik tarmoqda router ham DNS server bo‘la oladi. ip host yozuv qo‘shadi, ip dns server xizmatni yoqadi.",
+        "On a small network the router can answer names: ip host adds a record, ip dns server turns the service on.",
+        "R1(config)#ip host sayt.nur.local 192.168.1.20\nR1(config)#ip dns server",
+      ),
+      read(
+        "Kompyuter DNS serverning manzilini bilishi kerak. DHCP uni o‘zi beradi; bu topshiriqda qo‘lda yozasiz.",
+        "The PC must know the DNS server address. DHCP can give it; here you type it in.",
+        "C:\\>nslookup sayt.nur.local\nName:   sayt.nur.local\nAddress:  192.168.1.20",
+      ),
+      quiz(
+        [
+          "ping 192.168.1.20 ishlaydi, ping sayt.nur.local ishlamaydi. Nima tekshiriladi?",
+          "Pinging the address works, pinging the name fails. What do you check?",
+        ],
+        ["Kabel", "DNS sozlamasi", "Maska"],
+        1,
+        [
+          "Manzilga yo‘l bor, demak nomni manzilga aylantirish (DNS) ishlamayapti.",
+          "The path works, so the name lookup (DNS) is what fails.",
+        ],
+      ),
+    ],
+    steps: [
+      "PC-A dan: ping sayt.nur.local — nom topilmaganini ko‘ring.",
+      "R1 da: enable, configure terminal, ip host sayt.nur.local 192.168.1.20, ip dns server, end.",
+      "PC-A ni tanlab, Sozlamalarda DNS server: 192.168.1.1",
+      "PC-A dan: nslookup sayt.nur.local, keyin ping sayt.nur.local",
+    ],
+    table: [
+      ["Qurilma", "Interfeys", "IP manzil", "Izoh"],
+      ["R1", "G0/0", "192.168.1.1 /24", "Shlyuz va DNS server"],
+      ["Server-WEB", "Fa0", "192.168.1.20 /24", "sayt.nur.local"],
+      ["PC-A", "Fa0", "192.168.1.10 /24", "DNS: 192.168.1.1"],
+    ],
+    starter: () => {
+      let lab = build(
+        [
+          ["router", "R1", 450, 100],
+          ["switch", "S1", 450, 270],
+          ["pc", "PC-A", 250, 440],
+          ["server", "Server-WEB", 650, 440],
+        ],
+        [
+          ["R1", "S1"],
+          ["S1", "PC-A"],
+          ["S1", "Server-WEB"],
+        ],
+      );
+      lab = set(lab, "R1", portAt("G0/0", "192.168.1.1", "255.255.255.0"));
+      lab = set(lab, "Server-WEB", hostAt("192.168.1.20", "255.255.255.0", "192.168.1.1"));
+      return set(lab, "PC-A", hostAt("192.168.1.10", "255.255.255.0", "192.168.1.1"));
+    },
+    checks: [
+      {
+        label: "R1: sayt.nur.local → 192.168.1.20 yozuvi bor",
+        test: (lab) => byName(lab, "R1")?.hostTable?.["sayt.nur.local"] === "192.168.1.20",
+      },
+      {
+        label: "R1: DNS xizmati yoqilgan",
+        test: (lab) => !!byName(lab, "R1")?.dnsServer,
+      },
+      {
+        label: "PC-A ning DNS serveri 192.168.1.1",
+        test: (lab) => byName(lab, "PC-A")?.dns === "192.168.1.1",
+      },
+      {
+        label: "PC-A dan ping sayt.nur.local o‘tadi",
+        test: (lab) => {
+          const pc = byName(lab, "PC-A");
+          if (!pc) return false;
+          const found = resolve(lab, pc.id, "sayt.nur.local");
+          return "ip" in found && pings(lab, pc, found.ip);
+        },
+      },
+    ],
+  },
+  {
+    id: "acl",
+    title: "ACL: serverni himoyalash",
+    lessonId: "net-security-basics",
+    intro:
+      "Buxgalteriya serveri alohida tarmoqda. Mehmonlar kompyuteri (PC-A) unga kira olmasligi, xodim (PC-B) esa kira olishi kerak.",
+    lesson: [
+      read(
+        "ACL (access list) — routerdagi qoidalar ro‘yxati: qaysi paket o‘tadi (permit), qaysi to‘xtaydi (deny).",
+        "An ACL is a list of rules on a router: which packets pass (permit) and which stop (deny).",
+      ),
+      read(
+        "Qoidalar yuqoridan pastga tekshiriladi, birinchi mos kelgani ishlaydi. Oxirida yashirin “deny any” bor: hech biri mos kelmasa, paket to‘xtaydi.",
+        "Rules are checked top to bottom and the first match wins. A hidden deny any sits at the end.",
+        "R1(config)#access-list 1 deny host 192.168.10.10\nR1(config)#access-list 1 permit any",
+      ),
+      read(
+        "Standart ACL (1–99) faqat manba manzilini ko‘radi, shuning uchun uni manzilga yaqin interfeysga, chiquvchi (out) yo‘nalishda qo‘yiladi.",
+        "A standard ACL (1–99) only sees the source, so place it close to the destination, outbound.",
+        "R1(config)#interface g0/1\nR1(config-if)#ip access-group 1 out",
+      ),
+      quiz(
+        [
+          "access-list 1 deny host 192.168.10.10 dan keyin permit any yozilmasa nima bo‘ladi?",
+          "What happens without the permit any line?",
+        ],
+        ["Faqat PC-A to‘xtaydi", "Hamma paket to‘xtaydi", "Hamma paket o‘tadi"],
+        1,
+        [
+          "Oxiridagi yashirin deny any qolgan hamma paketni to‘xtatadi.",
+          "The hidden deny any at the end stops everything else.",
+        ],
+      ),
+    ],
+    steps: [
+      "PC-A va PC-B dan 192.168.20.10 ga ping qiling — ikkalasi ham o‘tadi.",
+      "R1 da: enable, configure terminal, access-list 1 deny host 192.168.10.10, access-list 1 permit any",
+      "interface g0/1, ip access-group 1 out, end.",
+      "Yana ping qiling: PC-A to‘xtaydi, PC-B o‘tadi. R1 da: show access-lists",
+    ],
+    table: [
+      ["Qurilma", "Interfeys", "IP manzil", "Shlyuz"],
+      ["R1", "G0/0", "192.168.10.1 /24", "—"],
+      ["R1", "G0/1", "192.168.20.1 /24", "—"],
+      ["PC-A (mehmon)", "Fa0", "192.168.10.10 /24", "192.168.10.1"],
+      ["PC-B (xodim)", "Fa0", "192.168.10.11 /24", "192.168.10.1"],
+      ["Server-BUX", "Fa0", "192.168.20.10 /24", "192.168.20.1"],
+    ],
+    starter: () => {
+      let lab = build(
+        [
+          ["router", "R1", 450, 100],
+          ["switch", "S1", 250, 270],
+          ["switch", "S2", 650, 270],
+          ["pc", "PC-A", 150, 440],
+          ["pc", "PC-B", 350, 440],
+          ["server", "Server-BUX", 650, 440],
+        ],
+        [
+          ["R1", "S1"],
+          ["R1", "S2"],
+          ["S1", "PC-A"],
+          ["S1", "PC-B"],
+          ["S2", "Server-BUX"],
+        ],
+      );
+      lab = set(lab, "R1", portAt("G0/0", "192.168.10.1", "255.255.255.0"));
+      lab = set(lab, "R1", portAt("G0/1", "192.168.20.1", "255.255.255.0"));
+      lab = set(lab, "PC-A", hostAt("192.168.10.10", "255.255.255.0", "192.168.10.1"));
+      lab = set(lab, "PC-B", hostAt("192.168.10.11", "255.255.255.0", "192.168.10.1"));
+      return set(lab, "Server-BUX", hostAt("192.168.20.10", "255.255.255.0", "192.168.20.1"));
+    },
+    checks: [
+      {
+        label: "ACL 1: avval deny host 192.168.10.10, keyin permit any",
+        test: (lab) => {
+          const acl = byName(lab, "R1")?.acls?.["1"] ?? [];
+          const deny = acl.findIndex(
+            (e) => e.action === "deny" && e.source === "192.168.10.10" && e.wildcard === "0.0.0.0",
+          );
+          const permit = acl.findIndex(
+            (e) => e.action === "permit" && e.wildcard === "255.255.255.255",
+          );
+          return deny >= 0 && permit > deny;
+        },
+      },
+      {
+        label: "ACL 1 interfeysga qo‘yilgan (ip access-group)",
+        test: (lab) => !!byName(lab, "R1")?.ports.some((p) => p.aclIn === "1" || p.aclOut === "1"),
+      },
+      {
+        label: "PC-A dan serverga ping o‘tmaydi",
+        test: (lab) =>
+          !!byName(lab, "R1")?.acls?.["1"]?.length &&
+          !pings(lab, byName(lab, "PC-A"), "192.168.20.10"),
+      },
+      {
+        label: "PC-B dan serverga ping o‘tadi",
+        test: (lab) => pings(lab, byName(lab, "PC-B"), "192.168.20.10"),
+      },
+    ],
+  },
+  {
+    id: "ospf",
+    title: "OSPF: routerlar yo‘lni o‘zi topadi",
+    intro:
+      "Uch filial ketma-ket ulangan. Har routerga statik marshrut yozish o‘rniga OSPF yoqing — ular yo‘llarni bir-biriga o‘zi aytadi.",
+    lesson: [
+      read(
+        "Statik marshrut kichik tarmoqda yaxshi. Router ko‘paysa, har biriga qo‘lda yozish qiyin va xato ko‘payadi.",
+        "Static routes suit small networks. With more routers, typing them everywhere gets slow and error-prone.",
+      ),
+      read(
+        "OSPF — dinamik marshrutlash protokoli. Qo‘shni routerlar tanishadi (neighbor) va o‘z tarmoqlarini bir-biriga e’lon qiladi.",
+        "OSPF is a dynamic routing protocol: neighbouring routers meet and advertise their networks.",
+      ),
+      read(
+        "network buyrug‘i qaysi interfeyslar OSPF da ishlashini aytadi. Wildcard — maskaning teskarisi: /24 uchun 0.0.0.255, /30 uchun 0.0.0.3.",
+        "The network command picks the interfaces that run OSPF. The wildcard is the inverse mask.",
+        "R1(config)#router ospf 1\nR1(config-router)#network 192.168.1.0 0.0.0.255 area 0\nR1(config-router)#network 10.0.0.0 0.0.0.3 area 0",
+      ),
+      read(
+        "show ip ospf neighbor qo‘shnilarni, show ip route esa O belgili o‘rganilgan yo‘llarni ko‘rsatadi.",
+        "show ip ospf neighbor lists neighbours; show ip route marks learned routes with O.",
+      ),
+      quiz(
+        [
+          "255.255.255.252 maskasi uchun wildcard qaysi?",
+          "Which wildcard matches the mask 255.255.255.252?",
+        ],
+        ["0.0.0.3", "0.0.0.252", "255.255.255.3"],
+        0,
+        ["255 − 252 = 3, demak 0.0.0.3.", "255 − 252 = 3, so 0.0.0.3."],
+      ),
+    ],
+    steps: [
+      "R1 da: router ospf 1, network 192.168.1.0 0.0.0.255 area 0, network 10.0.0.0 0.0.0.3 area 0, end.",
+      "R2 da: router ospf 1, network 10.0.0.0 0.0.0.3 area 0, network 10.0.0.4 0.0.0.3 area 0, end.",
+      "R3 da: router ospf 1, network 10.0.0.4 0.0.0.3 area 0, network 192.168.3.0 0.0.0.255 area 0, end.",
+      "R2 da: show ip ospf neighbor. R1 da: show ip route",
+      "PC-A dan: ping 192.168.3.10",
+    ],
+    table: [
+      ["Qurilma", "Interfeys", "IP manzil", "Shlyuz"],
+      ["R1", "G0/0", "192.168.1.1 /24", "—"],
+      ["R1", "G0/1", "10.0.0.1 /30", "—"],
+      ["R2", "G0/0", "10.0.0.2 /30", "—"],
+      ["R2", "G0/1", "10.0.0.5 /30", "—"],
+      ["R3", "G0/0", "10.0.0.6 /30", "—"],
+      ["R3", "G0/1", "192.168.3.1 /24", "—"],
+      ["PC-A", "Fa0", "192.168.1.10 /24", "192.168.1.1"],
+      ["PC-B", "Fa0", "192.168.3.10 /24", "192.168.3.1"],
+    ],
+    starter: () => {
+      let lab = build(
+        [
+          ["router", "R1", 180, 130],
+          ["router", "R2", 450, 130],
+          ["router", "R3", 720, 130],
+          ["switch", "S1", 180, 300],
+          ["switch", "S3", 720, 300],
+          ["pc", "PC-A", 180, 460],
+          ["pc", "PC-B", 720, 460],
+        ],
+        [
+          ["R1", "S1"],
+          ["R1", "R2"],
+          ["R2", "R3"],
+          ["R3", "S3"],
+          ["S1", "PC-A"],
+          ["S3", "PC-B"],
+        ],
+      );
+      const net = "255.255.255.252";
+      lab = set(lab, "R1", portAt("G0/0", "192.168.1.1", "255.255.255.0"));
+      lab = set(lab, "R1", portAt("G0/1", "10.0.0.1", net));
+      lab = set(lab, "R2", portAt("G0/0", "10.0.0.2", net));
+      lab = set(lab, "R2", portAt("G0/1", "10.0.0.5", net));
+      lab = set(lab, "R3", portAt("G0/0", "10.0.0.6", net));
+      lab = set(lab, "R3", portAt("G0/1", "192.168.3.1", "255.255.255.0"));
+      lab = set(lab, "PC-A", hostAt("192.168.1.10", "255.255.255.0", "192.168.1.1"));
+      return set(lab, "PC-B", hostAt("192.168.3.10", "255.255.255.0", "192.168.3.1"));
+    },
+    checks: [
+      {
+        label: "R2 ning ikki OSPF qo‘shnisi bor (R1 va R3)",
+        test: (lab) => {
+          const r2 = byName(lab, "R2");
+          return !!r2 && ospfNeighbors(lab, r2).length === 2;
+        },
+      },
+      {
+        label: "R1 192.168.3.0/24 ni OSPF orqali o‘rgangan",
+        test: (lab) => {
+          const r1 = byName(lab, "R1");
+          return !!r1 && ospfRoutes(lab, r1).some((r) => r.network === "192.168.3.0");
+        },
+      },
+      {
+        label: "R3 192.168.1.0/24 ni OSPF orqali o‘rgangan",
+        test: (lab) => {
+          const r3 = byName(lab, "R3");
+          return !!r3 && ospfRoutes(lab, r3).some((r) => r.network === "192.168.1.0");
+        },
+      },
+      {
+        label: "PC-A dan PC-B ga ping o‘tadi",
+        test: (lab) => pings(lab, byName(lab, "PC-A"), "192.168.3.10"),
       },
     ],
   },

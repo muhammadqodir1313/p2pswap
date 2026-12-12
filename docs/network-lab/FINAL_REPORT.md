@@ -78,12 +78,45 @@ or assets copied) and Lab v2.
 - **Not in the course yet.** Tasks 4–6 have no networks course lesson to link from: the course has no
   VLAN or routing lessons. Adding them is the networks course rewrite (separate step).
 
-## Model limits (by design, v1)
+## Lab v3: DHCP, DNS, ACL and OSPF (founder go-ahead, 12 December 2026)
+
+The founder said "Ha, boshla" to Lab v3. It uses the same lesson + lab screen. There is no new design.
+
+- **DHCP.** On a router: `ip dhcp excluded-address`, then `ip dhcp pool` with `network`,
+  `default-router` and `dns-server` in `(dhcp-config)#`, and `show ip dhcp binding`. On a host,
+  `ipconfig /renew` asks the first router on its layer-2 segment that has a pool for that network. The
+  host gets the lowest free address that is not excluded and not already used. Typing an address by
+  hand in Settings clears the DHCP flag. There are no leases or timers.
+- **DNS.** On a router: `ip host <nom> <ip>`, `ip dns server` and `show hosts`. Hosts have a new
+  "DNS server" field in Settings, which DHCP can also fill. Hosts gain `nslookup <nom>` and
+  `ping <nom>`. Every failure has a "Maslahat:" hint: no DNS address, server unreachable, service off,
+  or no record.
+- **ACL.** Standard numbered lists only (1–99): `access-list N permit|deny host A | A wildcard | any`,
+  `ip access-group N in|out` and `show access-lists`. Rules are checked top to bottom, and the hidden
+  deny any applies at the end. A list that does not exist yet lets everything through, as in IOS. The
+  check matches the packet's source address on the router interface it enters or leaves. Replies are
+  checked too. Traffic the router itself sends is not filtered.
+- **OSPF.** Single area, every link costs 1. Commands: `router ospf N`, `network A wildcard area X`
+  (and `no network`), `show ip ospf neighbor`, and `O` routes `[110/cost]` in `show ip route`.
+  Two routers are neighbours when the interfaces facing each other are both in OSPF, in the same area
+  and on the same subnet. Routes come from a breadth-first walk over the neighbours. Static routes win
+  over OSPF for the same prefix, because their distance is lower. There are no hello timers, DR/BDR
+  elections or multiple areas.
+- **Tasks.** The tasks are numbered 7–10:
+  - 7 *DHCP: manzillarni avtomatik berish* links from lesson `net-dhcp-dns`.
+  - 8 *DNS: nom bilan topish* uses `sayt.nur.local` on a server at 192.168.1.20.
+  - 9 *ACL: serverni himoyalash* links from lesson `net-security-basics`. The guest PC-A is blocked
+    from the accounting server and staff PC-B is allowed.
+  - 10 *OSPF: routerlar yo‘lni o‘zi topadi* uses three routers in a chain.
+
+  Each task has 4 checks and a short lesson with one question. The names are fictional, in the "Nur"
+  setting.
+
+## Model limits (by design)
 
 - Layer 2: no STP, MAC tables, port security or trunk allowed-VLAN lists.
-- Layer 3: no dynamic routing (RIP/OSPF), ACLs or NAT.
-- Hosts use static addressing only (no DHCP or DNS yet).
-- These are the v2 (VLAN, Inter-VLAN, static routing) and v3 (RIP/OSPF simplified, ACL, DHCP, DNS) scope.
+- Layer 3: no NAT, extended ACLs, RIP, multi-area OSPF or OSPF costs. DHCP has no leases or relay.
+- DNS is a router host table only, with no DNS server on Server devices and no recursion.
 
 ## Product rules kept
 
@@ -99,7 +132,7 @@ or assets copied) and Lab v2.
 |---|---|
 | `npm run typecheck` | pass |
 | `npm run lint` | 0 errors, 13 warnings (pre-existing) |
-| `npm run test:unit` | 372/372 (8 in `test/netlab.unit.test.mjs`) |
+| `npm run test:unit` | 372/372 (8 in `test/netlab.unit.test.mjs`). After v3: 378/378 (12 lab tests) |
 | `npm run build` | exit 0 |
 | `node scripts/learning-demo/verify-profiles.mjs netlab` | pass |
 
@@ -114,3 +147,11 @@ change; the editor now also saves when it closes.
 
 Evidence screenshots (not committed): `home`, `task-1-done`, `task-3-router-cli`, `task-3-packet`,
 `task-3-done`, `task-3-390` under the run's `evidence/network-lab/` folder.
+
+Lab v3 browser check (same profile): a learner configures DHCP on R1 and runs `ipconfig /renew` on
+PC-B and then PC-A, which get .11 and .12. PC-A pings PC-B and the Settings panel shows the DHCP note.
+Next the learner adds the DNS record, types the DNS address in Settings, and runs `nslookup` and
+`ping sayt.nur.local`. Finally the learner turns on OSPF on all three routers and checks the `O`
+route and a ping across. Every task reaches "Natija · 4/4", and axe finds no violations. The test found
+one bug: the UI did not save lab changes made by host commands, so `ipconfig /renew` was lost. That is
+now fixed. Screenshots (not committed): `v3-dhcp-done`, `v3-dns-done`, `v3-ospf-done`.

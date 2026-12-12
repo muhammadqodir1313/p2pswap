@@ -686,7 +686,7 @@ function DevicePanel({
   const [session, setSession] = useState<Session>(newSession);
   const [log, setLog] = useState<string>(() =>
     hostDevice
-      ? "Buyruqlar: ipconfig, ping <ip>"
+      ? "Buyruqlar: ipconfig, ipconfig /renew, ping <ip | nom>, nslookup <nom>"
       : device.banner
         ? device.banner + "\n"
         : "Press RETURN to get started.",
@@ -706,6 +706,7 @@ function DevicePanel({
     if (hostDevice) {
       const result = host(lab, device.id, line);
       setLog((old) => old + "\n" + before + "\n" + result.output);
+      if (result.lab !== lab) onLab(result.lab);
       if (result.ping) onPing(result.ping.path, result.ping.ok);
     } else {
       const result = cisco(lab, device.id, session, line);
@@ -769,10 +770,10 @@ function DevicePanel({
               />
             </label>
             {field("IP manzil", port.ip, !port.ip || parseIp(port.ip) !== undefined, (ip) =>
-              edit((d) => ({ ...d, ports: [{ ...d.ports[0]!, ip }] })),
+              edit((d) => ({ ...d, dhcp: false, ports: [{ ...d.ports[0]!, ip }] })),
             )}
             {field("Maska", port.mask, !port.mask || parseMask(port.mask) !== undefined, (mask) =>
-              edit((d) => ({ ...d, ports: [{ ...d.ports[0]!, mask }] })),
+              edit((d) => ({ ...d, dhcp: false, ports: [{ ...d.ports[0]!, mask }] })),
             )}
             {field(
               "Shlyuz (gateway)",
@@ -780,7 +781,17 @@ function DevicePanel({
               !device.gateway || parseIp(device.gateway) !== undefined,
               (gateway) => edit((d) => ({ ...d, gateway })),
             )}
-            <p className="nl-muted">Ulanishni tekshirish uchun Buyruq satrida ping yozing.</p>
+            {field(
+              "DNS server",
+              device.dns,
+              !device.dns || parseIp(device.dns) !== undefined,
+              (dns) => edit((d) => ({ ...d, dns })),
+            )}
+            {device.dhcp && <p className="nl-muted">Manzil DHCP dan olingan.</p>}
+            <p className="nl-muted">
+              Ulanishni tekshirish uchun Buyruq satrida ping yozing. Manzilni avtomatik olish uchun:
+              ipconfig /renew
+            </p>
           </div>
         ) : (
           <div className="nl-form">
