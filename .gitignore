@@ -43,3 +43,7 @@ functions/.deploy-backup-*/
 .playwright-cli/
 docs/**/runtime/
 docs/**/evidence/**/*.png
+
+# Local environment (keep .env.example as the template)
+.env
+.env.local
