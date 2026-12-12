@@ -673,6 +673,7 @@
     "fileSaved": "Saved file: {{name}}",
     "upload": "Choose a PDF file",
     "uploaded": "PDF saved.",
+    "uploading": "Uploading the PDF…",
     "tooLarge": "The file is larger than 3 MB.",
     "fileRule": "PDF only, up to 3 MB. Only you can see the file.",
     "download": "Download PDF",

@@ -320,6 +320,7 @@ test("authenticated six-path Learning journey, pinned history, responsive practi
   await expect(cyberSteps.getByRole("status")).toContainText("Unchalik emas");
   await cyberSteps.getByRole("button", { name: "Shoshiltirish" }).click();
   await expect(cyberSteps.getByRole("status")).toContainText("To‘g‘ri!");
+  await expect(cyberSteps.locator(".ls-choice[data-state=correct] .ls-drawn-check")).toBeVisible();
   await page.waitForTimeout(800);
   await screenshot("10-cyber-quiz-390");
   await cyberNext.click();
@@ -534,6 +535,10 @@ test("authenticated six-path Learning journey, pinned history, responsive practi
     buffer: Buffer.from("%PDF-1.4\n% PeerSwap test resume\n%%EOF\n"),
   });
   await expect(page.getByText("Saqlangan fayl: cv.pdf")).toBeVisible();
+  const uploaded = page.locator(".resume-upload[data-state=done]");
+  await expect(uploaded).toContainText("PDF saqlandi.");
+  await page.waitForTimeout(600);
+  await uploaded.screenshot({ path: join(process.env.QA_RESULTS, "resume-upload-done.png") });
   const [download] = await Promise.all([
     page.waitForEvent("download"),
     page.getByRole("button", { name: "PDF ni yuklab olish" }).click(),

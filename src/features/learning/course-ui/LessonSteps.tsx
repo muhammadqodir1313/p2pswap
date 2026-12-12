@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { ArrowLeft, ArrowRight, Check, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, X } from "lucide-react";
 import type { LessonStep } from "../content/course/types";
 import type { Words } from "../content/expanded/types";
 import { playFeedback } from "../activities/feedback-audio";
@@ -96,7 +96,7 @@ export function LessonSteps({
       {finished ? (
         <div className="ls-card ls-done" key="done">
           <div className="ls-badge" aria-hidden="true">
-            <Check />
+            <DrawnCheck />
           </div>
           <h2 id="ls-step-title" ref={heading} tabIndex={-1}>
             {t("Lesson complete!", "Dars tugadi!")}
@@ -149,7 +149,7 @@ export function LessonSteps({
                       onClick={() => pick(i)}
                     >
                       <span className="ls-choice-mark" aria-hidden="true">
-                        {state === "correct" ? <Check /> : state === "wrong" ? <X /> : i + 1}
+                        {state === "correct" ? <DrawnCheck /> : state === "wrong" ? <X /> : i + 1}
                       </span>
                       {typeof choice === "string" ? <code>{choice}</code> : word(choice)}
                     </button>
@@ -189,5 +189,14 @@ export function LessonSteps({
         </div>
       ) : null}
     </section>
+  );
+}
+
+/** Check mark that draws itself in once (static when reduced motion is on). */
+export function DrawnCheck() {
+  return (
+    <svg viewBox="0 0 24 24" className="ls-drawn-check" aria-hidden="true">
+      <path d="M5 12.5l4.5 4.5L19 7.5" pathLength={1} />
+    </svg>
   );
 }

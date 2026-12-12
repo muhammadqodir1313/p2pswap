@@ -268,7 +268,23 @@
   margin: 0;
   font-size: clamp(1.5rem, 3vw, 2.1rem);
 }
+/* Drawn check: shared by step answers and the resume upload. */
+.ls-drawn-check {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
 @media (prefers-reduced-motion: no-preference) {
+  .ls-drawn-check path {
+    stroke-dasharray: 1;
+    animation: ls-draw 360ms cubic-bezier(0.2, 0.75, 0.2, 1) 80ms both;
+  }
+  .ls-badge .ls-drawn-check path {
+    animation-duration: 480ms;
+    animation-delay: 220ms;
+  }
   .ls-card {
     animation: ls-in 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
   }
@@ -282,6 +298,14 @@
 @media (prefers-reduced-motion: reduce) {
   .ls-bar > span {
     transition: none;
+  }
+}
+@keyframes ls-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
   }
 }
 @keyframes ls-in {

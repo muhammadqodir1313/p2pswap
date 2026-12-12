@@ -13,6 +13,7 @@ import { catalog, contentCopy } from "../content/catalog";
 import { learningApi } from "../persistence/api";
 import { useLearningScope } from "../persistence/scope";
 import { LightStrands } from "../LightStrands";
+import { DrawnCheck } from "../course-ui/LessonSteps";
 import "./resume.css";
 
 const experience = z.object({
@@ -225,6 +226,8 @@ export function ResumeBuilder() {
   });
   const [form, setForm] = useState<Form | null>(null);
   const [notice, setNotice] = useState("");
+  // Upload feedback: a ring while the PDF is sent (no byte progress is known), then a check.
+  const [upload, setUpload] = useState<"busy" | "done">();
   useEffect(() => {
     if (query.data && !form) {
       const { headline, summary, experience, education, links } = query.data.resume;
@@ -387,12 +390,33 @@ export function ResumeBuilder() {
                 event.target.value = "";
                 if (!chosen) return;
                 if (chosen.size > 3 * 1024 * 1024) return setNotice(t("resume.tooLarge"));
-                action.mutate(async () => {
-                  await call("resumeUpload", { name: chosen.name, data: await asBase64(chosen) });
-                  return t("resume.uploaded");
-                });
+                setUpload("busy");
+                action.mutate(
+                  async () => {
+                    await call("resumeUpload", { name: chosen.name, data: await asBase64(chosen) });
+                    return t("resume.uploaded");
+                  },
+                  {
+                    onSuccess: () => setUpload("done"),
+                    onError: () => setUpload(undefined),
+                  },
+                );
               }}
+              disabled={upload === "busy"}
             />
+            {upload && (
+              <p
+                className="resume-upload"
+                data-state={upload}
+                role="status"
+                aria-hidden={upload === "done" || undefined}
+              >
+                <span className="resume-upload-mark">
+                  {upload === "done" ? <DrawnCheck /> : <span className="resume-upload-ring" />}
+                </span>
+                {upload === "done" ? t("resume.uploaded") : t("resume.uploading")}
+              </p>
+            )}
             {saved && (
               <div className="learning-certificate-actions">
                 <Button
@@ -424,11 +448,12 @@ export function ResumeBuilder() {
                 <Button
                   type="button"
                   variant="ghost"
-                  onClick={() =>
+                  onClick={() => {
+                    setUpload(undefined);
                     action.mutate(
                       async () => (await call("resumeRemoveFile", {}), t("resume.fileRemoved")),
-                    )
-                  }
+                    );
+                  }}
                 >
                   <Trash2 aria-hidden="true" />
                   {t("resume.removeFile")}

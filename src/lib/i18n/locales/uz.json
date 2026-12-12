@@ -865,6 +865,7 @@
     "fileSaved": "Saqlangan fayl: {{name}}",
     "upload": "PDF fayl tanlash",
     "uploaded": "PDF saqlandi.",
+    "uploading": "PDF yuklanmoqda…",
     "tooLarge": "Fayl 3 MB dan katta.",
     "fileRule": "Faqat PDF, 3 MB gacha. Fayl faqat sizga ko‘rinadi.",
     "download": "PDF ni yuklab olish",

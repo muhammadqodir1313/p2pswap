@@ -380,3 +380,55 @@
     -webkit-print-color-adjust: exact;
   }
 }
+
+/* Upload feedback: an indeterminate ring while sending, then a drawn check. */
+.resume-upload {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0;
+  font-weight: 650;
+}
+.resume-upload[data-state="done"] {
+  color: var(--resume-lime-deep);
+}
+.resume-upload-mark {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
+  border-radius: 50%;
+}
+.resume-upload[data-state="done"] .resume-upload-mark {
+  background: var(--resume-lime-deep);
+  color: #fff;
+}
+.resume-upload-mark svg {
+  inline-size: 1.1rem;
+  block-size: 1.1rem;
+}
+.resume-upload-ring {
+  inline-size: 1.4rem;
+  block-size: 1.4rem;
+  border: 3px solid color-mix(in srgb, currentColor 20%, transparent);
+  border-top-color: currentColor;
+  border-radius: 50%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .resume-upload-ring {
+    animation: resume-spin 800ms linear infinite;
+  }
+  .resume-upload[data-state="done"] .resume-upload-mark {
+    animation: resume-pop 320ms cubic-bezier(0.2, 0.75, 0.2, 1);
+  }
+}
+@keyframes resume-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+@keyframes resume-pop {
+  from {
+    transform: scale(0.6);
+  }
+}
