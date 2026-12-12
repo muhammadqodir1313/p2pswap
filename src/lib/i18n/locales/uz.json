@@ -897,5 +897,11 @@
     "lessonTitle": "Amaliyot: tarmoq laboratoriyasi",
     "lessonBody": "Darsda o‘rganganingizni virtual tarmoqda sinab ko‘ring: qurilmalarni ulang, sozlang va ping qiling.",
     "lessonOpen": "Laboratoriyani ochish"
+  },
+  "ctf": {
+    "open": "Kiberxavfsizlik CTF",
+    "lessonTitle": "Amaliyot: CTF topshirig‘i",
+    "lessonBody": "Darsdagi mavzuni xayoliy tizimda sinab ko‘ring: yashirin flagni toping, server uni tekshiradi.",
+    "lessonOpen": "Topshiriqni ochish"
   }
 }

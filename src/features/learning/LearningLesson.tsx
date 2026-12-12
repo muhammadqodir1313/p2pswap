@@ -22,8 +22,9 @@ import { LearningCode } from "./LearningCode";
 import { LessonCurriculum } from "./LessonCurriculum";
 import { useCourseEnrollment, useLearningJourneyAccess } from "./persistence/scope";
 import { lessonProgress } from "./persistence/publication";
-import { learningProductionBuild, learningWorkspaceEnabled } from "./preview";
+import { learningCtfEnabled, learningProductionBuild, learningWorkspaceEnabled } from "./preview";
 import { tasksForLesson } from "./netlab/tasks.ts";
+import { challengesForLesson } from "./ctf/challenges.ts";
 import { networksSteps } from "./content/expanded/networks-steps.ts";
 import { cyberSteps } from "./content/expanded/cyber-steps.ts";
 import { LessonSteps } from "./course-ui/LessonSteps";
@@ -117,6 +118,8 @@ export function LearningLesson({
   const index = lessons.findIndex((item) => item.id === lessonId);
   const lesson = lessons[index];
   const labTasks = courseId === "networks-fundamentals" ? tasksForLesson(lessonId) : [];
+  const ctfTasks =
+    learningCtfEnabled && courseId === "cyber-fundamentals" ? challengesForLesson(lessonId) : [];
   const steps =
     courseId === "networks-fundamentals"
       ? networksSteps[lessonId]
@@ -303,6 +306,32 @@ export function LearningLesson({
                       aria-label={t("lab.lessonOpen") + ": " + labTask.title}
                     >
                       {t("lab.lessonOpen")}
+                      <ArrowRight aria-hidden="true" />
+                    </Link>
+                  </Button>
+                </div>
+              ))}
+            </section>
+          )}
+          {ctfTasks.length > 0 && (
+            <section
+              className="learning-panel learning-lab-card"
+              aria-labelledby="learning-ctf-title"
+            >
+              <h2 id="learning-ctf-title">{t("ctf.lessonTitle")}</h2>
+              <p>{t("ctf.lessonBody")}</p>
+              {ctfTasks.map((ctf) => (
+                <div key={ctf.id} className="grid gap-2">
+                  <p>
+                    <strong>{ctf.title}</strong>
+                  </p>
+                  <Button asChild className="justify-self-start">
+                    <Link
+                      to="/learn/ctf/$ctfId"
+                      params={{ ctfId: ctf.id }}
+                      aria-label={t("ctf.lessonOpen") + ": " + ctf.title}
+                    >
+                      {t("ctf.lessonOpen")}
                       <ArrowRight aria-hidden="true" />
                     </Link>
                   </Button>

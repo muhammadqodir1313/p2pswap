@@ -33,6 +33,10 @@ export const learningV2Enabled =
 export const learningGemsEnabled =
   learningV2Enabled && !learningProductionBuild && import.meta.env["VITE_LEARNING_GEMS"] === "true";
 
+/** Cybersecurity CTF (docs/cyber-ctf/). Server-checked flags, emulator only, off by default. */
+export const learningCtfEnabled =
+  learningV2Enabled && !learningProductionBuild && import.meta.env["VITE_LEARNING_CTF"] === "true";
+
 /** Course skeletons (docs/learning-courses-and-mechanics/COURSE_PLAN.md). DEMO, device-only. */
 export const learningCourseLabEnabled =
   learningV2Enabled &&

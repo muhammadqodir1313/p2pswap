@@ -705,5 +705,11 @@
     "lessonTitle": "Practice: network lab",
     "lessonBody": "Try what you learned in a virtual network: connect devices, configure them and ping.",
     "lessonOpen": "Open the lab"
+  },
+  "ctf": {
+    "open": "Cybersecurity CTF",
+    "lessonTitle": "Practice: CTF challenge",
+    "lessonBody": "Try the lesson topic on a fictional system: find the hidden flag and the server checks it.",
+    "lessonOpen": "Open the challenge"
   }
 }

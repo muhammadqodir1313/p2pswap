@@ -15,7 +15,7 @@ import {
   useLanguage,
 } from "./client";
 import { Balance } from "./Balance";
-import { learningCourseLabEnabled } from "../preview";
+import { learningCourseLabEnabled, learningCtfEnabled } from "../preview";
 import { catalog, pathCourses } from "../content/catalog";
 import { courseLessons } from "../content/schema";
 import { catalogHidden, journeyPilots } from "../journey-pilot/pilots";
@@ -128,6 +128,12 @@ export function CatalogV2() {
             search={studySearch}
           >
             {t("Resume lesson", "Darsni davom ettirish")}{" "}
+            <ArrowRight size={17} aria-hidden="true" />
+          </Link>
+        )}
+        {learningCtfEnabled && (
+          <Link className="lv2-button" to="/learn/ctf">
+            {t("Cybersecurity CTF", "Kiberxavfsizlik CTF")}{" "}
             <ArrowRight size={17} aria-hidden="true" />
           </Link>
         )}

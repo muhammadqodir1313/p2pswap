@@ -91,6 +91,8 @@ async function learningErase(options) {
                 refs.profile.collection("learning_v2_enrollments"),
                 refs.profile.collection("learning_v2_attempts"),
                 refs.profile.collection("learning_v2_limits"),
+                refs.profile.collection("learning_ctf_solves"),
+                refs.profile.collection("learning_ctf_limits"),
             ]) {
                 const page = await tx.get(collection.limit(batchSize));
                 if (!page.empty) {

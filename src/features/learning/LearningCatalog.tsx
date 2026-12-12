@@ -21,6 +21,7 @@ import {
   VerifiedPathProgress,
 } from "./persistence/ProgressPanels";
 import { Outline } from "./LearningCourse";
+import { learningCtfEnabled } from "./preview";
 import {
   CourseList,
   CourseMetadata,
@@ -102,6 +103,11 @@ export function LearningCatalog({
         <Button variant="outline" asChild>
           <Link to="/learn/lab">{t("lab.open")}</Link>
         </Button>
+        {learningCtfEnabled && (
+          <Button variant="outline" asChild>
+            <Link to="/learn/ctf">{t("ctf.open")}</Link>
+          </Button>
+        )}
       </div>
       <CatalogForm manifest={manifest} filters={filters} update={update} />
       <LearningProgressHome compact />

@@ -31,6 +31,11 @@ export const profiles = {
   expansion: { flags: {}, suites: ["e2e/learning-expansion.browser.mjs"] },
   // Network lab (docs/network-lab/): canvas, Cisco-like command line and practical tasks 1–3.
   netlab: { flags: {}, suites: ["e2e/network-lab.browser.mjs"] },
+  // Cybersecurity CTF (docs/cyber-ctf/): server-checked flags and CTF points, emulator only.
+  ctf: {
+    flags: { VITE_LEARNING_V2: "true", VITE_LEARNING_CTF: "true" },
+    suites: ["e2e/cyber-ctf.browser.mjs"],
+  },
   // Course Lab, lesson bites, hint ladder and emulator-only gems.
   mechanics: {
     flags: {

@@ -47,6 +47,7 @@ export {
   getLearningGems,
   spendLearningGems,
 } from "./learning/gem-callables";
+export { getLearningCtf, submitLearningCtfFlag } from "./learning/ctf-callables";
 export {
   resumeDownload,
   resumeGet,

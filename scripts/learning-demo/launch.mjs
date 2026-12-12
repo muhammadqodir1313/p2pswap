@@ -187,6 +187,9 @@ function launchEnvironment({ stage, evidence, mode, headed, node22, node24, java
     PEERSWAP_LEARNING_XP: String(process.env.VITE_LEARNING_XP === "true"),
     PEERSWAP_LEARNING_GEMS: String(process.env.VITE_LEARNING_GEMS === "true"),
     VITE_LEARNING_GEMS: String(process.env.VITE_LEARNING_GEMS === "true"),
+    // Cybersecurity CTF (docs/cyber-ctf/): client and server flag move together.
+    PEERSWAP_LEARNING_CTF: String(process.env.VITE_LEARNING_CTF === "true"),
+    VITE_LEARNING_CTF: String(process.env.VITE_LEARNING_CTF === "true"),
     VITE_LEARNING_RUNNER: String(process.env.VITE_LEARNING_RUNNER === "true"),
     // Classroom ("Guruh", docs/classroom/): client and server flag move together.
     VITE_CLASSROOM: String(process.env.VITE_CLASSROOM === "true"),
