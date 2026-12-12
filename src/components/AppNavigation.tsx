@@ -14,7 +14,6 @@ import {
   UserRound,
   LogOut,
   Ellipsis,
-  Repeat2,
   UsersRound,
 } from "lucide-react";
 import {
@@ -30,6 +29,7 @@ import {
 import { learningPreviewEnabled } from "@/features/learning/preview";
 import { classroomEnabled } from "@/features/classroom/api";
 import { useAuth } from "@/lib/auth";
+import { BrandMark } from "./BrandMark";
 import {
   Sheet,
   SheetTrigger,
@@ -59,7 +59,7 @@ export function AppBrand({ focused = false }: { focused?: boolean }) {
   return (
     <BrandLink to={focused ? "/" : "/dashboard"} className="peer-app-brand">
       <span className="peer-brand-symbol">
-        <Repeat2 size={22} aria-hidden="true" />
+        <BrandMark size={26} />
       </span>
       <span>
         PeerSwap<small>{t("redesign.tagline")}</small>

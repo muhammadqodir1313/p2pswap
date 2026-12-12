@@ -159,6 +159,19 @@
 .peer-wordmark span {
   color: var(--peer-lime);
 }
+.peer-wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+}
+.peer-wordmark-mark {
+  width: 1.15em;
+  height: 1.15em;
+  padding: 0.14em;
+  border-radius: 0.28em;
+  background: #0b0b0c;
+  box-sizing: content-box;
+}
 .peer-nav {
   display: flex;
   align-items: center;

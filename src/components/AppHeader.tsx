@@ -6,7 +6,8 @@ import "./workspace/interactive-motion.css";
 import "./workspace/route-transitions.css";
 import { mvpNavigation, activeMvpItem, productMode } from "@/lib/product-mode";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { LogOut, Repeat2, Search, MessagesSquare, Bell, UserRound } from "lucide-react";
+import { LogOut, Search, MessagesSquare, Bell, UserRound } from "lucide-react";
+import { BrandMark } from "./BrandMark";
 
 import { chatWorkspaceEnabled } from "@/lib/firebase";
 import { ChatDirectory } from "./chat/directory";
@@ -48,8 +49,8 @@ export function AppHeader() {
       </a>
       <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-3 px-4 py-3">
         <Link to="/dashboard" className="flex items-center gap-2 font-semibold">
-          <span className="flex size-8 items-center justify-center rounded-lg bg-brand-gradient text-primary-foreground">
-            <Repeat2 className="size-4" />
+          <span className="flex size-8 items-center justify-center rounded-lg bg-[#0b0b0c]">
+            <BrandMark size={20} />
           </span>
           <span className="text-lg tracking-tight">PeerSwap</span>
         </Link>

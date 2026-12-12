@@ -36,8 +36,8 @@
   flex: 0 0 40px;
   height: 40px;
   border-radius: 13px;
-  background: var(--peer-lime);
-  color: var(--peer-bg);
+  /* The mark is white flowing into lime, so its tile stays dark in both themes. */
+  background: #0b0b0c;
 }
 .peer-app-brand small {
   display: block;

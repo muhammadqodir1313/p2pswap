@@ -1,6 +1,7 @@
 import { productMode } from "@/lib/product-mode";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
+import { BrandMark } from "../BrandMark";
 import {
   ArrowUpRight,
   ArrowRight,
@@ -79,6 +80,7 @@ export function EditorialLanding() {
       </a>
       <header className="peer-header peer-wrap" id="landing-top">
         <Link to="/" className="peer-wordmark" aria-label="PeerSwap">
+          <BrandMark className="peer-wordmark-mark" />
           peerswap<span>.</span>
         </Link>
         <nav className="peer-nav" aria-label="PeerSwap">
@@ -248,6 +250,7 @@ export function EditorialLanding() {
         <EnvironmentNotice />
         <div className="peer-footer-main">
           <Link to="/" className="peer-wordmark" aria-label="PeerSwap">
+            <BrandMark className="peer-wordmark-mark" />
             peerswap<span>.</span>
           </Link>
           <p>{copy.footer}</p>
