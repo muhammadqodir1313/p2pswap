@@ -1,5 +1,5 @@
 /**
- * Lab tasks for network practicals 1–10 (docs/network-lab/). Each task has a short step lesson shown
+ * Lab tasks for network practicals 1–10 and troubleshooting tasks 11–13 (docs/network-lab/). Each task has a short step lesson shown
  * beside the lab. Each check reads only the lab
  * state, so progress is recomputed after every change. Formative: no grade, no XP.
  */
@@ -73,6 +73,26 @@ const access = (ports: Record<string, number>, vlans: Record<string, string>) =>
     p.name in ports ? { ...p, mode: "access" as const, vlan: ports[p.name]! } : p,
   ),
 });
+
+/** Switches a port off in a starter lab (a planted fault). */
+const portOff = (port: string) => (d: Device) => ({
+  ...d,
+  ports: d.ports.map((p) => (p.name === port ? { ...p, up: false } : p)),
+});
+
+/** The same short method lesson opens every troubleshooting task. */
+const method = (first: LessonStep, question: LessonStep): LessonStep[] => [
+  read(
+    "Nosozlik topshirig‘ida tarmoq tayyor, lekin unda ataylab xato bor. Vazifa — sababni topish va tuzatish.",
+    "In a troubleshooting task the network is built but has planted faults. Find the cause and fix it.",
+  ),
+  read(
+    "Yaqindan uzoqqa tekshiring: o‘z sozlamalari (ipconfig), keyin shlyuz, keyin narigi tarmoq. Ping ostidagi “Maslahat” qatorini o‘qing.",
+    "Test from near to far: own settings (ipconfig), then the gateway, then the far network. Read the “Maslahat” line under a ping.",
+  ),
+  first,
+  question,
+];
 
 function build(spec: [Kind, string, number, number][], wires: [string, string][]): Lab {
   let lab: Lab = { devices: [], links: [] };
@@ -1055,6 +1075,245 @@ export const labTasks: readonly LabTask[] = [
       {
         label: "PC-A dan PC-B ga ping o‘tadi",
         test: (lab) => pings(lab, byName(lab, "PC-A"), "192.168.3.10"),
+      },
+    ],
+  },
+  {
+    id: "fault-office",
+    title: "Nosozlik: ofis serverga chiqa olmayapti",
+    lessonId: "net-troubleshoot",
+    intro:
+      "Kecha hammasi ishlardi. Bugun PC-A ham, PC-B ham serverga ping qila olmayapti. Ikki xil sabab bor — ikkalasini toping.",
+    lesson: method(
+      read(
+        "Routerda show ip interface brief har portning holatini ko‘rsatadi. “administratively down” — port shutdown bilan o‘chirilgan.",
+        "On a router, show ip interface brief lists each port's state. “administratively down” means someone ran shutdown.",
+        "R1#show ip interface brief\nGigabitEthernet0/1  192.168.2.1  YES manual administratively down down",
+      ),
+      quiz(
+        [
+          "PC-B o‘z shlyuziga ping qila olmaydi, PC-A esa qila oladi. Avval nimani tekshirasiz?",
+          "PC-B cannot ping its gateway but PC-A can. What do you check first?",
+        ],
+        ["Serverning maskasi", "PC-B ning shlyuz sozlamasi", "R1 dagi statik marshrut"],
+        1,
+        [
+          "Muammo faqat bitta kompyuterda — demak avval uning o‘z sozlamalari.",
+          "Only one computer fails, so start with its own settings.",
+        ],
+      ),
+    ),
+    steps: [
+      "PC-A dan serverga ping qiling: ping 192.168.2.10. Maslahat qatorini o‘qing.",
+      "R1 da: enable, show ip interface brief. O‘chiq port bormi?",
+      "PC-B da: ipconfig. Shlyuz manzilini jadval bilan solishtiring.",
+      "Ikkala sababni tuzatib, ikkala kompyuterdan serverga ping qiling.",
+    ],
+    table: [
+      ["Qurilma", "Interfeys", "IP manzil", "Shlyuz"],
+      ["R1", "G0/0", "192.168.1.1 /24", "—"],
+      ["R1", "G0/1", "192.168.2.1 /24", "—"],
+      ["PC-A", "Fa0", "192.168.1.10 /24", "192.168.1.1"],
+      ["PC-B", "Fa0", "192.168.1.11 /24", "192.168.1.1"],
+      ["Server", "Fa0", "192.168.2.10 /24", "192.168.2.1"],
+    ],
+    starter: () => {
+      let lab = build(
+        [
+          ["router", "R1", 450, 100],
+          ["switch", "S1", 250, 270],
+          ["switch", "S2", 650, 270],
+          ["pc", "PC-A", 150, 440],
+          ["pc", "PC-B", 350, 440],
+          ["server", "Server", 650, 440],
+        ],
+        [
+          ["R1", "S1"],
+          ["R1", "S2"],
+          ["S1", "PC-A"],
+          ["S1", "PC-B"],
+          ["S2", "Server"],
+        ],
+      );
+      lab = set(lab, "R1", portAt("G0/0", "192.168.1.1", "255.255.255.0"));
+      lab = set(lab, "R1", portAt("G0/1", "192.168.2.1", "255.255.255.0"));
+      lab = set(lab, "R1", portOff("G0/1"));
+      lab = set(lab, "PC-A", hostAt("192.168.1.10", "255.255.255.0", "192.168.1.1"));
+      // Planted fault: a gateway that no device owns.
+      lab = set(lab, "PC-B", hostAt("192.168.1.11", "255.255.255.0", "192.168.1.254"));
+      return set(lab, "Server", hostAt("192.168.2.10", "255.255.255.0", "192.168.2.1"));
+    },
+    checks: [
+      {
+        label: "R1 ning server tomondagi porti ishlayapti",
+        test: (lab) => !!byName(lab, "R1")?.ports.find((p) => p.name === "G0/1")?.up,
+      },
+      {
+        label: "PC-A dan serverga ping o‘tadi",
+        test: (lab) => pings(lab, byName(lab, "PC-A"), "192.168.2.10"),
+      },
+      {
+        label: "PC-B dan serverga ping o‘tadi",
+        test: (lab) => pings(lab, byName(lab, "PC-B"), "192.168.2.10"),
+      },
+    ],
+  },
+  {
+    id: "fault-vlan",
+    title: "Nosozlik: buxgalteriya ajralib qoldi",
+    lessonId: "net-troubleshoot",
+    intro:
+      "Router-on-a-stick sozlangan, lekin sotuvdagi PC-A buxgalteriyadagi PC-B ga yeta olmayapti. Kommutatorda ham, routerda ham xato bor.",
+    lesson: method(
+      read(
+        "VLAN muammosida uch joyni tekshiring: port to‘g‘ri VLAN dami (show vlan brief), routerga qaragan port trunkmi (show interfaces trunk), subinterfeysda dot1Q raqami to‘g‘rimi (show running-config).",
+        "For VLAN faults check three places: the port's VLAN, the trunk towards the router, and the dot1Q number on the subinterface.",
+      ),
+      quiz(
+        [
+          "show interfaces trunk hech narsa ko‘rsatmadi. Bu nimani anglatadi?",
+          "show interfaces trunk prints nothing. What does that mean?",
+        ],
+        ["Trunk port yo‘q", "Hamma VLAN ishlayapti", "Router o‘chiq"],
+        0,
+        [
+          "Bo‘sh natija — kommutatorda ishlayotgan trunk yo‘q, VLAN lar routerga yetmaydi.",
+          "An empty result means no working trunk, so the VLANs never reach the router.",
+        ],
+      ),
+    ),
+    steps: [
+      "PC-A dan: ping 192.168.20.10. Keyin o‘z shlyuzi 192.168.10.1 ga ping qiling.",
+      "S1 da: enable, show vlan brief, show interfaces trunk. Jadval bilan solishtiring.",
+      "R1 da: enable, show running-config. G0/0.20 dagi dot1Q raqamiga qarang.",
+      "Uchala xatoni tuzating va PC-A dan PC-B ga ping qiling.",
+    ],
+    table: [
+      ["Qurilma", "Interfeys", "IP manzil", "Shlyuz / VLAN"],
+      ["R1", "G0/0.10", "192.168.10.1 /24", "VLAN 10"],
+      ["R1", "G0/0.20", "192.168.20.1 /24", "VLAN 20"],
+      ["S1", "Fa0/3", "—", "trunk (R1 ga)"],
+      ["PC-A", "S1 Fa0/1", "192.168.10.10 /24", "192.168.10.1"],
+      ["PC-B", "S1 Fa0/2", "192.168.20.10 /24", "192.168.20.1"],
+    ],
+    starter: () => {
+      let lab = build(
+        [
+          ["router", "R1", 450, 100],
+          ["switch", "S1", 450, 270],
+          ["pc", "PC-A", 250, 440],
+          ["pc", "PC-B", 650, 440],
+        ],
+        [
+          ["S1", "PC-A"],
+          ["S1", "PC-B"],
+          ["S1", "R1"],
+        ],
+      );
+      // Planted faults: PC-B's port in VLAN 30 and Fa0/3 left as an access port.
+      lab = set(
+        lab,
+        "S1",
+        access({ "Fa0/1": 10, "Fa0/2": 30 }, { 10: "SOTUV", 20: "BUXGALTERIYA", 30: "MEHMON" }),
+      );
+      lab = set(lab, "R1", (d) => ({
+        ...d,
+        ports: [
+          ...d.ports.map((p) => (p.name === "G0/0" ? { ...p, up: true } : p)),
+          { name: "G0/0.10", up: true, dot1q: 10, ip: "192.168.10.1", mask: "255.255.255.0" },
+          // Planted fault: the wrong VLAN tag.
+          { name: "G0/0.20", up: true, dot1q: 21, ip: "192.168.20.1", mask: "255.255.255.0" },
+        ],
+      }));
+      lab = set(lab, "PC-A", hostAt("192.168.10.10", "255.255.255.0", "192.168.10.1"));
+      return set(lab, "PC-B", hostAt("192.168.20.10", "255.255.255.0", "192.168.20.1"));
+    },
+    checks: [
+      {
+        label: "PC-B ning porti Fa0/2 — VLAN 20",
+        test: (lab) => byName(lab, "S1")?.ports.find((p) => p.name === "Fa0/2")?.vlan === 20,
+      },
+      {
+        label: "S1 Fa0/3 — trunk",
+        test: (lab) => byName(lab, "S1")?.ports.find((p) => p.name === "Fa0/3")?.mode === "trunk",
+      },
+      {
+        label: "R1 G0/0.20 — dot1Q 20",
+        test: (lab) => byName(lab, "R1")?.ports.find((p) => p.name === "G0/0.20")?.dot1q === 20,
+      },
+      {
+        label: "PC-A dan PC-B ga ping o‘tadi",
+        test: (lab) => pings(lab, byName(lab, "PC-A"), "192.168.20.10"),
+      },
+    ],
+  },
+  {
+    id: "fault-routing",
+    title: "Nosozlik: filiallar bir-birini ko‘rmayapti",
+    lessonId: "net-troubleshoot",
+    intro:
+      "Ikki filial statik marshrut bilan ulangan edi. Kimdir marshrutlarni o‘zgartirdi va endi PC-A dan PC-B ga ping o‘tmayapti.",
+    lesson: method(
+      read(
+        "show ip route da har S qatorini tekshiring: tarmoq manzili to‘g‘rimi, keyingi hop qo‘shni routerning haqiqiy manzilimi.",
+        "In show ip route, check each S line: is the network right, and is the next hop the neighbour's real address?",
+        "R1#show ip route\nS    192.168.3.0/24 [1/0] via 10.0.0.2",
+      ),
+      quiz(
+        [
+          "Maslahat: “Javob qaytmadi”. So‘rov yetdi, javob kelmadi. Qaysi router xato?",
+          "Hint: “no reply returned”. The request arrived but no reply came. Which router is wrong?",
+        ],
+        ["So‘rov yuborgan tomondagi", "Javob qaytaradigan tomondagi", "Ikkalasi ham to‘g‘ri"],
+        1,
+        [
+          "So‘rov yetgan bo‘lsa, borish yo‘li bor. Qaytish yo‘li — javob beradigan tomondagi routerda.",
+          "If the request arrived, the way there works. The way back lives on the replying side's router.",
+        ],
+      ),
+    ),
+    steps: [
+      "PC-A dan: ping 192.168.2.10. Maslahat qatorini o‘qing.",
+      "R1 da: enable, show ip route. 192.168.2.0 ga yo‘l bormi?",
+      "R2 da: enable, show ip route. Keyingi hop R1 ning manzilimi (jadvalga qarang)?",
+      "Noto‘g‘ri marshrutni no ip route bilan o‘chirib, to‘g‘risini yozing. Ping qiling.",
+    ],
+    table: [
+      ["Qurilma", "Interfeys", "IP manzil", "Shlyuz"],
+      ["R1", "G0/0", "192.168.1.1 /24", "—"],
+      ["R1", "G0/1", "10.0.0.1 /30", "—"],
+      ["R2", "G0/0", "192.168.2.1 /24", "—"],
+      ["R2", "G0/1", "10.0.0.2 /30", "—"],
+      ["PC-A", "Fa0", "192.168.1.10 /24", "192.168.1.1"],
+      ["PC-B", "Fa0", "192.168.2.10 /24", "192.168.2.1"],
+    ],
+    starter: () => {
+      const lab = taskById("static-routing")!.starter();
+      const mask = "255.255.255.0";
+      // Planted faults: a route to the wrong network on R1 and a wrong next hop on R2.
+      const withR1 = set(lab, "R1", (d) => ({
+        ...d,
+        routes: [{ network: "192.168.3.0", mask, via: "10.0.0.2" }],
+      }));
+      return set(withR1, "R2", (d) => ({
+        ...d,
+        routes: [{ network: "192.168.1.0", mask, via: "10.0.0.3" }],
+      }));
+    },
+    checks: [
+      {
+        label: "PC-A dan PC-B ga ping o‘tadi",
+        test: (lab) => pings(lab, byName(lab, "PC-A"), "192.168.2.10"),
+      },
+      {
+        label: "PC-B dan PC-A ga ping o‘tadi",
+        test: (lab) => pings(lab, byName(lab, "PC-B"), "192.168.1.10"),
+      },
+      {
+        label: "Noto‘g‘ri marshrutlar o‘chirilgan",
+        test: (lab) =>
+          !byName(lab, "R1")?.routes?.some((r) => r.network === "192.168.3.0") &&
+          !byName(lab, "R2")?.routes?.some((r) => r.via === "10.0.0.3"),
       },
     ],
   },

@@ -112,6 +112,31 @@ The founder said "Ha, boshla" to Lab v3. It uses the same lesson + lab screen. T
   Each task has 4 checks and a short lesson with one question. The names are fictional, in the "Nur"
   setting.
 
+## Troubleshooting tasks (founder go-ahead, 12 December 2026)
+
+The founder said "Ha, boshla" to troubleshooting tasks. Each task starts as a working network that has
+planted faults. The learner finds each fault from the ping "Maslahat:" hint and the `show` commands,
+then fixes it.
+
+- **11 *Nosozlik: ofis serverga chiqa olmayapti*** has two faults: R1 G0/1 is shut down, and PC-B's
+  gateway points to 192.168.1.254, an address no device owns. There are 3 checks.
+- **12 *Nosozlik: buxgalteriya ajralib qoldi*** has three faults: PC-B's port is in VLAN 30, Fa0/3 is not
+  a trunk, and G0/0.20 is tagged dot1Q 21. There are 4 checks.
+- **13 *Nosozlik: filiallar bir-birini ko‘rmayapti*** has two faults: R1 has a route to the wrong
+  network, and R2 has a wrong next hop (10.0.0.3). The checks are a ping in both directions and that
+  the wrong routes are removed.
+
+All three tasks share a short method lesson: test from near to far and read the hint. Lesson
+`net-troubleshoot` now lists the three tasks.
+
+The unit test found one model fix. A ping towards a router port that is shut down used to say
+"ip route kerak", which sent the learner the wrong way. It now names the port and says
+`"no shutdown" kerak`.
+
+The `netlab` browser profile now also covers task 11. The learner reads the hint, turns the port on by
+command and corrects the gateway in Settings, and the task reaches "Natija · 3/3". The test also checks
+that the lesson shows three troubleshooting lab links. Screenshot (not committed): `fault-office-done`.
+
 ## Model limits (by design)
 
 - Layer 2: no STP, MAC tables, port security or trunk allowed-VLAN lists.
@@ -132,7 +157,7 @@ The founder said "Ha, boshla" to Lab v3. It uses the same lesson + lab screen. T
 |---|---|
 | `npm run typecheck` | pass |
 | `npm run lint` | 0 errors, 13 warnings (pre-existing) |
-| `npm run test:unit` | 372/372 (8 in `test/netlab.unit.test.mjs`). After v3: 378/378 (12 lab tests) |
+| `npm run test:unit` | 372/372 (8 in `test/netlab.unit.test.mjs`). After v3: 378/378 (12 lab tests). After troubleshooting tasks: 381/381 (15 lab tests) |
 | `npm run build` | exit 0 |
 | `node scripts/learning-demo/verify-profiles.mjs netlab` | pass |
 

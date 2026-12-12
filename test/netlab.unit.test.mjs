@@ -120,7 +120,7 @@ test("ip addressing: router joins two networks", () => {
 });
 
 test("every task has steps, checks and a lesson", () => {
-  assert.equal(labTasks.length, 10);
+  assert.equal(labTasks.length, 13);
   for (const task of labTasks) {
     assert.ok(task.steps.length && task.checks.length && task.lesson.length >= 3);
     assert.ok(
@@ -348,4 +348,52 @@ test("OSPF: three routers learn every network once all run it", () => {
     ]),
   ));
   assert.ok(!ping(lab, named(lab, "PC-A").id, "192.168.3.10").ok);
+});
+
+test("fault: office — a shut port and a wrong gateway, each named by the hint", () => {
+  const task = taskById("fault-office");
+  let lab = task.starter();
+  const toServer = (name) => ping(lab, named(lab, name).id, "192.168.2.10");
+  assert.match(toServer("PC-A").reason, /R1 G0\/1: interfeys o‘chiq/);
+  assert.match(toServer("PC-B").reason, /shlyuz 192\.168\.1\.254 javob bermadi/);
+  ({ lab } = type(lab, "R1", priv(["interface g0/1", "no shutdown"])));
+  assert.ok(toServer("PC-A").ok && !toServer("PC-B").ok);
+  lab = setHost(lab, "PC-B", "192.168.1.11", "255.255.255.0", "192.168.1.1");
+  assert.deepEqual(notDone(task, lab), []);
+});
+
+test("fault: VLAN — wrong access VLAN, missing trunk and wrong dot1Q tag", () => {
+  const task = taskById("fault-vlan");
+  let lab = task.starter();
+  const toB = () => ping(lab, named(lab, "PC-A").id, "192.168.20.10").ok;
+  ({ lab } = type(lab, "S1", priv(["interface fa0/3", "switchport mode trunk"])));
+  ({ lab } = type(lab, "S1", priv(["interface fa0/2", "switchport access vlan 20"])));
+  assert.ok(!toB(), "the router tag is still wrong");
+  ({ lab } = type(lab, "R1", priv(["interface g0/0.20", "encapsulation dot1Q 20"])));
+  assert.deepEqual(notDone(task, lab), []);
+});
+
+test("fault: routing — wrong network on R1 and a wrong next hop on R2", () => {
+  const task = taskById("fault-routing");
+  let lab = task.starter();
+  const toB = () => ping(lab, named(lab, "PC-A").id, "192.168.2.10");
+  assert.match(toB().reason, /R1: 192\.168\.2\.10 tarmog‘iga yo‘l yo‘q/);
+  ({ lab } = type(
+    lab,
+    "R1",
+    priv([
+      "no ip route 192.168.3.0 255.255.255.0 10.0.0.2",
+      "ip route 192.168.2.0 255.255.255.0 10.0.0.2",
+    ]),
+  ));
+  assert.match(toB().reason, /Javob qaytmadi.*10\.0\.0\.3/);
+  ({ lab } = type(
+    lab,
+    "R2",
+    priv([
+      "no ip route 192.168.1.0 255.255.255.0 10.0.0.3",
+      "ip route 192.168.1.0 255.255.255.0 10.0.0.1",
+    ]),
+  ));
+  assert.deepEqual(notDone(task, lab), []);
 });

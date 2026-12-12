@@ -400,6 +400,17 @@ function across(
     return route(lab, router, out, target, path, hops + 1, src);
   }
   const next = bestRoute(lab, router, target);
+  // A shut-down port on the target's network: say so rather than ask for a route.
+  const off = router.ports.find((port) => {
+    const at = addressOf(port);
+    return at && !port.up && sameNetwork(target, at);
+  });
+  if (!next && off)
+    return {
+      ok: false,
+      reason: `${router.name} ${off.name}: interfeys o‘chiq ("no shutdown" kerak).`,
+      path,
+    };
   if (!next)
     return {
       ok: false,

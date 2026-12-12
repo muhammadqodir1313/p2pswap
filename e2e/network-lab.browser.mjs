@@ -346,6 +346,25 @@ test("network lab: build a network, configure a router by commands and ping", as
   await expect(page.getByText("Natija · 4/4")).toBeVisible();
   await page.waitForTimeout(600);
   await capture("v3-ospf-done");
+
+  // Troubleshooting: a planted fault named by the hint, fixed by command and in Settings.
+  await page.goto(root + "/learn/lab/fault-office");
+  await openCli("Kompyuter PC-A");
+  await typeLines(["ping 192.168.2.10"]);
+  await expect(cliOut).toContainText("R1 G0/1: interfeys o‘chiq");
+  await openCli("Marshrutizator R1");
+  await typeLines(["enable", "conf t", "interface g0/1", "no shutdown", "end"]);
+  await page.getByRole("button", { name: "Kompyuter PC-B" }).click();
+  await page.getByRole("button", { name: "Sozlamalar" }).click();
+  await page.getByLabel("Shlyuz (gateway)").fill("192.168.1.1");
+  await page.getByRole("button", { name: "Tekshirish" }).click();
+  await expect(page.getByText("Natija · 3/3")).toBeVisible();
+  await page.waitForTimeout(600);
+  await capture("fault-office-done");
+  await page.goto(root + "/learn/courses/networks-fundamentals/lessons/net-troubleshoot");
+  await expect(page.getByRole("link", { name: /Laboratoriyani ochish: Nosozlik/ })).toHaveCount(3);
+  await page.goto(root + "/learn/lab/ospf");
+  await expect(page.locator(".nl-editor")).toBeVisible();
   const axeV3 = await new AxeBuilder({ page })
     .include(".nl-editor")
     .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
