@@ -2,6 +2,7 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.chatPairKey = void 0;
 exports.chatEmulatorWritesEnabled = chatEmulatorWritesEnabled;
+exports.chatStagingWritesEnabled = chatStagingWritesEnabled;
 exports.createChatService = createChatService;
 const chat_keys_1 = require("./chat-keys");
 var chat_keys_2 = require("./chat-keys");
@@ -34,6 +35,13 @@ function chatEmulatorWritesEnabled(env = process.env) {
     return (env.CHAT_REQUESTS_EMULATOR_ENABLED === "true" &&
         /^demo-peerswap-chat-[a-z0-9-]+$/.test(env.GCLOUD_PROJECT || "") &&
         /^(127\.0\.0\.1|localhost):\d+$/.test(env.FIRESTORE_EMULATOR_HOST || ""));
+}
+/** Staging (founder, 13 December 2026): chat writes on peerswap-staging only, never production. */
+function chatStagingWritesEnabled(env = process.env) {
+    return (env.CHAT_REQUESTS_STAGING_ENABLED === "true" &&
+        env.GCLOUD_PROJECT === "peerswap-staging" &&
+        env.PEERSWAP_LEARNING_TARGET === "staging" &&
+        !env.FIRESTORE_EMULATOR_HOST);
 }
 function input(operation, raw) {
     if (!raw || typeof raw !== "object" || Array.isArray(raw))

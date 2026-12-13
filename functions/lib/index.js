@@ -128,10 +128,9 @@ function getChatDb() {
 }
 function chatCallable(operation) {
     return (0, https_1.onCall)({ cors: true }, (request) => {
-        if (!request.auth)
-            throw new https_1.HttpsError("unauthenticated", "Avval hisobingizga kiring.");
+        // Fail before obtaining a database handle. Emulator, or peerswap-staging behind its own switch.
         // Fail before obtaining a database handle. No production enable switch in Phase 2.
-        if (!(0, chat_1.chatEmulatorWritesEnabled)()) {
+        if (!(0, chat_1.chatEmulatorWritesEnabled)() && !(0, chat_1.chatStagingWritesEnabled)()) {
             throw new https_1.HttpsError("failed-precondition", "Chat so‘rovlari hozircha yoqilmagan.");
         }
         return (0, chat_1.createChatService)(getChatDb(), { enabled: true })(operation, request);
