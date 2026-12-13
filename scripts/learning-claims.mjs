@@ -6,17 +6,25 @@
 //   GCLOUD_PROJECT=demo-peerswap-chat-ui \
 //     node scripts/learning-claims.mjs grant|revoke learningPilot|admin <uid-or-email> \
 //       [--reason "..."] [--dry-run]
+// Staging (founder, 13 December 2026): GCLOUD_PROJECT=peerswap-staging PEERSWAP_LEARNING_TARGET=staging
+// GOOGLE_APPLICATION_CREDENTIALS=<staging service account>, with no emulator hosts set.
 import { createRequire } from "node:module";
 
 const loopback = /^(127\.0\.0\.1|localhost):\d+$/;
 const project = process.env.GCLOUD_PROJECT ?? "";
-if (
-  !loopback.test(process.env.FIRESTORE_EMULATOR_HOST ?? "") ||
-  !loopback.test(process.env.FIREBASE_AUTH_EMULATOR_HOST ?? "") ||
-  !project.startsWith("demo-") ||
-  process.env.GOOGLE_APPLICATION_CREDENTIALS
-) {
-  console.error("Refused: this script runs only against local emulators with a demo- project.");
+const emulator =
+  loopback.test(process.env.FIRESTORE_EMULATOR_HOST ?? "") &&
+  loopback.test(process.env.FIREBASE_AUTH_EMULATOR_HOST ?? "") &&
+  project.startsWith("demo-") &&
+  !process.env.GOOGLE_APPLICATION_CREDENTIALS;
+const staging =
+  project === "peerswap-staging" &&
+  process.env.PEERSWAP_LEARNING_TARGET === "staging" &&
+  !!process.env.GOOGLE_APPLICATION_CREDENTIALS &&
+  !process.env.FIRESTORE_EMULATOR_HOST &&
+  !process.env.FIREBASE_AUTH_EMULATOR_HOST;
+if (!emulator && !staging) {
+  console.error("Refused: this script runs only against local emulators or peerswap-staging.");
   process.exit(2);
 }
 
