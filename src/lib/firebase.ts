@@ -1,8 +1,28 @@
 import { initializeApp, getApps, getApp } from "firebase/app";
 import { getAuth, GoogleAuthProvider, connectAuthEmulator } from "firebase/auth";
 import { getFirestore, doc, getDocFromServer, connectFirestoreEmulator } from "firebase/firestore";
-import firebaseConfig from "../../firebase-applet-config.json";
+import productionConfig from "../../firebase-applet-config.json";
 import { resolveEmulatorSettings } from "./firebase-environment";
+
+/** The staging project (docs/deploy-plan/). Public web config, like the production file. */
+const stagingConfig = {
+  projectId: "peerswap-staging",
+  appId: "1:313987991884:web:d3ce9e3bfd3a45f15e67e9",
+  apiKey: "AIzaSyCeTDteNPUz4sfo3gP5iQQ77vhyI9riRpw",
+  authDomain: "peerswap-staging.firebaseapp.com",
+  firestoreDatabaseId: "(default)",
+  storageBucket: "peerswap-staging.firebasestorage.app",
+  messagingSenderId: "313987991884",
+};
+export const firebaseTarget =
+  !import.meta.env.DEV && import.meta.env["VITE_FIREBASE_TARGET"] === "staging"
+    ? "staging"
+    : "production";
+const firebaseConfig = firebaseTarget === "staging" ? stagingConfig : productionConfig;
+/** Callables on a plain Node server (VITE_FUNCTIONS_URL) when the project has no Cloud Functions. */
+export const functionsUrl: string | undefined = import.meta.env.DEV
+  ? undefined
+  : import.meta.env["VITE_FUNCTIONS_URL"] || undefined;
 
 export const emulatorSettings = resolveEmulatorSettings(
   import.meta.env["VITE_FIREBASE_EMULATORS"] === "true",

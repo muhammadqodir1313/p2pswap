@@ -9,9 +9,16 @@ const target = {
 } as const;
 
 /** The production app (firebase-applet-config.json); profiles live in its named database. */
-const productionTarget = {
+export const productionTarget = {
   projectId: "beaming-multiplexer-qsmzh",
   authDomain: "beaming-multiplexer-qsmzh.firebaseapp.com",
+  region: "us-central1",
+} as const;
+
+/** The staging project (docs/deploy-plan/); its callables may run on a plain Node server. */
+export const stagingTarget = {
+  projectId: "peerswap-staging",
+  authDomain: "peerswap-staging.firebaseapp.com",
   region: "us-central1",
 } as const;
 
@@ -35,6 +42,8 @@ export function verifiedBinding(
   authEmulator: { host: string; port: number | null; protocol: string } | null,
   firestoreEndpoint: string | undefined,
   production = false,
+  remote: typeof productionTarget | typeof stagingTarget = productionTarget,
+  functionsUrl?: string,
 ) {
   if (production) {
     // A production build must not carry a single emulator setting or run on a loopback host.
@@ -45,13 +54,14 @@ export function verifiedBinding(
       authEmulator ||
       firestoreEndpoint !== undefined ||
       application.name !== "[DEFAULT]" ||
-      application.options.projectId !== productionTarget.projectId ||
-      application.options.authDomain !== productionTarget.authDomain
+      application.options.projectId !== remote.projectId ||
+      application.options.authDomain !== remote.authDomain ||
+      (functionsUrl !== undefined && !/^https:\/\/[^/?#]+$/.test(functionsUrl))
     )
       return null;
     return {
-      cacheKey: Object.values(productionTarget).join("|"),
-      endpoint: productionTarget.region,
+      cacheKey: Object.values(remote).join("|"),
+      endpoint: functionsUrl ?? remote.region,
     };
   }
   if (

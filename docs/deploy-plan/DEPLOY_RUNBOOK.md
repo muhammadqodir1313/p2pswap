@@ -93,3 +93,28 @@ npx firebase login
 | Sayt | `npx wrangler rollback --name <worker>` |
 | Functions va Rules | Oldingi commit'dan qayta deploy |
 | Ma'lumotlar | Deploy oldidan olingan Firestore eksportidan tiklash |
+
+## Staging: Firebase bepul tarif + Render (13-dekabr 2026)
+
+Blaze uchun karta o‘tmadi, shuning uchun staging callable'lari Cloud Functions o‘rniga Render'ning
+bepul Node serverida ishlaydi (`functions/server.cjs`). Faqat `onCall` eksportlari ochiladi; har biri
+o‘z CORS, ID-token tekshiruvi va xato formatini saqlaydi. Rejalashtirilgan vazifalar ishlamaydi.
+
+- Firebase loyihasi `peerswap-staging` (Spark): Firestore `(default)`, `europe-west3`; Auth email/parol.
+- Indekslar va Rules yuklandi: `npx firebase deploy --config firebase.staging.json -P staging --only firestore`.
+- Rules `isLearningProject` ro‘yxatiga `peerswap-staging` qo‘shildi. Rules emulator testi bu
+  kompyuterda ishlamadi (Java yo‘q).
+- Learning `PEERSWAP_LEARNING_TARGET=staging` bilan staging target'ga bog‘lanadi.
+
+Render servisi:
+
+| Sozlama | Qiymat |
+|---|---|
+| Root directory | `functions` |
+| Build | `npm ci && npm run build` |
+| Start | `node server.cjs` |
+| Health check | `/healthz` |
+| Env | `PEERSWAP_LEARNING_TARGET=staging`, `PEERSWAP_LEARNING_V2=true`, `PEERSWAP_LEARNING_REGION=us-central1`, `GCLOUD_PROJECT=peerswap-staging`, `FIRESTORE_DATABASE_ID=(default)`, `FIREBASE_CONFIG={"projectId":"peerswap-staging"}`, `GOOGLE_APPLICATION_CREDENTIALS=/etc/secrets/service-account.json`, `NODE_VERSION=22.23.4` |
+| Maxfiy (asoschi kiritadi) | `PEERSWAP_LEARNING_ACTIVE_KEY`, `PEERSWAP_LEARNING_KEYS`, secret file `service-account.json` |
+
+Sayt build'i: `VITE_FIREBASE_TARGET=staging`, `VITE_FUNCTIONS_URL=https://<render-servis>.onrender.com`.

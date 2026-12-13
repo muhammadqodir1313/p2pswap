@@ -36,7 +36,7 @@ async function clientModule(entry, state) {
       export const deleteDoc=async path=>globalThis.__stage1.writes.push({path});
       export const Timestamp={fromDate:d=>({timestamp:d.toISOString()})}; export const serverTimestamp=()=>({serverTime:true});
     `
-                  : `export const app={},db={},auth={currentUser:{uid:'owner'}},emulatorSettings=undefined;
+                  : `export const app={},db={},auth={currentUser:{uid:'owner'}},emulatorSettings=undefined,functionsUrl=undefined;
        export const OperationType={CREATE:'create',UPDATE:'update',DELETE:'delete'};
        export const handleFirestoreError=e=>{throw e;};`,
           }));

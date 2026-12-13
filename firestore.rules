@@ -15,10 +15,10 @@ service cloud.firestore {
       return isSignedIn() && request.auth.uid == userId;
     }
 
-    // The two reviewed Learning bindings (functions/src/learning/environment.ts): the emulator
-    // pilot and production. Founder authorized this Rules change on 7 December 2026.
+    // The reviewed Learning bindings (functions/src/learning/environment.ts): the emulator pilot,
+    // production (founder, 7 December 2026) and staging (founder, 13 December 2026).
     function isLearningProject(aud) {
-      return aud in ['demo-peerswap-chat-ui', 'beaming-multiplexer-qsmzh'];
+      return aud in ['demo-peerswap-chat-ui', 'beaming-multiplexer-qsmzh', 'peerswap-staging'];
     }
 
     function canReadLearning(userId) {

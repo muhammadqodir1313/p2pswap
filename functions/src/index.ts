@@ -215,6 +215,13 @@ export function getDb() {
     }
     return getFirestore(app);
   }
+  // The staging project (docs/deploy-plan/) has only the default database.
+  if (
+    process.env.PEERSWAP_LEARNING_TARGET === "staging" &&
+    app.options.projectId === "peerswap-staging" &&
+    databaseId === "(default)"
+  )
+    return getFirestore(app);
   if (databaseId !== "ai-studio-p2pswap-dd0d3ce1-74df-4783-ac3d-28766ee593b1") {
     throw new HttpsError("failed-precondition", "Ma’lumotlar bazasi sozlamasi noto‘g‘ri.");
   }

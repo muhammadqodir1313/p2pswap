@@ -1,8 +1,8 @@
 import { getFunctions, httpsCallable, connectFunctionsEmulator } from "firebase/functions";
-import { app, auth, db, emulatorSettings } from "./firebase";
+import { app, auth, db, emulatorSettings, functionsUrl } from "./firebase";
 import { collection, doc, setDoc, updateDoc } from "firebase/firestore";
 
-export const functions = getFunctions(app);
+export const functions = getFunctions(app, functionsUrl);
 if (emulatorSettings) {
   connectFunctionsEmulator(functions, emulatorSettings.host, emulatorSettings.functionsPort);
 }

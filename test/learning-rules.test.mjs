@@ -91,6 +91,7 @@ test("Learning Rules enforce owner reads, bounded pagination and unconditional c
     env.authenticatedContext(a, token({ aud: "ordinary-live" })).firestore(),
     // The issuer must match the audience, even for the other reviewed project.
     env.authenticatedContext(a, token({ aud: "beaming-multiplexer-qsmzh" })).firestore(),
+    env.authenticatedContext(a, token({ aud: "peerswap-staging" })).firestore(),
   ];
   for (const db of unauthorized) {
     await assertFails(getDocFromServer(doc(db, enrollment)));
@@ -100,21 +101,21 @@ test("Learning Rules enforce owner reads, bounded pagination and unconditional c
   await assertSucceeds(
     getDocFromServer(doc(ordinaryAdmin, `profiles/${admin}/learning_enrollments/admin-course`)),
   );
-  // The production binding: its own audience and matching issuer are accepted.
-  const production = "beaming-multiplexer-qsmzh";
-  await assertSucceeds(
-    getDocFromServer(
-      doc(
-        env
-          .authenticatedContext(
-            a,
-            token({ aud: production, iss: `https://securetoken.google.com/${production}` }),
-          )
-          .firestore(),
-        enrollment,
+  // The production and staging bindings: their own audience and matching issuer are accepted.
+  for (const project of ["beaming-multiplexer-qsmzh", "peerswap-staging"])
+    await assertSucceeds(
+      getDocFromServer(
+        doc(
+          env
+            .authenticatedContext(
+              a,
+              token({ aud: project, iss: `https://securetoken.google.com/${project}` }),
+            )
+            .firestore(),
+          enrollment,
+        ),
       ),
-    ),
-  );
+    );
   await assertSucceeds(getDocFromServer(doc(owner, enrollment)));
   await assertSucceeds(getDocFromServer(doc(owner, result)));
   await assertFails(getDocFromServer(doc(owner, `${prefix}/orphan/results/activity`)));
