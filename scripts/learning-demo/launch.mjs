@@ -222,7 +222,8 @@ function launchEnvironment({ stage, evidence, mode, headed, node22, node24, java
       '--require "' +
       join(stage, "scripts/learning-demo/loopback.cjs").replaceAll("\\", "/") +
       // The runner profile also transforms the Pyodide runtime files (about 13 MB) in dev.
-      `" --max-old-space-size=${process.env.VITE_LEARNING_RUNNER === "true" ? 768 : 448}`,
+      // 448 MB ran out during the crafted profile once the lab, CTF and cyber course were added.
+      `" --max-old-space-size=${process.env.VITE_LEARNING_RUNNER === "true" ? 1024 : 768}`,
   };
 }
 

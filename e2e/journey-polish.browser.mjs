@@ -158,15 +158,21 @@ test("Python Journey preview, chapter identity and responsive interaction", asyn
     axe.violations.map(({ id, nodes }) => ({ id, targets: nodes.map(({ target }) => target) })),
     [],
   );
+  // The practice mark is saved only once the Learning session is active; before that it is
+  // kept for this visit only. Wait for the session so the mark reaches the journey.
+  const session = page.waitForResponse((response) => response.url().includes("getLearningSession"));
   await page.goto(course + "/lessons/py-combine");
+  await session;
   await page.getByRole("button", { name: "Batafsil mashqlar va kod" }).click();
   await page.getByRole("button", { name: "Mashqqa o‘tish" }).click();
   await page.getByLabel("Nechta qiymat hisoblanadi?").fill("2");
   await page.getByRole("button", { name: "Javobni tekshirish" }).click();
   await page.getByRole("button", { name: "Davom etish", exact: true }).click();
   await page.getByRole("button", { name: "Mashqni yakunlash" }).click();
+  await expect(page.getByText("Mashq belgisi faqat shu tashrifda saqlanadi.")).toHaveCount(0);
   await page.goto(journey);
-  await expect(node("py-combine")).toHaveAttribute("data-state", "practiced");
+  // The journey reloads the course and session after a full navigation.
+  await expect(node("py-combine")).toHaveAttribute("data-state", "practiced", { timeout: 30000 });
   await first.click();
   await expect(open.getByRole("link", { name: "Darsni davom ettirish" })).toBeVisible();
   await node("py-combine").click();
