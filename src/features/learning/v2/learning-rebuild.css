@@ -500,6 +500,12 @@
   text-align: center;
 }
 .lr-jump-quiz {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  block-size: fit-content;
+  max-block-size: calc(100dvh - 2rem);
+  overflow-y: auto;
   inline-size: min(34rem, calc(100vw - 2rem));
   padding: 1.4rem;
   border: 1px solid var(--lv2-line, #d9d9d0);
