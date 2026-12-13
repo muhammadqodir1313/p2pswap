@@ -1,0 +1,41 @@
+case 1 owner: deny session create passed
+case 2 owner: deny session {"status":"accepted"} passed
+case 3 owner: deny session {"status":"cancelled"} passed
+case 4 owner: deny session {"requester_confirmed":true} passed
+case 5 owner: deny session {"partner_confirmed":true} passed
+case 6 owner: deny session {"learner_id":"other"} passed
+case 7 owner: deny session {"is_settled":true} passed
+case 8 owner: deny session delete passed
+case 9 owner: deny profile {"peercoins":99} passed
+case 10 owner: deny profile {"plan":"pro"} passed
+case 11 owner: deny profile {"weekly_lessons_used":2} passed
+case 12 owner: deny profile {"weekly_points_used":2} passed
+case 13 owner: deny profile {"week_start":"forged"} passed
+case 14 owner: deny financial write 13 passed
+case 15 owner: deny financial write 14 passed
+case 16 owner: deny financial write 15 passed
+case 17 owner: deny financial write 16 passed
+case 18 owner: deny financial write 17 passed
+case 19 owner: deny financial write 18 failed
+case 20 owner: deny financial write 19 failed
+case 21 peer: deny session create failed
+case 22 peer: deny session {"status":"accepted"} failed
+case 23 peer: deny session {"status":"cancelled"} failed
+case 24 peer: deny session {"requester_confirmed":true} failed
+case 25 peer: deny session {"partner_confirmed":true} failed
+case 26 peer: deny session {"learner_id":"other"} failed
+case 27 peer: deny session {"is_settled":true} failed
+case 28 peer: deny session delete failed
+case 29 peer: deny profile {"peercoins":99} failed
+case 30 peer: deny profile {"plan":"pro"} failed
+case 31 peer: deny profile {"weekly_lessons_used":2} failed
+case 32 peer: deny profile {"weekly_points_used":2} failed
+case 33 peer: deny profile {"week_start":"forged"} failed
+case 34 peer: deny financial write 33 failed
+case 35 peer: deny financial write 34 failed
+case 36 peer: deny financial write 35 failed
+case 37 peer: deny financial write 36 failed
+case 38 peer: deny financial write 37 failed
+case 39 peer: deny financial write 38 failed
+case 40 peer: deny financial write 39 failed
+case 41 admin: deny session create failed

@@ -1,0 +1,15 @@
+{
+  "checkedAt": "2026-12-03T18:31:59.999Z",
+  "pass": true,
+  "differences": [],
+  "files": 2429,
+  "branch": "fix/stage-3-2-stabilization",
+  "head": "f3c49b20f7f16ddbf924b56d64287141f7b6ce7e",
+  "trackedDiffHash": "29b46bbbfa6c36d71a861de7cb1e48135f920552b6fa8623a4e4b5e9ead83e99",
+  "stagedDiffHash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "authorizedChanges": [
+    "docs/figma-art-direction/**",
+    "figma-art-direction.zip"
+  ],
+  "scope": "All existing Git tracked and nonignored untracked files, including previous reports. Missing tracked files retained as missing. Ignored caches and dependency directories are outside scope."
+}

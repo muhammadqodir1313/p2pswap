@@ -1,0 +1,23 @@
+{
+  "auditDate": "2026-12-04",
+  "integration": "Official Remote Figma MCP",
+  "authentication": "VERIFIED",
+  "team": "ORALIA",
+  "planTierReturned": "student",
+  "seat": "Full",
+  "educationTeamStatus": "VERIFIED via authenticated team tier",
+  "nativeRead": "VERIFIED on both files",
+  "nativeWriteToolExposed": true,
+  "nativeWritePermissionTestedThisAudit": false,
+  "reasonNoWriteTest": "Read-only audit and explicit founder review gate; no design mutation authorized before review",
+  "desktopInstalledAndRunning": true,
+  "desktopMCPPort3845Listening": false,
+  "desktopMCPConnected": false,
+  "figmaDesignMutationCalls": 0,
+  "filesCreatedDeletedMoved": 0,
+  "paidGenerationCalls": 0,
+  "currentQuotaErrorsObserved": 0,
+  "remainingAllowanceAndReset": "Not exposed",
+  "historicalModeLimit": "Starter error from previous task; not a verified limit of current Education team",
+  "currentV2ModeState": "Semantic collection currently contains Light only; no mutation attempted"
+}

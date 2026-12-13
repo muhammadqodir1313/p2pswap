@@ -1,0 +1,13 @@
+{
+  "format": "utf8-insertion-v1",
+  "baselineSha256": "9dc33a89c183f579411e7059d37d3d2dfe803f6818d27e4e438d84a9d206f5a5",
+  "candidateSha256": "3770c23c8d265d48c9dc099791999278bb6893f7515ab02061488512a6103fa9",
+  "operations": [
+    {
+      "op": "insert",
+      "offsetBytes": 1189,
+      "text": "      match /chat_blocks/{peerUid} {\n        allow get: if isOwner(userId);\n        allow list: if isOwner(userId) && request.query.limit <= 50;\n        allow write: if false;\n      }\n"
+    }
+  ],
+  "unrelatedBytesUnchanged": true
+}

@@ -1,0 +1,252 @@
+{
+  "date": "2026-11-17",
+  "baselineCount": 680,
+  "unchanged": 665,
+  "changed": [
+    "src/components/AppHeader.tsx",
+    "src/components/AppNavigation.tsx",
+    "src/components/PartnerDiscovery.tsx",
+    "src/components/PersonRow.tsx",
+    "src/components/PersonalDashboard.tsx",
+    "src/components/SkillTags.tsx",
+    "src/components/chat/Consent.tsx",
+    "src/components/chat/Conversation.tsx",
+    "src/components/chat/Peer.tsx",
+    "src/lib/i18n/i18n.ts",
+    "src/lib/i18n/index.tsx",
+    "src/lib/i18n/locales/en.json",
+    "src/lib/i18n/locales/uz.json",
+    "src/routes/chats.tsx",
+    "src/routes/profile.tsx"
+  ],
+  "protectedFiles": [
+    {
+      "path": "docs/D4_3H2_LIFECYCLE_CONTRACT.md",
+      "before": "f09bd3af26ae35b4a884b971d23ad2ce3b43cd2b202ee89b85cad4cdbb9d4704",
+      "after": "f09bd3af26ae35b4a884b971d23ad2ce3b43cd2b202ee89b85cad4cdbb9d4704",
+      "unchanged": true
+    },
+    {
+      "path": "docs/D4_3H2_STAGE1_LOCAL_CONTAINMENT_REPORT.md",
+      "before": "11ecc38d8cc81b860542ce4a0edb07e29d09a5e09d3e436fbc8d654a65ca62d2",
+      "after": "11ecc38d8cc81b860542ce4a0edb07e29d09a5e09d3e436fbc8d654a65ca62d2",
+      "unchanged": true
+    },
+    {
+      "path": "firebase-applet-config.json",
+      "before": "5f29fc3976d2c9073c3a137882e38774f86dbe3a98d2ddf53a3b27c21b837bb8",
+      "after": "5f29fc3976d2c9073c3a137882e38774f86dbe3a98d2ddf53a3b27c21b837bb8",
+      "unchanged": true
+    },
+    {
+      "path": "firebase-blueprint.json",
+      "before": "0b2b096d18219eac49476eefaef43941d6ef01b10caf3b6cebeed5141445f91d",
+      "after": "0b2b096d18219eac49476eefaef43941d6ef01b10caf3b6cebeed5141445f91d",
+      "unchanged": true
+    },
+    {
+      "path": "firebase.chat-test.json",
+      "before": "1ccad447c7e8e1255abd6e1f631337afc577ad68963d4aa001c90c91daba8c51",
+      "after": "1ccad447c7e8e1255abd6e1f631337afc577ad68963d4aa001c90c91daba8c51",
+      "unchanged": true
+    },
+    {
+      "path": "firebase.d4-qa.json",
+      "before": "062f1d22d4b78c0b0bdae7c6826c904f2a7f43d7b3a5240d4fa9fd8bc7ca76bd",
+      "after": "062f1d22d4b78c0b0bdae7c6826c904f2a7f43d7b3a5240d4fa9fd8bc7ca76bd",
+      "unchanged": true
+    },
+    {
+      "path": "firebase.demoday.json",
+      "before": "1232ea49cb8df605b2bffac93218f67f878c4616decc244762fe4fb222f2f38f",
+      "after": "1232ea49cb8df605b2bffac93218f67f878c4616decc244762fe4fb222f2f38f",
+      "unchanged": true
+    },
+    {
+      "path": "firebase.json",
+      "before": "cc9825161e5e0455768e5d6b870494f1625817cfb860ee9b1b42c575d18d164d",
+      "after": "cc9825161e5e0455768e5d6b870494f1625817cfb860ee9b1b42c575d18d164d",
+      "unchanged": true
+    },
+    {
+      "path": "firebase.test.json",
+      "before": "6d4a3a4fdcd02603a7cc75d90dcfc1656e1ffa85f7120fbcfe9f68a1f96a911d",
+      "after": "6d4a3a4fdcd02603a7cc75d90dcfc1656e1ffa85f7120fbcfe9f68a1f96a911d",
+      "unchanged": true
+    },
+    {
+      "path": "firestore.indexes.json",
+      "before": "4a2ac5025fab17723ec8460b17d5d4f3b8ab406c940bbb59facbf4266eef1cda",
+      "after": "4a2ac5025fab17723ec8460b17d5d4f3b8ab406c940bbb59facbf4266eef1cda",
+      "unchanged": true
+    },
+    {
+      "path": "firestore.rules",
+      "before": "d3dfeb74740f91016ea511c4d45736b8fcfb8914771f9ea646d96a5773952542",
+      "after": "d3dfeb74740f91016ea511c4d45736b8fcfb8914771f9ea646d96a5773952542",
+      "unchanged": true
+    },
+    {
+      "path": "functions/src/calendar-v2/access.ts",
+      "before": "dd6b736ddb2675ec3e4cbee0e9eb7b80db32681a470df2a2b1121fd5795a7fbf",
+      "after": "dd6b736ddb2675ec3e4cbee0e9eb7b80db32681a470df2a2b1121fd5795a7fbf",
+      "unchanged": true
+    },
+    {
+      "path": "functions/src/calendar-v2/contracts.ts",
+      "before": "f97e5e09cd86cefaef2f97139921622a7878797ef49b0376737922c9e3bf4789",
+      "after": "f97e5e09cd86cefaef2f97139921622a7878797ef49b0376737922c9e3bf4789",
+      "unchanged": true
+    },
+    {
+      "path": "functions/src/calendar-v2/notifications.ts",
+      "before": "d74e085c313a07f90b4dbaa2becebd24209e73f74d5bd84eee29d2b8564496b3",
+      "after": "d74e085c313a07f90b4dbaa2becebd24209e73f74d5bd84eee29d2b8564496b3",
+      "unchanged": true
+    },
+    {
+      "path": "functions/src/calendar-v2/policy.ts",
+      "before": "c698e7d781872fad6459422a1d5448cb99ef1e935f12da011ca0213fc9d10092",
+      "after": "c698e7d781872fad6459422a1d5448cb99ef1e935f12da011ca0213fc9d10092",
+      "unchanged": true
+    },
+    {
+      "path": "functions/src/calendar-v2/reservations.ts",
+      "before": "abe08aedd0b4e4c87651fe8327617efc88be4102c693ab7661f375211be90af4",
+      "after": "abe08aedd0b4e4c87651fe8327617efc88be4102c693ab7661f375211be90af4",
+      "unchanged": true
+    },
+    {
+      "path": "functions/src/calendar-v2/transactions.ts",
+      "before": "0ee13cf8e0e0a75e00ffc213f3664b53b2f1b1f162b35e66920ecf93f4e237e0",
+      "after": "0ee13cf8e0e0a75e00ffc213f3664b53b2f1b1f162b35e66920ecf93f4e237e0",
+      "unchanged": true
+    },
+    {
+      "path": "functions/src/calendar-v2/validation.ts",
+      "before": "c245480ef14659e389798d4649adbcff896940de3c39ced027f143986b4f006b",
+      "after": "c245480ef14659e389798d4649adbcff896940de3c39ced027f143986b4f006b",
+      "unchanged": true
+    },
+    {
+      "path": "functions/src/calendar.ts",
+      "before": "8e858aad8315a1ded8128fe29947068db6e5afb6ee4ff973951886d036534c89",
+      "after": "8e858aad8315a1ded8128fe29947068db6e5afb6ee4ff973951886d036534c89",
+      "unchanged": true
+    },
+    {
+      "path": "functions/src/chat-access.ts",
+      "before": "9f26af0d68827194e0c7f302a276eb193be538155d5b3a9ccf9a7975d612efae",
+      "after": "9f26af0d68827194e0c7f302a276eb193be538155d5b3a9ccf9a7975d612efae",
+      "unchanged": true
+    },
+    {
+      "path": "functions/src/chat-keys.ts",
+      "before": "d4747620212493e4a1601a7b1f9eafce1df26e5c2a6137aeb0038c7ef3e4e77f",
+      "after": "d4747620212493e4a1601a7b1f9eafce1df26e5c2a6137aeb0038c7ef3e4e77f",
+      "unchanged": true
+    },
+    {
+      "path": "functions/src/chat-read.ts",
+      "before": "ff1580bf1cf05535294d9587992061e359583c4060e7bad6fa1418f19c84aa38",
+      "after": "ff1580bf1cf05535294d9587992061e359583c4060e7bad6fa1418f19c84aa38",
+      "unchanged": true
+    },
+    {
+      "path": "functions/src/chat-text.ts",
+      "before": "98c625c8bdfe698f57e7b88a9d99cd22161625f597c3d30ba5daf515b4802823",
+      "after": "98c625c8bdfe698f57e7b88a9d99cd22161625f597c3d30ba5daf515b4802823",
+      "unchanged": true
+    },
+    {
+      "path": "functions/src/chat.ts",
+      "before": "9b5198d90e4f3f39c06011528bf637b11e27600e361974ea1a014ebf543382b4",
+      "after": "9b5198d90e4f3f39c06011528bf637b11e27600e361974ea1a014ebf543382b4",
+      "unchanged": true
+    },
+    {
+      "path": "functions/src/d4-qa.ts",
+      "before": "b95d196a2a47d4432f6a4d44c5785dd1163a127fef828072af1e91a2d80e76a4",
+      "after": "b95d196a2a47d4432f6a4d44c5785dd1163a127fef828072af1e91a2d80e76a4",
+      "unchanged": true
+    },
+    {
+      "path": "functions/src/index.ts",
+      "before": "8359aac8bde9e9e28c02546d1e4a54f22dbf489c6ae12cdc6c6e084bb53880d7",
+      "after": "8359aac8bde9e9e28c02546d1e4a54f22dbf489c6ae12cdc6c6e084bb53880d7",
+      "unchanged": true
+    },
+    {
+      "path": "functions/src/private-message.ts",
+      "before": "881f54b67567fc6a46e1414c95e6aeb7a6c2aed983a989ff1c8286fffd414a93",
+      "after": "881f54b67567fc6a46e1414c95e6aeb7a6c2aed983a989ff1c8286fffd414a93",
+      "unchanged": true
+    },
+    {
+      "path": "functions/src/room-exchange.ts",
+      "before": "abfdcedcd32df08dba9a19be2148aee7d435fcff238a023de432508890ab95f2",
+      "after": "abfdcedcd32df08dba9a19be2148aee7d435fcff238a023de432508890ab95f2",
+      "unchanged": true
+    },
+    {
+      "path": "functions/src/session-availability.ts",
+      "before": "50018006853e6ff58aa873136fe0dffb6c9201cdebd63a8040f00ac3a846ca2c",
+      "after": "50018006853e6ff58aa873136fe0dffb6c9201cdebd63a8040f00ac3a846ca2c",
+      "unchanged": true
+    },
+    {
+      "path": "package-lock.json",
+      "before": "62356f4ed40edf7431e42b0b3385f82283cd48b3fec510e0ccf4c91006b32e3c",
+      "after": "62356f4ed40edf7431e42b0b3385f82283cd48b3fec510e0ccf4c91006b32e3c",
+      "unchanged": true
+    },
+    {
+      "path": "package.json",
+      "before": "ea6cdfb60e0187da875834bb5e0213bf0827b3900b2134d96e71daabd9afb3e6",
+      "after": "ea6cdfb60e0187da875834bb5e0213bf0827b3900b2134d96e71daabd9afb3e6",
+      "unchanged": true
+    },
+    {
+      "path": "scripts/d43h2-stage1-checks.mjs",
+      "before": "0862d54f56b17cef2ef941d6baa4a9072317df445be9152b86c0bdd73318cf4e",
+      "after": "0862d54f56b17cef2ef941d6baa4a9072317df445be9152b86c0bdd73318cf4e",
+      "unchanged": true
+    },
+    {
+      "path": "scripts/d43h2-stage1-emulator.mjs",
+      "before": "6eeb91d4720fa94e5fc36d310b5d2c9a8e9e1dec469bc91e76369cac6eb5ba58",
+      "after": "6eeb91d4720fa94e5fc36d310b5d2c9a8e9e1dec469bc91e76369cac6eb5ba58",
+      "unchanged": true
+    },
+    {
+      "path": "src/lib/calendar.ts",
+      "before": "c9a0762e5b16add7e209689bf57eed6135b5093f277fc250dd6a960203471d20",
+      "after": "c9a0762e5b16add7e209689bf57eed6135b5093f277fc250dd6a960203471d20",
+      "unchanged": true
+    },
+    {
+      "path": "src/lib/chat-requests.ts",
+      "before": "bbe5372ca39ea398e7f09ca79365f1b174a4719494fcf670bb5fe056404dffb3",
+      "after": "bbe5372ca39ea398e7f09ca79365f1b174a4719494fcf670bb5fe056404dffb3",
+      "unchanged": true
+    },
+    {
+      "path": "src/lib/functions.ts",
+      "before": "e52acce77c85abed02f325ffa512253418cc4d78aad2def67859ec8a98024375",
+      "after": "e52acce77c85abed02f325ffa512253418cc4d78aad2def67859ec8a98024375",
+      "unchanged": true
+    },
+    {
+      "path": "src/lib/peerswap.ts",
+      "before": "a1418d8c4308f2939597c9fd2f5cdd2fb8c969eb4f334949239b0891ab41be0e",
+      "after": "a1418d8c4308f2939597c9fd2f5cdd2fb8c969eb4f334949239b0891ab41be0e",
+      "unchanged": true
+    },
+    {
+      "path": "src/lib/product-mode.ts",
+      "before": "e6fd50ac7b10198c13e92ec4a4e480d8c890f027dd952782114fc08d16376c17",
+      "after": "e6fd50ac7b10198c13e92ec4a4e480d8c890f027dd952782114fc08d16376c17",
+      "unchanged": true
+    }
+  ]
+}

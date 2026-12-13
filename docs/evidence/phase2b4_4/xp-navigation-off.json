@@ -1,0 +1,35 @@
+{
+  "enabled": false,
+  "observations": [
+    {
+      "learning": 929,
+      "workspace": 1017,
+      "profile": 1000,
+      "completion": 159
+    },
+    {
+      "learning": 977,
+      "workspace": 943,
+      "profile": 950,
+      "completion": 119
+    },
+    {
+      "learning": 911,
+      "workspace": 938,
+      "profile": 964,
+      "completion": 127
+    },
+    {
+      "learning": 997,
+      "workspace": 907,
+      "profile": 957,
+      "completion": 131
+    },
+    {
+      "learning": 1020,
+      "workspace": 909,
+      "profile": 921,
+      "completion": 103
+    }
+  ]
+}

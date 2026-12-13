@@ -1,0 +1,16 @@
+feature,area,priority,original,clone,notes
+Fullscreen cinematic introduction,landing,must,yes,yes,Original learning-themed artwork
+Oversized multiline white typography,landing,must,yes,yes,Localized PeerSwap copy
+Four visual stories,landing,should,yes,yes,Accessible user-controlled carousel
+Minimal wordmark and navigation,header,must,yes,yes,PeerSwap identity and existing destinations
+Signup and login paths,conversion,must,adapted,yes,Preserve existing routes and auth
+Uzbek English Russian controls,localization,must,PeerSwap existing,yes,Use existing language persistence
+Skill exchange explanation,content,must,PeerSwap existing,yes,Editorial sections adapted to learning
+Accurate PeerPoint explanation,content,must,PeerSwap existing,yes,No economy behavior change
+FAQ disclosures,content,must,PeerSwap existing,yes,Preserve existing question topics
+Reduced motion and keyboard controls,accessibility,must,adapted,yes,Pause and manual selection
+Responsive mobile layout,layout,must,adapted,yes,No horizontal overflow
+Agency artwork logo and copy,licensed,skip,yes,skip,Reference only never shipped
+Agency office contacts and social network,identity,skip,yes,skip,Not PeerSwap identity
+Authenticated platform redesign,scope,skip,no,skip,User selected public landing first
+Backend payments and WebRTC upgrades,scope,skip,no,skip,Outside requested visual refresh

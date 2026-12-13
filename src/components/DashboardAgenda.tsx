@@ -64,7 +64,7 @@ export function DashboardAgenda({
               {todays.length ? `Bugun, ${formatDayLabel(today)}` : "Yaqin kunlar"}
             </p>
           </div>
-          <Link to="/calendar" className="text-sm font-medium text-primary hover:underline">
+          <Link to="/calendar" className="text-sm font-medium text-primary-ink hover:underline">
             To‘liq jadvalni ko‘rish →
           </Link>
         </div>
@@ -72,7 +72,7 @@ export function DashboardAgenda({
         {list.length === 0 ? (
           <p className="mt-4 text-sm text-muted-foreground">
             Hozircha rejalar yo‘q.{" "}
-            <Link to="/calendar" className="text-primary hover:underline">
+            <Link to="/calendar" className="text-primary-ink hover:underline">
               Kalendarda slot yarating
             </Link>
             .
@@ -130,7 +130,7 @@ function Mini({
 }) {
   return (
     <div className="surface-card p-4 rounded-xl border border-border">
-      <Icon className="size-4 text-accent" />
+      <Icon className="size-4 text-foreground" />
       <p className="mt-2 text-2xl font-bold">{value}</p>
       <p className="text-xs text-muted-foreground">{label}</p>
     </div>

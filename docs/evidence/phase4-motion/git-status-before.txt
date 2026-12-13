@@ -1,0 +1,280 @@
+ D .aistudio/artifacts/brain/dd0d3ce1-74df-4783-ac3d-28766ee593b1/implementation_plan.md
+ D .aistudio/artifacts/brain/dd0d3ce1-74df-4783-ac3d-28766ee593b1/implementation_plan.md.metadata.json
+ M .gitignore
+ D .lovable/project.json
+ M .prettierrc
+ M AGENTS.md
+ D LOYIHA_DOKUMENTATSIYASI.md
+ D LOYIHA_HISOBOTI.md
+ M e2e/README.md
+ M e2e/full_flow.py
+ M eslint.config.js
+ M firebase.json
+ M firestore.rules
+ M functions/lib/index.js
+ M functions/lib/index.js.map
+ M functions/package-lock.json
+ M functions/package.json
+ M functions/src/index.ts
+ M functions/tsconfig.json
+ M package-lock.json
+ M package.json
+ M public/favicon.ico
+ M public/favicon.svg
+ M public/site.webmanifest
+ M src/components/AiMatchFinder.tsx
+ M src/components/AppHeader.tsx
+ M src/components/DashboardAgenda.tsx
+ M src/components/FaqSection.tsx
+ M src/components/HomeHero.tsx
+ D src/components/LanguageSwitcher.tsx
+ M src/components/MatchCard.tsx
+ M src/components/RealtimeSessionChat.tsx
+ M src/components/ReportUserModal.tsx
+ M src/components/SessionChatModal.tsx
+ M src/components/SessionReviewModal.tsx
+ M src/components/SkillSearchFilter.tsx
+ M src/components/SkillTags.tsx
+ M src/components/TestimonialsSection.tsx
+ M src/components/UserDashboardSwapsAndSkills.tsx
+ M src/components/VideoSessionModal.tsx
+ M src/components/ui/accordion.tsx
+ M src/components/ui/alert-dialog.tsx
+ M src/components/ui/badge.tsx
+ M src/components/ui/breadcrumb.tsx
+ M src/components/ui/button.tsx
+ M src/components/ui/calendar.tsx
+ M src/components/ui/carousel.tsx
+ M src/components/ui/chart.tsx
+ M src/components/ui/checkbox.tsx
+ M src/components/ui/command.tsx
+ M src/components/ui/context-menu.tsx
+ M src/components/ui/dialog.tsx
+ M src/components/ui/drawer.tsx
+ M src/components/ui/dropdown-menu.tsx
+ M src/components/ui/hover-card.tsx
+ M src/components/ui/input-otp.tsx
+ M src/components/ui/input.tsx
+ M src/components/ui/menubar.tsx
+ M src/components/ui/pagination.tsx
+ M src/components/ui/popover.tsx
+ M src/components/ui/progress.tsx
+ M src/components/ui/radio-group.tsx
+ M src/components/ui/select.tsx
+ M src/components/ui/sheet.tsx
+ M src/components/ui/sidebar.tsx
+ M src/components/ui/sonner.tsx
+ M src/components/ui/tabs.tsx
+ M src/components/ui/textarea.tsx
+ M src/components/ui/toggle.tsx
+ M src/components/ui/tooltip.tsx
+ M src/integrations/supabase/client.ts
+ M src/integrations/supabase/mock-client.ts
+ M src/lib/auth.tsx
+ M src/lib/calendar.ts
+ M src/lib/error-page.ts
+ M src/lib/firebase.ts
+ M src/lib/functions.ts
+ M src/lib/i18n/i18n.ts
+ M src/lib/i18n/index.tsx
+ M src/lib/i18n/locales/en.json
+ D src/lib/i18n/locales/ru.json
+ M src/lib/i18n/locales/uz.json
+ M src/lib/peerswap.ts
+ M src/lib/session-room.ts
+ M src/routeTree.gen.ts
+ M src/routes/__root.tsx
+ M src/routes/admin.tsx
+ M src/routes/calendar.tsx
+ M src/routes/dashboard.tsx
+ M src/routes/index.tsx
+ M src/routes/login.tsx
+ M src/routes/matches.tsx
+ M src/routes/profile.tsx
+ M src/routes/sessions.tsx
+ M src/routes/signup.tsx
+ M src/routes/subscription.tsx
+ M src/styles.css
+ M tsconfig.json
+ M vite.config.ts
+?? .firebaserc
+?? .nvmrc
+?? .playwright-cli/
+?? DESIGN.md
+?? PRODUCT.md
+?? a.playState
+?? docs/
+?? e2e/auth.playwright.config.ts
+?? e2e/auth.regression.ts
+?? e2e/calendar-preview.browser.mjs
+?? e2e/chat-requests.browser.mjs
+?? e2e/chat-workspace-mvp.browser.mjs
+?? e2e/chat-workspace.browser.mjs
+?? e2e/cinematic-dashboard.browser.mjs
+?? e2e/d3-design.browser.mjs
+?? e2e/d41-navigation.browser.mjs
+?? e2e/d42-development.browser.mjs
+?? e2e/d43b-filter-fixture.ts
+?? e2e/d43b-policy.mjs
+?? e2e/d43b-reader.ts
+?? e2e/d43b-targeted.browser.mjs
+?? e2e/demo-identity.browser.mjs
+?? e2e/demoday.browser.mjs
+?? e2e/discovery.browser.mjs
+?? e2e/dynamic-motion.browser.mjs
+?? e2e/execute.mjs
+?? e2e/fixtures.ts
+?? e2e/fixtures/
+?? e2e/landing-skills.playwright.config.ts
+?? e2e/landing-skills.regression.ts
+?? e2e/landing-skills.server.mjs
+?? e2e/landing.visual.ts
+?? e2e/mvp-network-guard.mjs
+?? e2e/natural-motion.playwright.config.ts
+?? e2e/natural-motion.regression.ts
+?? e2e/onboarding.playwright.config.ts
+?? e2e/onboarding.regression.ts
+?? e2e/peerswap.spec.ts
+?? e2e/phase2-motion.browser.mjs
+?? e2e/playwright.config.ts
+?? e2e/qa.audit.ts
+?? e2e/qa.playwright.config.ts
+?? e2e/recovery.browser.cjs
+?? e2e/recovery.playwright.config.ts
+?? e2e/recovery.regression.ts
+?? e2e/redact-auth-links.cjs
+?? e2e/richness.playwright.config.ts
+?? e2e/richness.regression.ts
+?? e2e/run-workers.mjs
+?? e2e/run.mjs
+?? e2e/scroll-recording.cjs
+?? e2e/scroll-reveals.browser.cjs
+?? e2e/tsconfig.json
+?? e2e/ui-accessibility.browser.mjs
+?? e2e/ui-contrast.mjs
+?? e2e/ui-existing-regressions.mjs
+?? e2e/ui-interactions.browser.mjs
+?? e2e/ui-motion-recording.mjs
+?? e2e/ui-profile.browser.mjs
+?? e2e/ui-redesign.browser.mjs
+?? e2e/ui-review.mjs
+?? e2e/ui-signup.browser.mjs
+?? e2e/workers.playwright.config.ts
+?? e2e/workers.runtime.ts
+?? firebase.chat-test.json
+?? firebase.d4-qa.json
+?? firebase.demoday.json
+?? firebase.test.json
+?? firestore.indexes.json
+?? functions/.nvmrc
+?? functions/lib/build-manifest.json
+?? functions/lib/calendar.js
+?? functions/lib/calendar.js.map
+?? functions/lib/chat-access.js
+?? functions/lib/chat-access.js.map
+?? functions/lib/chat-keys.js
+?? functions/lib/chat-keys.js.map
+?? functions/lib/chat-read.js
+?? functions/lib/chat-read.js.map
+?? functions/lib/chat-text.js
+?? functions/lib/chat-text.js.map
+?? functions/lib/chat.js
+?? functions/lib/chat.js.map
+?? functions/lib/private-message.js
+?? functions/lib/private-message.js.map
+?? functions/lib/room-exchange.js
+?? functions/lib/room-exchange.js.map
+?? functions/scripts/
+?? functions/src/calendar-v2/
+?? functions/src/calendar.ts
+?? functions/src/chat-access.ts
+?? functions/src/chat-keys.ts
+?? functions/src/chat-read.ts
+?? functions/src/chat-text.ts
+?? functions/src/chat.ts
+?? functions/src/d4-qa.ts
+?? functions/src/private-message.ts
+?? functions/src/room-exchange.ts
+?? functions/src/session-availability.ts
+?? functions/test/calendar-v2-foundation.test.mjs
+?? functions/test/deploy_preparation.test.mjs
+?? functions/test/helpers/
+?? functions/test/room-identity.test.mjs
+?? functions/test/session-availability.test.mjs
+?? functions/test/stabilization.test.mjs
+?? innerWidth})
+?? nitro.config.ts
+?? public/landing/
+?? replica/
+?? rules-candidates/
+?? scripts/audit-calendar-records.mjs
+?? scripts/check-production-env.mjs
+?? scripts/d4-qa/
+?? scripts/d43d-candidate.mjs
+?? scripts/d43d-emulator.mjs
+?? scripts/d43e-diagnose.mjs
+?? scripts/d43e-inspect-jar.py
+?? scripts/d43e-listeners.mjs
+?? scripts/d43f-emulator.mjs
+?? scripts/d43f-listener-policy.mjs
+?? scripts/d43h-emulator.mjs
+?? scripts/d43h2-stage1-checks.mjs
+?? scripts/d43h2-stage1-emulator.mjs
+?? scripts/demo-backup.mjs
+?? scripts/demo-check.mjs
+?? scripts/demo-config.mjs
+?? scripts/demo-credentials.mjs
+?? scripts/demo-fixtures.mjs
+?? scripts/demo-identity.mjs
+?? scripts/demo-prepare.mjs
+?? scripts/demo-start.mjs
+?? scripts/demo-tools.mjs
+?? scripts/probe-hosting-shim.mjs
+?? scripts/release-preflight.mjs
+?? scripts/test-chat-consent.mjs
+?? scripts/verify-deploy-preparation.mjs
+?? src/components/AppNavigation.tsx
+?? src/components/EnvironmentNotice.tsx
+?? src/components/ExchangeEmptyMark.tsx
+?? src/components/MvpUnavailable.tsx
+?? src/components/OfferedLevels.tsx
+?? src/components/PartnerDiscovery.tsx
+?? src/components/PersonRow.tsx
+?? src/components/PersonalDashboard.tsx
+?? src/components/app-navigation.css
+?? src/components/app-theme.css
+?? src/components/auth/
+?? src/components/calendar-v2/
+?? src/components/chat/
+?? src/components/discovery-layout.css
+?? src/components/landing/
+?? src/components/motion.css
+?? src/components/ui-refinement.css
+?? src/components/workspace/
+?? src/design-tokens.css
+?? src/lib/app-navigation.ts
+?? src/lib/async-deadline.ts
+?? src/lib/auth-errors.ts
+?? src/lib/auth-validation.ts
+?? src/lib/chat-entry.ts
+?? src/lib/chat-requests.ts
+?? src/lib/chat-visibility.ts
+?? src/lib/chat-workspace.ts
+?? src/lib/directory-data.ts
+?? src/lib/discovery.ts
+?? src/lib/firebase-environment.ts
+?? src/lib/local-demo.ts
+?? src/lib/motion.ts
+?? src/lib/password-recovery.ts
+?? src/lib/private-message-history.ts
+?? src/lib/product-mode.ts
+?? src/lib/profile-provisioning.ts
+?? src/lib/skills.ts
+?? src/lib/subscription-scope.ts
+?? src/lib/weekly-points.ts
+?? src/routes/chats.tsx
+?? src/routes/forgot-password.tsx
+?? src/routes/onboarding.tsx
+?? src/routes/partner.tsx
+?? src/worker-renderer.ts
+?? test/

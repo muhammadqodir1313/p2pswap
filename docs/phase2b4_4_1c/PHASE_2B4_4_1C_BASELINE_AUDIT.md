@@ -1,0 +1,3 @@
+# baseline audit
+
+Branch `fix/stage-3-2-stabilization`, HEAD `f3c49b20f7f16ddbf924b56d64287141f7b6ce7e`, 1,874 existing status entries recorded under the host temporary directory. React and TanStack serve the existing /learn paths. Functions use signed receipts and an account generation fence. Policy 1 uses four XP-specific collections and a 300-event repair limit. The read-only demo preflight passed with 4,175 MiB available and 76.5% host commit. See the source phase audit for full curriculum inventory. Baseline visual, lint and build results are reported as they are observed in the QA documents.

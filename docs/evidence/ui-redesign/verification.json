@@ -1,0 +1,52 @@
+{
+  "date": "2026-11-17",
+  "frontendTypeScript": {
+    "passed": true,
+    "command": "tsc --noEmit --incremental false"
+  },
+  "e2eTypeScript": {
+    "passed": true,
+    "command": "tsc --noEmit -p e2e/tsconfig.json --incremental false"
+  },
+  "scopedLint": {
+    "passed": true,
+    "errors": 0,
+    "warnings": 3,
+    "note": "Fast Refresh mixed exports in src/lib/i18n/index.tsx"
+  },
+  "unitTests": {
+    "passed": 233,
+    "failed": 0,
+    "skipped": 0,
+    "command": "npm run test:unit"
+  },
+  "frontendBuild": {
+    "passed": true,
+    "isolatedMirror": true,
+    "log": "build-after.txt",
+    "warnings": [
+      "chunk size",
+      "ignored inlineDynamicImports with codeSplitting"
+    ]
+  },
+  "browser": {
+    "passed": 42,
+    "errors": [],
+    "externalRequests": [],
+    "synthetic": true,
+    "realFirebase": false,
+    "accessibilityViolations": 0,
+    "viewports": [
+      390,
+      768,
+      1024,
+      1440
+    ]
+  },
+  "notPerformed": [
+    "real authenticated Firebase integration",
+    "deployment",
+    "physical device performance",
+    "screen reader verification"
+  ]
+}

@@ -49,6 +49,10 @@ export const DEFAULT_SUPABASE_URL = "https://sfymvxrcyamothgrkbtn.supabase.co";
 export const DEFAULT_SUPABASE_KEY = "sb_publishable_nBwy0FEsE0tK5dvXy4MBhQ_xIfOAJDN";
 
 function createSupabaseClient() {
+  // E2E uses Firestore for persistent chat and local-only BroadcastChannel for typing.
+  if (import.meta.env.DEV && import.meta.env["VITE_FIREBASE_EMULATORS"] === "true") {
+    return createMockSupabaseClient() as unknown as ReturnType<typeof createClient<Database>>;
+  }
   const customUrl =
     typeof window !== "undefined" ? window.localStorage.getItem("CUSTOM_SUPABASE_URL") : null;
   const customKey =

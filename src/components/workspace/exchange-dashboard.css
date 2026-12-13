@@ -1,0 +1,645 @@
+/* Exchange Home uses the workspace palette; the welcome stays a quiet, dark anchor. */
+.exchange-dashboard {
+  --exchange-surface: var(--card);
+  --exchange-radius: 18px;
+  display: grid;
+  gap: clamp(22px, 3vw, 36px);
+  max-width: 1160px;
+  margin-inline: auto;
+  min-width: 0;
+}
+.exchange-hero {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  overflow: hidden;
+  padding: clamp(24px, 4vw, 44px);
+  border: 1px solid #3a4030;
+  border-radius: 24px;
+  background: #1c211b;
+  color: #f5f7f1;
+}
+.exchange-hero-copy {
+  flex: 1 1 24rem;
+  min-width: 0;
+}
+.exchange-hero .exchange-greeting {
+  margin-bottom: 12px;
+  color: #c8d1bf;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.exchange-hero h1 {
+  max-width: 28ch;
+  font-size: clamp(2rem, 3.7vw, 3.25rem);
+  font-weight: 630;
+  letter-spacing: -0.048em;
+  line-height: 1.06;
+  text-wrap: balance;
+}
+.exchange-hero h1 + p {
+  max-width: 49ch;
+  margin-block: 14px 22px;
+  color: #d0d8c8;
+  font-size: 0.95rem;
+  line-height: 1.58;
+}
+.peer-app[data-workspace] .exchange-hero .exchange-cta {
+  min-height: 48px;
+  padding-inline: 16px;
+  background: var(--peer-lime);
+  color: #182006;
+  font-weight: 650;
+}
+.peer-app[data-workspace] .exchange-hero .exchange-cta:hover {
+  background: #d4ff50;
+}
+.exchange-hero .exchange-cta:focus-visible {
+  outline: 2px solid #edffc8;
+  outline-offset: 4px;
+}
+.exchange-hero-mark {
+  position: relative;
+  display: grid;
+  flex: 0 1 200px;
+  width: min(24vw, 200px);
+  min-width: 142px;
+  aspect-ratio: 1;
+  place-items: center;
+  margin-inline: auto 8px;
+  border: 1px solid #4b5740;
+  border-radius: 50%;
+  color: var(--peer-lime);
+  background: #262e22;
+}
+.exchange-hero-mark > span {
+  position: absolute;
+  inset: 16%;
+  border: 1px solid #4b5740;
+  border-radius: inherit;
+}
+.exchange-hero-mark > span:nth-child(2) {
+  inset: 30%;
+  border-color: #637153;
+}
+.exchange-hero-mark svg {
+  z-index: 1;
+  padding: 10px;
+  width: 34%;
+  height: 34%;
+  border-radius: 16px;
+  background: #323d27;
+}
+.exchange-activity,
+.exchange-directory {
+  display: grid;
+  gap: 14px;
+}
+.exchange-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  column-gap: 20px;
+  row-gap: 6px;
+}
+.exchange-section-head h2 {
+  font-size: clamp(1.25rem, 2.6vw, 1.65rem);
+  font-weight: 650;
+  letter-spacing: -0.035em;
+  line-height: 1.2;
+}
+.exchange-section-head p,
+.exchange-state,
+.exchange-support-panel p {
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+.exchange-section-head h2 + p {
+  margin-top: 6px;
+}
+.exchange-activity-grid,
+.exchange-support {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.exchange-support {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+}
+.exchange-panel,
+.exchange-peer {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: clip;
+  border: 1px solid var(--border);
+  border-radius: var(--exchange-radius);
+  background: var(--exchange-surface);
+}
+.exchange-panel-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 16px;
+}
+.exchange-activity-total {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-inline: 16px;
+  padding-bottom: 6px;
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+.exchange-activity-total[data-counter-state="ready"] {
+  color: var(--foreground);
+  font-weight: 600;
+}
+.exchange-panel-head :is(h2, h3),
+.exchange-peer h3,
+.exchange-support-panel h2 {
+  font-size: 1rem;
+  font-weight: 650;
+  line-height: 1.35;
+  letter-spacing: -0.018em;
+}
+.exchange-panel-icon,
+.exchange-initial {
+  display: grid;
+  flex: 0 0 38px;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  border-radius: 10px;
+  background: var(--secondary);
+  color: var(--foreground);
+}
+.exchange-initial {
+  border-radius: 50%;
+  font-weight: 650;
+  font-size: 0.875rem;
+}
+.exchange-panel .exchange-state {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  flex: 1;
+  align-content: start;
+  min-height: 84px;
+  margin-inline: 16px;
+  padding: 12px 0;
+  border-top: 1px solid var(--border);
+}
+.exchange-panel-footer {
+  padding: 0 16px 5px;
+  margin-top: auto;
+}
+.exchange-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  color: var(--foreground);
+  font-size: 0.875rem;
+  font-weight: 620;
+  line-height: 1.3;
+  text-underline-offset: 4px;
+}
+.exchange-link:hover {
+  text-decoration: underline;
+}
+.exchange-link svg {
+  flex: none;
+}
+.exchange-rows {
+  padding-inline: 12px;
+}
+.exchange-rows > li {
+  border-top: 1px solid var(--border);
+}
+.exchange-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 10px;
+  min-height: 62px;
+  padding: 10px 6px;
+  border-radius: 10px;
+  outline-offset: -2px;
+}
+.exchange-row:hover {
+  background: var(--secondary);
+}
+.exchange-row-copy {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  font-size: 0.875rem;
+}
+.exchange-row-copy > span {
+  color: var(--muted-foreground);
+  font-size: 0.8125rem;
+}
+.exchange-row-excerpt {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.exchange-status {
+  display: inline-block;
+  max-width: 15ch;
+  padding: 4px 8px;
+  border-radius: 8px;
+  color: var(--foreground);
+  background: var(--secondary);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: center;
+}
+.exchange-status:is([data-status="unread"], [data-status="pending"]) {
+  background: color-mix(in srgb, var(--peer-lime) 16%, var(--card));
+}
+.exchange-row-arrow {
+  color: var(--muted-foreground);
+}
+.exchange-peer-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+.exchange-peer {
+  padding: 15px 16px 6px;
+}
+.exchange-peer-skeleton {
+  height: 190px;
+}
+.exchange-peer-identity,
+.exchange-peer-language {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.exchange-peer dl {
+  display: grid;
+  gap: 8px;
+  padding-block: 13px 8px;
+}
+.exchange-peer dl > div {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr);
+  gap: 8px;
+  font-size: 0.8125rem;
+}
+.exchange-peer dt,
+.exchange-peer-language {
+  color: var(--muted-foreground);
+}
+.exchange-peer-language {
+  font-size: 0.8125rem;
+}
+.exchange-peer > a {
+  align-self: start;
+  margin-top: auto;
+}
+.exchange-directory > .exchange-state,
+.exchange-support-panel {
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--exchange-radius);
+  background: var(--exchange-surface);
+}
+.exchange-directory [role="alert"] > button {
+  margin-top: 8px;
+}
+.exchange-support-panel {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+}
+.exchange-support-panel > svg {
+  flex: none;
+  margin-top: 2px;
+}
+.exchange-support-panel p {
+  margin-top: 5px;
+}
+.exchange-inline-state button {
+  margin-top: 8px;
+}
+@media (max-width: 767px) {
+  .exchange-dashboard {
+    gap: 22px;
+  }
+  .exchange-hero {
+    border-radius: 18px;
+  }
+  .exchange-hero-mark {
+    display: none;
+  }
+  .exchange-activity-grid,
+  .exchange-peer-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 390px) {
+  .exchange-row {
+    column-gap: 7px;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+  .exchange-row-arrow {
+    display: none;
+  }
+  .exchange-row .exchange-initial {
+    width: 32px;
+    height: 32px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .exchange-dashboard *,
+  .exchange-dashboard *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* ---- Dashboard refresh (dashboard-refresh task): palette unchanged, existing tokens only ---- */
+
+/* Quick links inside the dark welcome */
+.exchange-quick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 18px;
+}
+.exchange-quick a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding-inline: 14px;
+  border: 1px solid #4b5740;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 4%);
+  color: #e6ecdf;
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition:
+    background-color 160ms ease-out,
+    border-color 160ms ease-out,
+    translate 160ms ease-out;
+}
+.exchange-quick a svg {
+  width: 16px;
+  height: 16px;
+  color: var(--peer-lime);
+}
+.exchange-quick a:hover {
+  border-color: #6b7a5b;
+  background: rgb(255 255 255 / 9%);
+}
+.exchange-quick a:focus-visible {
+  outline: 2px solid #edffc8;
+  outline-offset: 3px;
+}
+
+/* Orbiting markers around the exchange mark */
+.exchange-orbit {
+  position: absolute;
+  inset: -1px;
+  border-radius: 50%;
+  pointer-events: none;
+}
+.exchange-orbit::before {
+  content: "";
+  position: absolute;
+  top: -5px;
+  left: calc(50% - 5px);
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--peer-lime);
+  box-shadow: 0 0 0 4px rgb(198 244 50 / 16%);
+}
+.exchange-orbit + .exchange-orbit {
+  inset: 16%;
+}
+.exchange-orbit + .exchange-orbit::before {
+  top: -4px;
+  left: calc(50% - 4px);
+  width: 8px;
+  height: 8px;
+  opacity: 0.75;
+}
+
+/* Snapshot strip: real profile figures only */
+.exchange-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.exchange-stats li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: 12px;
+  padding: 16px 18px;
+  border: 1px solid var(--border);
+  border-radius: var(--exchange-radius);
+  background: var(--exchange-surface);
+  box-shadow: 0 2px 0 var(--border);
+}
+.exchange-stats svg {
+  box-sizing: border-box;
+  grid-row: span 2;
+  width: 42px;
+  height: 42px;
+  padding: 11px;
+  border-radius: 13px;
+  background: color-mix(in srgb, var(--peer-lime) 30%, var(--exchange-surface));
+  color: var(--foreground);
+}
+.exchange-stats li:first-child svg {
+  background: #1c211b;
+  color: var(--peer-lime);
+}
+.exchange-stats strong {
+  font-size: 1.5rem;
+  font-weight: 680;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+.exchange-stats span {
+  min-width: 0;
+  color: var(--muted-foreground);
+  font-size: 0.8125rem;
+  line-height: 1.3;
+}
+
+/* Profile readiness ring */
+.exchange-readiness {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  align-items: center;
+  gap: 4px 16px;
+  margin-block: 12px 6px;
+}
+.exchange-readiness svg,
+.exchange-readiness > strong {
+  grid-area: 1 / 1;
+}
+.exchange-readiness svg {
+  width: 64px;
+  height: 64px;
+  rotate: -90deg;
+}
+.exchange-readiness circle {
+  fill: none;
+  stroke: color-mix(in srgb, var(--peer-lime) 35%, var(--exchange-surface));
+  stroke-width: 4;
+}
+.exchange-readiness circle + circle {
+  stroke: var(--foreground);
+  stroke-linecap: round;
+}
+.exchange-readiness > strong {
+  justify-self: center;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+.exchange-readiness ul {
+  grid-area: 1 / 2;
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.exchange-readiness li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted-foreground);
+  font-size: 0.8125rem;
+}
+.exchange-readiness li[data-done] {
+  color: var(--foreground);
+}
+.exchange-readiness li > svg {
+  width: 14px;
+  height: 14px;
+  padding: 2px;
+  border-radius: 50%;
+  background: var(--peer-lime);
+  color: #182006;
+  box-sizing: content-box;
+  stroke-width: 3.5;
+}
+.exchange-readiness li > span[aria-hidden] {
+  width: 14px;
+  height: 14px;
+  border: 1.5px dashed var(--border);
+  border-radius: 50%;
+}
+
+/* Partner avatars: tones from the existing palette */
+.exchange-initial[data-tone="0"] {
+  background: var(--peer-lime);
+  color: #182006;
+}
+.exchange-initial[data-tone="1"] {
+  background: #1c211b;
+  color: var(--peer-lime);
+}
+.exchange-initial[data-tone="2"] {
+  background: color-mix(in srgb, var(--peer-lime) 35%, var(--exchange-surface));
+}
+
+@media (max-width: 760px) {
+  .exchange-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .exchange-stats li {
+    padding: 14px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Sections rise in, one after another */
+  .exchange-dashboard[data-dashboard-motion] > * {
+    animation: exchange-rise 560ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: calc(var(--i, 0) * 70ms);
+  }
+  .exchange-dashboard[data-dashboard-motion] > :nth-child(2) {
+    --i: 1;
+  }
+  .exchange-dashboard[data-dashboard-motion] > :nth-child(3) {
+    --i: 2;
+  }
+  .exchange-dashboard[data-dashboard-motion] > :nth-child(4) {
+    --i: 3;
+  }
+  .exchange-dashboard[data-dashboard-motion] > :nth-child(5) {
+    --i: 4;
+  }
+  .exchange-dashboard[data-dashboard-motion] > :nth-child(n + 6) {
+    --i: 5;
+  }
+  /* Card, word and figure choreography lives in dashboard-motion.css. */
+  .exchange-orbit {
+    animation: exchange-orbit 16s linear infinite;
+  }
+  .exchange-orbit + .exchange-orbit {
+    animation-duration: 10s;
+    animation-direction: reverse;
+  }
+  .exchange-readiness circle + circle {
+    animation: exchange-ring 900ms cubic-bezier(0.22, 1, 0.36, 1) 250ms both;
+  }
+  .exchange-peer,
+  .exchange-stats li {
+    transition:
+      translate 200ms cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 200ms ease-out,
+      border-color 200ms ease-out;
+  }
+  @media (hover: hover) {
+    .exchange-peer:hover,
+    .exchange-stats li:hover {
+      translate: 0 -3px;
+      border-color: color-mix(in srgb, var(--foreground) 22%, var(--border));
+      box-shadow: 0 10px 24px -14px rgb(0 0 0 / 35%);
+    }
+    .exchange-quick a:hover {
+      translate: 0 -1px;
+    }
+  }
+}
+
+@keyframes exchange-rise {
+  from {
+    opacity: 0;
+    translate: 0 14px;
+  }
+}
+@keyframes exchange-orbit {
+  to {
+    rotate: 360deg;
+  }
+}
+@keyframes exchange-ring {
+  from {
+    stroke-dasharray: 0 100;
+  }
+}

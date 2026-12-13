@@ -1,0 +1,24 @@
+{
+  "editors": [
+    6650,
+    2461,
+    415,
+    931,
+    426,
+    932,
+    90,
+    991
+  ],
+  "timings": {
+    "cppColdTheoryMs": 1585,
+    "retryFeedbackMs": 3981,
+    "firstSqlMs": 322,
+    "cppWarmTheoryMs": 920
+  },
+  "blocked": [],
+  "workers": [
+    "/src/features/learning/workspace/sql.worker.ts",
+    "/src/features/learning/workspace/sql.worker.ts",
+    "/src/features/learning/workspace/sql.worker.ts"
+  ]
+}

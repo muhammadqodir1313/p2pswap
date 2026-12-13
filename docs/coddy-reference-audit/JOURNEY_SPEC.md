@@ -1,0 +1,7 @@
+# Journey specification
+
+**OBSERVED.** The authenticated Python and C++ views show a scrollable, vertically spaced path with staggered lateral positions, chapter separators and done, active and locked node assets. Node artwork uses different activity icons. One sampled active Python node exposed the context card and visible Continue action. Some other active assets had no visible Continue. The C++ view labels some future chapter positions with a jump affordance. No jump was invoked. Connection rendering, hover, node click transition and actual jump semantics remain NOT VERIFIED.
+
+**PROPOSED.** Build an original vertical path in the existing Python Journey using stable curriculum IDs and real progress metadata. Keep module headings and show adjacent work without forcing a module picker at every boundary. Use native node buttons, original rounded blocks, accessible names and state text. Put the selected preview inline or in a responsive detail pane with Start, Continue, Review or lock explanation. Focus and scroll to current after explicit resume. Keep the existing outline equivalent. A locked node can expose its prerequisites without opening its activity. Never infer mastery from a CSS state.
+
+**Acceptance.** At 320, 390, 768 and desktop widths, test current-node recovery, independent node selection, previous/next chapter travel, browser back, keyboard, theme, zoom, reduced motion and lock reason. Audit local, verified and unavailable states independently.

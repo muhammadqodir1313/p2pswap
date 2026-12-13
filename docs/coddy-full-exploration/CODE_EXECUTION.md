@@ -1,0 +1,5 @@
+# Code execution
+
+**VERIFIED INTERACTIVELY.** Run on the public Python lesson transferred the authored draft into the authenticated coding workspace. The authenticated Run then produced stdout `42` for `print(7 * 6)` and a pass icon for an any-output test. The prior-completed activity displayed a replay-completion dialog. In controlled retries, `print 7` produced SyntaxError and `1 / 0` produced ZeroDivisionError. The latter emitted a normal traceback. The same visible Run control remained available after failures. The SQLite starter displayed a disabled Run while working and a success icon after completion.
+
+Two earlier syntax-test attempts executed valid saved/autocompleted source. They are excluded from error evidence and disclosed in the account ledger. The exact invalid draft was checked visually before the verified attempts. This dossier contains only benign original snippets. Runtime isolation, quotas, input deadlines, grading infrastructure and hidden tests were not tested. [Sanitized outcomes](evidence/execution/outcomes.csv)

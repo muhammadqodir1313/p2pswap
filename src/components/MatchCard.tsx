@@ -1,4 +1,7 @@
-import { useState } from "react";
+import { ChatEntry } from "./chat/directory";
+import { chatWorkspaceEnabled } from "@/lib/firebase";
+import { spokenLanguageLabel } from "@/lib/i18n";
+import { useState, useRef } from "react";
 import { toast } from "sonner";
 import { Link } from "@tanstack/react-router";
 import { AlertCircle, AlertTriangle, CheckCircle2, Languages, Sparkles } from "lucide-react";
@@ -38,10 +41,13 @@ export function MatchCard({
   const [sent, setSent] = useState(false);
   const [limitModalOpen, setLimitModalOpen] = useState(false);
   const [limitErrorMsg, setLimitErrorMsg] = useState("");
+  const requestId = useRef<string | null>(null);
+  const requesting = useRef(false);
 
   const outOfPoints = pointsLeft !== undefined && pointsLeft !== null && pointsLeft <= 0;
 
   async function requestSwap() {
+    if (requesting.current || sent || alreadyRequested) return;
     if (outOfPoints) {
       setLimitErrorMsg(
         "Bu haftadagi barcha dars almashinuv limitingiz tugadi (Free = 3 ta dars/hafta, Premium = 15 ta dars/hafta). Cheksiz darslar uchun Pro rejaga o‘ting.",
@@ -50,11 +56,14 @@ export function MatchCard({
       return;
     }
 
+    requesting.current = true;
+    requestId.current ??= crypto.randomUUID();
     setBusy(true);
 
     try {
       // 1. First attempt server-side Cloud Function to enforce limits & atomic creation
       const res = await callCreateSwapRequest({
+        requestId: requestId.current,
         partnerId: profile.id,
         requesterTeaches: match.iTeach.join(", ") || "Kelishiladi",
         partnerTeaches: match.theyTeach.join(", ") || "Kelishiladi",
@@ -85,6 +94,7 @@ export function MatchCard({
 
       toast.error(`Almashinuv so‘rovini yuborib bo‘lmadi: ${msg}`);
     } finally {
+      requesting.current = false;
       setBusy(false);
     }
   }
@@ -93,19 +103,19 @@ export function MatchCard({
 
   return (
     <>
-      <article className="surface-card flex flex-col gap-4 p-5 transition-colors hover:border-primary/50">
+      <article className="motion-card surface-card flex flex-col gap-4 p-5 hover:border-primary/50">
         <div className="flex items-start justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <span className="flex size-11 items-center justify-center rounded-full bg-secondary text-sm font-semibold text-accent">
+          <div className="flex min-w-0 flex-1 items-center gap-3">
+            <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-secondary text-sm font-semibold text-foreground">
               {initials(profile)}
             </span>
-            <div>
+            <div className="min-w-0">
               <h3 className="font-semibold">{fullName(profile)}</h3>
               <p className="line-clamp-2 text-xs text-muted-foreground">{profile.bio}</p>
             </div>
           </div>
-          <div className="text-right">
-            <p className="text-lg font-bold text-accent">{match.score}%</p>
+          <div className="shrink-0 whitespace-nowrap text-right">
+            <p className="text-lg font-bold text-foreground">{match.score}%</p>
             <p className="text-[11px] text-muted-foreground">{t("common.match", "Moslik")}</p>
           </div>
         </div>
@@ -135,14 +145,14 @@ export function MatchCard({
             <div className="flex flex-wrap gap-1 justify-end">
               {(profile.spokenLanguages || ["O'zbekcha"]).map((lang) => (
                 <span
-                  key={lang}
+                  key={spokenLanguageLabel(lang)}
                   className={`px-1.5 py-0.5 rounded text-[10px] font-medium ${
                     match.sharedLanguages?.includes(lang)
-                      ? "bg-teal-500/15 text-teal-700 dark:text-teal-300 border border-teal-500/30"
+                      ? "bg-secondary/15 text-muted-foreground border border-border/30"
                       : "bg-secondary text-muted-foreground"
                   }`}
                 >
-                  {lang}
+                  {spokenLanguageLabel(lang)}
                 </span>
               ))}
             </div>
@@ -151,7 +161,7 @@ export function MatchCard({
           {/* Shared Language Compatibility Status */}
           {match.hasSharedLanguage ? (
             match.sharedLanguages && match.sharedLanguages.length > 0 ? (
-              <div className="flex items-center gap-1 text-[11px] text-teal-600 dark:text-teal-400">
+              <div className="flex items-center gap-1 text-[11px] text-muted-foreground">
                 <CheckCircle2 className="size-3 flex-shrink-0" />
                 <span>
                   {t("matching.sharedLanguage", "Umumiy til")}: {match.sharedLanguages.join(", ")}
@@ -159,7 +169,7 @@ export function MatchCard({
               </div>
             ) : null
           ) : (
-            <div className="flex items-center gap-1 text-[11px] text-amber-600 dark:text-amber-400 font-medium bg-amber-500/10 px-2 py-1 rounded border border-amber-500/20">
+            <div className="flex items-center gap-1 text-[11px] text-warning font-medium bg-warning/10 px-2 py-1 rounded border border-warning/20">
               <AlertTriangle className="size-3 flex-shrink-0" />
               <span>
                 {t("matching.languageBarrierWarning", "Diqqat: Umumiy muloqot tili yo‘q")}
@@ -168,21 +178,24 @@ export function MatchCard({
           )}
         </div>
 
-        <p className="text-xs text-accent">{match.label}</p>
+        <p className="text-xs text-foreground">{match.label}</p>
 
         <div className="mt-auto pt-2">
-          {requested ? (
+          {chatWorkspaceEnabled ? (
+            <ChatEntry profile={profile} />
+          ) : requested ? (
             <Button disabled variant="secondary" className="w-full">
               {t("matching.requestSent", "So‘rov yuborilgan")}
             </Button>
           ) : (
             <Button
               onClick={requestSwap}
+              loading={busy}
               disabled={busy}
               className={
                 "w-full " +
                 (outOfPoints
-                  ? "border border-amber-500/30 bg-amber-500/10 text-amber-300 hover:bg-amber-500/20"
+                  ? "border border-warning/30 bg-warning/10 text-warning hover:bg-warning/20"
                   : "bg-brand-gradient text-primary-foreground hover:opacity-90")
               }
             >
@@ -200,7 +213,7 @@ export function MatchCard({
       <Dialog open={limitModalOpen} onOpenChange={setLimitModalOpen}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle className="flex items-center gap-2 text-amber-400">
+            <DialogTitle className="flex items-center gap-2 text-warning">
               <AlertCircle className="size-5" />
               Haftalik dars limiti tugadi
             </DialogTitle>
@@ -221,7 +234,7 @@ export function MatchCard({
                 PeerPoint
               </li>
               <li>
-                <strong className="text-accent font-semibold">Pro:</strong> Cheksiz darslar va
+                <strong className="text-foreground font-semibold">Pro:</strong> Cheksiz darslar va
                 ustuvor moslashuv
               </li>
             </ul>

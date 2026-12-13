@@ -1,0 +1,15 @@
+{
+  "javascriptSyntax": "passed",
+  "scopedESLint": "passed",
+  "frontendTypecheck": "passed",
+  "e2eTypecheck": "passed",
+  "rootUnitTests": {
+    "passed": 220,
+    "failed": 0,
+    "skipped": 0,
+    "listenerPolicySubset": 20
+  },
+  "credentialPatternScan": "no JWT, unredacted bearer, or private-key patterns found; heuristic only",
+  "browserTests": "not run",
+  "remoteOperations": "not run"
+}

@@ -1,0 +1,20 @@
+{
+  "binding": {
+    "project": "demo-peerswap-chat-ui",
+    "auth": {
+      "host": "127.0.0.1",
+      "port": 9197,
+      "protocol": "http",
+      "options": {
+        "disableWarnings": false
+      }
+    },
+    "firestore": "127.0.0.1:8187",
+    "database": "(default)",
+    "key": "demo-peerswap-chat-ui|(default)|127.0.0.1|9197|8187|5187|us-central1",
+    "sameApp": true
+  },
+  "http": 403,
+  "https": null,
+  "websocketDenied": true
+}

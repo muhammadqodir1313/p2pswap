@@ -1,0 +1,159 @@
+/* Cybersecurity CTF (docs/cyber-ctf/). Builds on the network lab home styles. */
+.ctf-page {
+  --ctf-mono: ui-monospace, "Cascadia Code", Consolas, monospace;
+  /* Lime and red mixed toward the text colour stay readable in both themes. */
+  --ctf-accent: color-mix(in srgb, var(--nl-lime) 35%, var(--foreground, #fff));
+  --ctf-bad: color-mix(in srgb, var(--nl-bad) 70%, var(--foreground, #fff));
+}
+.ctf-page .nl-kicker,
+.ctf-score {
+  font-weight: 800;
+  color: var(--ctf-accent);
+}
+.ctf-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-block-size: 44px;
+  color: inherit;
+  font-weight: 700;
+}
+.ctf-back svg {
+  inline-size: 1.1rem;
+}
+.ctf-artifact,
+.ctf-tools,
+.ctf-flag,
+.ctf-hint {
+  display: grid;
+  gap: 0.75rem;
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--nl-line);
+  border-radius: 1rem;
+  background: var(--nl-card);
+}
+.ctf-page h2 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+.ctf-page pre {
+  margin: 0;
+  padding: 0.85rem 1rem;
+  overflow-x: auto;
+  border-radius: 0.7rem;
+  background: var(--nl-ink);
+  color: #e8f6c4;
+  font: 0.85rem/1.55 var(--ctf-mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.ctf-frame {
+  inline-size: 100%;
+  block-size: 16rem;
+  border: 1px solid var(--nl-line);
+  border-radius: 0.7rem;
+  background: #f6f6f3;
+}
+.ctf-toggle {
+  justify-self: start;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--nl-line);
+  background: transparent;
+  color: inherit;
+}
+.ctf-site {
+  padding: 1rem;
+  border-radius: 0.7rem;
+  background: var(--nl-paper);
+  color: var(--nl-ink);
+}
+.ctf-site p {
+  margin: 0 0 0.4rem;
+}
+.ctf-devtools {
+  display: grid;
+  gap: 0.5rem;
+}
+.ctf-page table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  font: 0.85rem/1.4 var(--ctf-mono);
+}
+.ctf-page th,
+.ctf-page td {
+  padding: 0.35rem 0.5rem;
+  border-block-end: 1px solid var(--nl-line);
+  text-align: start;
+  white-space: nowrap;
+}
+.ctf-table {
+  overflow-x: auto;
+}
+.ctf-page tr.is-selected {
+  background: color-mix(in srgb, var(--nl-lime) 18%, transparent);
+}
+.ctf-row {
+  min-inline-size: 44px;
+  min-block-size: 32px;
+  border: 1px solid var(--nl-line);
+  border-radius: 0.5rem;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.ctf-page input,
+.ctf-page select,
+.ctf-page textarea {
+  min-block-size: 44px;
+  padding: 0.4rem 0.6rem;
+  border: 1px solid var(--nl-line);
+  border-radius: 0.6rem;
+  background: var(--background, #0b0b0c);
+  color: inherit;
+  font: 0.95rem var(--ctf-mono);
+}
+.ctf-tools-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+}
+.ctf-tools-row input {
+  inline-size: 5rem;
+}
+.ctf-hint summary {
+  min-block-size: 32px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.ctf-hint p {
+  margin: 0;
+}
+.ctf-flag label {
+  font-weight: 700;
+}
+.ctf-flag > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+.ctf-flag input {
+  flex: 1 1 16rem;
+}
+.ctf-flag button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.ctf-result {
+  min-block-size: 1.4em;
+  margin: 0;
+  color: var(--ctf-bad);
+  font-weight: 700;
+}
+.ctf-result:empty {
+  visibility: hidden;
+}
+.ctf-result.is-ok {
+  color: var(--ctf-accent);
+}

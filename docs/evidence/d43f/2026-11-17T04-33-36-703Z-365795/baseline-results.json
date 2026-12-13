@@ -1,0 +1,615 @@
+{
+  "variant": "baseline",
+  "project": "demo-peerswap-d43d-b-1681165b",
+  "database": "(default)",
+  "host": "127.0.0.1:8487",
+  "compiled": true,
+  "results": [
+    {
+      "id": "owner-empty-limit50",
+      "expected": "deny",
+      "status": "passed",
+      "elapsedMs": 212,
+      "actual": [
+        {
+          "outcome": "deny",
+          "code": "permission-denied"
+        }
+      ]
+    },
+    {
+      "id": "owner-populated-limit1",
+      "expected": "deny",
+      "status": "passed",
+      "elapsedMs": 44,
+      "actual": [
+        {
+          "outcome": "deny",
+          "code": "permission-denied"
+        }
+      ]
+    },
+    {
+      "id": "owner-populated-limit50",
+      "expected": "deny",
+      "status": "passed",
+      "elapsedMs": 15,
+      "actual": [
+        {
+          "outcome": "deny",
+          "code": "permission-denied"
+        }
+      ]
+    },
+    {
+      "id": "owner-pagination",
+      "expected": "deny",
+      "status": "passed",
+      "elapsedMs": 15,
+      "actual": [
+        {
+          "outcome": "deny",
+          "code": "permission-denied"
+        }
+      ]
+    },
+    {
+      "id": "owner-unbounded-denied",
+      "expected": "deny",
+      "status": "passed",
+      "elapsedMs": 15,
+      "actual": [
+        {
+          "outcome": "deny",
+          "code": "permission-denied"
+        }
+      ]
+    },
+    {
+      "id": "owner-limit51-denied",
+      "expected": "deny",
+      "status": "passed",
+      "elapsedMs": 15,
+      "actual": [
+        {
+          "outcome": "deny",
+          "code": "permission-denied"
+        }
+      ]
+    },
+    {
+      "id": "owner-get",
+      "expected": "deny",
+      "status": "passed",
+      "elapsedMs": 30,
+      "actual": [
+        {
+          "outcome": "deny",
+          "code": "permission-denied"
+        }
+      ]
+    },
+    {
+      "id": "anonymous-get-denied",
+      "expected": "deny",
+      "status": "passed",
+      "elapsedMs": 47,
+      "actual": [
+        {
+          "outcome": "deny",
+          "code": "permission-denied"
+        }
+      ]
+    },
+    {
+      "id": "anonymous-list-denied",
+      "expected": "deny",
+      "status": "passed",
+      "elapsedMs": 14,
+      "actual": [
+        {
+          "outcome": "deny",
+          "code": "permission-denied"
+        }
+      ]
+    },
+    {
+      "id": "other-get-denied",
+      "expected": "deny",
+      "status": "passed",
+      "elapsedMs": 29,
+      "actual": [
+        {
+          "outcome": "deny",
+          "code": "permission-denied"
+        }
+      ]
+    },
+    {
+      "id": "other-list-denied",
+      "expected": "deny",
+      "status": "passed",
+      "elapsedMs": 15,
+      "actual": [
+        {
+          "outcome": "deny",
+          "code": "permission-denied"
+        }
+      ]
+    },
+    {
+      "id": "admin-other-owner-get-denied",
+      "expected": "deny",
+      "status": "passed",
+      "elapsedMs": 30,
+      "actual": [
+        {
+          "outcome": "deny",
+          "code": "permission-denied"
+        }
+      ]
+    },
+    {
+      "id": "admin-other-owner-list-denied",
+      "expected": "deny",
+      "status": "passed",
+      "elapsedMs": 14,
+      "actual": [
+        {
+          "outcome": "deny",
+          "code": "permission-denied"
+        }
+      ]
+    },
+    {
+      "id": "owner-create-block-denied",
+      "expected": "deny",
+      "status": "passed",
+      "elapsedMs": 21,
+      "actual": [
+        {
+          "outcome": "deny",
+          "code": "permission-denied"
+        }
+      ]
+    },
+    {
+      "id": "owner-update-block-denied",
+      "expected": "deny",
+      "status": "passed",
+      "elapsedMs": 21,
+      "actual": [
+        {
+          "outcome": "deny",
+          "code": "permission-denied"
+        }
+      ]
+    },
+    {
+      "id": "owner-delete-block-denied",
+      "expected": "deny",
+      "status": "passed",
+      "elapsedMs": 9,
+      "actual": [
+        {
+          "outcome": "deny",
+          "code": "permission-denied"
+        }
+      ]
+    },
+    {
+      "id": "other-create-block-denied",
+      "expected": "deny",
+      "status": "passed",
+      "elapsedMs": 12,
+      "actual": [
+        {
+          "outcome": "deny",
+          "code": "permission-denied"
+        }
+      ]
+    },
+    {
+      "id": "other-update-block-denied",
+      "expected": "deny",
+      "status": "passed",
+      "elapsedMs": 18,
+      "actual": [
+        {
+          "outcome": "deny",
+          "code": "permission-denied"
+        }
+      ]
+    },
+    {
+      "id": "other-delete-block-denied",
+      "expected": "deny",
+      "status": "passed",
+      "elapsedMs": 14,
+      "actual": [
+        {
+          "outcome": "deny",
+          "code": "permission-denied"
+        }
+      ]
+    },
+    {
+      "id": "admin-create-block-denied",
+      "expected": "deny",
+      "status": "passed",
+      "elapsedMs": 11,
+      "actual": [
+        {
+          "outcome": "deny",
+          "code": "permission-denied"
+        }
+      ]
+    },
+    {
+      "id": "admin-update-block-denied",
+      "expected": "deny",
+      "status": "passed",
+      "elapsedMs": 9,
+      "actual": [
+        {
+          "outcome": "deny",
+          "code": "permission-denied"
+        }
+      ]
+    },
+    {
+      "id": "admin-delete-block-denied",
+      "expected": "deny",
+      "status": "passed",
+      "elapsedMs": 8,
+      "actual": [
+        {
+          "outcome": "deny",
+          "code": "permission-denied"
+        }
+      ]
+    },
+    {
+      "id": "collection-group-denied",
+      "expected": "deny",
+      "status": "passed",
+      "elapsedMs": 8,
+      "actual": [
+        {
+          "outcome": "deny",
+          "code": "permission-denied"
+        }
+      ]
+    },
+    {
+      "id": "nested-get-denied",
+      "expected": "deny",
+      "status": "passed",
+      "elapsedMs": 15,
+      "actual": [
+        {
+          "outcome": "deny",
+          "code": "permission-denied"
+        }
+      ]
+    },
+    {
+      "id": "nested-list-denied",
+      "expected": "deny",
+      "status": "passed",
+      "elapsedMs": 15,
+      "actual": [
+        {
+          "outcome": "deny",
+          "code": "permission-denied"
+        }
+      ]
+    },
+    {
+      "id": "profile-signed-in-read",
+      "expected": "allow",
+      "status": "passed",
+      "elapsedMs": 32,
+      "actual": [
+        {
+          "outcome": "allow"
+        }
+      ],
+      "detail": {
+        "outcome": "allow"
+      }
+    },
+    {
+      "id": "profile-anonymous-read",
+      "expected": "deny",
+      "status": "passed",
+      "elapsedMs": 14,
+      "actual": [
+        {
+          "outcome": "deny",
+          "code": "permission-denied"
+        }
+      ],
+      "detail": {
+        "outcome": "deny"
+      }
+    },
+    {
+      "id": "profile-owner-name-update",
+      "expected": "allow",
+      "status": "passed",
+      "elapsedMs": 78,
+      "actual": [
+        {
+          "outcome": "allow"
+        }
+      ],
+      "detail": {
+        "outcome": "allow"
+      }
+    },
+    {
+      "id": "profile-peer-name-update",
+      "expected": "deny",
+      "status": "passed",
+      "elapsedMs": 31,
+      "actual": [
+        {
+          "outcome": "deny",
+          "code": "permission-denied"
+        }
+      ],
+      "detail": {
+        "outcome": "deny"
+      }
+    },
+    {
+      "id": "profile-owner-financial-update",
+      "expected": "deny",
+      "status": "passed",
+      "elapsedMs": 12,
+      "actual": [
+        {
+          "outcome": "deny",
+          "code": "permission-denied"
+        }
+      ],
+      "detail": {
+        "outcome": "deny"
+      }
+    },
+    {
+      "id": "private-chat-direct-write",
+      "expected": "deny",
+      "status": "passed",
+      "elapsedMs": 25,
+      "actual": [
+        {
+          "outcome": "deny",
+          "code": "permission-denied"
+        }
+      ],
+      "detail": {
+        "outcome": "deny"
+      }
+    },
+    {
+      "id": "legacy-chat-participant-send",
+      "expected": "allow",
+      "status": "passed",
+      "elapsedMs": 25,
+      "actual": [
+        {
+          "outcome": "allow"
+        }
+      ],
+      "detail": {
+        "outcome": "allow"
+      }
+    },
+    {
+      "id": "legacy-chat-outsider-send",
+      "expected": "deny",
+      "status": "passed",
+      "elapsedMs": 23,
+      "actual": [
+        {
+          "outcome": "deny",
+          "code": "permission-denied"
+        }
+      ],
+      "detail": {
+        "outcome": "deny"
+      }
+    },
+    {
+      "id": "private-chat-participant-read",
+      "expected": "deny",
+      "status": "passed",
+      "elapsedMs": 15,
+      "actual": [
+        {
+          "outcome": "deny",
+          "code": "permission-denied"
+        }
+      ],
+      "detail": {
+        "outcome": "deny"
+      }
+    },
+    {
+      "id": "legacy-chat-participant-read",
+      "expected": "allow",
+      "status": "passed",
+      "elapsedMs": 30,
+      "actual": [
+        {
+          "outcome": "allow"
+        }
+      ],
+      "detail": {
+        "outcome": "allow"
+      }
+    },
+    {
+      "id": "legacy-chat-outsider-read",
+      "expected": "deny",
+      "status": "passed",
+      "elapsedMs": 14,
+      "actual": [
+        {
+          "outcome": "deny",
+          "code": "permission-denied"
+        }
+      ],
+      "detail": {
+        "outcome": "deny"
+      }
+    },
+    {
+      "id": "calendar-owner-done-legacy-policy",
+      "expected": "allow",
+      "status": "passed",
+      "elapsedMs": 14,
+      "actual": [
+        {
+          "outcome": "allow"
+        }
+      ],
+      "detail": {
+        "outcome": "allow"
+      }
+    },
+    {
+      "id": "calendar-outsider-update",
+      "expected": "deny",
+      "status": "passed",
+      "elapsedMs": 17,
+      "actual": [
+        {
+          "outcome": "deny",
+          "code": "permission-denied"
+        }
+      ],
+      "detail": {
+        "outcome": "deny"
+      }
+    },
+    {
+      "id": "ledger-participant-read",
+      "expected": "allow",
+      "status": "passed",
+      "elapsedMs": 14,
+      "actual": [
+        {
+          "outcome": "allow"
+        }
+      ],
+      "detail": {
+        "outcome": "allow"
+      }
+    },
+    {
+      "id": "ledger-outsider-read",
+      "expected": "deny",
+      "status": "passed",
+      "elapsedMs": 14,
+      "actual": [
+        {
+          "outcome": "deny",
+          "code": "permission-denied"
+        }
+      ],
+      "detail": {
+        "outcome": "deny"
+      }
+    },
+    {
+      "id": "ledger-normal-client-write",
+      "expected": "deny",
+      "status": "passed",
+      "elapsedMs": 9,
+      "actual": [
+        {
+          "outcome": "deny",
+          "code": "permission-denied"
+        }
+      ],
+      "detail": {
+        "outcome": "deny"
+      }
+    },
+    {
+      "id": "ledger-admin-legacy-policy",
+      "expected": "allow",
+      "status": "passed",
+      "elapsedMs": 16,
+      "actual": [
+        {
+          "outcome": "allow"
+        }
+      ],
+      "detail": {
+        "outcome": "allow"
+      }
+    },
+    {
+      "id": "application-ownBlockedPeers-empty",
+      "expected": "deny",
+      "status": "passed",
+      "elapsedMs": 19,
+      "actual": [
+        {
+          "outcome": "deny",
+          "code": "permission-denied"
+        }
+      ]
+    },
+    {
+      "id": "application-ownBlockedPeers-projection-pagination",
+      "expected": "deny",
+      "status": "passed",
+      "elapsedMs": 14,
+      "actual": [
+        {
+          "outcome": "deny",
+          "code": "permission-denied"
+        }
+      ]
+    },
+    {
+      "id": "application-ownBlockedPeers-cross-owner-denied",
+      "expected": "deny",
+      "status": "passed",
+      "elapsedMs": 16,
+      "actual": [
+        {
+          "outcome": "deny",
+          "code": "permission-denied"
+        }
+      ]
+    },
+    {
+      "id": "application-partner-discovery-data-contract",
+      "expected": "profiles allow; owner-block deny",
+      "status": "passed",
+      "elapsedMs": 78,
+      "actual": [
+        {
+          "outcome": "allow"
+        },
+        {
+          "outcome": "allow"
+        },
+        {
+          "outcome": "deny",
+          "code": "permission-denied"
+        }
+      ],
+      "detail": {
+        "blockedByOwnerProjection": true
+      }
+    }
+  ],
+  "attemptedExternal": []
+}

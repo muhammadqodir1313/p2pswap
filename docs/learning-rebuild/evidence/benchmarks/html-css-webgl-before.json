@@ -1,0 +1,36 @@
+{
+  "semanticMs": 1029,
+  "firstFrameMs": 2472,
+  "nodeCount": 15,
+  "idleFrames": 0,
+  "warmSamples": [
+    {
+      "sample": 1,
+      "semanticMs": 929,
+      "firstFrameMs": 1036
+    },
+    {
+      "sample": 2,
+      "semanticMs": 915,
+      "firstFrameMs": 930
+    },
+    {
+      "sample": 3,
+      "semanticMs": 943,
+      "firstFrameMs": 947
+    },
+    {
+      "sample": 4,
+      "semanticMs": 924,
+      "firstFrameMs": 1176
+    },
+    {
+      "sample": 5,
+      "semanticMs": 920,
+      "firstFrameMs": 1057
+    }
+  ],
+  "frames": "2",
+  "drawCalls": "19",
+  "activeSlots": "5"
+}

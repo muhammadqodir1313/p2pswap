@@ -1,0 +1,189 @@
+[
+  {
+    "name": "original-landing",
+    "fileKey": "khx9TrLSUaulF7A70LVTeU",
+    "nodeId": "8:2",
+    "frameURL": "https://www.figma.com/design/khx9TrLSUaulF7A70LVTeU?node-id=8-2",
+    "path": "evidence/renders/original-landing.png",
+    "width": 1440,
+    "height": 4339,
+    "sha256": "23fcb0f7e7bc71a60bda9cdc4a59003e7df4c585cd9da239e785502b8f464185",
+    "origin": "Fresh official Remote Figma MCP screenshot; signed asset URL intentionally not retained"
+  },
+  {
+    "name": "original-login",
+    "fileKey": "khx9TrLSUaulF7A70LVTeU",
+    "nodeId": "14:2",
+    "frameURL": "https://www.figma.com/design/khx9TrLSUaulF7A70LVTeU?node-id=14-2",
+    "path": "evidence/renders/original-login.png",
+    "width": 1440,
+    "height": 900,
+    "sha256": "4204c3238a8f6e8ffdbb28f32d7a366243c8e85459a13ddbf3fd329b62980055",
+    "origin": "Fresh official Remote Figma MCP screenshot; signed asset URL intentionally not retained"
+  },
+  {
+    "name": "original-signup",
+    "fileKey": "khx9TrLSUaulF7A70LVTeU",
+    "nodeId": "11:2",
+    "frameURL": "https://www.figma.com/design/khx9TrLSUaulF7A70LVTeU?node-id=11-2",
+    "path": "evidence/renders/original-signup.png",
+    "width": 1440,
+    "height": 900,
+    "sha256": "1bd2759ae9b7401814a8e6b2c19b411b048fcd6021ddc1e483fce86cc7d29c6f",
+    "origin": "Fresh official Remote Figma MCP screenshot; signed asset URL intentionally not retained"
+  },
+  {
+    "name": "original-recovery",
+    "fileKey": "khx9TrLSUaulF7A70LVTeU",
+    "nodeId": "13:2",
+    "frameURL": "https://www.figma.com/design/khx9TrLSUaulF7A70LVTeU?node-id=13-2",
+    "path": "evidence/renders/original-recovery.png",
+    "width": 1440,
+    "height": 900,
+    "sha256": "57bd85ec39b62181e2dd68334083d6caedd89e099ae2a09c590a719f681c0151",
+    "origin": "Fresh official Remote Figma MCP screenshot; signed asset URL intentionally not retained"
+  },
+  {
+    "name": "v2-A-desktop",
+    "fileKey": "hQIoVYIPSwqrimz9NJIqDT",
+    "nodeId": "4:23",
+    "frameURL": "https://www.figma.com/design/hQIoVYIPSwqrimz9NJIqDT?node-id=4-23",
+    "path": "evidence/renders/v2-A-desktop.png",
+    "width": 1440,
+    "height": 900,
+    "sha256": "185af8902f7c68c41def245159989ad282dc695d9cbfff3c63709bf172f551fe",
+    "origin": "Fresh official Remote Figma MCP screenshot; signed asset URL intentionally not retained"
+  },
+  {
+    "name": "v2-A-mobile",
+    "fileKey": "hQIoVYIPSwqrimz9NJIqDT",
+    "nodeId": "4:243",
+    "frameURL": "https://www.figma.com/design/hQIoVYIPSwqrimz9NJIqDT?node-id=4-243",
+    "path": "evidence/renders/v2-A-mobile.png",
+    "width": 390,
+    "height": 844,
+    "sha256": "082965983e502f8cfb63d9bc98a0f3acff4d8a4211cf440843be52b14377b4f2",
+    "origin": "Fresh official Remote Figma MCP screenshot; signed asset URL intentionally not retained"
+  },
+  {
+    "name": "v2-B-desktop",
+    "fileKey": "hQIoVYIPSwqrimz9NJIqDT",
+    "nodeId": "4:390",
+    "frameURL": "https://www.figma.com/design/hQIoVYIPSwqrimz9NJIqDT?node-id=4-390",
+    "path": "evidence/renders/v2-B-desktop.png",
+    "width": 1440,
+    "height": 900,
+    "sha256": "e7fafbd7aecc9a7f4f6007fab154f8d9dc7546cfab4ecb76ae3fcf0612b7dfad",
+    "origin": "Fresh official Remote Figma MCP screenshot; signed asset URL intentionally not retained"
+  },
+  {
+    "name": "v2-B-mobile",
+    "fileKey": "hQIoVYIPSwqrimz9NJIqDT",
+    "nodeId": "4:602",
+    "frameURL": "https://www.figma.com/design/hQIoVYIPSwqrimz9NJIqDT?node-id=4-602",
+    "path": "evidence/renders/v2-B-mobile.png",
+    "width": 390,
+    "height": 844,
+    "sha256": "fe3132f06ffac7438c8350ea52cc53504ddf06ce8930d3a15117c3270a11fbf7",
+    "origin": "Fresh official Remote Figma MCP screenshot; signed asset URL intentionally not retained"
+  },
+  {
+    "name": "v2-C-desktop",
+    "fileKey": "hQIoVYIPSwqrimz9NJIqDT",
+    "nodeId": "4:745",
+    "frameURL": "https://www.figma.com/design/hQIoVYIPSwqrimz9NJIqDT?node-id=4-745",
+    "path": "evidence/renders/v2-C-desktop.png",
+    "width": 1440,
+    "height": 900,
+    "sha256": "29b18139d62c9a6c473c6086d9f667e589f274e35b379d8faebb876f5d0cd06a",
+    "origin": "Fresh official Remote Figma MCP screenshot; signed asset URL intentionally not retained"
+  },
+  {
+    "name": "v2-C-mobile",
+    "fileKey": "hQIoVYIPSwqrimz9NJIqDT",
+    "nodeId": "4:973",
+    "frameURL": "https://www.figma.com/design/hQIoVYIPSwqrimz9NJIqDT?node-id=4-973",
+    "path": "evidence/renders/v2-C-mobile.png",
+    "width": 390,
+    "height": 844,
+    "sha256": "4d89a8cf00a89cac9d6197d71aacd6570e4d8d656b097d16c1e2307681c2291b",
+    "origin": "Fresh official Remote Figma MCP screenshot; signed asset URL intentionally not retained"
+  },
+  {
+    "name": "v2-discover",
+    "fileKey": "hQIoVYIPSwqrimz9NJIqDT",
+    "nodeId": "4:1124",
+    "frameURL": "https://www.figma.com/design/hQIoVYIPSwqrimz9NJIqDT?node-id=4-1124",
+    "path": "evidence/renders/v2-discover.png",
+    "width": 1440,
+    "height": 900,
+    "sha256": "08a465ad0029c3d0c932182e07eebd216f1e7e62a567b07cbbda2c2cc5cfa5b1",
+    "origin": "Fresh official Remote Figma MCP screenshot; signed asset URL intentionally not retained"
+  },
+  {
+    "name": "v2-buttons-A",
+    "fileKey": "hQIoVYIPSwqrimz9NJIqDT",
+    "nodeId": "3:1237",
+    "frameURL": "https://www.figma.com/design/hQIoVYIPSwqrimz9NJIqDT?node-id=3-1237",
+    "path": "evidence/renders/v2-buttons-A.png",
+    "width": 1680,
+    "height": 528,
+    "sha256": "5493539109b4321c8c968997df49027cef535ea6e0a29e6a5690d259bcc44292",
+    "origin": "Fresh official Remote Figma MCP screenshot; signed asset URL intentionally not retained"
+  },
+  {
+    "name": "v2-buttons-B",
+    "fileKey": "hQIoVYIPSwqrimz9NJIqDT",
+    "nodeId": "3:1452",
+    "frameURL": "https://www.figma.com/design/hQIoVYIPSwqrimz9NJIqDT?node-id=3-1452",
+    "path": "evidence/renders/v2-buttons-B.png",
+    "width": 1680,
+    "height": 548,
+    "sha256": "7f7f40c1bbdfaaacc4e224d1303db6209babec5e6188da07cefca440ae99052b",
+    "origin": "Fresh official Remote Figma MCP screenshot; signed asset URL intentionally not retained"
+  },
+  {
+    "name": "v2-buttons-C",
+    "fileKey": "hQIoVYIPSwqrimz9NJIqDT",
+    "nodeId": "3:1662",
+    "frameURL": "https://www.figma.com/design/hQIoVYIPSwqrimz9NJIqDT?node-id=3-1662",
+    "path": "evidence/renders/v2-buttons-C.png",
+    "width": 1680,
+    "height": 548,
+    "sha256": "f1ec0001822212481de796c8e4c54ccd2143ea4a31b33fdf8325747b14be7c81",
+    "origin": "Fresh official Remote Figma MCP screenshot; signed asset URL intentionally not retained"
+  },
+  {
+    "name": "v2-nodes-A",
+    "fileKey": "hQIoVYIPSwqrimz9NJIqDT",
+    "nodeId": "3:1377",
+    "frameURL": "https://www.figma.com/design/hQIoVYIPSwqrimz9NJIqDT?node-id=3-1377",
+    "path": "evidence/renders/v2-nodes-A.png",
+    "width": 1120,
+    "height": 316,
+    "sha256": "2995e10f6c9d4dd126ef55d64a311f6d77fee3412af5ba39eafcf52e733bba76",
+    "origin": "Fresh official Remote Figma MCP screenshot; signed asset URL intentionally not retained"
+  },
+  {
+    "name": "v2-nodes-B",
+    "fileKey": "hQIoVYIPSwqrimz9NJIqDT",
+    "nodeId": "3:1592",
+    "frameURL": "https://www.figma.com/design/hQIoVYIPSwqrimz9NJIqDT?node-id=3-1592",
+    "path": "evidence/renders/v2-nodes-B.png",
+    "width": 1120,
+    "height": 316,
+    "sha256": "6eeac2306dde429a2a13f96d44e06df6328689f06489f358e8db62798815a352",
+    "origin": "Fresh official Remote Figma MCP screenshot; signed asset URL intentionally not retained"
+  },
+  {
+    "name": "v2-nodes-C",
+    "fileKey": "hQIoVYIPSwqrimz9NJIqDT",
+    "nodeId": "3:1802",
+    "frameURL": "https://www.figma.com/design/hQIoVYIPSwqrimz9NJIqDT?node-id=3-1802",
+    "path": "evidence/renders/v2-nodes-C.png",
+    "width": 1120,
+    "height": 316,
+    "sha256": "06266ce4509143338ebd5dfb5602a5a7688b87d47d787a13653900298488dd28",
+    "origin": "Fresh official Remote Figma MCP screenshot; signed asset URL intentionally not retained"
+  }
+]

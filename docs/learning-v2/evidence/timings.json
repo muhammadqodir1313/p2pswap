@@ -1,0 +1,152 @@
+[
+  {
+    "sample": 1,
+    "metric": "catalog",
+    "ms": 923
+  },
+  {
+    "sample": 1,
+    "metric": "course",
+    "ms": 451
+  },
+  {
+    "sample": 1,
+    "metric": "workspace",
+    "ms": 913
+  },
+  {
+    "sample": 1,
+    "metric": "theory",
+    "ms": 919
+  },
+  {
+    "sample": 1,
+    "metric": "lesson-navigation",
+    "ms": 69
+  },
+  {
+    "sample": 1,
+    "metric": "formative-feedback",
+    "ms": 35
+  },
+  {
+    "sample": 2,
+    "metric": "catalog",
+    "ms": 914
+  },
+  {
+    "sample": 2,
+    "metric": "course",
+    "ms": 451
+  },
+  {
+    "sample": 2,
+    "metric": "workspace",
+    "ms": 431
+  },
+  {
+    "sample": 2,
+    "metric": "theory",
+    "ms": 435
+  },
+  {
+    "sample": 2,
+    "metric": "lesson-navigation",
+    "ms": 82
+  },
+  {
+    "sample": 2,
+    "metric": "formative-feedback",
+    "ms": 41
+  },
+  {
+    "sample": 3,
+    "metric": "catalog",
+    "ms": 942
+  },
+  {
+    "sample": 3,
+    "metric": "course",
+    "ms": 456
+  },
+  {
+    "sample": 3,
+    "metric": "workspace",
+    "ms": 919
+  },
+  {
+    "sample": 3,
+    "metric": "theory",
+    "ms": 924
+  },
+  {
+    "sample": 3,
+    "metric": "lesson-navigation",
+    "ms": 56
+  },
+  {
+    "sample": 3,
+    "metric": "formative-feedback",
+    "ms": 40
+  },
+  {
+    "sample": 4,
+    "metric": "catalog",
+    "ms": 925
+  },
+  {
+    "sample": 4,
+    "metric": "course",
+    "ms": 400
+  },
+  {
+    "sample": 4,
+    "metric": "workspace",
+    "ms": 416
+  },
+  {
+    "sample": 4,
+    "metric": "theory",
+    "ms": 419
+  },
+  {
+    "sample": 4,
+    "metric": "lesson-navigation",
+    "ms": 70
+  },
+  {
+    "sample": 4,
+    "metric": "formative-feedback",
+    "ms": 42
+  },
+  {
+    "sample": 5,
+    "metric": "catalog",
+    "ms": 905
+  },
+  {
+    "sample": 5,
+    "metric": "course",
+    "ms": 412
+  },
+  {
+    "sample": 5,
+    "metric": "workspace",
+    "ms": 429
+  },
+  {
+    "sample": 5,
+    "metric": "theory",
+    "ms": 433
+  },
+  {
+    "sample": 5,
+    "metric": "lesson-navigation",
+    "ms": 71
+  },
+  {
+    "sample": 5,
+    "metric": "formative-feedback",
+    "ms": 33
+  }
+]

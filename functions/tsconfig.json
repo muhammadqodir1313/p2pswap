@@ -6,6 +6,7 @@
     "outDir": "lib",
     "sourceMap": true,
     "strict": true,
+    "noEmitOnError": true,
     "target": "es2021",
     "skipLibCheck": true,
     "esModuleInterop": true

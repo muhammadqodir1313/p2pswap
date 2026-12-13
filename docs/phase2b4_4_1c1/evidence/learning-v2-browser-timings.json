@@ -1,0 +1,41 @@
+{
+  "gate": true,
+  "grades": [
+    {
+      "activityId": "cascade-specificity",
+      "responseAndBalanceMs": 379
+    },
+    {
+      "activityId": "cascade-order",
+      "responseAndBalanceMs": 313
+    },
+    {
+      "activityId": "cascade-practical",
+      "responseAndBalanceMs": 404
+    },
+    {
+      "activityId": "cascade-transfer",
+      "responseAndBalanceMs": 408
+    },
+    {
+      "activityId": "flex-width",
+      "responseAndBalanceMs": 268
+    },
+    {
+      "activityId": "flex-source",
+      "responseAndBalanceMs": 399
+    },
+    {
+      "activityId": "flex-practical",
+      "responseAndBalanceMs": 376
+    },
+    {
+      "activityId": "flex-transfer",
+      "responseAndBalanceMs": 409
+    }
+  ],
+  "catalogMs": 3932,
+  "overviewMs": 485,
+  "journeyMs": 2790,
+  "workspaceMs": 963
+}

@@ -1,0 +1,8 @@
+{
+  "workers": [
+    "/src/features/learning/workspace/monaco-html.worker.ts",
+    "/src/features/learning/workspace/monaco.worker.ts",
+    "/src/features/learning/workspace/monaco-css.worker.ts"
+  ],
+  "failed": []
+}

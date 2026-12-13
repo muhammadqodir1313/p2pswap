@@ -1,0 +1,35 @@
+{
+  "enabled": true,
+  "cases": [
+    {
+      "beginMs": 2443,
+      "submitMs": 2271,
+      "summaryMs": 2234,
+      "reconcileMs": 2227
+    },
+    {
+      "beginMs": 63,
+      "submitMs": 111,
+      "summaryMs": 57,
+      "reconcileMs": 133
+    },
+    {
+      "beginMs": 45,
+      "submitMs": 81,
+      "summaryMs": 57,
+      "reconcileMs": 132
+    },
+    {
+      "beginMs": 39,
+      "submitMs": 103,
+      "summaryMs": 47,
+      "reconcileMs": 116
+    },
+    {
+      "beginMs": 51,
+      "submitMs": 108,
+      "summaryMs": 48,
+      "reconcileMs": 131
+    }
+  ]
+}

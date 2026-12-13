@@ -1,0 +1,482 @@
+{
+  "browser": "158.0.8127.108",
+  "timings": [
+    {
+      "sample": 1,
+      "metric": "catalog",
+      "ms": 937
+    },
+    {
+      "sample": 1,
+      "metric": "course",
+      "ms": 430
+    },
+    {
+      "sample": 1,
+      "metric": "journey",
+      "ms": 410
+    },
+    {
+      "sample": 1,
+      "metric": "first-theory",
+      "ms": 922
+    },
+    {
+      "sample": 1,
+      "metric": "activity",
+      "ms": 86
+    },
+    {
+      "sample": 1,
+      "metric": "formative-feedback",
+      "ms": 76
+    },
+    {
+      "sample": 1,
+      "metric": "monaco",
+      "ms": 49
+    },
+    {
+      "sample": 1,
+      "metric": "lesson-navigation",
+      "ms": 82
+    },
+    {
+      "sample": 2,
+      "metric": "catalog",
+      "ms": 944
+    },
+    {
+      "sample": 2,
+      "metric": "course",
+      "ms": 435
+    },
+    {
+      "sample": 2,
+      "metric": "journey",
+      "ms": 419
+    },
+    {
+      "sample": 2,
+      "metric": "first-theory",
+      "ms": 1428
+    },
+    {
+      "sample": 2,
+      "metric": "activity",
+      "ms": 47
+    },
+    {
+      "sample": 2,
+      "metric": "formative-feedback",
+      "ms": 48
+    },
+    {
+      "sample": 2,
+      "metric": "monaco",
+      "ms": 52
+    },
+    {
+      "sample": 2,
+      "metric": "lesson-navigation",
+      "ms": 124
+    },
+    {
+      "sample": 3,
+      "metric": "catalog",
+      "ms": 966
+    },
+    {
+      "sample": 3,
+      "metric": "course",
+      "ms": 899
+    },
+    {
+      "sample": 3,
+      "metric": "journey",
+      "ms": 888
+    },
+    {
+      "sample": 3,
+      "metric": "first-theory",
+      "ms": 915
+    },
+    {
+      "sample": 3,
+      "metric": "activity",
+      "ms": 63
+    },
+    {
+      "sample": 3,
+      "metric": "formative-feedback",
+      "ms": 126
+    },
+    {
+      "sample": 3,
+      "metric": "monaco",
+      "ms": 49
+    },
+    {
+      "sample": 3,
+      "metric": "lesson-navigation",
+      "ms": 82
+    },
+    {
+      "sample": 4,
+      "metric": "catalog",
+      "ms": 927
+    },
+    {
+      "sample": 4,
+      "metric": "course",
+      "ms": 420
+    },
+    {
+      "sample": 4,
+      "metric": "journey",
+      "ms": 902
+    },
+    {
+      "sample": 4,
+      "metric": "first-theory",
+      "ms": 924
+    },
+    {
+      "sample": 4,
+      "metric": "activity",
+      "ms": 75
+    },
+    {
+      "sample": 4,
+      "metric": "formative-feedback",
+      "ms": 150
+    },
+    {
+      "sample": 4,
+      "metric": "monaco",
+      "ms": 50
+    },
+    {
+      "sample": 4,
+      "metric": "lesson-navigation",
+      "ms": 86
+    },
+    {
+      "sample": 5,
+      "metric": "catalog",
+      "ms": 924
+    },
+    {
+      "sample": 5,
+      "metric": "course",
+      "ms": 436
+    },
+    {
+      "sample": 5,
+      "metric": "journey",
+      "ms": 417
+    },
+    {
+      "sample": 5,
+      "metric": "first-theory",
+      "ms": 920
+    },
+    {
+      "sample": 5,
+      "metric": "activity",
+      "ms": 102
+    },
+    {
+      "sample": 5,
+      "metric": "formative-feedback",
+      "ms": 66
+    },
+    {
+      "sample": 5,
+      "metric": "monaco",
+      "ms": 45
+    },
+    {
+      "sample": 5,
+      "metric": "lesson-navigation",
+      "ms": 84
+    },
+    {
+      "sample": 6,
+      "metric": "catalog",
+      "ms": 948
+    },
+    {
+      "sample": 6,
+      "metric": "course",
+      "ms": 402
+    },
+    {
+      "sample": 6,
+      "metric": "journey",
+      "ms": 422
+    },
+    {
+      "sample": 6,
+      "metric": "first-theory",
+      "ms": 922
+    },
+    {
+      "sample": 6,
+      "metric": "activity",
+      "ms": 89
+    },
+    {
+      "sample": 6,
+      "metric": "formative-feedback",
+      "ms": 79
+    },
+    {
+      "sample": 6,
+      "metric": "monaco",
+      "ms": 50
+    },
+    {
+      "sample": 6,
+      "metric": "lesson-navigation",
+      "ms": 81
+    },
+    {
+      "sample": 7,
+      "metric": "catalog",
+      "ms": 920
+    },
+    {
+      "sample": 7,
+      "metric": "course",
+      "ms": 495
+    },
+    {
+      "sample": 7,
+      "metric": "journey",
+      "ms": 416
+    },
+    {
+      "sample": 7,
+      "metric": "first-theory",
+      "ms": 935
+    },
+    {
+      "sample": 7,
+      "metric": "activity",
+      "ms": 50
+    },
+    {
+      "sample": 7,
+      "metric": "formative-feedback",
+      "ms": 81
+    },
+    {
+      "sample": 7,
+      "metric": "monaco",
+      "ms": 130
+    },
+    {
+      "sample": 7,
+      "metric": "lesson-navigation",
+      "ms": 75
+    },
+    {
+      "sample": 8,
+      "metric": "catalog",
+      "ms": 910
+    },
+    {
+      "sample": 8,
+      "metric": "course",
+      "ms": 437
+    },
+    {
+      "sample": 8,
+      "metric": "journey",
+      "ms": 414
+    },
+    {
+      "sample": 8,
+      "metric": "first-theory",
+      "ms": 906
+    },
+    {
+      "sample": 8,
+      "metric": "activity",
+      "ms": 56
+    },
+    {
+      "sample": 8,
+      "metric": "formative-feedback",
+      "ms": 113
+    },
+    {
+      "sample": 8,
+      "metric": "monaco",
+      "ms": 51
+    },
+    {
+      "sample": 8,
+      "metric": "lesson-navigation",
+      "ms": 80
+    },
+    {
+      "sample": 9,
+      "metric": "catalog",
+      "ms": 933
+    },
+    {
+      "sample": 9,
+      "metric": "course",
+      "ms": 418
+    },
+    {
+      "sample": 9,
+      "metric": "journey",
+      "ms": 907
+    },
+    {
+      "sample": 9,
+      "metric": "first-theory",
+      "ms": 906
+    },
+    {
+      "sample": 9,
+      "metric": "activity",
+      "ms": 64
+    },
+    {
+      "sample": 9,
+      "metric": "formative-feedback",
+      "ms": 163
+    },
+    {
+      "sample": 9,
+      "metric": "monaco",
+      "ms": 41
+    },
+    {
+      "sample": 9,
+      "metric": "lesson-navigation",
+      "ms": 83
+    },
+    {
+      "sample": 10,
+      "metric": "catalog",
+      "ms": 978
+    },
+    {
+      "sample": 10,
+      "metric": "course",
+      "ms": 922
+    },
+    {
+      "sample": 10,
+      "metric": "journey",
+      "ms": 883
+    },
+    {
+      "sample": 10,
+      "metric": "first-theory",
+      "ms": 912
+    },
+    {
+      "sample": 10,
+      "metric": "activity",
+      "ms": 49
+    },
+    {
+      "sample": 10,
+      "metric": "formative-feedback",
+      "ms": 142
+    },
+    {
+      "sample": 10,
+      "metric": "monaco",
+      "ms": 47
+    },
+    {
+      "sample": 10,
+      "metric": "lesson-navigation",
+      "ms": 80
+    }
+  ],
+  "freshContexts": [
+    {
+      "sample": 1,
+      "metric": "catalog",
+      "ms": 970
+    },
+    {
+      "sample": 1,
+      "metric": "course",
+      "ms": 911
+    },
+    {
+      "sample": 1,
+      "metric": "first-theory",
+      "ms": 1454
+    },
+    {
+      "sample": 2,
+      "metric": "catalog",
+      "ms": 961
+    },
+    {
+      "sample": 2,
+      "metric": "course",
+      "ms": 946
+    },
+    {
+      "sample": 2,
+      "metric": "first-theory",
+      "ms": 1432
+    },
+    {
+      "sample": 3,
+      "metric": "catalog",
+      "ms": 1487
+    },
+    {
+      "sample": 3,
+      "metric": "course",
+      "ms": 935
+    },
+    {
+      "sample": 3,
+      "metric": "first-theory",
+      "ms": 924
+    },
+    {
+      "sample": 4,
+      "metric": "catalog",
+      "ms": 1447
+    },
+    {
+      "sample": 4,
+      "metric": "course",
+      "ms": 1443
+    },
+    {
+      "sample": 4,
+      "metric": "first-theory",
+      "ms": 894
+    },
+    {
+      "sample": 5,
+      "metric": "catalog",
+      "ms": 1034
+    },
+    {
+      "sample": 5,
+      "metric": "course",
+      "ms": 933
+    },
+    {
+      "sample": 5,
+      "metric": "first-theory",
+      "ms": 913
+    }
+  ]
+}

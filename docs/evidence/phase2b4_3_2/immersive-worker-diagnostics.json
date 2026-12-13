@@ -1,0 +1,29 @@
+{
+  "workers": [
+    "/src/features/learning/workspace/sql.worker.ts",
+    "/src/features/learning/workspace/sql.worker.ts",
+    "/src/features/learning/workspace/sql.worker.ts"
+  ],
+  "workerDiagnostics": [
+    {
+      "path": "sql.worker.ts",
+      "status": 200
+    },
+    {
+      "path": "sql__js_dist_sql-wasm-inline__js.js",
+      "status": 200
+    },
+    {
+      "path": "sql.worker.ts",
+      "status": 200
+    },
+    {
+      "path": "sql__js_dist_sql-wasm-inline__js.js",
+      "status": 200
+    },
+    {
+      "path": "sql.worker.ts",
+      "status": 200
+    }
+  ]
+}

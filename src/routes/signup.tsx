@@ -5,8 +5,13 @@ import { UserPlus } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/auth/PasswordInput";
+import { localizeAuthValidation, clearAuthValidation } from "@/lib/auth-validation";
 import { Label } from "@/components/ui/label";
 import { useAuth } from "@/lib/auth";
+import { AuthLayout } from "@/components/auth/AuthLayout";
+import { authErrorCode, authErrorMessage } from "@/lib/auth-errors";
+import { useTranslation } from "@/lib/i18n";
 
 export const Route = createFileRoute("/signup")({
   head: () => ({
@@ -30,7 +35,15 @@ export const Route = createFileRoute("/signup")({
 
 function SignupPage() {
   const navigate = useNavigate();
-  const { user, signUpWithEmail, signInWithGoogle } = useAuth();
+  const { language, t } = useTranslation();
+  const {
+    user,
+    onboardingStatus,
+    profileIssue,
+    loading: authLoading,
+    signUpWithEmail,
+    signInWithGoogle,
+  } = useAuth();
 
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
@@ -40,10 +53,12 @@ function SignupPage() {
   const [googleBusy, setGoogleBusy] = useState(false);
 
   useEffect(() => {
-    if (user) {
-      navigate({ to: "/dashboard" });
+    if (user && !authLoading) {
+      navigate({
+        to: onboardingStatus === "pending" || profileIssue ? "/onboarding" : "/dashboard",
+      });
     }
-  }, [user, navigate]);
+  }, [user, navigate, authLoading, onboardingStatus, profileIssue]);
 
   async function onSubmitDetails(e: React.FormEvent) {
     e.preventDefault();
@@ -60,9 +75,8 @@ function SignupPage() {
     try {
       await signUpWithEmail(email, password, firstName.trim(), lastName.trim());
       toast.success("Hisobingiz muvaffaqiyatli yaratildi!");
-      navigate({ to: "/dashboard" });
     } catch (err: unknown) {
-      console.error(err);
+      console.error("Firebase authentication failed:", authErrorCode(err));
       const msg = err instanceof Error ? err.message : String(err);
       if (msg.includes("email-already-in-use")) {
         toast.error(
@@ -71,7 +85,14 @@ function SignupPage() {
       } else if (msg.includes("weak-password")) {
         toast.error("Parol juda oddiy. Kamida 6 ta harf va raqamdan iborat parol kiriting.");
       } else {
-        toast.error("Hisob ochishda xatolik yuz berdi. Qayta urinib ko‘ring.");
+        toast.error(
+          authErrorMessage(
+            err,
+            "Hisob ochishda xatolik yuz berdi. Qayta urinib ko‘ring.",
+            language,
+            window.location.hostname,
+          ),
+        );
       }
     } finally {
       setBusy(false);
@@ -83,12 +104,18 @@ function SignupPage() {
     try {
       await signInWithGoogle();
       toast.success("Google orqali muvaffaqiyatli ulandingiz!");
-      navigate({ to: "/dashboard" });
     } catch (err: unknown) {
-      console.error(err);
+      console.error("Firebase authentication failed:", authErrorCode(err));
       const msg = err instanceof Error ? err.message : String(err);
       if (!msg.includes("closed-by-user") && !msg.includes("popup-closed")) {
-        toast.error("Google orqali ro‘yxatdan o‘tishda xatolik yuz berdi.");
+        toast.error(
+          authErrorMessage(
+            err,
+            "Google orqali ro‘yxatdan o‘tishda xatolik yuz berdi.",
+            language,
+            window.location.hostname,
+          ),
+        );
       }
     } finally {
       setGoogleBusy(false);
@@ -96,8 +123,8 @@ function SignupPage() {
   }
 
   return (
-    <div className="hero-glow flex min-h-screen items-center justify-center px-4 py-12">
-      <div className="surface-card w-full max-w-md p-8 shadow-xl rounded-2xl border border-border">
+    <AuthLayout>
+      <div className="peer-auth-panel motion-page surface-card w-full max-w-md p-8 shadow-xl rounded-2xl border border-border">
         <Link to="/" className="text-sm font-medium text-muted-foreground hover:text-foreground">
           ← PeerSwap Asosiy sahifa
         </Link>
@@ -111,8 +138,9 @@ function SignupPage() {
           <Button
             type="button"
             variant="outline"
-            className="w-full flex items-center justify-center gap-3 py-5 border-border hover:bg-secondary font-medium transition-all"
-            disabled={googleBusy || busy}
+            className="w-full flex items-center justify-center gap-3 py-5 border-border hover:bg-secondary font-medium transition-colors"
+            loading={googleBusy}
+            disabled={authLoading || googleBusy || busy}
             onClick={handleGoogleSignUp}
           >
             <svg className="w-5 h-5" viewBox="0 0 24 24">
@@ -141,30 +169,37 @@ function SignupPage() {
           <div className="absolute inset-0 flex items-center">
             <span className="w-full border-t border-border" />
           </div>
-          <span className="relative bg-background px-3 text-xs text-muted-foreground uppercase">
+          <span className="relative bg-card px-3 text-xs text-muted-foreground uppercase">
             yoki email orqali
           </span>
         </div>
 
-        <form onSubmit={onSubmitDetails} className="space-y-4">
+        <form
+          onSubmit={onSubmitDetails}
+          onInvalidCapture={localizeAuthValidation}
+          onInputCapture={clearAuthValidation}
+          className="space-y-4"
+        >
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-2">
               <Label htmlFor="firstName">Ism</Label>
               <Input
                 id="firstName"
+                disabled={authLoading || busy}
                 required
                 value={firstName}
                 onChange={(e) => setFirstName(e.target.value)}
-                placeholder="Aziz"
+                placeholder={t("profile.firstNamePlaceholder")}
               />
             </div>
             <div className="space-y-2">
               <Label htmlFor="lastName">Familiya</Label>
               <Input
                 id="lastName"
+                disabled={authLoading || busy}
                 value={lastName}
                 onChange={(e) => setLastName(e.target.value)}
-                placeholder="Rahimov"
+                placeholder={t("profile.lastNamePlaceholder")}
               />
             </div>
           </div>
@@ -173,19 +208,21 @@ function SignupPage() {
             <Label htmlFor="email">Elektron pochta</Label>
             <Input
               id="email"
+              disabled={authLoading || busy}
               type="email"
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="aziz@example.com"
+              placeholder="siz@example.com"
             />
           </div>
 
           <div className="space-y-2">
             <Label htmlFor="password">Parol (kamida 6 ta belgi)</Label>
-            <Input
+            <PasswordInput
               id="password"
-              type="password"
+              disabled={authLoading || busy}
+              autoComplete="new-password"
               required
               minLength={6}
               value={password}
@@ -194,7 +231,12 @@ function SignupPage() {
             />
           </div>
 
-          <Button type="submit" className="w-full gap-2 font-medium" disabled={busy || googleBusy}>
+          <Button
+            type="submit"
+            className="w-full gap-2 font-medium"
+            loading={busy}
+            disabled={authLoading || busy || googleBusy}
+          >
             <UserPlus className="w-4 h-4" />
             {busy ? "Hisob yaratilmoqda…" : "Ro‘yxatdan o‘tish"}
           </Button>
@@ -202,11 +244,11 @@ function SignupPage() {
 
         <p className="mt-6 text-center text-sm text-muted-foreground">
           Hisobingiz bormi?{" "}
-          <Link to="/login" className="text-primary font-medium hover:underline">
+          <Link to="/login" className="text-primary-ink font-medium hover:underline">
             Kirish
           </Link>
         </p>
       </div>
-    </div>
+    </AuthLayout>
   );
 }

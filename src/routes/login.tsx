@@ -5,8 +5,13 @@ import { LogIn } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/auth/PasswordInput";
+import { localizeAuthValidation, clearAuthValidation } from "@/lib/auth-validation";
 import { Label } from "@/components/ui/label";
 import { useAuth } from "@/lib/auth";
+import { AuthLayout } from "@/components/auth/AuthLayout";
+import { authErrorCode, authErrorMessage } from "@/lib/auth-errors";
+import { useTranslation } from "@/lib/i18n";
 
 export const Route = createFileRoute("/login")({
   head: () => ({
@@ -24,15 +29,26 @@ export const Route = createFileRoute("/login")({
 
 function LoginPage() {
   const navigate = useNavigate();
-  const { user, signInWithGoogle, signInWithEmail } = useAuth();
+  const { language } = useTranslation();
+  const {
+    user,
+    onboardingStatus,
+    profileIssue,
+    loading: authLoading,
+    signInWithGoogle,
+    signInWithEmail,
+  } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [googleBusy, setGoogleBusy] = useState(false);
 
   useEffect(() => {
-    if (user) navigate({ to: "/dashboard" });
-  }, [user, navigate]);
+    if (user && !authLoading)
+      navigate({
+        to: onboardingStatus === "pending" || profileIssue ? "/onboarding" : "/dashboard",
+      });
+  }, [user, navigate, authLoading, onboardingStatus, profileIssue]);
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -40,9 +56,8 @@ function LoginPage() {
     try {
       await signInWithEmail(email, password);
       toast.success("Xush kelibsiz!");
-      navigate({ to: "/dashboard" });
     } catch (err: unknown) {
-      console.error(err);
+      console.error("Firebase authentication failed:", authErrorCode(err));
       const msg = err instanceof Error ? err.message : String(err);
       if (
         msg.includes("user-not-found") ||
@@ -51,7 +66,14 @@ function LoginPage() {
       ) {
         toast.error("Email yoki parol noto‘g‘ri. Qayta urinib ko‘ring.");
       } else {
-        toast.error("Kirishda xatolik yuz berdi. Iltimos, ma'lumotlarni tekshiring.");
+        toast.error(
+          authErrorMessage(
+            err,
+            "Kirishda xatolik yuz berdi. Iltimos, ma'lumotlarni tekshiring.",
+            language,
+            window.location.hostname,
+          ),
+        );
       }
     } finally {
       setBusy(false);
@@ -63,12 +85,18 @@ function LoginPage() {
     try {
       await signInWithGoogle();
       toast.success("Google hisobi orqali muvaffaqiyatli kirildi!");
-      navigate({ to: "/dashboard" });
     } catch (err: unknown) {
-      console.error(err);
+      console.error("Firebase authentication failed:", authErrorCode(err));
       const msg = err instanceof Error ? err.message : String(err);
       if (!msg.includes("closed-by-user") && !msg.includes("popup-closed")) {
-        toast.error("Google orqali kirishda xatolik yuz berdi.");
+        toast.error(
+          authErrorMessage(
+            err,
+            "Google orqali kirishda xatolik yuz berdi.",
+            language,
+            window.location.hostname,
+          ),
+        );
       }
     } finally {
       setGoogleBusy(false);
@@ -76,8 +104,8 @@ function LoginPage() {
   }
 
   return (
-    <div className="hero-glow flex min-h-screen items-center justify-center px-4 py-12">
-      <div className="surface-card w-full max-w-md p-8 shadow-xl rounded-2xl border border-border">
+    <AuthLayout>
+      <div className="peer-auth-panel motion-page surface-card w-full max-w-md p-8 shadow-xl rounded-2xl border border-border">
         <Link to="/" className="text-sm font-medium text-muted-foreground hover:text-foreground">
           ← PeerSwap Asosiy sahifa
         </Link>
@@ -91,8 +119,9 @@ function LoginPage() {
           <Button
             type="button"
             variant="outline"
-            className="w-full flex items-center justify-center gap-3 py-5 border-border hover:bg-secondary font-medium transition-all"
-            disabled={googleBusy || busy}
+            className="w-full flex items-center justify-center gap-3 py-5 border-border hover:bg-secondary font-medium transition-colors"
+            loading={googleBusy}
+            disabled={authLoading || googleBusy || busy}
             onClick={handleGoogleLogin}
           >
             <svg className="w-5 h-5" viewBox="0 0 24 24">
@@ -121,17 +150,24 @@ function LoginPage() {
           <div className="absolute inset-0 flex items-center">
             <span className="w-full border-t border-border" />
           </div>
-          <span className="relative bg-background px-3 text-xs text-muted-foreground uppercase">
+          <span className="relative bg-card px-3 text-xs text-muted-foreground uppercase">
             yoki email orqali
           </span>
         </div>
 
-        <form onSubmit={onSubmit} className="space-y-4">
+        <form
+          onSubmit={onSubmit}
+          onInvalidCapture={localizeAuthValidation}
+          onInputCapture={clearAuthValidation}
+          className="space-y-4"
+        >
           <div className="space-y-2">
             <Label htmlFor="email">Elektron pochta</Label>
             <Input
               id="email"
+              disabled={authLoading || busy}
               type="email"
+              autoComplete="username"
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
@@ -140,28 +176,43 @@ function LoginPage() {
           </div>
           <div className="space-y-2">
             <Label htmlFor="password">Parol</Label>
-            <Input
+            <PasswordInput
               id="password"
-              type="password"
+              disabled={authLoading || busy}
+              autoComplete="current-password"
               required
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••"
             />
           </div>
-          <Button type="submit" className="w-full gap-2 font-medium" disabled={busy || googleBusy}>
+          <Button
+            type="submit"
+            className="w-full gap-2 font-medium"
+            loading={busy}
+            disabled={authLoading || busy || googleBusy}
+          >
             <LogIn className="w-4 h-4" />
             {busy ? "Kirilmoqda…" : "Kirish"}
           </Button>
         </form>
 
+        <p className="mt-4 text-center text-sm">
+          <Link
+            to="/forgot-password"
+            className="font-medium text-primary-ink underline underline-offset-4"
+          >
+            Parolni unutdingizmi?
+          </Link>
+        </p>
+
         <p className="mt-6 text-center text-sm text-muted-foreground">
           Hisobingiz yo‘qmi?{" "}
-          <Link to="/signup" className="text-primary font-medium hover:underline">
+          <Link to="/signup" className="text-primary-ink font-medium hover:underline">
             Ro‘yxatdan o‘tish
           </Link>
         </p>
       </div>
-    </div>
+    </AuthLayout>
   );
 }

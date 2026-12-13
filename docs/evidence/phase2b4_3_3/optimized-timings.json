@@ -1,0 +1,287 @@
+[
+  {
+    "coldTheoryMs": 2072,
+    "warmTheoryMs": 962,
+    "coldEditorMs": 3990,
+    "warmEditorMs": 431,
+    "first": {
+      "feedbackObservedMs": 3975,
+      "selected": {
+        "background": "oklab(0 0 0 / 0)",
+        "border": "rgb(217, 217, 221)"
+      },
+      "feedbackStyle": {
+        "background": "rgb(255, 241, 242)",
+        "border": "rgb(165, 36, 53)"
+      },
+      "checkingMs": 4,
+      "responseToFeedbackMs": 32,
+      "resources": [
+        {
+          "operation": "beginVerifiedLearningAttempt",
+          "startMs": 13,
+          "durationMs": 1872
+        },
+        {
+          "operation": "submitVerifiedLearningAttempt",
+          "startMs": 1881,
+          "durationMs": 2012
+        }
+      ]
+    },
+    "second": {
+      "feedbackObservedMs": 227,
+      "selected": {
+        "background": "oklab(0 0 0 / 0)",
+        "border": "rgb(217, 217, 221)"
+      },
+      "feedbackStyle": {
+        "background": "rgb(236, 253, 243)",
+        "border": "rgb(17, 99, 54)"
+      },
+      "checkingMs": 5,
+      "responseToFeedbackMs": 29,
+      "resources": [
+        {
+          "operation": "beginVerifiedLearningAttempt",
+          "startMs": 13,
+          "durationMs": 66
+        },
+        {
+          "operation": "submitVerifiedLearningAttempt",
+          "startMs": 76,
+          "durationMs": 64
+        }
+      ]
+    },
+    "sqlMs": 264
+  },
+  {
+    "coldTheoryMs": 961,
+    "warmTheoryMs": 944,
+    "coldEditorMs": 998,
+    "warmEditorMs": 398,
+    "first": {
+      "feedbackObservedMs": 217,
+      "selected": {
+        "background": "oklab(0 0 0 / 0)",
+        "border": "rgb(217, 217, 221)"
+      },
+      "feedbackStyle": {
+        "background": "rgb(255, 241, 242)",
+        "border": "rgb(165, 36, 53)"
+      },
+      "checkingMs": 2,
+      "responseToFeedbackMs": 29,
+      "resources": [
+        {
+          "operation": "beginVerifiedLearningAttempt",
+          "startMs": 9,
+          "durationMs": 66
+        },
+        {
+          "operation": "submitVerifiedLearningAttempt",
+          "startMs": 74,
+          "durationMs": 59
+        }
+      ]
+    },
+    "second": {
+      "feedbackObservedMs": 207,
+      "selected": {
+        "background": "oklab(0 0 0 / 0)",
+        "border": "rgb(217, 217, 221)"
+      },
+      "feedbackStyle": {
+        "background": "rgb(236, 253, 243)",
+        "border": "rgb(17, 99, 54)"
+      },
+      "checkingMs": 2,
+      "responseToFeedbackMs": 24,
+      "resources": [
+        {
+          "operation": "beginVerifiedLearningAttempt",
+          "startMs": 8,
+          "durationMs": 60
+        },
+        {
+          "operation": "submitVerifiedLearningAttempt",
+          "startMs": 66,
+          "durationMs": 75
+        }
+      ]
+    },
+    "sqlMs": 155
+  },
+  {
+    "coldTheoryMs": 993,
+    "warmTheoryMs": 939,
+    "coldEditorMs": 972,
+    "warmEditorMs": 484,
+    "first": {
+      "feedbackObservedMs": 225,
+      "selected": {
+        "background": "oklab(0 0 0 / 0)",
+        "border": "rgb(217, 217, 221)"
+      },
+      "feedbackStyle": {
+        "background": "rgb(255, 241, 242)",
+        "border": "rgb(165, 36, 53)"
+      },
+      "checkingMs": 2,
+      "responseToFeedbackMs": 29,
+      "resources": [
+        {
+          "operation": "beginVerifiedLearningAttempt",
+          "startMs": 9,
+          "durationMs": 66
+        },
+        {
+          "operation": "submitVerifiedLearningAttempt",
+          "startMs": 74,
+          "durationMs": 74
+        }
+      ]
+    },
+    "second": {
+      "feedbackObservedMs": 226,
+      "selected": {
+        "background": "oklab(0 0 0 / 0)",
+        "border": "rgb(217, 217, 221)"
+      },
+      "feedbackStyle": {
+        "background": "rgb(236, 253, 243)",
+        "border": "rgb(17, 99, 54)"
+      },
+      "checkingMs": 3,
+      "responseToFeedbackMs": 27,
+      "resources": [
+        {
+          "operation": "beginVerifiedLearningAttempt",
+          "startMs": 10,
+          "durationMs": 65
+        },
+        {
+          "operation": "submitVerifiedLearningAttempt",
+          "startMs": 72,
+          "durationMs": 84
+        }
+      ]
+    },
+    "sqlMs": 152
+  },
+  {
+    "coldTheoryMs": 937,
+    "warmTheoryMs": 925,
+    "coldEditorMs": 509,
+    "warmEditorMs": 428,
+    "first": {
+      "feedbackObservedMs": 234,
+      "selected": {
+        "background": "oklab(0 0 0 / 0)",
+        "border": "rgb(217, 217, 221)"
+      },
+      "feedbackStyle": {
+        "background": "rgb(255, 241, 242)",
+        "border": "rgb(165, 36, 53)"
+      },
+      "checkingMs": 2,
+      "responseToFeedbackMs": 30,
+      "resources": [
+        {
+          "operation": "beginVerifiedLearningAttempt",
+          "startMs": 8,
+          "durationMs": 65
+        },
+        {
+          "operation": "submitVerifiedLearningAttempt",
+          "startMs": 73,
+          "durationMs": 81
+        }
+      ]
+    },
+    "second": {
+      "feedbackObservedMs": 213,
+      "selected": {
+        "background": "oklab(0 0 0 / 0)",
+        "border": "rgb(217, 217, 221)"
+      },
+      "feedbackStyle": {
+        "background": "rgb(236, 253, 243)",
+        "border": "rgb(17, 99, 54)"
+      },
+      "checkingMs": 3,
+      "responseToFeedbackMs": 30,
+      "resources": [
+        {
+          "operation": "beginVerifiedLearningAttempt",
+          "startMs": 9,
+          "durationMs": 58
+        },
+        {
+          "operation": "submitVerifiedLearningAttempt",
+          "startMs": 65,
+          "durationMs": 71
+        }
+      ]
+    },
+    "sqlMs": 154
+  },
+  {
+    "coldTheoryMs": 1037,
+    "warmTheoryMs": 919,
+    "coldEditorMs": 460,
+    "warmEditorMs": 433,
+    "first": {
+      "feedbackObservedMs": 247,
+      "selected": {
+        "background": "oklab(0 0 0 / 0)",
+        "border": "rgb(217, 217, 221)"
+      },
+      "feedbackStyle": {
+        "background": "rgb(255, 241, 242)",
+        "border": "rgb(165, 36, 53)"
+      },
+      "checkingMs": 3,
+      "responseToFeedbackMs": 30,
+      "resources": [
+        {
+          "operation": "beginVerifiedLearningAttempt",
+          "startMs": 9,
+          "durationMs": 73
+        },
+        {
+          "operation": "submitVerifiedLearningAttempt",
+          "startMs": 82,
+          "durationMs": 74
+        }
+      ]
+    },
+    "second": {
+      "feedbackObservedMs": 219,
+      "selected": {
+        "background": "oklab(0 0 0 / 0)",
+        "border": "rgb(217, 217, 221)"
+      },
+      "feedbackStyle": {
+        "background": "rgb(236, 253, 243)",
+        "border": "rgb(17, 99, 54)"
+      },
+      "checkingMs": 3,
+      "responseToFeedbackMs": 25,
+      "resources": [
+        {
+          "operation": "beginVerifiedLearningAttempt",
+          "startMs": 10,
+          "durationMs": 76
+        },
+        {
+          "operation": "submitVerifiedLearningAttempt",
+          "startMs": 84,
+          "durationMs": 67
+        }
+      ]
+    },
+    "sqlMs": 189
+  }
+]

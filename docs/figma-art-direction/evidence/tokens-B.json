@@ -1,0 +1,264 @@
+{
+  "status": "UNAPPROVED CANDIDATE; NOT NATIVE VARIABLES",
+  "concept": "B",
+  "color": {
+    "brand": "#C6F432",
+    "ink": "#0B0B0C",
+    "light-bg": "#F7F5EF",
+    "light-surface": "#FFFEFA",
+    "light-raised": "#FFFFFF",
+    "dark-bg": "#111410",
+    "dark-surface": "#1C211B",
+    "dark-raised": "#293028",
+    "light-text": "#17201B",
+    "light-muted": "#526057",
+    "dark-text": "#F4F7F2",
+    "dark-muted": "#B8C3BB",
+    "light-control": "#727C74",
+    "dark-control": "#87988A",
+    "light-accent": "#34520D",
+    "dark-accent": "#C6F432",
+    "light-success": "#17603B",
+    "dark-success": "#6EE7B7",
+    "light-warning": "#854D0E",
+    "dark-warning": "#FBBF24",
+    "light-error": "#B42318",
+    "dark-error": "#FDA4AF",
+    "light-info": "#175CD3",
+    "dark-info": "#93C5FD"
+  },
+  "pairs": [
+    [
+      "ink",
+      "brand"
+    ],
+    [
+      "light-text",
+      "light-bg"
+    ],
+    [
+      "light-muted",
+      "light-bg"
+    ],
+    [
+      "light-accent",
+      "light-bg"
+    ],
+    [
+      "light-success",
+      "light-bg"
+    ],
+    [
+      "light-warning",
+      "light-bg"
+    ],
+    [
+      "light-error",
+      "light-bg"
+    ],
+    [
+      "light-info",
+      "light-bg"
+    ],
+    [
+      "light-control",
+      "light-bg",
+      "ui"
+    ],
+    [
+      "light-accent",
+      "light-bg",
+      "ui"
+    ],
+    [
+      "light-text",
+      "light-surface"
+    ],
+    [
+      "light-muted",
+      "light-surface"
+    ],
+    [
+      "light-accent",
+      "light-surface"
+    ],
+    [
+      "light-success",
+      "light-surface"
+    ],
+    [
+      "light-warning",
+      "light-surface"
+    ],
+    [
+      "light-error",
+      "light-surface"
+    ],
+    [
+      "light-info",
+      "light-surface"
+    ],
+    [
+      "light-control",
+      "light-surface",
+      "ui"
+    ],
+    [
+      "light-accent",
+      "light-surface",
+      "ui"
+    ],
+    [
+      "light-text",
+      "light-raised"
+    ],
+    [
+      "light-muted",
+      "light-raised"
+    ],
+    [
+      "light-accent",
+      "light-raised"
+    ],
+    [
+      "light-success",
+      "light-raised"
+    ],
+    [
+      "light-warning",
+      "light-raised"
+    ],
+    [
+      "light-error",
+      "light-raised"
+    ],
+    [
+      "light-info",
+      "light-raised"
+    ],
+    [
+      "light-control",
+      "light-raised",
+      "ui"
+    ],
+    [
+      "light-accent",
+      "light-raised",
+      "ui"
+    ],
+    [
+      "dark-text",
+      "dark-bg"
+    ],
+    [
+      "dark-muted",
+      "dark-bg"
+    ],
+    [
+      "dark-accent",
+      "dark-bg"
+    ],
+    [
+      "dark-success",
+      "dark-bg"
+    ],
+    [
+      "dark-warning",
+      "dark-bg"
+    ],
+    [
+      "dark-error",
+      "dark-bg"
+    ],
+    [
+      "dark-info",
+      "dark-bg"
+    ],
+    [
+      "dark-control",
+      "dark-bg",
+      "ui"
+    ],
+    [
+      "dark-accent",
+      "dark-bg",
+      "ui"
+    ],
+    [
+      "dark-text",
+      "dark-surface"
+    ],
+    [
+      "dark-muted",
+      "dark-surface"
+    ],
+    [
+      "dark-accent",
+      "dark-surface"
+    ],
+    [
+      "dark-success",
+      "dark-surface"
+    ],
+    [
+      "dark-warning",
+      "dark-surface"
+    ],
+    [
+      "dark-error",
+      "dark-surface"
+    ],
+    [
+      "dark-info",
+      "dark-surface"
+    ],
+    [
+      "dark-control",
+      "dark-surface",
+      "ui"
+    ],
+    [
+      "dark-accent",
+      "dark-surface",
+      "ui"
+    ],
+    [
+      "dark-text",
+      "dark-raised"
+    ],
+    [
+      "dark-muted",
+      "dark-raised"
+    ],
+    [
+      "dark-accent",
+      "dark-raised"
+    ],
+    [
+      "dark-success",
+      "dark-raised"
+    ],
+    [
+      "dark-warning",
+      "dark-raised"
+    ],
+    [
+      "dark-error",
+      "dark-raised"
+    ],
+    [
+      "dark-info",
+      "dark-raised"
+    ],
+    [
+      "dark-control",
+      "dark-raised",
+      "ui"
+    ],
+    [
+      "dark-accent",
+      "dark-raised",
+      "ui"
+    ]
+  ]
+}

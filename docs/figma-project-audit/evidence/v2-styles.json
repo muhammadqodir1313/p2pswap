@@ -1,0 +1,23 @@
+{
+  "text": [
+    {
+      "id": "S:4aec5ae46962bfe13152cdd2b94680cbb5a871b9,",
+      "name": "Explore / Body"
+    },
+    {
+      "id": "S:8cf9bf88ce1d6bd9bd5a727b4f51f87cc9eda320,",
+      "name": "Explore / Heading"
+    },
+    {
+      "id": "S:faebb95e7ce798c1f66f799db782f9d40213d543,",
+      "name": "Explore / Control"
+    },
+    {
+      "id": "S:a71b2dcebf76b0efc5e5d59a9fec75ccd99e1eeb,",
+      "name": "Explore / Plate title"
+    }
+  ],
+  "paint": [],
+  "effect": [],
+  "grid": []
+}

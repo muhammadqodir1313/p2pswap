@@ -1,0 +1,5 @@
+# Phase 2B.4.4.1D qualification handoff
+
+Collect founder and independent bilingual reviewer feedback on the expanded lessons. Qualify authoritative full-artifact assessment separately if needed for module completion. A managed compiler/interpreter requires its own budget, retention and containment evidence. Extend the remaining tracks under the same immutable manifest rules after approval. The execution and full curriculum decisions remain separate.
+
+The Workspace can represent C++ compiler and Python interpreter activities as new artifact lanes. Keep submission and job state separate from confirmed mastery. A future qualification should define queued, running, cancelled, timed-out and finished results, with replay and expiry tied to the owner and immutable release. Keep examples and public cases available to the learner. Hold private cases, infrastructure diagnostics and grading traces on the trusted side. Return sanitized feedback that distinguishes learner errors from infrastructure errors. Qualification, service selection and implementation require a separate decision.

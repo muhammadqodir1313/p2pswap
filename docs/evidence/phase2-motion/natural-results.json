@@ -1,0 +1,337 @@
+{
+  "config": {
+    "argv": [
+      "C:\\Program Files\\nodejs\\node.exe",
+      "D:\\for_work\\taqdimotlar\\p2pswap\\node_modules\\playwright\\cli.js",
+      "test",
+      "--config",
+      "C:\\Users\\farho\\AppData\\Local\\Temp\\peerswap-ffmpeg-free-phcaaG\\e2e\\run.config.ts"
+    ],
+    "configFile": "C:\\Users\\farho\\AppData\\Local\\Temp\\peerswap-ffmpeg-free-phcaaG\\e2e\\run.config.ts",
+    "rootDir": "C:/Users/farho/AppData/Local/Temp/peerswap-ffmpeg-free-phcaaG/e2e",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "D:/for_work/taqdimotlar/p2pswap/docs/evidence/phase2-motion/natural-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "C:/Users/farho/AppData/Local/Temp/peerswap-ffmpeg-free-phcaaG/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "natural-motion.regression.ts",
+          "landing.visual.ts"
+        ],
+        "timeout": 40000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "D:\\for_work\\taqdimotlar\\p2pswap\\docs\\evidence\\phase2-motion\\natural-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "",
+        "testDir": "C:\\Users\\farho\\AppData\\Local\\Temp\\peerswap-ffmpeg-free-phcaaG\\e2e",
+        "snapshotDir": "C:\\Users\\farho\\AppData\\Local\\Temp\\peerswap-ffmpeg-free-phcaaG\\e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "natural-motion.regression.ts",
+          "landing.visual.ts"
+        ],
+        "timeout": 40000,
+        "use": {
+          "baseURL": "http://127.0.0.1:8787",
+          "browserName": "chromium",
+          "locale": "uz-UZ",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "serviceWorkers": "block",
+          "screenshot": "only-on-failure",
+          "trace": "retain-on-failure",
+          "video": "off"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": ""
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "D:\\for_work\\taqdimotlar\\p2pswap\\docs\\evidence\\phase2-motion\\natural-results.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.64.1",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "landing.visual.ts",
+      "file": "landing.visual.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "section reveals repeat in both directions without boundary flicker",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 7010,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-17T15:32:24.063Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "e6ccf4e8a7554f4d3ef7-10295fbceea5fe089c50",
+          "file": "landing.visual.ts",
+          "line": 180,
+          "column": 1
+        },
+        {
+          "title": "authored hero pacing, bounded connector traces and slower stream",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 40000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 856,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-17T15:32:31.192Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "e6ccf4e8a7554f4d3ef7-76610a1c4a7794a6c160",
+          "file": "landing.visual.ts",
+          "line": 257,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "natural-motion.regression.ts",
+      "file": "natural-motion.regression.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "real wheel reveals use a continuous short entrance and individually staggered cards",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 40000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2725,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-17T15:32:32.084Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "c5b6cf2b0c7abfd91c66-d04be423c32db38a262b",
+          "file": "natural-motion.regression.ts",
+          "line": 16,
+          "column": 1
+        },
+        {
+          "title": "reversing direction does not restart a visible group; offscreen re-entry remains smooth",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 40000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 3319,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-17T15:32:34.820Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "c5b6cf2b0c7abfd91c66-aa0fd436571a7dda0933",
+          "file": "natural-motion.regression.ts",
+          "line": 89,
+          "column": 1
+        },
+        {
+          "title": "mobile, keyboard focus and live reduced-motion preference keep content readable",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 40000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 556,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-17T15:32:38.153Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "c5b6cf2b0c7abfd91c66-8fc48761c4a4ce25f5f3",
+          "file": "natural-motion.regression.ts",
+          "line": 138,
+          "column": 1
+        },
+        {
+          "title": "failed animation support and restored scroll leave every content group visible",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 40000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 911,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-17T15:32:38.721Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "c5b6cf2b0c7abfd91c66-03ffb347ecb5b0a64317",
+          "file": "natural-motion.regression.ts",
+          "line": 162,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-11-17T15:32:23.591Z",
+    "duration": 16197.955000000002,
+    "expected": 6,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}

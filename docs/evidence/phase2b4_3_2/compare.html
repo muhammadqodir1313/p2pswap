@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PeerSwap immersive workspace comparison</title>
+<style>
+  :root { color-scheme: light dark; font-family: system-ui, sans-serif; }
+  body { max-width: 1530px; margin: auto; padding: 24px; }
+  h1, h2 { letter-spacing: -.025em; }
+  .shots { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,340px),1fr)); gap: 16px; }
+  figure { margin: 0; }
+  figcaption { font-weight: 650; margin-bottom: 8px; }
+  img { display: block; width: 100%; aspect-ratio: 1440 / 900; object-fit: cover; object-position: top; border: 1px solid GrayText; }
+  .mobile img { max-width: 320px; aspect-ratio: 390 / 740; }
+  a:focus-visible { outline: 2px solid Highlight; }
+</style>
+<main>
+  <h1>Displaying text and numbers</h1>
+  <p>Authenticated Windows Chrome captures from the PeerSwap Learning demo. Open any image for the original capture.</p>
+  <section>
+    <h2>Before and after</h2>
+    <div class="shots">
+      <figure><figcaption>Prior lesson page</figcaption><a href="01-baseline.png"><img src="01-baseline.png" alt="The prior reading page with the app and curriculum sidebars"></a></figure>
+      <figure><figcaption>Immersive lesson</figcaption><a href="02-immersive-desktop.png"><img src="02-immersive-desktop.png" alt="The study pane and output exercise visible side by side with a compact lesson header"></a></figure>
+    </div>
+  </section>
+  <section>
+    <h2>Activity, verification and feedback</h2>
+    <div class="shots">
+      <figure><figcaption>Local code editor</figcaption><a href="12-cpp-monaco.png"><img src="12-cpp-monaco.png" alt="C++ source in Monaco with lesson theory alongside"></a></figure>
+      <figure><figcaption>Verified question</figcaption><a href="08-active-quiz.png"><img src="08-active-quiz.png" alt="One verified quiz question with selectable answers and the lesson theory"></a></figure>
+      <figure><figcaption>Server-confirmed completion</figcaption><a href="18-completion.png"><img src="18-completion.png" alt="Lesson completion dialog showing the required check result and next actions"></a></figure>
+    </div>
+  </section>
+  <section>
+    <h2>Single-panel mobile layout</h2>
+    <div class="shots">
+      <figure class="mobile"><figcaption>Theory</figcaption><a href="20-mobile-workspace.png"><img src="20-mobile-workspace.png" alt="Theory uses the mobile width, with workspace section controls below"></a></figure>
+      <figure class="mobile"><figcaption>Quiz</figcaption><a href="21-mobile-quiz.png"><img src="21-mobile-quiz.png" alt="The mobile quiz panel displays one question at a time"></a></figure>
+      <figure class="mobile"><figcaption>Dark theme and editor</figcaption><a href="23-dark.png"><img src="23-dark.png" alt="The mobile code editor in the dark theme"></a></figure>
+    </div>
+  </section>
+  <section>
+    <h2>Visual correction history</h2>
+    <div class="shots">
+      <figure><figcaption>Footer overlap in the first pass</figcaption><a href="iteration-1-footer.png"><img loading="lazy" src="iteration-1-footer.png" alt="The local environment banner overlaps the initial workspace footer"></a></figure>
+      <figure class="mobile"><figcaption>Partial-width panel in the second pass</figcaption><a href="iteration-2-mobile.png"><img loading="lazy" src="iteration-2-mobile.png" alt="The mobile theory panel is constrained to part of the viewport"></a></figure>
+    </div>
+    <p><a href="../../PHASE_2B_4_3_2_VISUAL_QA_REPORT.md">Full visual report and 25 captures</a></p>
+  </section>
+</main>
+</html>

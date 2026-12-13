@@ -1,0 +1,23 @@
+{
+  "baselineFiles": 727,
+  "changedExisting": [
+    "src/components/AppHeader.tsx",
+    "src/components/AppNavigation.tsx",
+    "src/components/PartnerDiscovery.tsx",
+    "src/components/SkillTags.tsx",
+    "src/components/chat/Consent.tsx",
+    "src/components/chat/Conversation.tsx",
+    "src/components/motion.css",
+    "src/components/ui/dialog.tsx",
+    "src/components/workspace/WorkspaceMotion.tsx",
+    "src/components/workspace/WorkspaceReveal.tsx",
+    "src/components/workspace/workspace.css",
+    "src/design-tokens.css",
+    "src/lib/motion.ts",
+    "src/routes/chats.tsx",
+    "src/routes/profile.tsx"
+  ],
+  "missing": [],
+  "protectedChecked": 87,
+  "protectedChanges": []
+}

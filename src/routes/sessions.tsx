@@ -1,3 +1,5 @@
+import { MvpUnavailable } from "@/components/MvpUnavailable";
+import { productMode } from "@/lib/product-mode";
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState, useMemo, useEffect } from "react";
@@ -15,10 +17,11 @@ import {
   Flag,
   AlertTriangle,
   ShieldAlert,
+  Clock,
 } from "lucide-react";
 import { toast } from "sonner";
 
-import { AppShell } from "@/components/AppHeader";
+import { AppShell, AppLoading } from "@/components/AppHeader";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ReportUserModal } from "@/components/ReportUserModal";
@@ -65,7 +68,7 @@ export const Route = createFileRoute("/sessions")({
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
-  component: SessionsPage,
+  component: () => (productMode.chatFirst ? <MvpUnavailable /> : <SessionsPage />),
 });
 
 function SessionsPage() {
@@ -110,7 +113,8 @@ function SessionsPage() {
   const myProfile = useMemo(() => profiles.find((p) => p.id === userId), [profiles, userId]);
   const myName = myProfile ? fullName(myProfile) : "Siz";
 
-  if (loading || !user) return null;
+  if (loading) return <AppLoading />;
+  if (!user) return null;
 
   const sessions = sessionsQuery.data ?? [];
   const byStatus = (status: SwapSession["status"]) => sessions.filter((s) => s.status === status);
@@ -131,7 +135,7 @@ function SessionsPage() {
 
   return (
     <AppShell>
-      <div className="flex flex-wrap items-center justify-between gap-4">
+      <div className="peer-page-heading flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Mashg‘ulotlarim</h1>
           <p className="mt-1 text-sm text-muted-foreground">
@@ -149,14 +153,14 @@ function SessionsPage() {
       </div>
 
       <Tabs defaultValue="accepted" className="mt-6">
-        <TabsList>
+        <TabsList className="h-auto max-w-full flex-wrap justify-start gap-1">
           <TabsTrigger value="accepted">
             Rejalashtirilgan ({byStatus("accepted").length})
           </TabsTrigger>
           <TabsTrigger value="pending">Kutilmoqda ({byStatus("pending").length})</TabsTrigger>
           <TabsTrigger value="completed">Yakunlangan ({byStatus("completed").length})</TabsTrigger>
           {disputedCount > 0 && (
-            <TabsTrigger value="disputed" className="text-amber-400">
+            <TabsTrigger value="disputed" className="text-warning">
               Nizoli / Tekshiruvda ({disputedCount})
             </TabsTrigger>
           )}
@@ -167,11 +171,11 @@ function SessionsPage() {
             {byStatus(status).length === 0 ? (
               <div className="surface-card p-6 text-sm text-muted-foreground">
                 Hozircha hech narsa yo‘q. Almashinuvni boshlash uchun{" "}
-                <Link to="/matches" className="text-primary hover:underline">
+                <Link to="/matches" className="text-primary-ink hover:underline">
                   hamkor toping
                 </Link>{" "}
                 yoki{" "}
-                <Link to="/calendar" className="text-primary hover:underline">
+                <Link to="/calendar" className="text-primary-ink hover:underline">
                   kalendarda slot band qiling
                 </Link>
                 .
@@ -382,6 +386,7 @@ function SessionCard({
   }, [session.id]);
 
   async function accept() {
+    if (isRequester) return;
     setBusy(true);
     try {
       await updateDoc(doc(db, "swap_sessions", session.id), { status: "accepted" });
@@ -398,7 +403,7 @@ function SessionCard({
   async function cancelSession() {
     setBusy(true);
     try {
-      await updateDoc(doc(db, "swap_sessions", session.id), { status: "pending" });
+      await updateDoc(doc(db, "swap_sessions", session.id), { status: "cancelled" });
       toast.info("Mashg‘ulot bekor qilindi. Coinlar saqlandi.");
       onChanged();
     } catch (err: unknown) {
@@ -413,37 +418,37 @@ function SessionCard({
     switch (session.status) {
       case "pending":
         return (
-          <span className="rounded-full border border-border bg-secondary px-3 py-1 text-xs text-muted-foreground">
-            Kutilmoqda
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-secondary px-3 py-1 text-xs text-muted-foreground">
+            <Clock className="size-3" aria-hidden="true" /> Kutilmoqda
           </span>
         );
       case "accepted":
         return (
-          <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs text-emerald-400">
-            Rejalashtirilgan (Jonli)
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-info/30 bg-info/10 px-3 py-1 text-xs text-info">
+            <Clock className="size-3" aria-hidden="true" /> Rejalashtirilgan (Jonli)
           </span>
         );
       case "completed":
         return (
-          <span className="rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs text-primary">
-            Yakunlangan
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-success/30 bg-success/10 px-3 py-1 text-xs text-success">
+            <CheckCircle2 className="size-3" aria-hidden="true" /> Yakunlangan
           </span>
         );
       case "disputed":
         return (
-          <span className="rounded-full border border-amber-500/30 bg-amber-500/10 px-3 py-1 text-xs text-amber-400">
-            Nizoli (No-show)
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-warning/30 bg-warning/10 px-3 py-1 text-xs text-warning">
+            <AlertTriangle className="size-3" aria-hidden="true" /> Nizoli (No-show)
           </span>
         );
       case "needs_review":
         return (
-          <span className="rounded-full border border-rose-500/30 bg-rose-500/10 px-3 py-1 text-xs text-rose-400">
-            Tekshiruvda (48s)
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-destructive/30 bg-destructive/10 px-3 py-1 text-xs text-destructive">
+            <ShieldAlert className="size-3" aria-hidden="true" /> Tekshiruvda (48s)
           </span>
         );
       default:
         return (
-          <span className="rounded-full border border-border bg-secondary px-3 py-1 text-xs capitalize text-muted-foreground">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-secondary px-3 py-1 text-xs capitalize text-muted-foreground">
             {session.status}
           </span>
         );
@@ -456,7 +461,7 @@ function SessionCard({
         <div>
           <p className="text-lg font-semibold flex items-center gap-2">
             <span>{mySkill}</span>
-            <span className="text-accent">↔</span>
+            <span className="text-foreground">↔</span>
             <span>{theirSkill}</span>
           </p>
           <p className="mt-1 text-sm text-muted-foreground">
@@ -469,11 +474,11 @@ function SessionCard({
 
       {/* Disputed / Needs review warning alerts */}
       {session.status === "disputed" && (
-        <div className="mt-3 rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-300 flex items-start gap-2">
-          <AlertTriangle className="size-4 shrink-0 text-amber-400 mt-0.5" />
+        <div className="mt-3 rounded-lg border border-warning/30 bg-warning/10 p-3 text-xs text-warning flex items-start gap-2">
+          <AlertTriangle className="size-4 shrink-0 text-warning mt-0.5" />
           <div>
             <p className="font-semibold">Mashg‘ulot nizoli (No-show qayd etilgan)</p>
-            <p className="text-amber-200/80 mt-0.5">
+            <p className="text-warning/80 mt-0.5">
               {session.no_show_reason ||
                 "Ishtirokchilardan biri darsga kelmaganlik haqida xabar berdi. Balansdan PeerPoint yechilmadi."}
             </p>
@@ -482,11 +487,11 @@ function SessionCard({
       )}
 
       {session.status === "needs_review" && (
-        <div className="mt-3 rounded-lg border border-rose-500/30 bg-rose-500/10 p-3 text-xs text-rose-300 flex items-start gap-2">
-          <ShieldAlert className="size-4 shrink-0 text-rose-400 mt-0.5" />
+        <div className="mt-3 rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-xs text-destructive flex items-start gap-2">
+          <ShieldAlert className="size-4 shrink-0 text-destructive mt-0.5" />
           <div>
             <p className="font-semibold">Administrator tekshiruvida</p>
-            <p className="text-rose-200/80 mt-0.5">
+            <p className="text-destructive/80 mt-0.5">
               {session.review_reason ||
                 "Bir tomonlama tasdiqlash 48 soatdan oshgani sababli tizim tomonidan ma’muriyat tekshiruviga yuborildi."}
             </p>
@@ -498,7 +503,7 @@ function SessionCard({
       {recordings.length > 0 && (
         <div className="mt-3 rounded-lg border border-border bg-secondary/30 p-2.5">
           <p className="text-xs font-semibold text-muted-foreground flex items-center gap-1.5 mb-1.5">
-            <Film className="size-3.5 text-accent" /> Dars yozuvlari ({recordings.length})
+            <Film className="size-3.5 text-foreground" /> Dars yozuvlari ({recordings.length})
           </p>
           <div className="flex flex-wrap gap-2">
             {recordings.map((rec) => (
@@ -519,7 +524,7 @@ function SessionCard({
                 <a
                   href={rec.videoUrl}
                   download={`${rec.title}.webm`}
-                  className="hover:text-primary"
+                  className="hover:text-primary-ink"
                   title="Yuklab olish"
                 >
                   <Download className="size-3" />
@@ -534,11 +539,13 @@ function SessionCard({
       <div className="mt-4 flex flex-wrap items-center gap-2">
         {session.status === "pending" ? (
           <>
-            <Button size="sm" onClick={accept} disabled={busy}>
-              {isRequester ? "Hamkor nomidan qabul qilish (demo)" : "So‘rovni qabul qilish"}
-            </Button>
+            {!isRequester && (
+              <Button size="sm" onClick={accept} disabled={busy}>
+                So‘rovni qabul qilish
+              </Button>
+            )}
             <Button size="sm" variant="outline" onClick={onOpenChat} className="gap-1.5">
-              <MessageSquare className="size-3.5 text-primary" /> Chat
+              <MessageSquare className="size-3.5 text-primary-ink" /> Chat
             </Button>
           </>
         ) : null}
@@ -546,12 +553,12 @@ function SessionCard({
         {session.status === "accepted" ? (
           <>
             <Button size="sm" variant="outline" onClick={onOpenChat} className="gap-1.5">
-              <MessageSquare className="size-3.5 text-primary" /> Suhbat (Chat)
+              <MessageSquare className="size-3.5 text-primary-ink" /> Suhbat
             </Button>
             <Button
               size="sm"
               onClick={onOpenVideo}
-              className="gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white"
+              className="gap-1.5 bg-primary hover:bg-primary/90 text-primary-foreground"
             >
               <Video className="size-3.5" /> Video darsga kirish
             </Button>
@@ -570,7 +577,7 @@ function SessionCard({
               variant="outline"
               onClick={onOpenReview}
               disabled={busy}
-              className="text-amber-400 border-amber-500/30 hover:bg-amber-500/10 text-xs"
+              className="text-warning border-warning/30 hover:bg-warning/10 text-xs"
               title="Hamkor darsga qatnashmagan bo‘lsa no-show qayd qilish"
             >
               <AlertTriangle className="size-3.5 mr-1" />
@@ -584,23 +591,23 @@ function SessionCard({
           size="sm"
           variant="ghost"
           onClick={onReportUser}
-          className="text-xs text-muted-foreground hover:text-rose-400 hover:bg-rose-500/10 gap-1.5 ml-auto"
+          className="text-xs text-muted-foreground hover:text-destructive hover:bg-destructive/10 gap-1.5 ml-auto"
           title="Foydalanuvchi yoki mashg‘ulot yuzasidan shikoyat qilish"
         >
-          <Flag className="size-3.5 text-rose-400" /> Shikoyat qilish
+          <Flag className="size-3.5 text-destructive" /> Shikoyat qilish
         </Button>
       </div>
 
       {session.status === "completed" ? (
         hasFeedback ? (
-          <p className="mt-4 text-xs text-accent flex items-center gap-1.5">
+          <p className="mt-4 text-xs text-foreground flex items-center gap-1.5">
             <CheckCircle2 className="size-3.5" /> Fikr-mulohazangiz qabul qilingan va Coinlar
             adolatli o‘tkazilgan.
           </p>
         ) : (
           <div className="mt-3">
             <Button size="sm" variant="outline" onClick={onOpenReview} className="gap-1.5 text-xs">
-              <Star className="size-3.5 text-accent" /> Baho berish
+              <Star className="size-3.5 text-foreground" /> Baho berish
             </Button>
           </div>
         )

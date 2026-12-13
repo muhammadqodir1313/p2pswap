@@ -1,0 +1,1741 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-11-02",
+  "scope": "npm lockfile graphs; no production Firebase access",
+  "approvedMajorUpdates": [
+    "zod 3.25.76 -> 4.6.7",
+    "firebase-tools 14.27.0 -> 15.34.2"
+  ],
+  "auditFixForceUsed": false,
+  "before": {
+    "root": {
+      "info": 0,
+      "low": 0,
+      "moderate": 35,
+      "high": 14,
+      "critical": 1,
+      "total": 50
+    },
+    "functions": {
+      "info": 0,
+      "low": 0,
+      "moderate": 9,
+      "high": 1,
+      "critical": 0,
+      "total": 10
+    }
+  },
+  "after": {
+    "root": {
+      "info": 0,
+      "low": 0,
+      "moderate": 33,
+      "high": 0,
+      "critical": 0,
+      "total": 33
+    },
+    "functions": {
+      "info": 0,
+      "low": 0,
+      "moderate": 8,
+      "high": 0,
+      "critical": 0,
+      "total": 8
+    },
+    "rootProductionOnly": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 0,
+      "critical": 0,
+      "total": 0
+    }
+  },
+  "highCriticalBefore": {
+    "root": [
+      {
+        "name": "@firebase/firestore",
+        "severity": "high",
+        "direct": false,
+        "declaredAs": "transitive",
+        "nodes": [
+          "node_modules/@firebase/firestore"
+        ],
+        "via": [
+          "@grpc/grpc-js"
+        ],
+        "fixAvailable": {
+          "name": "firebase",
+          "version": "9.14.0",
+          "isSemVerMajor": true
+        }
+      },
+      {
+        "name": "@firebase/firestore-compat",
+        "severity": "high",
+        "direct": false,
+        "declaredAs": "transitive",
+        "nodes": [
+          "node_modules/@firebase/firestore-compat"
+        ],
+        "via": [
+          "@firebase/firestore"
+        ],
+        "fixAvailable": {
+          "name": "firebase",
+          "version": "9.14.0",
+          "isSemVerMajor": true
+        }
+      },
+      {
+        "name": "@firebase/rules-unit-testing",
+        "severity": "high",
+        "direct": true,
+        "declaredAs": "devDependencies",
+        "nodes": [
+          "node_modules/@firebase/rules-unit-testing"
+        ],
+        "via": [
+          "firebase"
+        ],
+        "fixAvailable": {
+          "name": "@firebase/rules-unit-testing",
+          "version": "2.0.7",
+          "isSemVerMajor": true
+        }
+      },
+      {
+        "name": "@grpc/grpc-js",
+        "severity": "high",
+        "direct": false,
+        "declaredAs": "transitive",
+        "nodes": [
+          "node_modules/@grpc/grpc-js"
+        ],
+        "via": [
+          {
+            "source": 1240623,
+            "name": "@grpc/grpc-js",
+            "dependency": "@grpc/grpc-js",
+            "title": "@grpc/grpc-js: In certain configurations, getAuthContext can return unauthorized certificates as though they were authorized",
+            "url": "https://github.com/advisories/GHSA-m9gg-hp2v-232j",
+            "severity": "high",
+            "cwe": [
+              "CWE-295"
+            ],
+            "cvss": {
+              "score": 7.4,
+              "vectorString": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:N"
+            },
+            "range": "<1.13.6"
+          },
+          {
+            "source": 1240625,
+            "name": "@grpc/grpc-js",
+            "dependency": "@grpc/grpc-js",
+            "title": "@grpc/grpc-js: The server transmits some error messages thrown by method handlers to the client in status messages",
+            "url": "https://github.com/advisories/GHSA-f596-whhp-79r4",
+            "severity": "low",
+            "cwe": [
+              "CWE-550"
+            ],
+            "cvss": {
+              "score": 3.7,
+              "vectorString": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:L/I:N/A:N"
+            },
+            "range": "<1.13.6"
+          }
+        ],
+        "fixAvailable": {
+          "name": "firebase",
+          "version": "9.14.0",
+          "isSemVerMajor": true
+        }
+      },
+      {
+        "name": "basic-ftp",
+        "severity": "high",
+        "direct": false,
+        "declaredAs": "transitive",
+        "nodes": [
+          "node_modules/basic-ftp"
+        ],
+        "via": [
+          {
+            "source": 1240853,
+            "name": "basic-ftp",
+            "dependency": "basic-ftp",
+            "title": "basic-ftp: Quadratic-time CPU denial of service in Client.list() Unix directory-listing parser (RE_LINE backtracking)",
+            "url": "https://github.com/advisories/GHSA-c475-qrg2-pj4r",
+            "severity": "high",
+            "cwe": [
+              "CWE-1333"
+            ],
+            "cvss": {
+              "score": 0,
+              "vectorString": null
+            },
+            "range": "<=6.2.0"
+          }
+        ],
+        "fixAvailable": {
+          "name": "firebase-tools",
+          "version": "15.34.2",
+          "isSemVerMajor": true
+        }
+      },
+      {
+        "name": "firebase",
+        "severity": "high",
+        "direct": true,
+        "declaredAs": "dependencies",
+        "nodes": [
+          "node_modules/firebase"
+        ],
+        "via": [
+          "@firebase/firestore",
+          "@firebase/firestore-compat"
+        ],
+        "fixAvailable": {
+          "name": "firebase",
+          "version": "9.14.0",
+          "isSemVerMajor": true
+        }
+      },
+      {
+        "name": "firebase-tools",
+        "severity": "high",
+        "direct": true,
+        "declaredAs": "devDependencies",
+        "nodes": [
+          "node_modules/firebase-tools"
+        ],
+        "via": [
+          "@google-cloud/pubsub",
+          "archiver",
+          "csv-parse",
+          "exegesis",
+          "gaxios",
+          "glob",
+          "minimatch",
+          "proxy-agent",
+          "stream-json",
+          "superstatic",
+          "tar",
+          "uuid",
+          "zod"
+        ],
+        "fixAvailable": {
+          "name": "firebase-tools",
+          "version": "15.34.2",
+          "isSemVerMajor": true
+        }
+      },
+      {
+        "name": "get-uri",
+        "severity": "high",
+        "direct": false,
+        "declaredAs": "transitive",
+        "nodes": [
+          "node_modules/get-uri"
+        ],
+        "via": [
+          "basic-ftp"
+        ],
+        "fixAvailable": {
+          "name": "firebase-tools",
+          "version": "15.34.2",
+          "isSemVerMajor": true
+        }
+      },
+      {
+        "name": "pac-proxy-agent",
+        "severity": "high",
+        "direct": false,
+        "declaredAs": "transitive",
+        "nodes": [
+          "node_modules/pac-proxy-agent"
+        ],
+        "via": [
+          "get-uri"
+        ],
+        "fixAvailable": {
+          "name": "firebase-tools",
+          "version": "15.34.2",
+          "isSemVerMajor": true
+        }
+      },
+      {
+        "name": "proxy-agent",
+        "severity": "high",
+        "direct": false,
+        "declaredAs": "transitive",
+        "nodes": [
+          "node_modules/proxy-agent"
+        ],
+        "via": [
+          "pac-proxy-agent"
+        ],
+        "fixAvailable": {
+          "name": "firebase-tools",
+          "version": "15.34.2",
+          "isSemVerMajor": true
+        }
+      },
+      {
+        "name": "re2js",
+        "severity": "high",
+        "direct": false,
+        "declaredAs": "transitive",
+        "nodes": [
+          "node_modules/re2js"
+        ],
+        "via": [
+          {
+            "source": 1243620,
+            "name": "re2js",
+            "dependency": "re2js",
+            "title": "RE2JS: Quadratic-time denial of service in re2js lookbehind matching",
+            "url": "https://github.com/advisories/GHSA-gg6h-894w-4m9c",
+            "severity": "high",
+            "cwe": [
+              "CWE-407",
+              "CWE-1333"
+            ],
+            "cvss": {
+              "score": 7.5,
+              "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H"
+            },
+            "range": ">=2.2.0 <2.8.7"
+          }
+        ],
+        "fixAvailable": true
+      },
+      {
+        "name": "tar",
+        "severity": "critical",
+        "direct": false,
+        "declaredAs": "transitive",
+        "nodes": [
+          "node_modules/tar"
+        ],
+        "via": [
+          {
+            "source": 1112659,
+            "name": "tar",
+            "dependency": "tar",
+            "title": "node-tar Vulnerable to Arbitrary File Creation/Overwrite via Hardlink Path Traversal",
+            "url": "https://github.com/advisories/GHSA-34x7-hfp2-rc4v",
+            "severity": "high",
+            "cwe": [
+              "CWE-22",
+              "CWE-59"
+            ],
+            "cvss": {
+              "score": 8.2,
+              "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:H/I:L/A:N"
+            },
+            "range": "<7.5.7"
+          },
+          {
+            "source": 1113300,
+            "name": "tar",
+            "dependency": "tar",
+            "title": "node-tar is Vulnerable to Arbitrary File Overwrite and Symlink Poisoning via Insufficient Path Sanitization",
+            "url": "https://github.com/advisories/GHSA-8qq5-rm4j-mr97",
+            "severity": "high",
+            "cwe": [
+              "CWE-22"
+            ],
+            "cvss": {
+              "score": 0,
+              "vectorString": null
+            },
+            "range": "<=7.5.2"
+          },
+          {
+            "source": 1113375,
+            "name": "tar",
+            "dependency": "tar",
+            "title": "Arbitrary File Read/Write via Hardlink Target Escape Through Symlink Chain in node-tar Extraction",
+            "url": "https://github.com/advisories/GHSA-83g3-92jg-28cx",
+            "severity": "high",
+            "cwe": [
+              "CWE-22"
+            ],
+            "cvss": {
+              "score": 7.1,
+              "vectorString": "CVSS:3.1/AV:L/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:N"
+            },
+            "range": "<7.5.8"
+          },
+          {
+            "source": 1114200,
+            "name": "tar",
+            "dependency": "tar",
+            "title": "tar has Hardlink Path Traversal via Drive-Relative Linkpath",
+            "url": "https://github.com/advisories/GHSA-qffp-2rhf-9h96",
+            "severity": "high",
+            "cwe": [
+              "CWE-22",
+              "CWE-59"
+            ],
+            "cvss": {
+              "score": 0,
+              "vectorString": null
+            },
+            "range": "<=7.5.9"
+          },
+          {
+            "source": 1114302,
+            "name": "tar",
+            "dependency": "tar",
+            "title": "node-tar Symlink Path Traversal via Drive-Relative Linkpath",
+            "url": "https://github.com/advisories/GHSA-9ppj-qmqm-q256",
+            "severity": "high",
+            "cwe": [
+              "CWE-22"
+            ],
+            "cvss": {
+              "score": 0,
+              "vectorString": null
+            },
+            "range": "<=7.5.10"
+          },
+          {
+            "source": 1114680,
+            "name": "tar",
+            "dependency": "tar",
+            "title": "Race Condition in node-tar Path Reservations via Unicode Ligature Collisions on macOS APFS",
+            "url": "https://github.com/advisories/GHSA-r6q2-hw4h-h46w",
+            "severity": "high",
+            "cwe": [
+              "CWE-176",
+              "CWE-367"
+            ],
+            "cvss": {
+              "score": 8.8,
+              "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:L/I:H/A:L"
+            },
+            "range": "<=7.5.3"
+          },
+          {
+            "source": 1120782,
+            "name": "tar",
+            "dependency": "tar",
+            "title": "node-tar applies PAX size override to intermediary GNU long-name/long-link headers, causing tar parser interpretation differential (file smuggling)",
+            "url": "https://github.com/advisories/GHSA-vmf3-w455-68vh",
+            "severity": "moderate",
+            "cwe": [
+              "CWE-436"
+            ],
+            "cvss": {
+              "score": 0,
+              "vectorString": null
+            },
+            "range": "<=7.5.15"
+          },
+          {
+            "source": 1123939,
+            "name": "tar",
+            "dependency": "tar",
+            "title": "node-tar: Process crash via PAX numeric path type confusion",
+            "url": "https://github.com/advisories/GHSA-w8wr-v893-vjvp",
+            "severity": "moderate",
+            "cwe": [
+              "CWE-704"
+            ],
+            "cvss": {
+              "score": 5.3,
+              "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:L"
+            },
+            "range": "<=7.5.17"
+          },
+          {
+            "source": 1123940,
+            "name": "tar",
+            "dependency": "tar",
+            "title": "node-tar: Decompression/parse DoS via unlimited input",
+            "url": "https://github.com/advisories/GHSA-23hp-3jrh-7fpw",
+            "severity": "critical",
+            "cwe": [
+              "CWE-770"
+            ],
+            "cvss": {
+              "score": 7.5,
+              "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H"
+            },
+            "range": "<=7.5.18"
+          },
+          {
+            "source": 1123941,
+            "name": "tar",
+            "dependency": "tar",
+            "title": "node-tar: Negative tar entry size causes infinite loop in archive replace",
+            "url": "https://github.com/advisories/GHSA-8x88-c5mf-7j5w",
+            "severity": "high",
+            "cwe": [
+              "CWE-835"
+            ],
+            "cvss": {
+              "score": 7.5,
+              "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H"
+            },
+            "range": "<=7.5.17"
+          },
+          {
+            "source": 1123942,
+            "name": "tar",
+            "dependency": "tar",
+            "title": "node-tar: Uncaught Exception DoS via NUL byte in PAX path/linkpath records",
+            "url": "https://github.com/advisories/GHSA-gvwx-54wh-qm9j",
+            "severity": "moderate",
+            "cwe": [
+              "CWE-248"
+            ],
+            "cvss": {
+              "score": 5.3,
+              "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:L"
+            },
+            "range": "<=7.5.16"
+          },
+          {
+            "source": 1145647,
+            "name": "tar",
+            "dependency": "tar",
+            "title": "node-tar: Uncontrolled recursion in mapHas/filesFilter allows uncatchable stack-overflow DoS via crafted long-path tar with member selection",
+            "url": "https://github.com/advisories/GHSA-r292-9mhp-454m",
+            "severity": "high",
+            "cwe": [
+              "CWE-400",
+              "CWE-674"
+            ],
+            "cvss": {
+              "score": 7.5,
+              "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H"
+            },
+            "range": "<=7.5.20"
+          }
+        ],
+        "fixAvailable": {
+          "name": "firebase-tools",
+          "version": "15.34.2",
+          "isSemVerMajor": true
+        }
+      },
+      {
+        "name": "undici",
+        "severity": "high",
+        "direct": false,
+        "declaredAs": "transitive",
+        "nodes": [
+          "node_modules/undici"
+        ],
+        "via": [
+          {
+            "source": 1243078,
+            "name": "undici",
+            "dependency": "undici",
+            "title": "undici vulnerable to Denial of Service via unbounded memory in the EventSource parser",
+            "url": "https://github.com/advisories/GHSA-4qv8-2p9j-2685",
+            "severity": "moderate",
+            "cwe": [
+              "CWE-770"
+            ],
+            "cvss": {
+              "score": 5.9,
+              "vectorString": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:N/A:H"
+            },
+            "range": ">=7.0.0 <7.30.1"
+          },
+          {
+            "source": 1243081,
+            "name": "undici",
+            "dependency": "undici",
+            "title": "undici vulnerable to Subresource Integrity bypass via non-lowercase algorithm tokens",
+            "url": "https://github.com/advisories/GHSA-f72v-6w45-q472",
+            "severity": "moderate",
+            "cwe": [
+              "CWE-178"
+            ],
+            "cvss": {
+              "score": 5.9,
+              "vectorString": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:H/A:N"
+            },
+            "range": ">=7.15.0 <7.30.1"
+          },
+          {
+            "source": 1243113,
+            "name": "undici",
+            "dependency": "undici",
+            "title": "undici vulnerable to Denial of Service via unhandled error on excessive content-encodings",
+            "url": "https://github.com/advisories/GHSA-xjj6-f33q-929c",
+            "severity": "high",
+            "cwe": [
+              "CWE-248",
+              "CWE-459"
+            ],
+            "cvss": {
+              "score": 7.5,
+              "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H"
+            },
+            "range": ">=7.18.0 <7.30.1"
+          },
+          {
+            "source": 1243473,
+            "name": "undici",
+            "dependency": "undici",
+            "title": "undici vulnerable to cache poisoning and cross-user disclosure via cross-origin redirects",
+            "url": "https://github.com/advisories/GHSA-4w7w-5xrc-9h26",
+            "severity": "high",
+            "cwe": [
+              "CWE-346",
+              "CWE-524"
+            ],
+            "cvss": {
+              "score": 7.4,
+              "vectorString": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:N"
+            },
+            "range": ">=7.0.0 <7.30.1"
+          },
+          {
+            "source": 1243475,
+            "name": "undici",
+            "dependency": "undici",
+            "title": "undici vulnerable to TLS certificate validation bypass via dropped tls options in Agent",
+            "url": "https://github.com/advisories/GHSA-2m5v-pch6-74hx",
+            "severity": "high",
+            "cwe": [
+              "CWE-295"
+            ],
+            "cvss": {
+              "score": 7.4,
+              "vectorString": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:N"
+            },
+            "range": ">=7.0.0 <7.30.1"
+          },
+          {
+            "source": 1243478,
+            "name": "undici",
+            "dependency": "undici",
+            "title": "undici vulnerable to Denial of Service via TLS 1.2 certificate-changing renegotiation",
+            "url": "https://github.com/advisories/GHSA-qrxm-fqhp-jwvm",
+            "severity": "high",
+            "cwe": [
+              "CWE-248",
+              "CWE-617"
+            ],
+            "cvss": {
+              "score": 7.5,
+              "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H"
+            },
+            "range": ">=7.0.0 <7.30.1"
+          },
+          {
+            "source": 1243481,
+            "name": "undici",
+            "dependency": "undici",
+            "title": "undici WebSocket client vulnerable to Denial of Service via unbounded automatic PONG buffering",
+            "url": "https://github.com/advisories/GHSA-9fm3-97px-rjf6",
+            "severity": "moderate",
+            "cwe": [
+              "CWE-400",
+              "CWE-405",
+              "CWE-770"
+            ],
+            "cvss": {
+              "score": 5.9,
+              "vectorString": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:N/A:H"
+            },
+            "range": ">=7.0.0 <7.30.1"
+          },
+          {
+            "source": 1243484,
+            "name": "undici",
+            "dependency": "undici",
+            "title": "undici vulnerable to Denial of Service via unhandled exception in the decompress interceptor",
+            "url": "https://github.com/advisories/GHSA-55wc-3pg8-jfw6",
+            "severity": "moderate",
+            "cwe": [
+              "CWE-248"
+            ],
+            "cvss": {
+              "score": 5.9,
+              "vectorString": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:N/A:H"
+            },
+            "range": ">=7.15.0 <7.30.1"
+          }
+        ],
+        "fixAvailable": true
+      },
+      {
+        "name": "vite",
+        "severity": "high",
+        "direct": true,
+        "declaredAs": "devDependencies",
+        "nodes": [
+          "node_modules/vite"
+        ],
+        "via": [
+          {
+            "source": 1242624,
+            "name": "vite",
+            "dependency": "vite",
+            "title": "launch-editor: escapeCmdArgs() omits % escaping on Windows",
+            "url": "https://github.com/advisories/GHSA-698v-4r3x-3vcv",
+            "severity": "moderate",
+            "cwe": [
+              "CWE-78"
+            ],
+            "cvss": {
+              "score": 0,
+              "vectorString": null
+            },
+            "range": ">=8.0.0 <=8.1.5"
+          },
+          {
+            "source": 1242653,
+            "name": "vite",
+            "dependency": "vite",
+            "title": "launch-editor: Editor CLI flag misinterpretation causing arbitrary command execution for some editors",
+            "url": "https://github.com/advisories/GHSA-r825-w8mm-5pxw",
+            "severity": "moderate",
+            "cwe": [
+              "CWE-88"
+            ],
+            "cvss": {
+              "score": 0,
+              "vectorString": null
+            },
+            "range": ">=8.0.0 <=8.1.5"
+          },
+          {
+            "source": 1242660,
+            "name": "vite",
+            "dependency": "vite",
+            "title": "launch-editor: `fs.existsSync()` existence check can be bypassed on Windows",
+            "url": "https://github.com/advisories/GHSA-587h-7wmj-h5pm",
+            "severity": "high",
+            "cwe": [
+              "CWE-77"
+            ],
+            "cvss": {
+              "score": 0,
+              "vectorString": null
+            },
+            "range": ">=8.0.0 <=8.1.5"
+          },
+          {
+            "source": 1242726,
+            "name": "vite",
+            "dependency": "vite",
+            "title": "Vite: Cross origin script execution through Vite custom middleware",
+            "url": "https://github.com/advisories/GHSA-9jrq-w75r-8gcw",
+            "severity": "low",
+            "cwe": [
+              "CWE-80"
+            ],
+            "cvss": {
+              "score": 0,
+              "vectorString": null
+            },
+            "range": ">=8.0.0 <=8.1.5"
+          },
+          {
+            "source": 1242732,
+            "name": "vite",
+            "dependency": "vite",
+            "title": "Vite: Files outside `server.fs.allow` could be served when project paths match system paths on non-Windows machine",
+            "url": "https://github.com/advisories/GHSA-rq7h-c2jc-7f22",
+            "severity": "moderate",
+            "cwe": [
+              "CWE-22",
+              "CWE-284"
+            ],
+            "cvss": {
+              "score": 0,
+              "vectorString": null
+            },
+            "range": ">=8.0.0 <=8.1.5"
+          }
+        ],
+        "fixAvailable": {
+          "name": "vite",
+          "version": "8.3.5",
+          "isSemVerMajor": false
+        }
+      },
+      {
+        "name": "zod",
+        "severity": "high",
+        "direct": true,
+        "declaredAs": "dependencies",
+        "nodes": [
+          "node_modules/zod"
+        ],
+        "via": [
+          {
+            "source": 1243066,
+            "name": "zod",
+            "dependency": "zod",
+            "title": "Zod can exhaust memory while validating oversized constrained collections",
+            "url": "https://github.com/advisories/GHSA-mrhx-c7xc-m3w5",
+            "severity": "high",
+            "cwe": [
+              "CWE-770"
+            ],
+            "cvss": {
+              "score": 7.5,
+              "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H"
+            },
+            "range": "<4.6.6"
+          }
+        ],
+        "fixAvailable": {
+          "name": "zod",
+          "version": "4.6.7",
+          "isSemVerMajor": true
+        }
+      }
+    ],
+    "functions": [
+      {
+        "name": "body-parser",
+        "severity": "high",
+        "direct": false,
+        "declaredAs": "transitive",
+        "nodes": [
+          "node_modules/body-parser"
+        ],
+        "via": [
+          {
+            "source": 1243073,
+            "name": "body-parser",
+            "dependency": "body-parser",
+            "title": "body-parser vulnerable to Denial of Service via trailing bytes after a compressed request body",
+            "url": "https://github.com/advisories/GHSA-27r3-jxmh-p828",
+            "severity": "high",
+            "cwe": [
+              "CWE-248"
+            ],
+            "cvss": {
+              "score": 7.5,
+              "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H"
+            },
+            "range": "<1.20.9"
+          }
+        ],
+        "fixAvailable": true
+      }
+    ]
+  },
+  "remainingModerate": {
+    "root": [
+      {
+        "name": "@esbuild-kit/core-utils",
+        "severity": "moderate",
+        "direct": false,
+        "declaredAs": "transitive",
+        "nodes": [
+          "node_modules/@esbuild-kit/core-utils"
+        ],
+        "via": [
+          "esbuild"
+        ],
+        "fixAvailable": {
+          "name": "drizzle-kit",
+          "version": "0.18.1",
+          "isSemVerMajor": true
+        }
+      },
+      {
+        "name": "@esbuild-kit/esm-loader",
+        "severity": "moderate",
+        "direct": false,
+        "declaredAs": "transitive",
+        "nodes": [
+          "node_modules/@esbuild-kit/esm-loader"
+        ],
+        "via": [
+          "@esbuild-kit/core-utils"
+        ],
+        "fixAvailable": {
+          "name": "drizzle-kit",
+          "version": "0.18.1",
+          "isSemVerMajor": true
+        }
+      },
+      {
+        "name": "@eslint-community/eslint-utils",
+        "severity": "moderate",
+        "direct": false,
+        "declaredAs": "transitive",
+        "nodes": [
+          "node_modules/@eslint-community/eslint-utils"
+        ],
+        "via": [
+          "eslint"
+        ],
+        "fixAvailable": {
+          "name": "eslint-config-prettier",
+          "version": "6.15.0",
+          "isSemVerMajor": true
+        }
+      },
+      {
+        "name": "@eslint/config-array",
+        "severity": "moderate",
+        "direct": false,
+        "declaredAs": "transitive",
+        "nodes": [
+          "node_modules/@eslint/config-array"
+        ],
+        "via": [
+          "minimatch"
+        ],
+        "fixAvailable": {
+          "name": "eslint-config-prettier",
+          "version": "6.15.0",
+          "isSemVerMajor": true
+        }
+      },
+      {
+        "name": "@eslint/eslintrc",
+        "severity": "moderate",
+        "direct": false,
+        "declaredAs": "transitive",
+        "nodes": [
+          "node_modules/@eslint/eslintrc"
+        ],
+        "via": [
+          "minimatch"
+        ],
+        "fixAvailable": {
+          "name": "eslint-config-prettier",
+          "version": "6.15.0",
+          "isSemVerMajor": true
+        }
+      },
+      {
+        "name": "@google-cloud/pubsub",
+        "severity": "moderate",
+        "direct": false,
+        "declaredAs": "transitive",
+        "nodes": [
+          "node_modules/@google-cloud/pubsub"
+        ],
+        "via": [
+          "@opentelemetry/core"
+        ],
+        "fixAvailable": {
+          "name": "firebase-tools",
+          "version": "3.18.2",
+          "isSemVerMajor": true
+        }
+      },
+      {
+        "name": "@opentelemetry/core",
+        "severity": "moderate",
+        "direct": false,
+        "declaredAs": "transitive",
+        "nodes": [
+          "node_modules/@opentelemetry/core"
+        ],
+        "via": [
+          {
+            "source": 1153174,
+            "name": "@opentelemetry/core",
+            "dependency": "@opentelemetry/core",
+            "title": "OpenTelemetry Core: Unbounded memory allocation in W3C Baggage propagation",
+            "url": "https://github.com/advisories/GHSA-8988-4f7v-96qf",
+            "severity": "moderate",
+            "cwe": [
+              "CWE-770"
+            ],
+            "cvss": {
+              "score": 5.3,
+              "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:L"
+            },
+            "range": "<2.8.0"
+          }
+        ],
+        "fixAvailable": {
+          "name": "firebase-tools",
+          "version": "3.18.2",
+          "isSemVerMajor": true
+        }
+      },
+      {
+        "name": "@typescript-eslint/eslint-plugin",
+        "severity": "moderate",
+        "direct": false,
+        "declaredAs": "transitive",
+        "nodes": [
+          "node_modules/@typescript-eslint/eslint-plugin"
+        ],
+        "via": [
+          "@typescript-eslint/parser",
+          "@typescript-eslint/type-utils",
+          "@typescript-eslint/utils",
+          "eslint"
+        ],
+        "fixAvailable": {
+          "name": "typescript-eslint",
+          "version": "8.36.0",
+          "isSemVerMajor": true
+        }
+      },
+      {
+        "name": "@typescript-eslint/parser",
+        "severity": "moderate",
+        "direct": false,
+        "declaredAs": "transitive",
+        "nodes": [
+          "node_modules/@typescript-eslint/parser"
+        ],
+        "via": [
+          "@typescript-eslint/typescript-estree",
+          "eslint"
+        ],
+        "fixAvailable": {
+          "name": "typescript-eslint",
+          "version": "8.36.0",
+          "isSemVerMajor": true
+        }
+      },
+      {
+        "name": "@typescript-eslint/type-utils",
+        "severity": "moderate",
+        "direct": false,
+        "declaredAs": "transitive",
+        "nodes": [
+          "node_modules/@typescript-eslint/type-utils"
+        ],
+        "via": [
+          "@typescript-eslint/typescript-estree",
+          "@typescript-eslint/utils",
+          "eslint"
+        ],
+        "fixAvailable": {
+          "name": "typescript-eslint",
+          "version": "8.36.0",
+          "isSemVerMajor": true
+        }
+      },
+      {
+        "name": "@typescript-eslint/typescript-estree",
+        "severity": "moderate",
+        "direct": false,
+        "declaredAs": "transitive",
+        "nodes": [
+          "node_modules/@typescript-eslint/typescript-estree"
+        ],
+        "via": [
+          "minimatch"
+        ],
+        "fixAvailable": {
+          "name": "typescript-eslint",
+          "version": "8.36.0",
+          "isSemVerMajor": true
+        }
+      },
+      {
+        "name": "@typescript-eslint/utils",
+        "severity": "moderate",
+        "direct": false,
+        "declaredAs": "transitive",
+        "nodes": [
+          "node_modules/@typescript-eslint/utils"
+        ],
+        "via": [
+          "@eslint-community/eslint-utils",
+          "@typescript-eslint/typescript-estree",
+          "eslint"
+        ],
+        "fixAvailable": {
+          "name": "typescript-eslint",
+          "version": "8.36.0",
+          "isSemVerMajor": true
+        }
+      },
+      {
+        "name": "archiver",
+        "severity": "moderate",
+        "direct": false,
+        "declaredAs": "transitive",
+        "nodes": [
+          "node_modules/archiver"
+        ],
+        "via": [
+          "archiver-utils",
+          "readdir-glob",
+          "zip-stream"
+        ],
+        "fixAvailable": {
+          "name": "firebase-tools",
+          "version": "3.18.2",
+          "isSemVerMajor": true
+        }
+      },
+      {
+        "name": "archiver-utils",
+        "severity": "moderate",
+        "direct": false,
+        "declaredAs": "transitive",
+        "nodes": [
+          "node_modules/archiver-utils"
+        ],
+        "via": [
+          "glob"
+        ],
+        "fixAvailable": {
+          "name": "firebase-tools",
+          "version": "3.18.2",
+          "isSemVerMajor": true
+        }
+      },
+      {
+        "name": "drizzle-kit",
+        "severity": "moderate",
+        "direct": true,
+        "declaredAs": "devDependencies",
+        "nodes": [
+          "node_modules/drizzle-kit"
+        ],
+        "via": [
+          "@esbuild-kit/esm-loader"
+        ],
+        "fixAvailable": {
+          "name": "drizzle-kit",
+          "version": "0.18.1",
+          "isSemVerMajor": true
+        }
+      },
+      {
+        "name": "esbuild",
+        "severity": "moderate",
+        "direct": false,
+        "declaredAs": "transitive",
+        "nodes": [
+          "node_modules/@esbuild-kit/core-utils/node_modules/esbuild"
+        ],
+        "via": [
+          {
+            "source": 1102341,
+            "name": "esbuild",
+            "dependency": "esbuild",
+            "title": "esbuild enables any website to send any requests to the development server and read the response",
+            "url": "https://github.com/advisories/GHSA-67mh-4wv8-2f99",
+            "severity": "moderate",
+            "cwe": [
+              "CWE-346"
+            ],
+            "cvss": {
+              "score": 5.3,
+              "vectorString": "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:U/C:H/I:N/A:N"
+            },
+            "range": "<=0.24.2"
+          }
+        ],
+        "fixAvailable": {
+          "name": "drizzle-kit",
+          "version": "0.18.1",
+          "isSemVerMajor": true
+        }
+      },
+      {
+        "name": "eslint",
+        "severity": "moderate",
+        "direct": true,
+        "declaredAs": "devDependencies",
+        "nodes": [
+          "node_modules/eslint"
+        ],
+        "via": [
+          "@eslint-community/eslint-utils",
+          "@eslint/config-array",
+          "@eslint/eslintrc",
+          "minimatch"
+        ],
+        "fixAvailable": {
+          "name": "eslint-config-prettier",
+          "version": "6.15.0",
+          "isSemVerMajor": true
+        }
+      },
+      {
+        "name": "eslint-config-prettier",
+        "severity": "moderate",
+        "direct": true,
+        "declaredAs": "devDependencies",
+        "nodes": [
+          "node_modules/eslint-config-prettier"
+        ],
+        "via": [
+          "eslint"
+        ],
+        "fixAvailable": {
+          "name": "eslint-config-prettier",
+          "version": "6.15.0",
+          "isSemVerMajor": true
+        }
+      },
+      {
+        "name": "eslint-plugin-prettier",
+        "severity": "moderate",
+        "direct": true,
+        "declaredAs": "devDependencies",
+        "nodes": [
+          "node_modules/eslint-plugin-prettier"
+        ],
+        "via": [
+          "eslint",
+          "eslint-config-prettier"
+        ],
+        "fixAvailable": {
+          "name": "eslint-plugin-prettier",
+          "version": "2.7.0",
+          "isSemVerMajor": true
+        }
+      },
+      {
+        "name": "eslint-plugin-react-refresh",
+        "severity": "moderate",
+        "direct": true,
+        "declaredAs": "devDependencies",
+        "nodes": [
+          "node_modules/eslint-plugin-react-refresh"
+        ],
+        "via": [
+          "eslint"
+        ],
+        "fixAvailable": false
+      },
+      {
+        "name": "exegesis",
+        "severity": "moderate",
+        "direct": false,
+        "declaredAs": "transitive",
+        "nodes": [
+          "node_modules/exegesis"
+        ],
+        "via": [
+          "glob"
+        ],
+        "fixAvailable": {
+          "name": "firebase-tools",
+          "version": "3.18.2",
+          "isSemVerMajor": true
+        }
+      },
+      {
+        "name": "firebase-tools",
+        "severity": "moderate",
+        "direct": true,
+        "declaredAs": "devDependencies",
+        "nodes": [
+          "node_modules/firebase-tools"
+        ],
+        "via": [
+          "@google-cloud/pubsub",
+          "archiver",
+          "exegesis",
+          "gaxios",
+          "glob",
+          "minimatch",
+          "superstatic"
+        ],
+        "fixAvailable": {
+          "name": "firebase-tools",
+          "version": "3.18.2",
+          "isSemVerMajor": true
+        }
+      },
+      {
+        "name": "gaxios",
+        "severity": "moderate",
+        "direct": false,
+        "declaredAs": "transitive",
+        "nodes": [
+          "node_modules/gaxios",
+          "node_modules/google-gax/node_modules/gcp-metadata/node_modules/gaxios"
+        ],
+        "via": [
+          "rimraf",
+          "uuid"
+        ],
+        "fixAvailable": {
+          "name": "firebase-tools",
+          "version": "3.18.2",
+          "isSemVerMajor": true
+        }
+      },
+      {
+        "name": "gcp-metadata",
+        "severity": "moderate",
+        "direct": false,
+        "declaredAs": "transitive",
+        "nodes": [
+          "node_modules/google-gax/node_modules/gcp-metadata"
+        ],
+        "via": [
+          "gaxios"
+        ],
+        "fixAvailable": true
+      },
+      {
+        "name": "glob",
+        "severity": "moderate",
+        "direct": false,
+        "declaredAs": "transitive",
+        "nodes": [
+          "node_modules/glob"
+        ],
+        "via": [
+          {
+            "source": 1244013,
+            "name": "glob",
+            "dependency": "glob",
+            "title": "Glob: AbortSignal cancellation bypass allows post-timeout filesystem traversal",
+            "url": "https://github.com/advisories/GHSA-3g3m-2fjr-6pw4",
+            "severity": "moderate",
+            "cwe": [
+              "CWE-400"
+            ],
+            "cvss": {
+              "score": 0,
+              "vectorString": null
+            },
+            "range": ">=9.0.0 <=14.0.1"
+          },
+          "minimatch"
+        ],
+        "fixAvailable": {
+          "name": "firebase-tools",
+          "version": "3.18.2",
+          "isSemVerMajor": true
+        }
+      },
+      {
+        "name": "google-gax",
+        "severity": "moderate",
+        "direct": false,
+        "declaredAs": "transitive",
+        "nodes": [
+          "node_modules/google-gax"
+        ],
+        "via": [
+          "rimraf"
+        ],
+        "fixAvailable": true
+      },
+      {
+        "name": "minimatch",
+        "severity": "moderate",
+        "direct": false,
+        "declaredAs": "transitive",
+        "nodes": [
+          "node_modules/@typescript-eslint/typescript-estree/node_modules/minimatch",
+          "node_modules/glob/node_modules/minimatch",
+          "node_modules/minimatch",
+          "node_modules/readdir-glob/node_modules/minimatch",
+          "node_modules/superstatic/node_modules/minimatch"
+        ],
+        "via": [
+          {
+            "source": 1244012,
+            "name": "minimatch",
+            "dependency": "minimatch",
+            "title": "minimatch has potential denial of service via globparts amplification",
+            "url": "https://github.com/advisories/GHSA-g3hv-75wg-m249",
+            "severity": "moderate",
+            "cwe": [
+              "CWE-405"
+            ],
+            "cvss": {
+              "score": 0,
+              "vectorString": null
+            },
+            "range": "<11.0.1"
+          }
+        ],
+        "fixAvailable": {
+          "name": "eslint-config-prettier",
+          "version": "6.15.0",
+          "isSemVerMajor": true
+        }
+      },
+      {
+        "name": "readdir-glob",
+        "severity": "moderate",
+        "direct": false,
+        "declaredAs": "transitive",
+        "nodes": [
+          "node_modules/readdir-glob"
+        ],
+        "via": [
+          "minimatch"
+        ],
+        "fixAvailable": {
+          "name": "firebase-tools",
+          "version": "3.18.2",
+          "isSemVerMajor": true
+        }
+      },
+      {
+        "name": "rimraf",
+        "severity": "moderate",
+        "direct": false,
+        "declaredAs": "transitive",
+        "nodes": [
+          "node_modules/rimraf"
+        ],
+        "via": [
+          "glob"
+        ],
+        "fixAvailable": {
+          "name": "firebase-tools",
+          "version": "3.18.2",
+          "isSemVerMajor": true
+        }
+      },
+      {
+        "name": "superstatic",
+        "severity": "moderate",
+        "direct": false,
+        "declaredAs": "transitive",
+        "nodes": [
+          "node_modules/superstatic"
+        ],
+        "via": [
+          "minimatch"
+        ],
+        "fixAvailable": {
+          "name": "firebase-tools",
+          "version": "3.18.2",
+          "isSemVerMajor": true
+        }
+      },
+      {
+        "name": "typescript-eslint",
+        "severity": "moderate",
+        "direct": true,
+        "declaredAs": "devDependencies",
+        "nodes": [
+          "node_modules/typescript-eslint"
+        ],
+        "via": [
+          "@typescript-eslint/eslint-plugin",
+          "@typescript-eslint/parser",
+          "@typescript-eslint/typescript-estree",
+          "@typescript-eslint/utils",
+          "eslint"
+        ],
+        "fixAvailable": {
+          "name": "typescript-eslint",
+          "version": "8.36.0",
+          "isSemVerMajor": true
+        }
+      },
+      {
+        "name": "uuid",
+        "severity": "moderate",
+        "direct": false,
+        "declaredAs": "transitive",
+        "nodes": [
+          "node_modules/gaxios/node_modules/uuid"
+        ],
+        "via": [
+          {
+            "source": 1119441,
+            "name": "uuid",
+            "dependency": "uuid",
+            "title": "uuid: Missing buffer bounds check in v3/v5/v6 when buf is provided",
+            "url": "https://github.com/advisories/GHSA-w5hq-g745-h8pq",
+            "severity": "moderate",
+            "cwe": [
+              "CWE-787",
+              "CWE-1285"
+            ],
+            "cvss": {
+              "score": 7.5,
+              "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:H/A:N"
+            },
+            "range": "<11.1.1"
+          }
+        ],
+        "fixAvailable": {
+          "name": "firebase-tools",
+          "version": "3.18.2",
+          "isSemVerMajor": true
+        }
+      },
+      {
+        "name": "zip-stream",
+        "severity": "moderate",
+        "direct": false,
+        "declaredAs": "transitive",
+        "nodes": [
+          "node_modules/zip-stream"
+        ],
+        "via": [
+          "archiver-utils"
+        ],
+        "fixAvailable": {
+          "name": "firebase-tools",
+          "version": "3.18.2",
+          "isSemVerMajor": true
+        }
+      }
+    ],
+    "functions": [
+      {
+        "name": "@google-cloud/firestore",
+        "severity": "moderate",
+        "direct": false,
+        "declaredAs": "transitive",
+        "nodes": [
+          "node_modules/@google-cloud/firestore"
+        ],
+        "via": [
+          "google-gax"
+        ],
+        "fixAvailable": {
+          "name": "firebase-admin",
+          "version": "14.5.0",
+          "isSemVerMajor": true
+        }
+      },
+      {
+        "name": "@google-cloud/storage",
+        "severity": "moderate",
+        "direct": false,
+        "declaredAs": "transitive",
+        "nodes": [
+          "node_modules/@google-cloud/storage"
+        ],
+        "via": [
+          "retry-request",
+          "teeny-request"
+        ],
+        "fixAvailable": {
+          "name": "firebase-admin",
+          "version": "14.5.0",
+          "isSemVerMajor": true
+        }
+      },
+      {
+        "name": "firebase-admin",
+        "severity": "moderate",
+        "direct": true,
+        "declaredAs": "dependencies",
+        "nodes": [
+          "node_modules/firebase-admin"
+        ],
+        "via": [
+          "@google-cloud/firestore",
+          "@google-cloud/storage"
+        ],
+        "fixAvailable": {
+          "name": "firebase-admin",
+          "version": "14.5.0",
+          "isSemVerMajor": true
+        }
+      },
+      {
+        "name": "gaxios",
+        "severity": "moderate",
+        "direct": false,
+        "declaredAs": "transitive",
+        "nodes": [
+          "node_modules/gaxios"
+        ],
+        "via": [
+          "uuid"
+        ],
+        "fixAvailable": true
+      },
+      {
+        "name": "google-gax",
+        "severity": "moderate",
+        "direct": false,
+        "declaredAs": "transitive",
+        "nodes": [
+          "node_modules/google-gax"
+        ],
+        "via": [
+          "retry-request",
+          "uuid"
+        ],
+        "fixAvailable": {
+          "name": "firebase-admin",
+          "version": "14.5.0",
+          "isSemVerMajor": true
+        }
+      },
+      {
+        "name": "retry-request",
+        "severity": "moderate",
+        "direct": false,
+        "declaredAs": "transitive",
+        "nodes": [
+          "node_modules/retry-request"
+        ],
+        "via": [
+          "teeny-request"
+        ],
+        "fixAvailable": {
+          "name": "firebase-admin",
+          "version": "14.5.0",
+          "isSemVerMajor": true
+        }
+      },
+      {
+        "name": "teeny-request",
+        "severity": "moderate",
+        "direct": false,
+        "declaredAs": "transitive",
+        "nodes": [
+          "node_modules/teeny-request"
+        ],
+        "via": [
+          "uuid"
+        ],
+        "fixAvailable": {
+          "name": "firebase-admin",
+          "version": "14.5.0",
+          "isSemVerMajor": true
+        }
+      },
+      {
+        "name": "uuid",
+        "severity": "moderate",
+        "direct": false,
+        "declaredAs": "transitive",
+        "nodes": [
+          "node_modules/uuid"
+        ],
+        "via": [
+          {
+            "source": 1119441,
+            "name": "uuid",
+            "dependency": "uuid",
+            "title": "uuid: Missing buffer bounds check in v3/v5/v6 when buf is provided",
+            "url": "https://github.com/advisories/GHSA-w5hq-g745-h8pq",
+            "severity": "moderate",
+            "cwe": [
+              "CWE-787",
+              "CWE-1285"
+            ],
+            "cvss": {
+              "score": 7.5,
+              "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:H/A:N"
+            },
+            "range": "<11.1.1"
+          }
+        ],
+        "fixAvailable": {
+          "name": "firebase-admin",
+          "version": "14.5.0",
+          "isSemVerMajor": true
+        }
+      }
+    ]
+  },
+  "lockedVersionChanges": {
+    "root": [
+      {
+        "path": "node_modules/@grpc/grpc-js",
+        "before": "1.9.16",
+        "after": "1.13.7"
+      },
+      {
+        "path": "node_modules/chownr",
+        "before": "2.0.0",
+        "after": "3.0.0"
+      },
+      {
+        "path": "node_modules/csv-parse",
+        "before": "5.6.0",
+        "after": "7.0.3"
+      },
+      {
+        "path": "node_modules/firebase-tools",
+        "before": "14.27.0",
+        "after": "15.34.2"
+      },
+      {
+        "path": "node_modules/firebase-tools/node_modules/chokidar",
+        "before": "3.6.0",
+        "after": "4.0.3"
+      },
+      {
+        "path": "node_modules/firebase-tools/node_modules/readdirp",
+        "before": "3.6.0",
+        "after": "4.1.2"
+      },
+      {
+        "path": "node_modules/lsofi",
+        "before": "1.0.0",
+        "after": "2.0.0"
+      },
+      {
+        "path": "node_modules/minizlib",
+        "before": "2.1.2",
+        "after": "3.1.0"
+      },
+      {
+        "path": "node_modules/re2js",
+        "before": "2.8.6",
+        "after": "2.9.1"
+      },
+      {
+        "path": "node_modules/seroval",
+        "before": "1.6.9",
+        "after": "1.7.6"
+      },
+      {
+        "path": "node_modules/stream-chain",
+        "before": "2.2.5",
+        "after": "4.4.1"
+      },
+      {
+        "path": "node_modules/stream-json",
+        "before": "1.9.1",
+        "after": "3.8.0"
+      },
+      {
+        "path": "node_modules/tar",
+        "before": "6.2.1",
+        "after": "7.5.22"
+      },
+      {
+        "path": "node_modules/tar/node_modules/yallist",
+        "before": "4.0.0",
+        "after": "5.0.0"
+      },
+      {
+        "path": "node_modules/undici",
+        "before": "7.30.0",
+        "after": "7.30.1"
+      },
+      {
+        "path": "node_modules/vite",
+        "before": "8.1.5",
+        "after": "8.1.6"
+      },
+      {
+        "path": "node_modules/zod",
+        "before": "3.25.76",
+        "after": "4.6.7"
+      }
+    ],
+    "functions": [
+      {
+        "path": "node_modules/body-parser",
+        "before": "1.20.8",
+        "after": "1.20.9"
+      }
+    ]
+  }
+}

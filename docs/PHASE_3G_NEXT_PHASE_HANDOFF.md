@@ -1,0 +1,9 @@
+# Phase 3G handoff
+
+Stop after this local phase. Next recommended work is an explicitly approved calendar policy and compatibility patch, followed by isolated emulator verification. Staging still requires separate target and access authorization.
+
+Decisions required from product, finance and security: allowed booking states; start versus end boundary; server timestamp format/timezone; expiry; monotonic revision ownership; required actor/time provenance; handling ambiguous history; valid numeric balance domain; disabled profiles; moderator exceptions; refunds and settled-record reconciliation.
+
+Offline inventory specification: accept only a separately approved export path with checksum, schema, completeness manifest and access owner. No SDK or network required. Enumerate slot IDs, roles, kind/cost, status, normalized start/end, revision, flags, actor/timestamps/import source and deterministic ledger linkage. Classify current-version verified, incomplete legacy, contradictory, metadata missing, settled, disputed/no-show, cancelled and rescheduled independently. Missing evidence remains UNKNOWN. Detect restored schedule and participant changes. Do not include private message text. Produce aggregate exceptions and restricted references for manual adjudication. Do not infer real distributions from fixtures or backfill records.
+
+Future regressions must turn the documented characterization into rejected/no-mutation outcomes only after approval. Add stale-version, exact time boundaries, both profile eligibility checks, malformed numeric balances and consistent replay. Cover cancellation versus settle, reschedule versus first/second confirmation, transaction abort and timeout retry. Preserve deterministic ledger and test conservation in each approved path. No migration or rollout is authorized.

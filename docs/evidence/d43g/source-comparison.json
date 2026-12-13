@@ -1,0 +1,26 @@
+{
+  "hashes": {
+    "active": "9dc33a89c183f579411e7059d37d3d2dfe803f6818d27e4e438d84a9d206f5a5",
+    "archivedBaseline": "9dc33a89c183f579411e7059d37d3d2dfe803f6818d27e4e438d84a9d206f5a5",
+    "candidate": "3770c23c8d265d48c9dc099791999278bb6893f7515ab02061488512a6103fa9",
+    "main": "bc6ba75b541ff906b4da73b601b2d1e6437678bd8dd0799fd353aaf7c32192e6"
+  },
+  "activeEqualsArchivedBytes": true,
+  "candidateOnlyIntendedInsertion": true,
+  "insertedLines": 5,
+  "remoteVsArchiveSemanticDrift": {
+    "profiles": "none; exact source equality",
+    "chat": "none; exact source equality",
+    "block lists": "none; exact source equality",
+    "calendar": "none; exact source equality",
+    "sessions": "none; exact source equality",
+    "PeerPoints": "none; exact source equality",
+    "ledger": "none; exact source equality",
+    "admin permissions": "none; exact source equality",
+    "collection-group access": "none; exact source equality",
+    "recursive wildcard rules": "none; exact source equality"
+  },
+  "mainEqualsActive": false,
+  "mainIsNotPublicationCandidate": true,
+  "newRulesOrSDKTestsExecuted": false
+}

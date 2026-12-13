@@ -1,0 +1,234 @@
+/* Dashboard entrance choreography (dashboard-motion task).
+   Original motion in the spirit of the founder's reference: a soft circular wash opens the
+   welcome, the headline rises word by word, snapshot cards pop in one after another and their
+   real figures roll into place like an odometer, then the people cards follow.
+   Only transform (translate/scale/rotate) and opacity animate. Shipped palette only.
+   Reduced motion: the rule in exchange-dashboard.css removes every animation; all resting
+   states below are final, readable values. */
+
+.exchange-dashboard {
+  /* Shipped curve from DESIGN.md: one continuous, gentle deceleration. */
+  --dm-ease: cubic-bezier(0.2, 0.75, 0.2, 1);
+  --dm-cards-at: 320ms;
+  --dm-card-step: 90ms;
+}
+
+/* Circular wash, resting invisible. */
+.exchange-hero-wash {
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  left: 0;
+  width: 200%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgb(198 244 50 / 0%) 52%,
+    rgb(198 244 50 / 16%) 64%,
+    rgb(198 244 50 / 0%) 72%
+  );
+  opacity: 0;
+  pointer-events: none;
+  transform-origin: 50% 50%;
+  translate: -50% -50%;
+}
+
+.exchange-word {
+  display: inline-block;
+  white-space: pre;
+}
+
+/* Odometer columns: one cell per digit, resting on the final digit. */
+.exchange-roll {
+  --cell: 1.1em;
+}
+/* The card label rule (.exchange-stats span) must not reach the figure's own spans. */
+.exchange-stats .exchange-roll span {
+  min-width: 0;
+  color: inherit;
+  font-size: inherit;
+  line-height: var(--cell);
+}
+.exchange-roll-digits {
+  display: inline-flex;
+  height: var(--cell);
+  overflow: hidden;
+  line-height: var(--cell);
+  vertical-align: bottom;
+  /* Static soft edge so passing digits fade at the window rim (never animated). */
+  mask-image: linear-gradient(transparent, #000 14%, #000 86%, transparent);
+}
+.exchange-roll-col {
+  display: inline-block;
+  height: var(--cell);
+}
+.exchange-roll-strip {
+  display: flex;
+  flex-direction: column;
+  translate: 0 calc((10 + var(--d, 0)) * var(--cell) * -1);
+}
+.exchange-roll-strip > span {
+  display: block;
+  height: var(--cell);
+}
+
+/* The readiness dial wraps the static ring so the ring can enter on the compositor (an HTML
+   wrapper; the arc itself never animates its stroke). */
+.exchange-readiness-dial {
+  display: block;
+  grid-area: 1 / 1;
+  width: 64px;
+  height: 64px;
+}
+
+/* CTA arrow nudges toward its destination on hover or keyboard focus (translate only). */
+.exchange-hero .exchange-cta > svg {
+  transition: translate 180ms var(--dm-ease);
+}
+.exchange-hero .exchange-cta:is(:hover, :focus-visible) > svg {
+  translate: 2px -2px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Everything waits, at its first keyframe, until the entrance is released (see
+     useEntranceRelease), then plays from its first frame. */
+  .exchange-dashboard[data-dashboard-motion]:not([data-dashboard-ready]),
+  .exchange-dashboard[data-dashboard-motion]:not([data-dashboard-ready]) * {
+    animation-play-state: paused !important;
+  }
+  /* Containers whose children choreograph themselves only fade, so motion never compounds. */
+  .exchange-dashboard[data-dashboard-motion] > :is(.exchange-hero, .exchange-directory) {
+    animation: dm-fade 420ms ease-out both;
+  }
+  .exchange-hero-wash {
+    animation: dm-wash 1300ms var(--dm-ease) 60ms both;
+  }
+  .exchange-hero .exchange-greeting {
+    animation: dm-rise 640ms var(--dm-ease) 100ms both;
+  }
+  .exchange-word {
+    animation: dm-word 760ms var(--dm-ease) both;
+    animation-delay: calc(160ms + var(--w, 0) * 70ms);
+  }
+  .exchange-hero h1 + p {
+    animation: dm-rise 680ms var(--dm-ease) 420ms both;
+  }
+  .exchange-hero .exchange-cta {
+    animation: dm-pop 660ms var(--dm-ease) 500ms both;
+  }
+  .exchange-quick a {
+    animation: dm-rise 600ms var(--dm-ease) both;
+    animation-delay: 520ms;
+  }
+  .exchange-quick a:nth-child(2) {
+    animation-delay: 580ms;
+  }
+  .exchange-quick a:nth-child(3) {
+    animation-delay: 640ms;
+  }
+  .exchange-hero-mark {
+    animation: dm-mark 1000ms var(--dm-ease) 200ms both;
+  }
+
+  /* The strip itself stays still so its cards are the only thing that moves. */
+  .exchange-dashboard[data-dashboard-motion] > .exchange-stats {
+    animation: none;
+  }
+  .exchange-stats li {
+    --s: 0;
+    animation: dm-pop 700ms var(--dm-ease) both;
+    animation-delay: calc(var(--dm-cards-at) + var(--s) * var(--dm-card-step));
+  }
+  .exchange-stats li:nth-child(2) {
+    --s: 1;
+  }
+  .exchange-stats li:nth-child(3) {
+    --s: 2;
+  }
+  .exchange-stats li:nth-child(4) {
+    --s: 3;
+  }
+  .exchange-stats .exchange-roll-strip {
+    animation: dm-roll 1400ms cubic-bezier(0.33, 1, 0.68, 1) both;
+    animation-delay: calc(
+      var(--dm-cards-at) + var(--s, 0) * var(--dm-card-step) + 200ms + var(--c, 0) * 90ms
+    );
+  }
+
+  .exchange-readiness circle + circle {
+    animation: none;
+  }
+  .exchange-readiness-dial {
+    animation: dm-dial 1000ms var(--dm-ease) 250ms both;
+  }
+
+  .exchange-peer-grid > * {
+    animation: dm-pop 680ms var(--dm-ease) both;
+    animation-delay: 160ms;
+  }
+  .exchange-peer-grid > :nth-child(2) {
+    animation-delay: 250ms;
+  }
+  .exchange-peer-grid > :nth-child(3) {
+    animation-delay: 340ms;
+  }
+}
+
+@keyframes dm-wash {
+  0% {
+    opacity: 0;
+    scale: 0.04;
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    scale: 1;
+  }
+}
+@keyframes dm-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes dm-word {
+  from {
+    opacity: 0;
+    translate: 0 0.45em;
+    rotate: 3deg;
+  }
+}
+@keyframes dm-rise {
+  from {
+    opacity: 0;
+    translate: 0 12px;
+  }
+}
+@keyframes dm-pop {
+  from {
+    opacity: 0;
+    translate: 0 18px;
+    scale: 0.94;
+  }
+}
+@keyframes dm-mark {
+  from {
+    opacity: 0;
+    scale: 0.82;
+    rotate: -24deg;
+  }
+}
+@keyframes dm-dial {
+  from {
+    opacity: 0;
+    scale: 0.82;
+    rotate: -150deg;
+  }
+}
+@keyframes dm-roll {
+  from {
+    translate: 0 0;
+  }
+}

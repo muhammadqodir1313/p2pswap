@@ -1,0 +1,147 @@
+/* D3: existing route palettes, public variable contracts and portal inheritance. */
+:root {
+  color-scheme: dark;
+  --peer-bg: #0b0b0c;
+  --peer-white: #ffffff;
+  --peer-lime: #c6f432;
+  --ui-font: Arial, Helvetica, sans-serif;
+  --ui-control-radius: 12px;
+  --ui-panel-radius: 16px;
+  --ui-card-radius: 24px;
+  --ui-space: 8px;
+  --radius: 0.9rem;
+  --background: var(--peer-bg);
+  --foreground: var(--peer-white);
+  --card: #171718;
+  --card-foreground: var(--peer-white);
+  --popover: #202021;
+  --popover-foreground: var(--peer-white);
+  --primary: var(--peer-lime);
+  --primary-ink: var(--peer-lime);
+  --primary-foreground: var(--peer-bg);
+  --secondary: #29292b;
+  --secondary-foreground: var(--peer-white);
+  --muted: #242426;
+  --muted-foreground: #b8b8bc;
+  --accent: #343437;
+  --accent-foreground: var(--peer-white);
+  --destructive: #fb7185;
+  --destructive-foreground: var(--peer-bg);
+  --success: #6ee7b7;
+  --success-foreground: var(--peer-bg);
+  --warning: #fbbf24;
+  --warning-foreground: var(--peer-bg);
+  --info: #93c5fd;
+  --info-foreground: var(--peer-bg);
+  --border: #3d3d40;
+  --input: #77777c;
+  --ring: var(--peer-lime);
+  --chart-1: var(--peer-lime);
+  --chart-2: #ffffff;
+  --chart-3: #b8b8bc;
+  --chart-4: #85858b;
+  --chart-5: #707075;
+  --sidebar: #141415;
+  --sidebar-foreground: var(--peer-white);
+  --sidebar-primary: var(--peer-lime);
+  --sidebar-primary-foreground: var(--peer-bg);
+  --sidebar-accent: #29292b;
+  --sidebar-accent-foreground: var(--peer-lime);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--peer-lime);
+  --gradient-hero: none;
+  --gradient-brand: linear-gradient(var(--peer-lime), var(--peer-lime));
+  --shadow-card: 0 12px 40px -20px rgb(0 0 0 / 70%);
+}
+
+.dark {
+  color-scheme: dark;
+}
+
+[data-peer-theme="app-light"],
+.peer-app,
+:root:has(.peer-app) {
+  color-scheme: light;
+  --background: #f5f5f5;
+  --foreground: #0b0b0c;
+  --card: #ffffff;
+  --card-foreground: #0b0b0c;
+  --popover: #ffffff;
+  --popover-foreground: #0b0b0c;
+  --primary: #c6f432;
+  --primary-foreground: #0b0b0c;
+  --primary-ink: #46570b;
+  --secondary: #ededee;
+  --secondary-foreground: #242426;
+  --muted: #ededee;
+  --muted-foreground: #5d5d65;
+  --accent: #e5e5e7;
+  --accent-foreground: #0b0b0c;
+  --border: #d9d9dd;
+  --input: #85858d;
+  --ring: #51640f;
+  --destructive: #ae2039;
+  --destructive-foreground: #ffffff;
+  --success: #146044;
+  --success-foreground: #ffffff;
+  --warning: #785000;
+  --warning-foreground: #ffffff;
+  --info: #214f91;
+  --info-foreground: #ffffff;
+  --sidebar: #ffffff;
+  --sidebar-foreground: #0b0b0c;
+  --sidebar-accent: #f0f3e9;
+  --sidebar-accent-foreground: #46570b;
+  --shadow-card: 0 12px 32px -24px rgb(11 11 12 / 18%);
+}
+[data-peer-theme="calendar-dark"] {
+  color-scheme: dark;
+  --background: #0b0b0c;
+  --foreground: #fafafa;
+  --card: #171718;
+  --card-foreground: #fafafa;
+  --secondary: #222225;
+  --secondary-foreground: #fafafa;
+  --muted: #222225;
+  --muted-foreground: #b5b5bc;
+  --border: #343438;
+  --input: #75757d;
+  --ring: #c6f432;
+  --primary-ink: #c6f432;
+  --accent: #29292d;
+  --accent-foreground: #fafafa;
+  background: var(--background);
+  color: var(--foreground);
+}
+:root {
+  --motion-feedback: 160ms;
+  --motion-press: 100ms;
+  --motion-focus: 180ms;
+  --motion-standard: 280ms;
+  --motion-enter: 380ms;
+  --motion-exit: 160ms;
+  --motion-ease: cubic-bezier(0.2, 0.75, 0.2, 1);
+}
+
+:root {
+  --ui-space-1: 4px;
+  --ui-space-2: 8px;
+  --ui-space-3: 12px;
+  --ui-space-4: 16px;
+  --ui-space-6: 24px;
+  --ui-space-8: 32px;
+  --ui-space-12: 48px;
+  --ui-text-small: 0.875rem;
+  --ui-text-body: 1rem;
+  --ui-leading-body: 1.55;
+  --ui-layer-header: 30;
+  --ui-layer-overlay: 50;
+}
+
+.peer-app--mvp {
+  --ui-tint: color-mix(in srgb, var(--peer-lime) 9%, var(--peer-white));
+  --ui-line-strong: color-mix(in srgb, var(--peer-bg) 25%, var(--peer-white));
+  --ui-control-line: color-mix(in srgb, var(--peer-bg) 48%, var(--peer-white));
+  --shadow-card: 0 8px 24px -16px rgb(11 11 12 / 14%);
+  background: color-mix(in srgb, var(--peer-bg) 3%, var(--peer-white));
+}

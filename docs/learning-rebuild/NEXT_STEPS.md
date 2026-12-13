@@ -1,0 +1,3 @@
+# Next steps
+
+The next task is **secure-code-runner** after a separate scope decision. It should compare an isolated browser-only formative executor and a trusted remote grading path, with separate threat models. Start with a job/broker contract covering ownership, immutable release identity, expiry, queue/running/terminal states, cancellation, resource limits, sanitized errors and public examples. Keep hidden tests and authoritative verification within the trusted grading boundary. Define replay and idempotency before associating evidence with Model B. Reserve C++ as a separate runtime qualification. Runner integration and deployment are outside this rebuild.

@@ -1,0 +1,15 @@
+{
+  "capturedUtc": "2026-11-17T04:01:59.5438211Z",
+  "ownedProcessIds": [
+    6588,
+    13872
+  ],
+  "observedPorts": [
+    8487,
+    8488,
+    9487,
+    51586
+  ],
+  "ownedProcessIdsPresent": [],
+  "matchingListeners": []
+}

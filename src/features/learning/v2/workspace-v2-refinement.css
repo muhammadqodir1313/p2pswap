@@ -1,0 +1,208 @@
+.lv2-workspace {
+  --study-accent: var(--lv2-focus);
+}
+.lv2-workspace[data-study-activity="guided"],
+.lv2-workspace[data-study-activity="project"] {
+  --study-accent: var(--lv2-positive);
+}
+.lv2-workspace[data-study-activity="transfer"] .lv2-challenge-brief {
+  background: var(--lv2-amber-bg);
+  color: var(--lv2-amber-fg);
+}
+.lv2-reading {
+  display: grid;
+  gap: 1rem;
+  align-items: start;
+}
+.lv2-reading-section + .lv2-reading-section {
+  margin-block-start: 1.1rem;
+}
+.lv2-reading-section h3 {
+  font-size: 1.05rem;
+}
+.lv2-reading > .lv2-button {
+  justify-self: start;
+}
+.lv2-study-diagram,
+.lv2-lab,
+.lv2-study-note,
+.lv2-review-card,
+.lv2-challenge-brief,
+.lv2-project-plan > div {
+  min-width: 0;
+  padding: 0.9rem;
+  border: 1px solid var(--lv2-line);
+  border-radius: 0.45rem;
+  background: var(--lv2-surface);
+}
+.lv2-study-diagram {
+  border-inline-start: 3px solid var(--study-accent);
+}
+.lv2-study-diagram ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  list-style: none;
+  margin-block-start: 0.7rem;
+  padding: 0;
+}
+.lv2-study-diagram li {
+  padding: 0.28rem 0.5rem;
+  border: 1px solid var(--lv2-line);
+  border-radius: 0.25rem;
+}
+.lv2-study-diagram li + li::before {
+  content: "→ ";
+}
+.lv2-lab {
+  margin-block-start: 0.75rem;
+}
+.lv2-lab-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem 0.75rem;
+  align-items: end;
+  margin-block: 0.75rem;
+}
+.lv2-lab-controls > label {
+  display: grid;
+  gap: 0.25rem;
+}
+.lv2-lab select {
+  min-height: 44px;
+  width: auto;
+  max-width: 100%;
+}
+.lv2 .lv2-lab-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+}
+.lv2-lab-toggle input {
+  accent-color: var(--lv2-focus);
+}
+.lv2-lab-rules,
+.lv2-lab-rows {
+  list-style: none;
+  padding: 0;
+}
+.lv2-lab-rules li,
+.lv2-lab-rows li {
+  border-top: 1px solid var(--lv2-line);
+  padding: 0.25rem 0.5rem 0.45rem;
+}
+.lv2-lab-rules li[data-winner="true"] {
+  background: var(--lv2-positive-bg);
+  color: var(--lv2-positive);
+}
+.lv2-lab-rules small {
+  display: block;
+}
+.lv2-lab-result {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.8rem;
+  margin-block-start: 0.65rem;
+}
+.lv2-lab-sample {
+  display: inline-block;
+  padding: 0.45rem 0.75rem;
+  background: #f5f6f0;
+  color: #262b22;
+  font-weight: 700;
+  border-radius: 0.35rem;
+}
+.lv2-lab-axes,
+.lv2-lab-order {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1rem;
+  margin-block: 0.55rem;
+}
+.lv2-lab-track {
+  max-width: 100%;
+  overflow: hidden;
+  border: 1px dashed var(--lv2-focus);
+  background: var(--lv2-paper);
+}
+.lv2-lab-track > div {
+  display: flex;
+}
+.lv2-lab-track span {
+  display: grid;
+  flex-shrink: 0;
+  min-height: 38px;
+  place-items: center;
+  border: 1px solid var(--lv2-line);
+  background: var(--lv2-surface);
+}
+.lv2-lab-order dt {
+  font-weight: 650;
+}
+.lv2-study-note {
+  margin-block-start: 0.6rem;
+}
+.lv2-study-note summary {
+  cursor: pointer;
+}
+.lv2-study-note pre {
+  max-width: 100%;
+  overflow: auto;
+  padding: 0.5rem;
+  margin-top: 0.4rem;
+  background: var(--lv2-paper);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.lv2-challenge-brief {
+  margin-block-end: 0.7rem;
+  border-inline-start: 3px solid var(--study-accent);
+}
+.lv2-assessment[data-purpose="knowledge"] {
+  max-width: 39rem;
+}
+.lv2-assessment-main {
+  min-width: 0;
+}
+.lv2-project-plan {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 0.7rem;
+  margin-block: 0.85rem;
+}
+.lv2-project-plan ul,
+.lv2-challenge-brief ul,
+.lv2-study-note ul,
+.lv2-study-note ol {
+  padding-inline-start: 1.25rem;
+  margin-block: 0.45rem;
+}
+@media (min-width: 1440px) {
+  .lv2-workspace[data-study-activity="theory"] .lv2-work-grid {
+    grid-template-columns: minmax(12rem, 1fr) minmax(0, 4.1fr) minmax(12rem, 1fr);
+  }
+  .lv2-reading:has(.lv2-studio-side) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.95fr);
+  }
+  .lv2-reading > .lv2-button {
+    grid-column: 1 / -1;
+  }
+  .lv2-assessment[data-purpose="independent"],
+  .lv2-assessment[data-purpose="transfer"] {
+    display: grid;
+    grid-template-columns: minmax(0, 0.65fr) minmax(0, 1fr);
+    align-items: start;
+    gap: 0.8rem;
+  }
+}
+@media (max-width: 680px) {
+  .lv2-study-diagram,
+  .lv2-lab,
+  .lv2-study-note,
+  .lv2-review-card,
+  .lv2-challenge-brief {
+    padding: 0.7rem;
+  }
+}

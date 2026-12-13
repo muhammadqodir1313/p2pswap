@@ -1,0 +1,19 @@
+{
+  "workflow": "D4.3F",
+  "createdUtc": "2026-11-20T16:25:44.357Z",
+  "workspace": "C:\\Users\\farho\\AppData\\Local\\Temp\\peerswap-d43f-9rUuTG",
+  "jar": "C:\\Users\\farho\\.cache\\firebase\\emulators\\cloud-firestore-emulator-v1.22.0.jar",
+  "java": "C:\\Users\\farho\\AppData\\Local\\Temp\\peerswap-d4-sandbox-PPnzzM\\input\\tools\\java\\bin\\java.exe",
+  "host": "127.0.0.1",
+  "ports": [
+    8487,
+    8488,
+    9487
+  ],
+  "database": "(default)",
+  "credentialsInherited": false,
+  "phases": [],
+  "javaSha256": "b92c103456881317af7ac5a87acaa4f90cb8278380dc6ec6b7af15c91c664ea3",
+  "preflight": "failed",
+  "failure": "Expected values to be strictly equal:\n+ actual - expected\n\n+ 'd3dfeb74740f91016ea511c4d45736b8fcfb8914771f9ea646d96a5773952542'\n- 'bc6ba75b541ff906b4da73b601b2d1e6437678bd8dd0799fd353aaf7c32192e6'\n"
+}

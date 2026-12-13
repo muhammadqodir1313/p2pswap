@@ -1,0 +1,12 @@
+# Refined bilingual study material
+
+The two additional study sequences use immutable instructional edition `web-layout-study-r2`. They supplement the existing two-lesson pilot and reuse its verified competency graph. The existing release is still available through its original lesson links.
+
+| Lesson | Educational additions | Boundaries |
+| --- | --- | --- |
+| Cascade | Match the chosen element, compare matching declarations for one property, distinguish specificity from the cascade, diagnose inheritance, and choose a narrow repair. The library case compares urgent and ordinary buttons and gives a later equal-specificity override. Learners predict the change, try a variation and explain how to confirm the repair. | Normal author declarations in one unlayered stylesheet. Inline style, scope, important declarations and layer interactions are explained as outside this lab's comparison. |
+| Flexbox | Locate main and cross axes, derive available inner space, count inter-item gaps and predict wrap. The fixed 100/120/80 px action sizes and 12 px gap need 324 px. At 320 px the first two occupy 232 px and Cancel wraps. A changed gap and longer translated labels provide a transfer prompt. | Fixed dimensions hold shrink, margin and basis behavior constant. Visual rearrangement illustrates an ordering risk. A manual keyboard pass remains necessary for an accessibility claim. |
+
+Each lesson has three paired theory sections, a labeled diagram with text alternative, a walkthrough, guided variation, misconception explanation, and a review prompt. The source validator checks locale presence, numeric parity, allowed demonstration IDs and public vocabulary shape. Content was checked against the pinned criteria and worked examples in English and Uzbek. A separate native-speaker and live-learner quality evaluation remains open. Estimated duration from the assessment release remains its original value. Deeper study time was unmeasured.
+
+The pinned structured verifier already evaluates rule diagnosis, scoped repair, fixed fit, order and transfer through separate criterion fields. The new formative cases are independent applications with no grading authority. Improving the rubric granularity itself would require a separately reviewed immutable grading revision. The existing activities still enforce critical correctness and the 80% weighted noncritical threshold. [Immutable compatibility](PHASE_2B4_4_1C1_IMMUTABLE_RELEASE_COMPATIBILITY.md)

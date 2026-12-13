@@ -1,0 +1,327 @@
+{
+  "evidence": [
+    {
+      "name": "dashboard-390-light-uz",
+      "width": 390,
+      "dark": false,
+      "language": "uz",
+      "time": "2026-11-17T17:34:09.857Z",
+      "frozenPreChangeBundle": true
+    },
+    {
+      "name": "discover-390-light-uz",
+      "width": 390,
+      "dark": false,
+      "language": "uz",
+      "time": "2026-11-17T17:34:11.113Z",
+      "frozenPreChangeBundle": true
+    },
+    {
+      "name": "chats-390-light-uz",
+      "width": 390,
+      "dark": false,
+      "language": "uz",
+      "time": "2026-11-17T17:34:12.298Z",
+      "frozenPreChangeBundle": true
+    },
+    {
+      "name": "notifications-390-light-uz",
+      "width": 390,
+      "dark": false,
+      "language": "uz",
+      "time": "2026-11-17T17:34:13.484Z",
+      "frozenPreChangeBundle": true
+    },
+    {
+      "name": "profile-390-light-uz",
+      "width": 390,
+      "dark": false,
+      "language": "uz",
+      "time": "2026-11-17T17:34:14.753Z",
+      "frozenPreChangeBundle": true
+    },
+    {
+      "name": "dashboard-390-dark-en",
+      "width": 390,
+      "dark": true,
+      "language": "en",
+      "time": "2026-11-17T17:34:16.117Z",
+      "frozenPreChangeBundle": true
+    },
+    {
+      "name": "discover-390-dark-en",
+      "width": 390,
+      "dark": true,
+      "language": "en",
+      "time": "2026-11-17T17:34:17.412Z",
+      "frozenPreChangeBundle": true
+    },
+    {
+      "name": "chats-390-dark-en",
+      "width": 390,
+      "dark": true,
+      "language": "en",
+      "time": "2026-11-17T17:34:18.636Z",
+      "frozenPreChangeBundle": true
+    },
+    {
+      "name": "notifications-390-dark-en",
+      "width": 390,
+      "dark": true,
+      "language": "en",
+      "time": "2026-11-17T17:34:19.904Z",
+      "frozenPreChangeBundle": true
+    },
+    {
+      "name": "profile-390-dark-en",
+      "width": 390,
+      "dark": true,
+      "language": "en",
+      "time": "2026-11-17T17:34:21.137Z",
+      "frozenPreChangeBundle": true
+    },
+    {
+      "name": "dashboard-768-light-uz",
+      "width": 768,
+      "dark": false,
+      "language": "uz",
+      "time": "2026-11-17T17:34:22.527Z",
+      "frozenPreChangeBundle": true
+    },
+    {
+      "name": "discover-768-light-uz",
+      "width": 768,
+      "dark": false,
+      "language": "uz",
+      "time": "2026-11-17T17:34:23.758Z",
+      "frozenPreChangeBundle": true
+    },
+    {
+      "name": "chats-768-light-uz",
+      "width": 768,
+      "dark": false,
+      "language": "uz",
+      "time": "2026-11-17T17:34:24.952Z",
+      "frozenPreChangeBundle": true
+    },
+    {
+      "name": "notifications-768-light-uz",
+      "width": 768,
+      "dark": false,
+      "language": "uz",
+      "time": "2026-11-17T17:34:26.120Z",
+      "frozenPreChangeBundle": true
+    },
+    {
+      "name": "profile-768-light-uz",
+      "width": 768,
+      "dark": false,
+      "language": "uz",
+      "time": "2026-11-17T17:34:27.284Z",
+      "frozenPreChangeBundle": true
+    },
+    {
+      "name": "dashboard-768-dark-en",
+      "width": 768,
+      "dark": true,
+      "language": "en",
+      "time": "2026-11-17T17:34:28.602Z",
+      "frozenPreChangeBundle": true
+    },
+    {
+      "name": "discover-768-dark-en",
+      "width": 768,
+      "dark": true,
+      "language": "en",
+      "time": "2026-11-17T17:34:29.849Z",
+      "frozenPreChangeBundle": true
+    },
+    {
+      "name": "chats-768-dark-en",
+      "width": 768,
+      "dark": true,
+      "language": "en",
+      "time": "2026-11-17T17:34:31.042Z",
+      "frozenPreChangeBundle": true
+    },
+    {
+      "name": "notifications-768-dark-en",
+      "width": 768,
+      "dark": true,
+      "language": "en",
+      "time": "2026-11-17T17:34:32.265Z",
+      "frozenPreChangeBundle": true
+    },
+    {
+      "name": "profile-768-dark-en",
+      "width": 768,
+      "dark": true,
+      "language": "en",
+      "time": "2026-11-17T17:34:33.503Z",
+      "frozenPreChangeBundle": true
+    },
+    {
+      "name": "dashboard-1024-light-uz",
+      "width": 1024,
+      "dark": false,
+      "language": "uz",
+      "time": "2026-11-17T17:34:34.878Z",
+      "frozenPreChangeBundle": true
+    },
+    {
+      "name": "discover-1024-light-uz",
+      "width": 1024,
+      "dark": false,
+      "language": "uz",
+      "time": "2026-11-17T17:34:36.082Z",
+      "frozenPreChangeBundle": true
+    },
+    {
+      "name": "chats-1024-light-uz",
+      "width": 1024,
+      "dark": false,
+      "language": "uz",
+      "time": "2026-11-17T17:34:37.240Z",
+      "frozenPreChangeBundle": true
+    },
+    {
+      "name": "notifications-1024-light-uz",
+      "width": 1024,
+      "dark": false,
+      "language": "uz",
+      "time": "2026-11-17T17:34:38.407Z",
+      "frozenPreChangeBundle": true
+    },
+    {
+      "name": "profile-1024-light-uz",
+      "width": 1024,
+      "dark": false,
+      "language": "uz",
+      "time": "2026-11-17T17:34:39.664Z",
+      "frozenPreChangeBundle": true
+    },
+    {
+      "name": "dashboard-1024-dark-en",
+      "width": 1024,
+      "dark": true,
+      "language": "en",
+      "time": "2026-11-17T17:34:41.099Z",
+      "frozenPreChangeBundle": true
+    },
+    {
+      "name": "discover-1024-dark-en",
+      "width": 1024,
+      "dark": true,
+      "language": "en",
+      "time": "2026-11-17T17:34:42.351Z",
+      "frozenPreChangeBundle": true
+    },
+    {
+      "name": "chats-1024-dark-en",
+      "width": 1024,
+      "dark": true,
+      "language": "en",
+      "time": "2026-11-17T17:34:43.523Z",
+      "frozenPreChangeBundle": true
+    },
+    {
+      "name": "notifications-1024-dark-en",
+      "width": 1024,
+      "dark": true,
+      "language": "en",
+      "time": "2026-11-17T17:34:44.680Z",
+      "frozenPreChangeBundle": true
+    },
+    {
+      "name": "profile-1024-dark-en",
+      "width": 1024,
+      "dark": true,
+      "language": "en",
+      "time": "2026-11-17T17:34:45.915Z",
+      "frozenPreChangeBundle": true
+    },
+    {
+      "name": "dashboard-1440-light-uz",
+      "width": 1440,
+      "dark": false,
+      "language": "uz",
+      "time": "2026-11-17T17:34:47.281Z",
+      "frozenPreChangeBundle": true
+    },
+    {
+      "name": "discover-1440-light-uz",
+      "width": 1440,
+      "dark": false,
+      "language": "uz",
+      "time": "2026-11-17T17:34:48.508Z",
+      "frozenPreChangeBundle": true
+    },
+    {
+      "name": "chats-1440-light-uz",
+      "width": 1440,
+      "dark": false,
+      "language": "uz",
+      "time": "2026-11-17T17:34:49.681Z",
+      "frozenPreChangeBundle": true
+    },
+    {
+      "name": "notifications-1440-light-uz",
+      "width": 1440,
+      "dark": false,
+      "language": "uz",
+      "time": "2026-11-17T17:34:50.877Z",
+      "frozenPreChangeBundle": true
+    },
+    {
+      "name": "profile-1440-light-uz",
+      "width": 1440,
+      "dark": false,
+      "language": "uz",
+      "time": "2026-11-17T17:34:52.089Z",
+      "frozenPreChangeBundle": true
+    },
+    {
+      "name": "dashboard-1440-dark-en",
+      "width": 1440,
+      "dark": true,
+      "language": "en",
+      "time": "2026-11-17T17:34:53.433Z",
+      "frozenPreChangeBundle": true
+    },
+    {
+      "name": "discover-1440-dark-en",
+      "width": 1440,
+      "dark": true,
+      "language": "en",
+      "time": "2026-11-17T17:34:54.622Z",
+      "frozenPreChangeBundle": true
+    },
+    {
+      "name": "chats-1440-dark-en",
+      "width": 1440,
+      "dark": true,
+      "language": "en",
+      "time": "2026-11-17T17:34:55.813Z",
+      "frozenPreChangeBundle": true
+    },
+    {
+      "name": "notifications-1440-dark-en",
+      "width": 1440,
+      "dark": true,
+      "language": "en",
+      "time": "2026-11-17T17:34:56.997Z",
+      "frozenPreChangeBundle": true
+    },
+    {
+      "name": "profile-1440-dark-en",
+      "width": 1440,
+      "dark": true,
+      "language": "en",
+      "time": "2026-11-17T17:34:58.201Z",
+      "frozenPreChangeBundle": true
+    }
+  ],
+  "synthetic": true,
+  "frozenPreChangeBundle": true,
+  "errors": []
+}

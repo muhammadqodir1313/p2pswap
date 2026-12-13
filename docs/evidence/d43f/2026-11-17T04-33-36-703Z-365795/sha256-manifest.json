@@ -1,0 +1,20 @@
+{
+  "docs/D4_3F_EMULATOR_RULES_SECURITY_REPORT.md": "a43b38eb5acc35dbb3f8e79351f30887ba1965b4aad5bf7ed164760e45601b8c",
+  "docs/evidence/d43f/2026-11-17T04-33-36-703Z-365795/baseline-results.json": "b158f4482dbe6dc43ffc691e19273a60fddf6cff0d03bc6b6d4b43683863978a",
+  "docs/evidence/d43f/2026-11-17T04-33-36-703Z-365795/baseline-startup-output.txt": "6aacf510c839a8ecf5f0903544ba2d18b27e62b7f60bb31944494a5c5a0a4162",
+  "docs/evidence/d43f/2026-11-17T04-33-36-703Z-365795/baseline-test-output.txt": "c3e4508ce3adde732776fa49fd8a7513df0fc8f39628d119b6362593a588968a",
+  "docs/evidence/d43f/2026-11-17T04-33-36-703Z-365795/candidate-results.json": "abb6950919a80ae7b823bee0e310d87b2cd9fe1b78996252f231c35def7bd687",
+  "docs/evidence/d43f/2026-11-17T04-33-36-703Z-365795/candidate-startup-output.txt": "abcb8ff3b7d6ca98c347d0c6f1a6357d2fb69567fa8f2569c9b0d7e49a4c6141",
+  "docs/evidence/d43f/2026-11-17T04-33-36-703Z-365795/candidate-test-output.txt": "d37eaf1ac6714460b0048dceeb7e5dda69ae1ffd8d3f83779162ad19078381ca",
+  "docs/evidence/d43f/2026-11-17T04-33-36-703Z-365795/comparison.json": "2adf399073fb972e5ec509e74bbe09fc51f9d5f17c99f2569433395cd8bd12a2",
+  "docs/evidence/d43f/2026-11-17T04-33-36-703Z-365795/comparison.md": "68fd490092df85645f12684aea6d416d22c2ff5183771b129e0da979941a802b",
+  "docs/evidence/d43f/2026-11-17T04-33-36-703Z-365795/environment.json": "6119935669ff3808573967d3859bfa3c2d44b5a5d3574a83c93466938709727a",
+  "docs/evidence/d43f/2026-11-17T04-33-36-703Z-365795/unit-results.txt": "f41b07a6eaf79944bb1b0f38f3446e07ef80bb6b9bc1eaaa4170d1d031e0619b",
+  "docs/evidence/d43f/2026-11-17T04-33-36-703Z-365795/verification.json": "bd2a672ca7701ba891c09ef1d8eb4199fee45a9feeae949179c5961c43ce405a",
+  "scripts/d43f-emulator.mjs": "6183ccef482d6046b9eefb2bc60637aec4a1f804b5af93e01b1179fae9d32cdd",
+  "scripts/d43f-listener-policy.mjs": "4a939078216031fb627e5c0522e870800ec3de065b6b3025df86cee91d0a6905",
+  "src/lib/directory-data.ts": "33618d31a4ab61fff3a931cc99df81ea5d5eca1e2c14e6d10fd11b198513e6f8",
+  "src/lib/discovery.ts": "99433164145826f1665568a06ac729bbbdde753f05d828da1dab71e4d83a6ef0",
+  "test/d43d-rules.emulator.mjs": "386e889683c0c0abd5ca93d103429d89ea7780d6f92017670c30e30733cbe5ce",
+  "test/d43f-listeners.unit.test.mjs": "d91b1a689f169655c5e6d8a7b3145540196990bc7a5330818e0640d0f2d067cf"
+}

@@ -1,0 +1,22 @@
+{
+  "checks": [
+    "Journey connectors join measured nodes and stay in their canvas: 12 modules × 6 widths",
+    "node selection: compact preview with goal, duration, type, status and action",
+    "module navigation, Resume target and list-view fallback",
+    "Journey: Axe clean, dark theme",
+    "desktop split: editor near the top, independent scrolling, keyboard resize persisted",
+    "interactive example runs real Python, compares, restores; challenge draft untouched",
+    "quiz feedback: incorrect (red, review queue) and correct (green)",
+    "code ordering: keyboard moves, incorrect then correct with explanation",
+    "debugging: real run of the bug, hint, fix verified by output",
+    "public tests: compact results, first failure expanded, genuine pass after fix",
+    "cancellation and timeout recover to a working sandbox",
+    "completion: activities, public tests, reviewed mistakes, next lesson; Axe clean",
+    "dark theme; animations off with reduced motion, on otherwise",
+    "challenge draft persists across reloads",
+    "zero rewards, no remote requests, no page errors (desktop)",
+    "mobile: compact bar, Learn/Practice/Code/Results, Run and Test, draft kept across tabs and rotation",
+    "mobile 320/390/768: no overflow in any view, controls clear the emulator notice, dark theme",
+    "mobile Journey preview by touch; zero rewards, no remote requests"
+  ]
+}

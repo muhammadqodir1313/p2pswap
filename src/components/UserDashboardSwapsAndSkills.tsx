@@ -1,3 +1,10 @@
+import {
+  POPULAR_TEACH_SUGGESTIONS,
+  POPULAR_LEARN_SUGGESTIONS,
+  normalizeSkills,
+} from "@/lib/skills";
+import { useListMotion } from "@/lib/motion";
+import { ExchangeEmptyMark } from "./ExchangeEmptyMark";
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import {
@@ -22,7 +29,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { db } from "@/lib/firebase";
-import { doc, updateDoc, deleteDoc, arrayUnion, arrayRemove } from "firebase/firestore";
+import { doc, updateDoc, arrayUnion, arrayRemove } from "firebase/firestore";
 import {
   fullName,
   initials,
@@ -43,29 +50,6 @@ type UserDashboardSwapsAndSkillsProps = {
   sessions: SwapSession[];
   onRefresh: () => void;
 };
-
-const POPULAR_TEACH_SUGGESTIONS = [
-  "React",
-  "Python",
-  "TypeScript",
-  "Figma",
-  "Ingliz tili",
-  "SQL",
-  "Docker",
-  "Node.js",
-  "UI/UX Dizayn",
-];
-
-const POPULAR_LEARN_SUGGESTIONS = [
-  "Go (Golang)",
-  "Prompt Engineering",
-  "Data Science",
-  "Nemis tili",
-  "PostgreSQL",
-  "Flutter",
-  "Marketing",
-  "Sun’iy intellekt",
-];
 
 export function UserDashboardSwapsAndSkills({
   user,
@@ -89,6 +73,9 @@ export function UserDashboardSwapsAndSkills({
   const [savingSkill, setSavingSkill] = useState(false);
   const [activeActionId, setActiveActionId] = useState<string | null>(null);
 
+  const teachList = useListMotion<HTMLDivElement>(myProfile?.teach ?? []);
+  const learnList = useListMotion<HTMLDivElement>(myProfile?.learn ?? []);
+
   const myName = myProfile ? fullName(myProfile) : "Siz";
 
   // Group sessions
@@ -97,6 +84,10 @@ export function UserDashboardSwapsAndSkills({
     (s) => s.partner_id === user.id && s.status === "pending",
   );
   const sentRequests = sessions.filter((s) => s.requester_id === user.id && s.status === "pending");
+
+  const activeList = useListMotion<HTMLDivElement>(activeSwaps.map((session) => session.id));
+  const incomingList = useListMotion<HTMLDivElement>(incomingRequests.map((session) => session.id));
+  const outgoingList = useListMotion<HTMLDivElement>(sentRequests.map((session) => session.id));
 
   const getPartner = (s: SwapSession) => {
     const partnerId = s.requester_id === user.id ? s.partner_id : s.requester_id;
@@ -121,7 +112,10 @@ export function UserDashboardSwapsAndSkills({
     try {
       const field = kind === "teach" ? "teach" : "learn";
       await updateDoc(doc(db, "profiles", user.id), {
-        [field]: arrayUnion(skill),
+        [field]: normalizeSkills([
+          ...(field === "teach" ? (myProfile?.teach ?? []) : (myProfile?.learn ?? [])),
+          skill,
+        ]),
       });
       if (kind === "teach") setTeachInput("");
       else setLearnInput("");
@@ -172,7 +166,7 @@ export function UserDashboardSwapsAndSkills({
   const handleDeclineRequest = async (s: SwapSession, isIncoming: boolean) => {
     setActiveActionId(s.id);
     try {
-      await deleteDoc(doc(db, "swap_sessions", s.id));
+      await updateDoc(doc(db, "swap_sessions", s.id), { status: "cancelled" });
       if (isIncoming) {
         toast.info("So‘rov rad etildi.");
       } else {
@@ -193,8 +187,8 @@ export function UserDashboardSwapsAndSkills({
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-border/50 pb-5">
         <div>
           <h2 className="text-xl font-bold tracking-tight text-foreground flex items-center gap-2">
-            <Repeat2 className="size-5 text-accent" />
-            Almashinuvlar va Ko‘nikmalar boshqaruvi
+            <Repeat2 className="size-5 text-foreground" />
+            Almashinuvlar va ko‘nikmalar
           </h2>
           <p className="text-xs sm:text-sm text-muted-foreground mt-0.5">
             Faol mashg‘ulotlaringizni kuzating, yangi so‘rovlarni qabul qiling va ko‘nikmalaringizni
@@ -204,7 +198,7 @@ export function UserDashboardSwapsAndSkills({
         <div className="flex items-center gap-2 shrink-0">
           <Button asChild size="sm" variant="outline" className="gap-1.5 text-xs">
             <Link to="/matches">
-              <Sparkles className="size-3.5 text-accent" />
+              <Sparkles className="size-3.5 text-foreground" />
               Yangi hamkor topish
             </Link>
           </Button>
@@ -218,9 +212,9 @@ export function UserDashboardSwapsAndSkills({
             value="active"
             className="text-xs sm:text-sm py-2 px-3 data-[state=open]:bg-card data-[state=open]:shadow-sm rounded-lg flex items-center justify-center gap-1.5"
           >
-            <Repeat2 className="size-3.5 text-emerald-400" />
+            <Repeat2 className="size-3.5 text-success" />
             <span>Faol almashinuvlar</span>
-            <span className="ml-1 rounded-full bg-emerald-500/20 px-1.5 py-0.2 text-[11px] font-semibold text-emerald-400">
+            <span className="ml-1 rounded-full bg-success/20 px-1.5 py-0.2 text-[11px] font-semibold text-success">
               {activeSwaps.length}
             </span>
           </TabsTrigger>
@@ -229,10 +223,10 @@ export function UserDashboardSwapsAndSkills({
             value="incoming"
             className="text-xs sm:text-sm py-2 px-3 data-[state=open]:bg-card data-[state=open]:shadow-sm rounded-lg flex items-center justify-center gap-1.5"
           >
-            <Inbox className="size-3.5 text-sky-400" />
+            <Inbox className="size-3.5 text-muted-foreground" />
             <span>Kelgan so‘rovlar</span>
             {incomingRequests.length > 0 && (
-              <span className="ml-1 rounded-full bg-sky-500/20 px-1.5 py-0.2 text-[11px] font-semibold text-sky-400 animate-pulse">
+              <span className="ml-1 rounded-full bg-secondary/20 px-1.5 py-0.2 text-[11px] font-semibold text-muted-foreground">
                 {incomingRequests.length}
               </span>
             )}
@@ -242,9 +236,9 @@ export function UserDashboardSwapsAndSkills({
             value="outgoing"
             className="text-xs sm:text-sm py-2 px-3 data-[state=open]:bg-card data-[state=open]:shadow-sm rounded-lg flex items-center justify-center gap-1.5"
           >
-            <Send className="size-3.5 text-amber-400" />
+            <Send className="size-3.5 text-warning" />
             <span>Yuborilgan</span>
-            <span className="ml-1 rounded-full bg-amber-500/20 px-1.5 py-0.2 text-[11px] font-semibold text-amber-400">
+            <span className="ml-1 rounded-full bg-warning/20 px-1.5 py-0.2 text-[11px] font-semibold text-warning">
               {sentRequests.length}
             </span>
           </TabsTrigger>
@@ -253,9 +247,9 @@ export function UserDashboardSwapsAndSkills({
             value="chat"
             className="text-xs sm:text-sm py-2 px-3 data-[state=open]:bg-card data-[state=open]:shadow-sm rounded-lg flex items-center justify-center gap-1.5"
           >
-            <MessageSquare className="size-3.5 text-indigo-400" />
-            <span>Logistika & Chat</span>
-            <span className="ml-1 rounded-full bg-indigo-500/20 px-1.5 py-0.2 text-[11px] font-semibold text-indigo-400">
+            <MessageSquare className="size-3.5 text-muted-foreground" />
+            <span>Suhbatlar</span>
+            <span className="ml-1 rounded-full bg-secondary/20 px-1.5 py-0.2 text-[11px] font-semibold text-muted-foreground">
               {activeSwaps.length}
             </span>
           </TabsTrigger>
@@ -264,21 +258,21 @@ export function UserDashboardSwapsAndSkills({
             value="skills"
             className="text-xs sm:text-sm py-2 px-3 data-[state=open]:bg-card data-[state=open]:shadow-sm rounded-lg flex items-center justify-center gap-1.5"
           >
-            <GraduationCap className="size-3.5 text-accent" />
+            <GraduationCap className="size-3.5 text-foreground" />
             <span>Ko‘nikmalarim</span>
-            <span className="ml-1 rounded-full bg-accent/20 px-1.5 py-0.2 text-[11px] font-semibold text-accent">
+            <span className="ml-1 rounded-full bg-accent/20 px-1.5 py-0.2 text-[11px] font-semibold text-foreground">
               {(myProfile?.teach.length ?? 0) + (myProfile?.learn.length ?? 0)}
             </span>
           </TabsTrigger>
         </TabsList>
 
         {/* TAB 1: ACTIVE SWAPS */}
-        <TabsContent value="active" className="mt-5 space-y-4">
+        <TabsContent ref={activeList} value="active" className="mt-5 space-y-4">
           {activeSwaps.length === 0 ? (
             <div className="rounded-xl border border-dashed border-border/70 p-8 text-center space-y-3 bg-secondary/20">
-              <div className="mx-auto flex size-12 items-center justify-center rounded-full bg-secondary text-muted-foreground">
+              <ExchangeEmptyMark>
                 <Repeat2 className="size-6" />
-              </div>
+              </ExchangeEmptyMark>
               <h3 className="text-base font-semibold text-foreground">
                 Hozircha faol almashinuvlar yo‘q
               </h3>
@@ -301,7 +295,8 @@ export function UserDashboardSwapsAndSkills({
                 return (
                   <div
                     key={s.id}
-                    className="rounded-xl border border-border/60 bg-card p-4 sm:p-5 flex flex-col justify-between space-y-4 hover:border-accent/40 transition-colors shadow-sm"
+                    data-motion-key={s.id}
+                    className="rounded-xl border border-border/60 bg-card p-4 sm:p-5 flex flex-col justify-between space-y-4 hover:border-border transition-colors shadow-sm"
                   >
                     <div>
                       {/* Partner info and date */}
@@ -319,8 +314,8 @@ export function UserDashboardSwapsAndSkills({
                             </p>
                           </div>
                         </div>
-                        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-medium text-emerald-400 border border-emerald-500/20">
-                          <span className="size-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                        <span className="inline-flex items-center gap-1 rounded-full bg-success/15 px-2.5 py-0.5 text-[11px] font-medium text-success border border-success/20">
+                          <span className="size-1.5 rounded-full bg-success" />
                           Faol
                         </span>
                       </div>
@@ -329,7 +324,7 @@ export function UserDashboardSwapsAndSkills({
                       <div className="mt-3.5 space-y-2">
                         <div className="flex items-center justify-between text-xs bg-secondary/40 p-2.5 rounded-lg border border-border/40">
                           <span className="text-muted-foreground flex items-center gap-1.5">
-                            <GraduationCap className="size-3.5 text-emerald-400" />
+                            <GraduationCap className="size-3.5 text-success" />
                             Siz o‘rgatasiz:
                           </span>
                           <span className="font-semibold text-foreground text-right">
@@ -338,7 +333,7 @@ export function UserDashboardSwapsAndSkills({
                         </div>
                         <div className="flex items-center justify-between text-xs bg-secondary/40 p-2.5 rounded-lg border border-border/40">
                           <span className="text-muted-foreground flex items-center gap-1.5">
-                            <Lightbulb className="size-3.5 text-sky-400" />
+                            <Lightbulb className="size-3.5 text-muted-foreground" />
                             Hamkor o‘rgatadi:
                           </span>
                           <span className="font-semibold text-foreground text-right">
@@ -359,8 +354,8 @@ export function UserDashboardSwapsAndSkills({
                         }}
                         className="flex-1 gap-1.5 text-xs h-9"
                       >
-                        <MessageSquare className="size-3.5 text-indigo-400" />
-                        Chat & Logistika
+                        <MessageSquare className="size-3.5 text-muted-foreground" />
+                        Mashg‘ulot suhbati
                       </Button>
                       <Button
                         size="sm"
@@ -374,7 +369,7 @@ export function UserDashboardSwapsAndSkills({
                         size="sm"
                         variant="outline"
                         onClick={() => setReviewSession(s)}
-                        className="gap-1.5 text-xs h-9 border-accent/40 text-accent hover:bg-accent/10"
+                        className="gap-1.5 text-xs h-9 border-border text-foreground hover:bg-accent"
                         title="Darsni yakunlash va baho berish"
                       >
                         <Star className="size-3.5" />
@@ -400,12 +395,12 @@ export function UserDashboardSwapsAndSkills({
         </TabsContent>
 
         {/* TAB 2: INCOMING REQUESTS */}
-        <TabsContent value="incoming" className="mt-5 space-y-4">
+        <TabsContent ref={incomingList} value="incoming" className="mt-5 space-y-4">
           {incomingRequests.length === 0 ? (
             <div className="rounded-xl border border-dashed border-border/70 p-8 text-center space-y-3 bg-secondary/20">
-              <div className="mx-auto flex size-12 items-center justify-center rounded-full bg-secondary text-muted-foreground">
+              <ExchangeEmptyMark>
                 <Inbox className="size-6" />
-              </div>
+              </ExchangeEmptyMark>
               <h3 className="text-base font-semibold text-foreground">Yangi so‘rovlar yo‘q</h3>
               <p className="text-xs sm:text-sm text-muted-foreground max-w-md mx-auto">
                 Boshqa foydalanuvchilar sizning ko‘nikmalaringiz bo‘yicha almashinuv so‘raganda, bu
@@ -421,7 +416,8 @@ export function UserDashboardSwapsAndSkills({
                 return (
                   <div
                     key={s.id}
-                    className="rounded-xl border border-sky-500/30 bg-sky-950/10 p-5 flex flex-col justify-between space-y-4 shadow-sm"
+                    data-motion-key={s.id}
+                    className="rounded-xl border border-border/30 bg-secondary/10 p-5 flex flex-col justify-between space-y-4 shadow-sm"
                   >
                     <div>
                       <div className="flex items-center justify-between gap-2 border-b border-border/40 pb-3">
@@ -438,7 +434,7 @@ export function UserDashboardSwapsAndSkills({
                             </p>
                           </div>
                         </div>
-                        <span className="inline-flex items-center gap-1 rounded-full bg-sky-500/15 px-2.5 py-0.5 text-[11px] font-medium text-sky-400 border border-sky-500/20">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-secondary/15 px-2.5 py-0.5 text-[11px] font-medium text-muted-foreground border border-border/20">
                           Taklif yubordi
                         </span>
                       </div>
@@ -469,7 +465,7 @@ export function UserDashboardSwapsAndSkills({
                         size="sm"
                         disabled={isBusy}
                         onClick={() => handleAcceptRequest(s)}
-                        className="flex-1 gap-1.5 text-xs bg-emerald-600 hover:bg-emerald-700 text-white"
+                        className="flex-1 gap-1.5 text-xs bg-primary hover:bg-primary/90 text-primary-foreground"
                       >
                         <Check className="size-3.5" />
                         Qabul qilish
@@ -493,12 +489,12 @@ export function UserDashboardSwapsAndSkills({
         </TabsContent>
 
         {/* TAB 3: OUTGOING REQUESTS */}
-        <TabsContent value="outgoing" className="mt-5 space-y-4">
+        <TabsContent ref={outgoingList} value="outgoing" className="mt-5 space-y-4">
           {sentRequests.length === 0 ? (
             <div className="rounded-xl border border-dashed border-border/70 p-8 text-center space-y-3 bg-secondary/20">
-              <div className="mx-auto flex size-12 items-center justify-center rounded-full bg-secondary text-muted-foreground">
+              <ExchangeEmptyMark>
                 <Send className="size-6" />
-              </div>
+              </ExchangeEmptyMark>
               <h3 className="text-base font-semibold text-foreground">
                 Kutilayotgan so‘rovlar yo‘q
               </h3>
@@ -519,6 +515,7 @@ export function UserDashboardSwapsAndSkills({
                 return (
                   <div
                     key={s.id}
+                    data-motion-key={s.id}
                     className="rounded-xl border border-border/60 bg-card p-5 flex flex-col justify-between space-y-4 shadow-sm"
                   >
                     <div>
@@ -536,7 +533,7 @@ export function UserDashboardSwapsAndSkills({
                             </p>
                           </div>
                         </div>
-                        <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-2.5 py-0.5 text-[11px] font-medium text-amber-400 border border-amber-500/20">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-warning/15 px-2.5 py-0.5 text-[11px] font-medium text-warning border border-warning/20">
                           Kutilmoqda
                         </span>
                       </div>
@@ -579,10 +576,10 @@ export function UserDashboardSwapsAndSkills({
         <TabsContent value="skills" className="mt-5 space-y-6">
           <div className="grid gap-6 md:grid-cols-2">
             {/* TEACHING SKILLS */}
-            <div className="surface-card rounded-xl p-5 border border-emerald-500/20 bg-emerald-950/5 space-y-4">
+            <div className="surface-card rounded-xl p-5 border border-border bg-card space-y-4">
               <div className="flex items-center justify-between gap-2 border-b border-border/50 pb-3">
                 <div className="flex items-center gap-2">
-                  <span className="flex size-7 items-center justify-center rounded-lg bg-emerald-500/20 text-emerald-400">
+                  <span className="flex size-7 items-center justify-center rounded-lg bg-secondary text-muted-foreground">
                     <GraduationCap className="size-4" />
                   </span>
                   <div>
@@ -594,13 +591,13 @@ export function UserDashboardSwapsAndSkills({
                     </p>
                   </div>
                 </div>
-                <span className="text-xs font-bold text-emerald-400 bg-emerald-500/15 px-2 py-0.5 rounded-full">
+                <span className="text-xs font-bold text-muted-foreground bg-secondary px-2 py-0.5 rounded-full">
                   {myProfile?.teach.length ?? 0} ta
                 </span>
               </div>
 
               {/* Current teach skills */}
-              <div className="min-h-[60px] flex flex-wrap gap-2 items-center">
+              <div ref={teachList} className="min-h-[60px] flex flex-wrap gap-2 items-center">
                 {(myProfile?.teach ?? []).length === 0 ? (
                   <p className="text-xs text-muted-foreground italic">
                     Hozircha hech qanday ko‘nikma qo‘shilmagan.
@@ -609,14 +606,15 @@ export function UserDashboardSwapsAndSkills({
                   myProfile?.teach.map((skill) => (
                     <span
                       key={skill}
-                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-emerald-500/15 text-emerald-300 border border-emerald-500/30"
+                      data-motion-key={skill}
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-secondary text-muted-foreground border border-border"
                     >
                       {skill}
                       <button
                         type="button"
                         disabled={savingSkill}
                         onClick={() => handleRemoveSkill("teach", skill)}
-                        className="text-emerald-400 hover:text-destructive transition-colors ml-0.5"
+                        className="text-muted-foreground hover:text-destructive transition-colors ml-0.5"
                         title="Olib tashlash"
                       >
                         <X className="size-3" />
@@ -644,7 +642,7 @@ export function UserDashboardSwapsAndSkills({
                   size="sm"
                   disabled={!teachInput.trim() || savingSkill}
                   onClick={() => handleAddSkill("teach", teachInput)}
-                  className="h-9 px-3 text-xs bg-emerald-600 hover:bg-emerald-700 text-white shrink-0 gap-1"
+                  className="h-9 px-3 text-xs bg-primary hover:bg-primary/90 text-primary-foreground shrink-0 gap-1"
                 >
                   <Plus className="size-3.5" />
                   Qo‘shish
@@ -667,7 +665,7 @@ export function UserDashboardSwapsAndSkills({
                         key={s}
                         type="button"
                         onClick={() => handleAddSkill("teach", s)}
-                        className="px-2 py-0.5 rounded text-[11px] bg-secondary/60 hover:bg-emerald-500/20 hover:text-emerald-300 border border-border/50 text-muted-foreground transition-colors"
+                        className="px-2 py-0.5 rounded text-[11px] bg-secondary/60 hover:bg-secondary hover:text-muted-foreground border border-border/50 text-muted-foreground transition-colors"
                       >
                         + {s}
                       </button>
@@ -678,10 +676,10 @@ export function UserDashboardSwapsAndSkills({
             </div>
 
             {/* LEARNING SKILLS */}
-            <div className="surface-card rounded-xl p-5 border border-sky-500/20 bg-sky-950/5 space-y-4">
+            <div className="surface-card rounded-xl p-5 border border-border bg-card space-y-4">
               <div className="flex items-center justify-between gap-2 border-b border-border/50 pb-3">
                 <div className="flex items-center gap-2">
-                  <span className="flex size-7 items-center justify-center rounded-lg bg-sky-500/20 text-sky-400">
+                  <span className="flex size-7 items-center justify-center rounded-lg bg-secondary/20 text-muted-foreground">
                     <Lightbulb className="size-4" />
                   </span>
                   <div>
@@ -693,13 +691,13 @@ export function UserDashboardSwapsAndSkills({
                     </p>
                   </div>
                 </div>
-                <span className="text-xs font-bold text-sky-400 bg-sky-500/15 px-2 py-0.5 rounded-full">
+                <span className="text-xs font-bold text-muted-foreground bg-secondary/15 px-2 py-0.5 rounded-full">
                   {myProfile?.learn.length ?? 0} ta
                 </span>
               </div>
 
               {/* Current learn skills */}
-              <div className="min-h-[60px] flex flex-wrap gap-2 items-center">
+              <div ref={learnList} className="min-h-[60px] flex flex-wrap gap-2 items-center">
                 {(myProfile?.learn ?? []).length === 0 ? (
                   <p className="text-xs text-muted-foreground italic">
                     Hozircha hech qanday ko‘nikma qo‘shilmagan.
@@ -708,14 +706,15 @@ export function UserDashboardSwapsAndSkills({
                   myProfile?.learn.map((skill) => (
                     <span
                       key={skill}
-                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-sky-500/15 text-sky-300 border border-sky-500/30"
+                      data-motion-key={skill}
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-secondary/15 text-muted-foreground border border-border/30"
                     >
                       {skill}
                       <button
                         type="button"
                         disabled={savingSkill}
                         onClick={() => handleRemoveSkill("learn", skill)}
-                        className="text-sky-400 hover:text-destructive transition-colors ml-0.5"
+                        className="text-muted-foreground hover:text-destructive transition-colors ml-0.5"
                         title="Olib tashlash"
                       >
                         <X className="size-3" />
@@ -743,7 +742,7 @@ export function UserDashboardSwapsAndSkills({
                   size="sm"
                   disabled={!learnInput.trim() || savingSkill}
                   onClick={() => handleAddSkill("learn", learnInput)}
-                  className="h-9 px-3 text-xs bg-sky-600 hover:bg-sky-700 text-white shrink-0 gap-1"
+                  className="h-9 px-3 text-xs bg-primary hover:bg-primary/90 text-primary-foreground shrink-0 gap-1"
                 >
                   <Plus className="size-3.5" />
                   Qo‘shish
@@ -766,7 +765,7 @@ export function UserDashboardSwapsAndSkills({
                         key={s}
                         type="button"
                         onClick={() => handleAddSkill("learn", s)}
-                        className="px-2 py-0.5 rounded text-[11px] bg-secondary/60 hover:bg-sky-500/20 hover:text-sky-300 border border-border/50 text-muted-foreground transition-colors"
+                        className="px-2 py-0.5 rounded text-[11px] bg-secondary/60 hover:bg-secondary/20 hover:text-muted-foreground border border-border/50 text-muted-foreground transition-colors"
                       >
                         + {s}
                       </button>
@@ -783,7 +782,7 @@ export function UserDashboardSwapsAndSkills({
           {activeSwaps.length === 0 ? (
             <div className="rounded-xl border border-dashed border-border/70 p-8 text-center space-y-3 bg-secondary/20">
               <div className="mx-auto flex size-12 items-center justify-center rounded-full bg-secondary text-muted-foreground">
-                <MessageSquare className="size-6 text-indigo-400" />
+                <MessageSquare className="size-6 text-muted-foreground" />
               </div>
               <h3 className="text-base font-semibold text-foreground">
                 Hozircha faol chat mavjud emas
@@ -817,6 +816,7 @@ export function UserDashboardSwapsAndSkills({
                     return (
                       <button
                         key={s.id}
+                        data-motion-key={s.id}
                         type="button"
                         onClick={() => setSelectedChatSessionId(s.id)}
                         className={`flex items-center gap-2 px-3 py-1.5 rounded-lg border text-xs whitespace-nowrap transition-colors ${
@@ -825,7 +825,7 @@ export function UserDashboardSwapsAndSkills({
                             : "bg-card hover:bg-secondary text-foreground border-border"
                         }`}
                       >
-                        <span className="size-2 rounded-full bg-emerald-400" />
+                        <span className="size-2 rounded-full bg-success" />
                         <span>{partner ? fullName(partner) : "Hamkor"}</span>
                         <span className="opacity-70">
                           ({s.requester_id === user.id ? s.partner_teaches : s.requester_teaches})

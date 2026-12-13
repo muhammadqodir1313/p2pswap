@@ -1,0 +1,19 @@
+{
+  "browser": "158.0.8127.108",
+  "chapters": 5,
+  "lessons": 20,
+  "viewports": [
+    320,
+    360,
+    390,
+    430,
+    768,
+    1024,
+    1440,
+    1920
+  ],
+  "missedAndRecovered": 2,
+  "accountSwitchReset": true,
+  "rewardRequests": 0,
+  "axeViolations": 0
+}

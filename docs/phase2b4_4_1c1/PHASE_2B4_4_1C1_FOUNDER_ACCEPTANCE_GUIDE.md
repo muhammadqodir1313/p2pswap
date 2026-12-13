@@ -1,0 +1,3 @@
+# Founder review
+
+Open the refined pilot through the existing Windows demo. Compare the catalog and course overview. Open the 3D Journey, try the named outline control and inspect a locked lesson. Study the two expanded lessons in both languages. Test one incorrect criterion and recover, then compare 3 XP independent evidence and 2 XP transfer. Open the mini-project after both lessons and review the formative boundary. Confirm that activity navigation, reference and submissions remain clear on a compact viewport. Open the offline visual reviewer and switch language or compare side-by-side. Founder acceptance remains pending. [Demo instructions](../LEARNING_DEMO_RUNBOOK.md)

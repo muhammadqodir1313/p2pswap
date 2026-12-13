@@ -1,0 +1,54 @@
+{
+  "fileCreated": true,
+  "editableTextAndAutoLayout": true,
+  "variableAliasesScopesAndCodeSyntax": true,
+  "variablesCreated": 25,
+  "textStylesCreated": 4,
+  "semanticModesVerified": [
+    "Light"
+  ],
+  "automaticDarkMode": false,
+  "componentSets": {
+    "buttons": {
+      "A": {
+        "id": "3:100",
+        "count": 18
+      },
+      "B": {
+        "id": "3:191",
+        "count": 18
+      },
+      "C": {
+        "id": "3:282",
+        "count": 18
+      }
+    },
+    "nodes": {
+      "A": {
+        "id": "3:405",
+        "count": 20
+      },
+      "B": {
+        "id": "3:683",
+        "count": 20
+      },
+      "C": {
+        "id": "3:949",
+        "count": 20
+      }
+    },
+    "navigation": "4:2"
+  },
+  "desktopFrames": 3,
+  "mobileFrames": 3,
+  "coreFrames": 1,
+  "prototypeIntentDestinationFrames": 1,
+  "actualRenderedReviews": [
+    "nodes-C-initial.png",
+    "buttons-C-initial.png"
+  ],
+  "goldenScreenVisualReview": "BLOCKED",
+  "substantiveRefinementCycles": 0,
+  "prototypeWiring": "NOT CREATED",
+  "completeArtDirectionDeliverable": false
+}

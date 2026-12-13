@@ -1,0 +1,20 @@
+{
+  "checks": [
+    "outline: 12 modules, 65 lessons in order",
+    "Learn: mistake note and example output",
+    "knowledge check answers a new lesson",
+    "py-arithmetic: starter fails, reference passes (3 tests)",
+    "py-functions: starter fails, reference passes (2 tests)",
+    "py-list-loop: starter fails, reference passes (3 tests)",
+    "py-counting: starter fails, reference passes (3 tests)",
+    "py-validate-input: starter fails, reference passes (3 tests)",
+    "py-inheritance: starter fails, reference passes (2 tests)",
+    "proj-quiz: starter fails, reference passes (2 tests)",
+    "proj-hotel: starter fails, reference passes (2 tests)",
+    "Axe: 0 violations on the code activity",
+    "no rewards, no remote requests",
+    "Journey at 1440 px",
+    "Journey at 768 px",
+    "mobile 390 px: Journey and project lesson"
+  ]
+}

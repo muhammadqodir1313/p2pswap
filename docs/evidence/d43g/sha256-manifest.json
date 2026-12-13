@@ -1,0 +1,22 @@
+{
+  "docs/D4_3G_RELEASE_PREPARATION_SECURITY_REVIEW.md": "3b28dc145f0750920c9095b074ce537be878711625528291f97129934e9fd07c",
+  "docs/evidence/d43c/deployed-policy.txt": "9dc33a89c183f579411e7059d37d3d2dfe803f6818d27e4e438d84a9d206f5a5",
+  "docs/evidence/d43g/active-baseline.diff": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "docs/evidence/d43g/active-candidate.diff": "97e3f8c0732e53472ae0e2e271505d039f1d6163807ba2edb48279abc0055581",
+  "docs/evidence/d43g/active-release.json": "3455b9b5f8997624e4a38cd6067dafd2d53beadd6e47b134dc8e5cc8c41e5eed",
+  "docs/evidence/d43g/active-source.rules": "9dc33a89c183f579411e7059d37d3d2dfe803f6818d27e4e438d84a9d206f5a5",
+  "docs/evidence/d43g/deployment-checklist.md": "f0c615dbbdad120731aca3b463b122daa96875b8bce288255f9b595e21a1ccaf",
+  "docs/evidence/d43g/local-preflight.json": "fcd119955161760b241ba631a430a01b2d44db691204cb236255556c99a4b7b9",
+  "docs/evidence/d43g/rollback-checklist.md": "9966e858c84bdf4d846946979f1996cd052d86679792cb7a00661388163191b4",
+  "docs/evidence/d43g/security-risk-matrix.json": "3c65b8949a3053263adf3d88ad26a6e8d112d059a1d28a389da7b77c4d19ed3e",
+  "docs/evidence/d43g/source-comparison.json": "714372fe7664b740d9ae03f3a943903bc56e081643d99176001eb401025f85aa",
+  "firestore.rules": "bc6ba75b541ff906b4da73b601b2d1e6437678bd8dd0799fd353aaf7c32192e6",
+  "functions/src/calendar.ts": "59aa9be62ab09cc8d0b10623a78475b6dced8f0d687cfddf175ed301d65a35a8",
+  "functions/src/chat-access.ts": "9f26af0d68827194e0c7f302a276eb193be538155d5b3a9ccf9a7975d612efae",
+  "functions/src/chat.ts": "9b5198d90e4f3f39c06011528bf637b11e27600e361974ea1a014ebf543382b4",
+  "functions/src/index.ts": "86d1bf672e33f554e5b77244808d007cd6eaac1c8102601880322b5d5ee31f4c",
+  "rules-candidates/d43d-chat-blocks.rules": "3770c23c8d265d48c9dc099791999278bb6893f7515ab02061488512a6103fa9",
+  "scripts/release-preflight.mjs": "a2fbfac7065a1f6b7b5ab610060e7112c30028d5213422c5994c3e4b844a5b0f",
+  "src/lib/directory-data.ts": "33618d31a4ab61fff3a931cc99df81ea5d5eca1e2c14e6d10fd11b198513e6f8",
+  "src/lib/profile-provisioning.ts": "b01f83fe232256f3ca1f66e0e9e5d1a3fd3ba7f0c74c9a32ec08e0cf30357d98"
+}

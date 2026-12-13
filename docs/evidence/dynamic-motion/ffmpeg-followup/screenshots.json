@@ -1,0 +1,21 @@
+{
+  "run": "e2e/artifacts/ui1/motion/2026-11-17T14-45-59-183Z",
+  "count": 15,
+  "files": [
+    "e2e/artifacts/ui1/motion/2026-11-17T14-45-59-183Z/01-hero-rest-1794926761159.png",
+    "e2e/artifacts/ui1/motion/2026-11-17T14-45-59-183Z/02-hero-hover-1794926761989.png",
+    "e2e/artifacts/ui1/motion/2026-11-17T14-45-59-183Z/03-signup-focus-1794926764253.png",
+    "e2e/artifacts/ui1/motion/2026-11-17T14-45-59-183Z/04-login-email-focus-1794926765500.png",
+    "e2e/artifacts/ui1/motion/2026-11-17T14-45-59-183Z/05-login-password-focus-1794926766471.png",
+    "e2e/artifacts/ui1/motion/2026-11-17T14-45-59-183Z/06-scroll-650-1794926769273.png",
+    "e2e/artifacts/ui1/motion/2026-11-17T14-45-59-183Z/07-scroll-1100-1794926770271.png",
+    "e2e/artifacts/ui1/motion/2026-11-17T14-45-59-183Z/08-scroll-1800-1794926771190.png",
+    "e2e/artifacts/ui1/motion/2026-11-17T14-45-59-183Z/09-scroll-2500-1794926772233.png",
+    "e2e/artifacts/ui1/motion/2026-11-17T14-45-59-183Z/10-scroll-1800-1794926773225.png",
+    "e2e/artifacts/ui1/motion/2026-11-17T14-45-59-183Z/11-scroll-1100-1794926774189.png",
+    "e2e/artifacts/ui1/motion/2026-11-17T14-45-59-183Z/12-scroll-650-1794926775186.png",
+    "e2e/artifacts/ui1/motion/2026-11-17T14-45-59-183Z/13-scroll-0-1794926776182.png",
+    "e2e/artifacts/ui1/motion/2026-11-17T14-45-59-183Z/14-motion-paused-1794926777395.png",
+    "e2e/artifacts/ui1/motion/2026-11-17T14-45-59-183Z/15-motion-resumed-1794926778235.png"
+  ]
+}

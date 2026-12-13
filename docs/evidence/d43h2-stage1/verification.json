@@ -1,0 +1,88 @@
+{
+  "initialFiles": 650,
+  "changedExistingFiles": [
+    {
+      "path": "firestore.rules",
+      "beforeSha256": "bc6ba75b541ff906b4da73b601b2d1e6437678bd8dd0799fd353aaf7c32192e6",
+      "afterSha256": "d3dfeb74740f91016ea511c4d45736b8fcfb8914771f9ea646d96a5773952542"
+    },
+    {
+      "path": "functions/src/calendar.ts",
+      "beforeSha256": "59aa9be62ab09cc8d0b10623a78475b6dced8f0d687cfddf175ed301d65a35a8",
+      "afterSha256": "8e858aad8315a1ded8128fe29947068db6e5afb6ee4ff973951886d036534c89"
+    },
+    {
+      "path": "functions/src/index.ts",
+      "beforeSha256": "86d1bf672e33f554e5b77244808d007cd6eaac1c8102601880322b5d5ee31f4c",
+      "afterSha256": "8359aac8bde9e9e28c02546d1e4a54f22dbf489c6ae12cdc6c6e084bb53880d7"
+    },
+    {
+      "path": "src/lib/calendar.ts",
+      "beforeSha256": "4bfcf8f0d5ed27cce389ba3dbdab9f8e64d1f575337bbd924669ae115868c018",
+      "afterSha256": "c9a0762e5b16add7e209689bf57eed6135b5093f277fc250dd6a960203471d20"
+    },
+    {
+      "path": "src/lib/functions.ts",
+      "beforeSha256": "45318106b65c0932a6e28819226f14db12cf6b27ff74c18992850ccab949d73a",
+      "afterSha256": "e52acce77c85abed02f325ffa512253418cc4d78aad2def67859ec8a98024375"
+    },
+    {
+      "path": "src/lib/peerswap.ts",
+      "beforeSha256": "9a73ded065de520e381f1a15e8d34d2c0341e0d13ee7b8dc999a4127f91deb6e",
+      "afterSha256": "a1418d8c4308f2939597c9fd2f5cdd2fb8c969eb4f334949239b0891ab41be0e"
+    }
+  ],
+  "unchangedExistingFiles": 644,
+  "removedExistingFiles": [],
+  "checks": {
+    "scopedEslintFinalExit": 0,
+    "gitDiffCheckExit": 0,
+    "rootUnitPassed": 233,
+    "backendAvailabilityPassed": 37,
+    "rulesIntegrationPassed": 177
+  },
+  "runtime": "Node v26.13.0; Node22 deployment runtime not verified",
+  "preserved": [
+    "functions/lib outputs",
+    "Firebase configuration",
+    "all preexisting D4 evidence and candidates",
+    "product-mode",
+    "Calendar mock UI",
+    "chat service and messaging Rules blocks"
+  ],
+  "files": {
+    "docs/D4_3H2_STAGE1_LOCAL_CONTAINMENT_REPORT.md": "11ecc38d8cc81b860542ce4a0edb07e29d09a5e09d3e436fbc8d654a65ca62d2",
+    "docs/evidence/d43h2-stage1/2026-11-17T12-23-56-815Z-d2cd7d/containment-startup-output.txt": "c772f235a0502b36ae70805185aa0a396928d9739ee0fc6457a1da5c2bea4cbd",
+    "docs/evidence/d43h2-stage1/2026-11-17T12-23-56-815Z-d2cd7d/containment-test-output.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "docs/evidence/d43h2-stage1/2026-11-17T12-23-56-815Z-d2cd7d/environment.json": "01fab11ebbd7e232421f20779752970b5e734226e96727cdb18b6d38b72e350a",
+    "docs/evidence/d43h2-stage1/2026-11-17T12-27-14-929Z-cd3600/containment-results.json": "845ab283062099e16c67b851038c6c523ead8def818f4a2772224c68f4641f87",
+    "docs/evidence/d43h2-stage1/2026-11-17T12-27-14-929Z-cd3600/containment-startup-output.txt": "3c11e4bbca9c9aa188b7fff891e0657312f6e00aabe29b8832415495daf096d9",
+    "docs/evidence/d43h2-stage1/2026-11-17T12-27-14-929Z-cd3600/containment-test-output.txt": "77ef2ce59ea975f2dde8a730f0458fab0ac8bc2f926114cb68bbddc27bce3afd",
+    "docs/evidence/d43h2-stage1/2026-11-17T12-27-14-929Z-cd3600/environment.json": "9ba66491793fbbf46d50a3e9b0466c33ca6a3d46f282c81c5426bde00aecba8b",
+    "docs/evidence/d43h2-stage1/2026-11-17T12-31-17-626Z-5d573e/containment-results.json": "51cb8061a3af0009343e0b5cf8ea3ebfbc4e1b2bfef484e14b777800ffda626e",
+    "docs/evidence/d43h2-stage1/2026-11-17T12-31-17-626Z-5d573e/containment-startup-output.txt": "79885b386334306375110d5931d3a36530f34d5bf8c7f15133e18592187b8477",
+    "docs/evidence/d43h2-stage1/2026-11-17T12-31-17-626Z-5d573e/containment-test-output.txt": "9417dddaa1e31de993a88bfb3ec4f561dcb5fc7f1de9ab027061d114d0bb89ea",
+    "docs/evidence/d43h2-stage1/2026-11-17T12-31-17-626Z-5d573e/environment.json": "0695be800c13a0b4ebc37fb7687659c6a76d2bb43a8fa1c19416b1c780239046",
+    "docs/evidence/d43h2-stage1/checks-2026-11-17T12-28-02-082Z/backend-availability.txt": "c16f1f27fc1d443efe57ea60a6253c8d4aa107b2db4759b6b7a1da79f1504843",
+    "docs/evidence/d43h2-stage1/checks-2026-11-17T12-28-02-082Z/e2e-types.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "docs/evidence/d43h2-stage1/checks-2026-11-17T12-28-02-082Z/frontend-types.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "docs/evidence/d43h2-stage1/checks-2026-11-17T12-28-02-082Z/functions-types.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "docs/evidence/d43h2-stage1/checks-2026-11-17T12-28-02-082Z/results.json": "6931823f49800af2be094e624c98aa7fc1d993d12950c41ee39e58d9b19fba7d",
+    "docs/evidence/d43h2-stage1/checks-2026-11-17T12-28-02-082Z/root-unit.txt": "b63a2a2344937be0d2285cf0b88464bd4b2d6403bb4d4b6624b68a60a81c7efd",
+    "docs/evidence/d43h2-stage1/checks-2026-11-17T12-28-02-082Z/scoped-eslint.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "firestore.rules": "d3dfeb74740f91016ea511c4d45736b8fcfb8914771f9ea646d96a5773952542",
+    "functions/src/calendar.ts": "8e858aad8315a1ded8128fe29947068db6e5afb6ee4ff973951886d036534c89",
+    "functions/src/index.ts": "8359aac8bde9e9e28c02546d1e4a54f22dbf489c6ae12cdc6c6e084bb53880d7",
+    "functions/src/session-availability.ts": "50018006853e6ff58aa873136fe0dffb6c9201cdebd63a8040f00ac3a846ca2c",
+    "functions/test/session-availability.test.mjs": "e8a0706640da52407cd1133d0ca1bcb8391143ad7437f6eabc305d68b5447bf1",
+    "scripts/d43h2-stage1-checks.mjs": "0862d54f56b17cef2ef941d6baa4a9072317df445be9152b86c0bdd73318cf4e",
+    "scripts/d43h2-stage1-emulator.mjs": "6eeb91d4720fa94e5fc36d310b5d2c9a8e9e1dec469bc91e76369cac6eb5ba58",
+    "src/lib/calendar.ts": "c9a0762e5b16add7e209689bf57eed6135b5093f277fc250dd6a960203471d20",
+    "src/lib/functions.ts": "e52acce77c85abed02f325ffa512253418cc4d78aad2def67859ec8a98024375",
+    "src/lib/peerswap.ts": "a1418d8c4308f2939597c9fd2f5cdd2fb8c969eb4f334949239b0891ab41be0e",
+    "test/helpers/stage1-source.mjs": "97ecf9bb4b3a1293cc45960624a11996d20e2f6fc55fd32775d01ab29ba00880",
+    "test/helpers/stage1-transport.mjs": "b1db2ca15f54e088b36e7d19a8fbd2baed4ace20febe38418bcbd95d6c56f4ac",
+    "test/stage1-client.unit.test.mjs": "b82250de3f3d0380fd8dba11956d8f47c85bd0e2f7d02277e5ef7a649a3d8e39",
+    "test/stage1-containment.emulator.mjs": "141d060ab062178f7c5db589833c02b0a0cf80978a0f5f0b9b0393b4973c1782"
+  }
+}

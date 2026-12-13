@@ -1,0 +1,7 @@
+{
+  "negativeGateMessage": "Error: Production builds must not enable VITE_FIREBASE_EMULATORS.",
+  "productionBuildPassed": true,
+  "workspaceRuntimeChunks": 0,
+  "beforePublicJsCssBytes": 2588534.0,
+  "afterPublicJsCssBytes": 2594759.0
+}

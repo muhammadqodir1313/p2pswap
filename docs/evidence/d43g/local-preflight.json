@@ -1,0 +1,17 @@
+{
+  "readOnly": true,
+  "networkAccess": false,
+  "deploymentAttempted": false,
+  "frontendNode": ">=24.12.0",
+  "functionsNode": "22",
+  "namedDatabaseRulesTargeted": true,
+  "explicitProductionProjectAlias": true,
+  "backendBuildVerified": false,
+  "compiledSettlementCallablesPresent": true,
+  "readiness": "BLOCKED",
+  "blockers": [
+    "Backend deployment artifacts are unprepared or stale: Backend source/config changed after preparation.",
+    "Historical production calendar inventory and attendance provenance are unverified; review an approved offline export before rollout.",
+    "Frontend hosting target, maintenance window, and rollback/roll-forward procedure require explicit release approval; the three deployments are not atomic."
+  ]
+}

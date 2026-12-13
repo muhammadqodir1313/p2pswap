@@ -1,0 +1,113 @@
+{
+  "metrics": {
+    "coldFirstRunMs": 1902,
+    "warmRunMs": [
+      80,
+      71,
+      64,
+      70,
+      77
+    ],
+    "timeoutMs": 5423,
+    "recoveryRunMs": 1899,
+    "cancelMs": 43
+  },
+  "checks": [
+    {
+      "name": "no runtime on home",
+      "value": true
+    },
+    {
+      "name": "no runtime on dashboard",
+      "value": true
+    },
+    {
+      "name": "no runtime on discover",
+      "value": true
+    },
+    {
+      "name": "no runtime on catalog",
+      "value": true
+    },
+    {
+      "name": "no runtime on journey",
+      "value": true
+    },
+    {
+      "name": "no runtime on course",
+      "value": true
+    },
+    {
+      "name": "runtime not fetched before Run",
+      "value": true
+    },
+    {
+      "name": "ordinary execution and repeated warm runs",
+      "value": true
+    },
+    {
+      "name": "sandbox frame: opaque origin, CSP, no storage, cookies, parent or network",
+      "value": true
+    },
+    {
+      "name": "learner code: no network, packages, storage, DOM, Firebase or credentials",
+      "value": true
+    },
+    {
+      "name": "syntax and runtime errors",
+      "value": true
+    },
+    {
+      "name": "deterministic stdin",
+      "value": true
+    },
+    {
+      "name": "infinite loop timeout and recovery",
+      "value": true
+    },
+    {
+      "name": "output flood capped",
+      "value": true
+    },
+    {
+      "name": "memory ceiling",
+      "value": true
+    },
+    {
+      "name": "Stop cancels a running program",
+      "value": true
+    },
+    {
+      "name": "each run starts from a clean interpreter state",
+      "value": true
+    },
+    {
+      "name": "Reset environment",
+      "value": true
+    },
+    {
+      "name": "tests clear the previous console output",
+      "value": true
+    },
+    {
+      "name": "public tests: pass, expected-vs-actual mismatch, error",
+      "value": true
+    },
+    {
+      "name": "no Function call (0 XP, no mastery, no receipts, no gems)",
+      "value": true
+    },
+    {
+      "name": "Axe: 0 violations in the runner",
+      "value": true
+    },
+    {
+      "name": "tampered runtime fails closed",
+      "value": true
+    },
+    {
+      "name": "mobile 390 px",
+      "value": true
+    }
+  ]
+}

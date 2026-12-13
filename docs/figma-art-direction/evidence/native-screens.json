@@ -1,0 +1,85 @@
+{
+  "screens": {
+    "Adesktop": {
+      "id": "4:23",
+      "width": 1440,
+      "height": 900,
+      "name": "A / Journey / Desktop / Initial"
+    },
+    "Amobile": {
+      "id": "4:243",
+      "width": 390,
+      "height": 844,
+      "name": "A / Journey / Mobile / Initial"
+    },
+    "Bdesktop": {
+      "id": "4:390",
+      "width": 1440,
+      "height": 900,
+      "name": "B / Journey / Desktop / Initial"
+    },
+    "Bmobile": {
+      "id": "4:602",
+      "width": 390,
+      "height": 844,
+      "name": "B / Journey / Mobile / Initial"
+    },
+    "Cdesktop": {
+      "id": "4:745",
+      "width": 1440,
+      "height": 900,
+      "name": "C / Journey / Desktop / Initial"
+    },
+    "Cmobile": {
+      "id": "4:973",
+      "width": 390,
+      "height": 844,
+      "name": "C / Journey / Mobile / Initial"
+    },
+    "core": {
+      "id": "4:1124",
+      "width": 1440,
+      "height": 900,
+      "name": "C / Discover / Core consistency / Synthetic examples"
+    },
+    "lesson": {
+      "id": "4:1228",
+      "width": 900,
+      "height": 560,
+      "name": "Prototype destination / Python lesson intent"
+    }
+  },
+  "targets": {
+    "Adesktop": {
+      "current": "4:145",
+      "preview": "4:188",
+      "graph": "4:95"
+    },
+    "Amobile": {
+      "current": "4:300",
+      "preview": "4:326",
+      "graph": "4:269"
+    },
+    "Bdesktop": {
+      "current": "4:508",
+      "preview": "4:547",
+      "graph": "4:462"
+    },
+    "Bmobile": {
+      "current": "4:657",
+      "preview": "4:681",
+      "graph": "4:628"
+    },
+    "Cdesktop": {
+      "current": "4:871",
+      "preview": "4:918",
+      "graph": "4:817"
+    },
+    "Cmobile": {
+      "current": "4:1032",
+      "preview": "4:1060",
+      "graph": "4:999"
+    }
+  },
+  "navigationSet": "4:2"
+}

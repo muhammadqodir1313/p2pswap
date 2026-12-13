@@ -1,0 +1,5 @@
+# Workspace specification
+
+**OBSERVED R3.** Desktop exposes a short instruction/example and challenge beside the editor-related file toolbar. Quiz has a distinct action. Named previous/next links follow. At 390×780 Run appeared around y=627. No runtime or grading transition, editor vendor, draft durability, hint reveal or code-output panel contents were verified in the authenticated workspace.
+
+**PROPOSED.** Keep PeerSwap’s dedicated lesson shell. Order the surface as goal, short example, attempt, evidence and next action. For Code at desktop pair guidance with Monaco and keep available actions in the top toolbar. At mobile stack task → editor → status. Keep local drafts on the existing environment/owner/generation/release scope and support plain-text fallback. Display authored expected output as example text. Separate Run output from grading or rubric receipts and use the current disabled Run until a separate qualification. Try uses native inputs, curated hints and live feedback with zero XP. Highlight actionable errors without leaking private rubric details. Restore focus after feedback, hint close, and return to the map.

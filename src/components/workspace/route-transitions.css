@@ -1,0 +1,50 @@
+/* Route transitions between menus (View Transitions API; browsers without it switch instantly).
+   Only the page column moves; navigation and chrome stay still. */
+@media (prefers-reduced-motion: no-preference) {
+  /* Learning routes nest a loading shell inside their shell, so only the outermost page column
+     takes the name: a duplicate name aborts the whole transition. */
+  .peer-app .workspace-page:not(.workspace-page *) {
+    view-transition-name: peer-page;
+  }
+  ::view-transition-group(peer-page) {
+    animation: none;
+  }
+  ::view-transition-old(peer-page),
+  ::view-transition-new(peer-page) {
+    height: 100%;
+    object-fit: none;
+    object-position: top;
+  }
+  ::view-transition-old(peer-page) {
+    animation: peer-page-out 130ms ease-in both;
+  }
+  ::view-transition-new(peer-page) {
+    animation: peer-page-in 320ms cubic-bezier(0.22, 1, 0.36, 1) 50ms both;
+  }
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 120ms;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+@keyframes peer-page-out {
+  to {
+    opacity: 0;
+    translate: 0 -6px;
+  }
+}
+/* The new page only fades: its regions bring their own rise (usePageEntrance, the dashboard
+   entrance), and a moving snapshot would compound with them. */
+@keyframes peer-page-in {
+  from {
+    opacity: 0;
+  }
+}

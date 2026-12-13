@@ -1,0 +1,14 @@
+{
+  "frontendTypecheck": "passed",
+  "e2eTypecheck": "passed",
+  "scopedLint": "passed",
+  "productionBuild": true,
+  "existingBrowserChecks": 42,
+  "motionChecks": 17,
+  "pageErrors": [],
+  "unexpectedExternalRequests": [],
+  "automatedAccessibilityViolations": 0,
+  "protectedChanges": [],
+  "videoRecording": false,
+  "deployed": false
+}

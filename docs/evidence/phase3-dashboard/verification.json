@@ -1,0 +1,474 @@
+{
+  "synthetic": true,
+  "productionFirebase": false,
+  "typecheck": "passed",
+  "e2eTypecheck": "passed",
+  "scopedLint": "passed",
+  "unit": {
+    "passed": 121,
+    "failed": 0
+  },
+  "workspaceRegression": 42,
+  "focusedMotion": 17,
+  "dashboardFixture": "passed",
+  "responsiveWidths": [
+    390,
+    768,
+    1024,
+    1440
+  ],
+  "themes": [
+    "app-light",
+    "app-dark"
+  ],
+  "languages": [
+    "uz",
+    "en"
+  ],
+  "axeViolations": 0,
+  "errors": [],
+  "external": [],
+  "ffmpegAttempts": 0,
+  "build": {
+    "root": "C:\\Users\\farho\\AppData\\Local\\Temp\\peerswap-dynamic-motion-Goae1A",
+    "exitCode": 0
+  },
+  "scope": {
+    "baselineFiles": 634,
+    "changed": [
+      "src\\components\\PersonalDashboard.tsx",
+      "src\\components\\workspace\\WorkspaceReveal.tsx",
+      "src\\components\\workspace\\WorkspaceMotion.tsx"
+    ],
+    "unchanged": 631,
+    "missing": [],
+    "unexpected": [],
+    "newApplication": [
+      "src/components/workspace/useDashboardMotion.ts",
+      "src/components/workspace/dashboard-cinematic.css"
+    ],
+    "newTest": "e2e/cinematic-dashboard.browser.mjs"
+  },
+  "performance": {
+    "before": {
+      "stage": "before",
+      "synthetic": true,
+      "productionFirebase": false,
+      "probes": [
+        {
+          "cpuThrottle": 1,
+          "cold": {
+            "samples": 99,
+            "p50": 16.69999999999999,
+            "p95": 16.799999999999955,
+            "max": 49.900000000000006,
+            "over25ms": 3,
+            "longTasks": [
+              {
+                "start": 108.5,
+                "duration": 58
+              }
+            ],
+            "cls": 0.06710195019997063
+          },
+          "warm": {
+            "samples": 103,
+            "p50": 16.699999999999818,
+            "p95": 16.799999999999272,
+            "max": 16.800000000000182,
+            "over25ms": 0,
+            "longTasks": [],
+            "cls": 0
+          },
+          "layoutEvents": 24,
+          "paintEvents": 46
+        },
+        {
+          "cpuThrottle": 4,
+          "cold": {
+            "samples": 52,
+            "p50": 16.69999999999999,
+            "p95": 166.60000000000002,
+            "max": 366.59999999999997,
+            "over25ms": 6,
+            "longTasks": [
+              {
+                "start": 78.10000000149012,
+                "duration": 263
+              },
+              {
+                "start": 424.69999999925494,
+                "duration": 331
+              },
+              {
+                "start": 780,
+                "duration": 137
+              }
+            ],
+            "cls": 0.06710195019997063
+          },
+          "warm": {
+            "samples": 92,
+            "p50": 16.699999999999818,
+            "p95": 16.800000000000182,
+            "max": 133.30000000000018,
+            "over25ms": 3,
+            "longTasks": [
+              {
+                "start": 3900.199999999255,
+                "duration": 133
+              },
+              {
+                "start": 4053.800000000745,
+                "duration": 61
+              }
+            ],
+            "cls": 0
+          },
+          "layoutEvents": 20,
+          "paintEvents": 39
+        }
+      ]
+    },
+    "after": {
+      "stage": "after",
+      "synthetic": true,
+      "productionFirebase": false,
+      "probes": [
+        {
+          "cpuThrottle": 1,
+          "cold": {
+            "samples": 97,
+            "p50": 16.69999999999999,
+            "p95": 16.799999999999955,
+            "max": 50,
+            "over25ms": 3,
+            "longTasks": [
+              {
+                "start": 106.59999999776483,
+                "duration": 56
+              }
+            ],
+            "cls": 0
+          },
+          "warm": {
+            "samples": 103,
+            "p50": 16.699999999999818,
+            "p95": 16.700000000000273,
+            "max": 16.800000000000182,
+            "over25ms": 0,
+            "longTasks": [],
+            "cls": 0
+          },
+          "layoutEvents": 26,
+          "paintEvents": 66
+        },
+        {
+          "cpuThrottle": 4,
+          "cold": {
+            "samples": 56,
+            "p50": 16.700000000000003,
+            "p95": 149.89999999999998,
+            "max": 366.80000000000007,
+            "over25ms": 6,
+            "longTasks": [
+              {
+                "start": 99.60000000149012,
+                "duration": 229
+              },
+              {
+                "start": 405.5,
+                "duration": 309
+              },
+              {
+                "start": 746.8000000007451,
+                "duration": 136
+              }
+            ],
+            "cls": 0
+          },
+          "warm": {
+            "samples": 90,
+            "p50": 16.699999999999818,
+            "p95": 16.800000000000182,
+            "max": 116.69999999999982,
+            "over25ms": 4,
+            "longTasks": [
+              {
+                "start": 3913,
+                "duration": 112
+              },
+              {
+                "start": 4066.900000002235,
+                "duration": 62
+              }
+            ],
+            "cls": 0
+          },
+          "layoutEvents": 22,
+          "paintEvents": 58
+        }
+      ]
+    }
+  },
+  "screenshots": {
+    "before": 16,
+    "after": 27
+  },
+  "timingExamples": [
+    {
+      "classes": "workspace-welcome-top",
+      "stage": "eyebrow",
+      "frames": [
+        {
+          "opacity": 0,
+          "translate": "0 12px",
+          "scale": 1
+        },
+        {
+          "opacity": 1,
+          "translate": "0 0",
+          "scale": 1
+        }
+      ],
+      "options": {
+        "fill": "backwards",
+        "duration": 350,
+        "delay": 0,
+        "easing": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      "time": 198.09999999776483
+    },
+    {
+      "classes": "",
+      "stage": "headline",
+      "frames": [
+        {
+          "opacity": 0,
+          "translate": "0 24px",
+          "scale": 1
+        },
+        {
+          "opacity": 1,
+          "translate": "0 0",
+          "scale": 1
+        }
+      ],
+      "options": {
+        "fill": "backwards",
+        "duration": 500,
+        "delay": 60,
+        "easing": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      "time": 198.09999999776483
+    },
+    {
+      "classes": "",
+      "stage": "support",
+      "frames": [
+        {
+          "opacity": 0,
+          "translate": "0 18px",
+          "scale": 1
+        },
+        {
+          "opacity": 1,
+          "translate": "0 0",
+          "scale": 1
+        }
+      ],
+      "options": {
+        "fill": "backwards",
+        "duration": 400,
+        "delay": 120,
+        "easing": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      "time": 198.09999999776483
+    },
+    {
+      "classes": "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium cursor-pointer motion-button focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 disabled:cursor-not-allowed [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 bg-primary text-primary-foreground shadow hover:bg-primary/90 h-9 px-4 py-2",
+      "stage": "action",
+      "frames": [
+        {
+          "opacity": 0,
+          "translate": "0 16px",
+          "scale": 0.98
+        },
+        {
+          "opacity": 1,
+          "translate": "0 0",
+          "scale": 1
+        }
+      ],
+      "options": {
+        "fill": "backwards",
+        "duration": 400,
+        "delay": 180,
+        "easing": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      "time": 198.19999999925494
+    },
+    {
+      "classes": "dashboard-exchange-art",
+      "stage": "illustration",
+      "frames": [
+        {
+          "opacity": 0,
+          "translate": "0 24px",
+          "scale": 0.96
+        },
+        {
+          "opacity": 1,
+          "translate": "0 0",
+          "scale": 1
+        }
+      ],
+      "options": {
+        "fill": "backwards",
+        "duration": 550,
+        "delay": 110,
+        "easing": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      "time": 198.19999999925494
+    },
+    {
+      "classes": "workspace-skill-panel",
+      "stage": "panel",
+      "frames": [
+        {
+          "opacity": 0,
+          "translate": "0 24px",
+          "scale": 0.98
+        },
+        {
+          "opacity": 1,
+          "translate": "0 0",
+          "scale": 1
+        }
+      ],
+      "options": {
+        "fill": "backwards",
+        "duration": 500,
+        "delay": 140,
+        "easing": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      "time": 198.19999999925494
+    },
+    {
+      "classes": "workspace-section-head",
+      "stage": "heading",
+      "frames": [
+        {
+          "opacity": 0,
+          "translate": "0 20px",
+          "scale": 1
+        },
+        {
+          "opacity": 1,
+          "translate": "0 0",
+          "scale": 1
+        }
+      ],
+      "options": {
+        "fill": "backwards",
+        "duration": 450,
+        "delay": 200,
+        "easing": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      "time": 198.19999999925494
+    },
+    {
+      "classes": "peer-person-row workspace-partner-card",
+      "frames": [
+        {
+          "opacity": 0,
+          "translate": "0 24px",
+          "scale": 0.97
+        },
+        {
+          "opacity": 1,
+          "translate": "0 0",
+          "scale": 1
+        }
+      ],
+      "options": {
+        "fill": "backwards",
+        "duration": 500,
+        "delay": 180,
+        "easing": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      "time": 215
+    },
+    {
+      "classes": "peer-person-row workspace-partner-card",
+      "frames": [
+        {
+          "opacity": 0,
+          "translate": "0 24px",
+          "scale": 0.97
+        },
+        {
+          "opacity": 1,
+          "translate": "0 0",
+          "scale": 1
+        }
+      ],
+      "options": {
+        "fill": "backwards",
+        "duration": 500,
+        "delay": 260,
+        "easing": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      "time": 215.30000000074506
+    },
+    {
+      "classes": "peer-person-row workspace-partner-card",
+      "frames": [
+        {
+          "opacity": 0,
+          "translate": "0 24px",
+          "scale": 0.97
+        },
+        {
+          "opacity": 1,
+          "translate": "0 0",
+          "scale": 1
+        }
+      ],
+      "options": {
+        "fill": "backwards",
+        "duration": 500,
+        "delay": 340,
+        "easing": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      "time": 215.39999999850988
+    },
+    {
+      "classes": "dashboard-name",
+      "stage": "name",
+      "frames": [
+        {
+          "opacity": 0,
+          "translate": "0 24px",
+          "scale": 1
+        },
+        {
+          "opacity": 1,
+          "translate": "0 0",
+          "scale": 1
+        }
+      ],
+      "options": {
+        "fill": "backwards",
+        "duration": 500,
+        "delay": 100,
+        "easing": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      "time": 217.30000000074506
+    }
+  ],
+  "interruptedReflow": {
+    "interruptedScale": "0.985784",
+    "reflowScale": "0.985784"
+  }
+}

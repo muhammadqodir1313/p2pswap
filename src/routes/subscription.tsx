@@ -1,10 +1,12 @@
+import { MvpUnavailable } from "@/components/MvpUnavailable";
+import { productMode } from "@/lib/product-mode";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { Check, Sparkles, Zap, AlertCircle, CreditCard } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
-import { AppShell } from "@/components/AppHeader";
+import { AppShell, AppLoading } from "@/components/AppHeader";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -35,7 +37,7 @@ export const Route = createFileRoute("/subscription")({
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
-  component: SubscriptionPage,
+  component: () => (productMode.chatFirst ? <MvpUnavailable /> : <SubscriptionPage />),
 });
 
 type PlanCard = {
@@ -124,7 +126,8 @@ function SubscriptionPage() {
     enabled: !!user,
   });
 
-  if (loading || !user) return null;
+  if (loading) return <AppLoading />;
+  if (!user) return null;
 
   const points = pointsQuery.data;
   const currentPlan: Plan = points?.plan ?? "free";
@@ -175,7 +178,7 @@ function SubscriptionPage() {
 
   return (
     <AppShell>
-      <div className="text-center">
+      <div className="peer-page-heading text-center">
         <h1 className="text-2xl font-semibold tracking-tight sm:text-4xl">
           O‘rganishingizga mos <span className="text-brand-gradient">tarifni tanlang</span>
         </h1>
@@ -224,13 +227,13 @@ function SubscriptionPage() {
               {plan.label ? (
                 <p className="mt-1 text-sm text-muted-foreground">{plan.label}</p>
               ) : null}
-              <p className="mt-3 text-sm font-medium text-accent">{plan.points}</p>
+              <p className="mt-3 text-sm font-medium text-foreground">{plan.points}</p>
               <p className="mt-1 text-xs text-muted-foreground">{usageLine(plan.id)}</p>
 
               <ul className="mt-5 flex-1 space-y-2 text-sm text-muted-foreground">
                 {plan.features.map((f) => (
                   <li key={f} className="flex items-start gap-2">
-                    <Check className="mt-0.5 size-4 shrink-0 text-accent" />
+                    <Check className="mt-0.5 size-4 shrink-0 text-foreground" />
                     <span>{f}</span>
                   </li>
                 ))}
@@ -276,8 +279,8 @@ function SubscriptionPage() {
                   <span className="text-sm font-normal text-muted-foreground"> / oyiga</span>
                 </p>
 
-                <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-3.5 text-xs text-amber-900 dark:text-amber-100 space-y-1">
-                  <div className="flex items-center gap-1.5 font-semibold text-amber-700 dark:text-amber-300">
+                <div className="rounded-lg border border-warning/30 bg-warning/10 p-3.5 text-xs text-warning space-y-1">
+                  <div className="flex items-center gap-1.5 font-semibold text-warning">
                     <CreditCard className="size-4 shrink-0" />
                     To‘lov tizimi integratsiyasi jarayonda
                   </div>
@@ -309,7 +312,7 @@ function SubscriptionPage() {
             <>
               <DialogHeader>
                 <DialogTitle className="flex items-center gap-2">
-                  <Sparkles className="size-5 text-accent" />
+                  <Sparkles className="size-5 text-foreground" />
                   So‘rovingiz qabul qilindi
                 </DialogTitle>
                 <DialogDescription className="leading-relaxed text-sm pt-2">

@@ -1,0 +1,24 @@
+{
+  "stage": "after",
+  "cpuThrottle": 1,
+  "trace": false,
+  "synthetic": true,
+  "probes": [
+    {
+      "reduced": false,
+      "samples": 90,
+      "p50": 83.69999999925494,
+      "p95": 149.30000000074506,
+      "max": 249.59999999776483,
+      "over25ms": 81
+    },
+    {
+      "reduced": true,
+      "samples": 90,
+      "p50": 16.600000001490116,
+      "p95": 17.399999998509884,
+      "max": 18.899999998509884,
+      "over25ms": 0
+    }
+  ]
+}

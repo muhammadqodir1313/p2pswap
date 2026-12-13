@@ -1,0 +1,28 @@
+{
+  "cpuThrottle": 1,
+  "synthetic": true,
+  "transientDOMExperiment": true,
+  "probes": [
+    {
+      "variant": "normal",
+      "p50": 74.40000000223517,
+      "p95": 149,
+      "max": 150.5,
+      "over25ms": 53
+    },
+    {
+      "variant": "filters-off",
+      "p50": 16.900000002235174,
+      "p95": 18,
+      "max": 18,
+      "over25ms": 0
+    },
+    {
+      "variant": "split-layers",
+      "p50": 16.600000001490116,
+      "p95": 18,
+      "max": 18.300000000745058,
+      "over25ms": 0
+    }
+  ]
+}

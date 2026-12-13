@@ -1,8 +1,11 @@
-import { getFunctions, httpsCallable } from "firebase/functions";
-import { app, auth, db } from "./firebase";
+import { getFunctions, httpsCallable, connectFunctionsEmulator } from "firebase/functions";
+import { app, auth, db, emulatorSettings } from "./firebase";
 import { collection, doc, setDoc, updateDoc } from "firebase/firestore";
 
 export const functions = getFunctions(app);
+if (emulatorSettings) {
+  connectFunctionsEmulator(functions, emulatorSettings.host, emulatorSettings.functionsPort);
+}
 
 export type CreateSwapRequestResult = {
   success: boolean;
@@ -52,7 +55,7 @@ export async function callCompleteSession(sessionId: string): Promise<{
     // If backend is unreachable or local development fallback
     const msg = err instanceof Error ? err.message : String(err);
     console.warn("[PeerSwap Economy] Functions completeSession error:", msg);
-    throw new Error(msg);
+    throw err;
   }
 }
 
@@ -61,6 +64,7 @@ export async function callCompleteSession(sessionId: string): Promise<{
  * Enforced on the server when a swap request is created.
  */
 export async function callCreateSwapRequest(data: {
+  requestId?: string;
   partnerId: string;
   requesterTeaches?: string;
   partnerTeaches?: string;
@@ -74,7 +78,7 @@ export async function callCreateSwapRequest(data: {
   } catch (err: unknown) {
     const msg = err instanceof Error ? err.message : String(err);
     console.warn("[PeerSwap Economy] Functions createSwapRequest:", msg);
-    throw new Error(msg);
+    throw err;
   }
 }
 
@@ -97,8 +101,18 @@ export async function callConfirmSessionAttendance(data: {
   } catch (err: unknown) {
     const msg = err instanceof Error ? err.message : String(err);
     console.warn("[PeerSwap Economy] Functions confirmSessionAttendance:", msg);
-    throw new Error(msg);
+    throw err;
   }
+}
+
+export async function callConfirmCalendarSessionAttendance(
+  sessionId: string,
+): Promise<ConfirmAttendanceResult> {
+  const fn = httpsCallable<{ sessionId: string }, ConfirmAttendanceResult>(
+    functions,
+    "confirmCalendarSessionAttendance",
+  );
+  return (await fn({ sessionId })).data;
 }
 
 /**
@@ -143,56 +157,17 @@ export async function callReportUser(data: ReportUserPayload): Promise<{
   }
 }
 
-/**
- * 4. Request Subscription Upgrade
- * Safely registers a plan upgrade request without client-side self-activation.
- * Falls back to direct Firestore request write (allowed by security rules) if backend is offline.
- */
+/** Upgrade requests stay server-gated; never fall back to a direct write. */
 export async function callRequestPlanUpgrade(plan: "premium" | "pro"): Promise<{
   success: boolean;
   status: string;
   message: string;
 }> {
-  try {
-    const fn = httpsCallable<
-      { plan: "premium" | "pro" },
-      {
-        success: boolean;
-        status: string;
-        message: string;
-      }
-    >(functions, "requestSubscriptionUpgrade");
-    const res = await fn({ plan });
-    return res.data;
-  } catch (err: unknown) {
-    const currentUid = auth.currentUser?.uid;
-    if (!currentUid) {
-      throw new Error("Tarifni yangilash uchun tizimga kirgan bo‘lishingiz lozim.");
-    }
-
-    try {
-      const requestId = `subreq_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`;
-      await setDoc(doc(db, "subscription_requests", requestId), {
-        id: requestId,
-        user_id: currentUid,
-        user_email: auth.currentUser?.email || "",
-        target_plan: plan,
-        status: "pending_payment",
-        created_at: new Date().toISOString(),
-        note: "Awaiting payment gateway integration. Plan not activated.",
-      });
-
-      return {
-        success: true,
-        status: "pending_payment",
-        message:
-          "To‘lov tizimlari (Click / Payme) integratsiyasi jarayonda. Qiziqishingiz qayd etildi, pullik xizmatlar rasman ochilgach sizga xabar beramiz.",
-      };
-    } catch {
-      const msg = err instanceof Error ? err.message : String(err);
-      throw new Error(msg);
-    }
-  }
+  const fn = httpsCallable<
+    { plan: "premium" | "pro" },
+    { success: boolean; status: string; message: string }
+  >(functions, "requestSubscriptionUpgrade");
+  return (await fn({ plan })).data;
 }
 
 /**

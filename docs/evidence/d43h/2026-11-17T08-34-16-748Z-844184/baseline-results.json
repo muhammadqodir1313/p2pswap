@@ -1,0 +1,885 @@
+{
+  "project": "demo-peerswap-d43h-b-d06fc592",
+  "database": "(default)",
+  "policy": "D4.3G point-in-time archive; no fresh remote lookup",
+  "policySha256": "9dc33a89c183f579411e7059d37d3d2dfe803f6818d27e4e438d84a9d206f5a5",
+  "compiled": true,
+  "results": [
+    {
+      "group": "calendar-rules",
+      "id": "cal_own-completion_owner",
+      "expected": "allow",
+      "status": "passed",
+      "detail": {
+        "outcome": "allow",
+        "requestedPatch": {
+          "owner_done": true
+        },
+        "storedState": {
+          "owner_id": "h_owner",
+          "partner_id": "h_partner",
+          "kind": "teach",
+          "peerpoint_cost": 1,
+          "status": "confirmed",
+          "partner_done": false,
+          "owner_done": true
+        },
+        "effect": "client changes stored trusted state; no backend invoked in this case"
+      },
+      "elapsedMs": 551
+    },
+    {
+      "group": "calendar-rules",
+      "id": "cal_own-completion_partner",
+      "expected": "deny",
+      "status": "passed",
+      "detail": {
+        "outcome": "deny",
+        "code": "permission-denied",
+        "requestedPatch": {
+          "owner_done": true
+        },
+        "storedState": {
+          "owner_id": "h_owner",
+          "partner_id": "h_partner",
+          "kind": "teach",
+          "peerpoint_cost": 1,
+          "status": "confirmed",
+          "owner_done": false,
+          "partner_done": false
+        },
+        "effect": "no state mutation"
+      },
+      "elapsedMs": 121
+    },
+    {
+      "group": "calendar-rules",
+      "id": "cal_own-completion_other",
+      "expected": "deny",
+      "status": "passed",
+      "detail": {
+        "outcome": "deny",
+        "code": "permission-denied",
+        "requestedPatch": {
+          "owner_done": true
+        },
+        "storedState": {
+          "owner_id": "h_owner",
+          "partner_id": "h_partner",
+          "kind": "teach",
+          "peerpoint_cost": 1,
+          "status": "confirmed",
+          "owner_done": false,
+          "partner_done": false
+        },
+        "effect": "no state mutation"
+      },
+      "elapsedMs": 93
+    },
+    {
+      "group": "calendar-rules",
+      "id": "cal_own-completion_anonymous",
+      "expected": "deny",
+      "status": "passed",
+      "detail": {
+        "outcome": "deny",
+        "code": "permission-denied",
+        "requestedPatch": {
+          "owner_done": true
+        },
+        "storedState": {
+          "owner_id": "h_owner",
+          "partner_id": "h_partner",
+          "kind": "teach",
+          "peerpoint_cost": 1,
+          "status": "confirmed",
+          "owner_done": false,
+          "partner_done": false
+        },
+        "effect": "no state mutation"
+      },
+      "elapsedMs": 74
+    },
+    {
+      "group": "calendar-rules",
+      "id": "cal_own-completion_admin",
+      "expected": "allow",
+      "status": "passed",
+      "detail": {
+        "outcome": "allow",
+        "requestedPatch": {
+          "owner_done": true
+        },
+        "storedState": {
+          "owner_id": "h_owner",
+          "partner_id": "h_partner",
+          "kind": "teach",
+          "peerpoint_cost": 1,
+          "status": "confirmed",
+          "partner_done": false,
+          "owner_done": true
+        },
+        "effect": "client changes stored trusted state; no backend invoked in this case"
+      },
+      "elapsedMs": 77
+    },
+    {
+      "group": "calendar-rules",
+      "id": "cal_peer-completion_owner",
+      "expected": "allow",
+      "status": "passed",
+      "detail": {
+        "outcome": "allow",
+        "requestedPatch": {
+          "partner_done": true
+        },
+        "storedState": {
+          "owner_id": "h_owner",
+          "partner_id": "h_partner",
+          "kind": "teach",
+          "peerpoint_cost": 1,
+          "status": "confirmed",
+          "owner_done": false,
+          "partner_done": true
+        },
+        "effect": "client changes stored trusted state; no backend invoked in this case"
+      },
+      "elapsedMs": 47
+    },
+    {
+      "group": "calendar-rules",
+      "id": "cal_peer-completion_partner",
+      "expected": "allow",
+      "status": "passed",
+      "detail": {
+        "outcome": "allow",
+        "requestedPatch": {
+          "partner_done": true
+        },
+        "storedState": {
+          "owner_id": "h_owner",
+          "partner_id": "h_partner",
+          "kind": "teach",
+          "peerpoint_cost": 1,
+          "status": "confirmed",
+          "owner_done": false,
+          "partner_done": true
+        },
+        "effect": "client changes stored trusted state; no backend invoked in this case"
+      },
+      "elapsedMs": 45
+    },
+    {
+      "group": "calendar-rules",
+      "id": "cal_peer-completion_other",
+      "expected": "deny",
+      "status": "passed",
+      "detail": {
+        "outcome": "deny",
+        "code": "permission-denied",
+        "requestedPatch": {
+          "partner_done": true
+        },
+        "storedState": {
+          "owner_id": "h_owner",
+          "partner_id": "h_partner",
+          "kind": "teach",
+          "peerpoint_cost": 1,
+          "status": "confirmed",
+          "owner_done": false,
+          "partner_done": false
+        },
+        "effect": "no state mutation"
+      },
+      "elapsedMs": 62
+    },
+    {
+      "group": "calendar-rules",
+      "id": "cal_peer-completion_anonymous",
+      "expected": "deny",
+      "status": "passed",
+      "detail": {
+        "outcome": "deny",
+        "code": "permission-denied",
+        "requestedPatch": {
+          "partner_done": true
+        },
+        "storedState": {
+          "owner_id": "h_owner",
+          "partner_id": "h_partner",
+          "kind": "teach",
+          "peerpoint_cost": 1,
+          "status": "confirmed",
+          "owner_done": false,
+          "partner_done": false
+        },
+        "effect": "no state mutation"
+      },
+      "elapsedMs": 47
+    },
+    {
+      "group": "calendar-rules",
+      "id": "cal_peer-completion_admin",
+      "expected": "allow",
+      "status": "passed",
+      "detail": {
+        "outcome": "allow",
+        "requestedPatch": {
+          "partner_done": true
+        },
+        "storedState": {
+          "owner_id": "h_owner",
+          "partner_id": "h_partner",
+          "kind": "teach",
+          "peerpoint_cost": 1,
+          "status": "confirmed",
+          "owner_done": false,
+          "partner_done": true
+        },
+        "effect": "client changes stored trusted state; no backend invoked in this case"
+      },
+      "elapsedMs": 30
+    },
+    {
+      "group": "calendar-rules",
+      "id": "cal_both-completions_owner",
+      "expected": "allow",
+      "status": "passed",
+      "detail": {
+        "outcome": "allow",
+        "requestedPatch": {
+          "owner_done": true,
+          "partner_done": true
+        },
+        "storedState": {
+          "owner_id": "h_owner",
+          "partner_id": "h_partner",
+          "kind": "teach",
+          "peerpoint_cost": 1,
+          "status": "confirmed",
+          "partner_done": true,
+          "owner_done": true
+        },
+        "effect": "client changes stored trusted state; no backend invoked in this case"
+      },
+      "elapsedMs": 39
+    },
+    {
+      "group": "calendar-rules",
+      "id": "cal_both-completions_partner",
+      "expected": "deny",
+      "status": "passed",
+      "detail": {
+        "outcome": "deny",
+        "code": "permission-denied",
+        "requestedPatch": {
+          "owner_done": true,
+          "partner_done": true
+        },
+        "storedState": {
+          "owner_id": "h_owner",
+          "partner_id": "h_partner",
+          "kind": "teach",
+          "peerpoint_cost": 1,
+          "status": "confirmed",
+          "owner_done": false,
+          "partner_done": false
+        },
+        "effect": "no state mutation"
+      },
+      "elapsedMs": 46
+    },
+    {
+      "group": "calendar-rules",
+      "id": "cal_both-completions_other",
+      "expected": "deny",
+      "status": "passed",
+      "detail": {
+        "outcome": "deny",
+        "code": "permission-denied",
+        "requestedPatch": {
+          "owner_done": true,
+          "partner_done": true
+        },
+        "storedState": {
+          "owner_id": "h_owner",
+          "partner_id": "h_partner",
+          "kind": "teach",
+          "peerpoint_cost": 1,
+          "status": "confirmed",
+          "owner_done": false,
+          "partner_done": false
+        },
+        "effect": "no state mutation"
+      },
+      "elapsedMs": 46
+    },
+    {
+      "group": "calendar-rules",
+      "id": "cal_both-completions_anonymous",
+      "expected": "deny",
+      "status": "passed",
+      "detail": {
+        "outcome": "deny",
+        "code": "permission-denied",
+        "requestedPatch": {
+          "owner_done": true,
+          "partner_done": true
+        },
+        "storedState": {
+          "owner_id": "h_owner",
+          "partner_id": "h_partner",
+          "kind": "teach",
+          "peerpoint_cost": 1,
+          "status": "confirmed",
+          "owner_done": false,
+          "partner_done": false
+        },
+        "effect": "no state mutation"
+      },
+      "elapsedMs": 31
+    },
+    {
+      "group": "calendar-rules",
+      "id": "cal_both-completions_admin",
+      "expected": "allow",
+      "status": "passed",
+      "detail": {
+        "outcome": "allow",
+        "requestedPatch": {
+          "owner_done": true,
+          "partner_done": true
+        },
+        "storedState": {
+          "owner_id": "h_owner",
+          "partner_id": "h_partner",
+          "kind": "teach",
+          "peerpoint_cost": 1,
+          "status": "confirmed",
+          "partner_done": true,
+          "owner_done": true
+        },
+        "effect": "client changes stored trusted state; no backend invoked in this case"
+      },
+      "elapsedMs": 29
+    },
+    {
+      "group": "calendar-rules",
+      "id": "cal_completed-status_owner",
+      "expected": "allow",
+      "status": "passed",
+      "detail": {
+        "outcome": "allow",
+        "requestedPatch": {
+          "status": "completed"
+        },
+        "storedState": {
+          "owner_id": "h_owner",
+          "partner_id": "h_partner",
+          "kind": "teach",
+          "peerpoint_cost": 1,
+          "owner_done": false,
+          "partner_done": false,
+          "status": "completed"
+        },
+        "effect": "client changes stored trusted state; no backend invoked in this case"
+      },
+      "elapsedMs": 30
+    },
+    {
+      "group": "calendar-rules",
+      "id": "cal_completed-status_partner",
+      "expected": "allow",
+      "status": "passed",
+      "detail": {
+        "outcome": "allow",
+        "requestedPatch": {
+          "status": "completed"
+        },
+        "storedState": {
+          "owner_id": "h_owner",
+          "partner_id": "h_partner",
+          "kind": "teach",
+          "peerpoint_cost": 1,
+          "owner_done": false,
+          "partner_done": false,
+          "status": "completed"
+        },
+        "effect": "client changes stored trusted state; no backend invoked in this case"
+      },
+      "elapsedMs": 47
+    },
+    {
+      "group": "calendar-rules",
+      "id": "cal_completed-status_other",
+      "expected": "deny",
+      "status": "passed",
+      "detail": {
+        "outcome": "deny",
+        "code": "permission-denied",
+        "requestedPatch": {
+          "status": "completed"
+        },
+        "storedState": {
+          "owner_id": "h_owner",
+          "partner_id": "h_partner",
+          "kind": "teach",
+          "peerpoint_cost": 1,
+          "status": "confirmed",
+          "owner_done": false,
+          "partner_done": false
+        },
+        "effect": "no state mutation"
+      },
+      "elapsedMs": 31
+    },
+    {
+      "group": "calendar-rules",
+      "id": "cal_completed-status_anonymous",
+      "expected": "deny",
+      "status": "passed",
+      "detail": {
+        "outcome": "deny",
+        "code": "permission-denied",
+        "requestedPatch": {
+          "status": "completed"
+        },
+        "storedState": {
+          "owner_id": "h_owner",
+          "partner_id": "h_partner",
+          "kind": "teach",
+          "peerpoint_cost": 1,
+          "status": "confirmed",
+          "owner_done": false,
+          "partner_done": false
+        },
+        "effect": "no state mutation"
+      },
+      "elapsedMs": 31
+    },
+    {
+      "group": "calendar-rules",
+      "id": "cal_completed-status_admin",
+      "expected": "allow",
+      "status": "passed",
+      "detail": {
+        "outcome": "allow",
+        "requestedPatch": {
+          "status": "completed"
+        },
+        "storedState": {
+          "owner_id": "h_owner",
+          "partner_id": "h_partner",
+          "kind": "teach",
+          "peerpoint_cost": 1,
+          "owner_done": false,
+          "partner_done": false,
+          "status": "completed"
+        },
+        "effect": "client changes stored trusted state; no backend invoked in this case"
+      },
+      "elapsedMs": 31
+    },
+    {
+      "group": "calendar-rules",
+      "id": "cal_booked-partner_owner",
+      "expected": "allow",
+      "status": "passed",
+      "detail": {
+        "outcome": "allow",
+        "requestedPatch": {
+          "partner_id": "h_other"
+        },
+        "storedState": {
+          "owner_id": "h_owner",
+          "kind": "teach",
+          "peerpoint_cost": 1,
+          "status": "confirmed",
+          "owner_done": false,
+          "partner_done": false,
+          "partner_id": "h_other"
+        },
+        "effect": "client changes stored trusted state; no backend invoked in this case"
+      },
+      "elapsedMs": 47
+    },
+    {
+      "group": "calendar-rules",
+      "id": "cal_booked-partner_partner",
+      "expected": "deny",
+      "status": "passed",
+      "detail": {
+        "outcome": "deny",
+        "code": "permission-denied",
+        "requestedPatch": {
+          "partner_id": "h_other"
+        },
+        "storedState": {
+          "owner_id": "h_owner",
+          "partner_id": "h_partner",
+          "kind": "teach",
+          "peerpoint_cost": 1,
+          "status": "confirmed",
+          "owner_done": false,
+          "partner_done": false
+        },
+        "effect": "no state mutation"
+      },
+      "elapsedMs": 30
+    },
+    {
+      "group": "calendar-rules",
+      "id": "cal_booked-partner_other",
+      "expected": "deny",
+      "status": "passed",
+      "detail": {
+        "outcome": "deny",
+        "code": "permission-denied",
+        "requestedPatch": {
+          "partner_id": "h_other"
+        },
+        "storedState": {
+          "owner_id": "h_owner",
+          "partner_id": "h_partner",
+          "kind": "teach",
+          "peerpoint_cost": 1,
+          "status": "confirmed",
+          "owner_done": false,
+          "partner_done": false
+        },
+        "effect": "no state mutation"
+      },
+      "elapsedMs": 45
+    },
+    {
+      "group": "calendar-rules",
+      "id": "cal_booked-partner_anonymous",
+      "expected": "deny",
+      "status": "passed",
+      "detail": {
+        "outcome": "deny",
+        "code": "permission-denied",
+        "requestedPatch": {
+          "partner_id": "h_other"
+        },
+        "storedState": {
+          "owner_id": "h_owner",
+          "partner_id": "h_partner",
+          "kind": "teach",
+          "peerpoint_cost": 1,
+          "status": "confirmed",
+          "owner_done": false,
+          "partner_done": false
+        },
+        "effect": "no state mutation"
+      },
+      "elapsedMs": 31
+    },
+    {
+      "group": "calendar-rules",
+      "id": "cal_booked-partner_admin",
+      "expected": "allow",
+      "status": "passed",
+      "detail": {
+        "outcome": "allow",
+        "requestedPatch": {
+          "partner_id": "h_other"
+        },
+        "storedState": {
+          "owner_id": "h_owner",
+          "kind": "teach",
+          "peerpoint_cost": 1,
+          "status": "confirmed",
+          "owner_done": false,
+          "partner_done": false,
+          "partner_id": "h_other"
+        },
+        "effect": "client changes stored trusted state; no backend invoked in this case"
+      },
+      "elapsedMs": 30
+    },
+    {
+      "group": "calendar-rules",
+      "id": "cal_owner-identity_owner",
+      "expected": "deny",
+      "status": "passed",
+      "detail": {
+        "outcome": "deny",
+        "code": "permission-denied",
+        "requestedPatch": {
+          "owner_id": "h_other"
+        },
+        "storedState": {
+          "owner_id": "h_owner",
+          "partner_id": "h_partner",
+          "kind": "teach",
+          "peerpoint_cost": 1,
+          "status": "confirmed",
+          "owner_done": false,
+          "partner_done": false
+        },
+        "effect": "no state mutation"
+      },
+      "elapsedMs": 30
+    },
+    {
+      "group": "calendar-rules",
+      "id": "cal_owner-identity_partner",
+      "expected": "deny",
+      "status": "passed",
+      "detail": {
+        "outcome": "deny",
+        "code": "permission-denied",
+        "requestedPatch": {
+          "owner_id": "h_other"
+        },
+        "storedState": {
+          "owner_id": "h_owner",
+          "partner_id": "h_partner",
+          "kind": "teach",
+          "peerpoint_cost": 1,
+          "status": "confirmed",
+          "owner_done": false,
+          "partner_done": false
+        },
+        "effect": "no state mutation"
+      },
+      "elapsedMs": 48
+    },
+    {
+      "group": "calendar-rules",
+      "id": "cal_owner-identity_other",
+      "expected": "deny",
+      "status": "passed",
+      "detail": {
+        "outcome": "deny",
+        "code": "permission-denied",
+        "requestedPatch": {
+          "owner_id": "h_other"
+        },
+        "storedState": {
+          "owner_id": "h_owner",
+          "partner_id": "h_partner",
+          "kind": "teach",
+          "peerpoint_cost": 1,
+          "status": "confirmed",
+          "owner_done": false,
+          "partner_done": false
+        },
+        "effect": "no state mutation"
+      },
+      "elapsedMs": 45
+    },
+    {
+      "group": "calendar-rules",
+      "id": "cal_owner-identity_anonymous",
+      "expected": "deny",
+      "status": "passed",
+      "detail": {
+        "outcome": "deny",
+        "code": "permission-denied",
+        "requestedPatch": {
+          "owner_id": "h_other"
+        },
+        "storedState": {
+          "owner_id": "h_owner",
+          "partner_id": "h_partner",
+          "kind": "teach",
+          "peerpoint_cost": 1,
+          "status": "confirmed",
+          "owner_done": false,
+          "partner_done": false
+        },
+        "effect": "no state mutation"
+      },
+      "elapsedMs": 31
+    },
+    {
+      "group": "calendar-rules",
+      "id": "cal_owner-identity_admin",
+      "expected": "allow",
+      "status": "passed",
+      "detail": {
+        "outcome": "allow",
+        "requestedPatch": {
+          "owner_id": "h_other"
+        },
+        "storedState": {
+          "partner_id": "h_partner",
+          "kind": "teach",
+          "peerpoint_cost": 1,
+          "status": "confirmed",
+          "owner_done": false,
+          "partner_done": false,
+          "owner_id": "h_other"
+        },
+        "effect": "client changes stored trusted state; no backend invoked in this case"
+      },
+      "elapsedMs": 31
+    },
+    {
+      "group": "calendar-rules",
+      "id": "cal_booked-kind_owner",
+      "expected": "allow",
+      "status": "passed",
+      "detail": {
+        "outcome": "allow",
+        "requestedPatch": {
+          "kind": "learn"
+        },
+        "storedState": {
+          "owner_id": "h_owner",
+          "partner_id": "h_partner",
+          "peerpoint_cost": 1,
+          "status": "confirmed",
+          "owner_done": false,
+          "partner_done": false,
+          "kind": "learn"
+        },
+        "effect": "client changes stored trusted state; no backend invoked in this case"
+      },
+      "elapsedMs": 45
+    },
+    {
+      "group": "calendar-rules",
+      "id": "cal_booked-kind_partner",
+      "expected": "deny",
+      "status": "passed",
+      "detail": {
+        "outcome": "deny",
+        "code": "permission-denied",
+        "requestedPatch": {
+          "kind": "learn"
+        },
+        "storedState": {
+          "owner_id": "h_owner",
+          "partner_id": "h_partner",
+          "kind": "teach",
+          "peerpoint_cost": 1,
+          "status": "confirmed",
+          "owner_done": false,
+          "partner_done": false
+        },
+        "effect": "no state mutation"
+      },
+      "elapsedMs": 43
+    },
+    {
+      "group": "calendar-rules",
+      "id": "cal_booked-kind_other",
+      "expected": "deny",
+      "status": "passed",
+      "detail": {
+        "outcome": "deny",
+        "code": "permission-denied",
+        "requestedPatch": {
+          "kind": "learn"
+        },
+        "storedState": {
+          "owner_id": "h_owner",
+          "partner_id": "h_partner",
+          "kind": "teach",
+          "peerpoint_cost": 1,
+          "status": "confirmed",
+          "owner_done": false,
+          "partner_done": false
+        },
+        "effect": "no state mutation"
+      },
+      "elapsedMs": 46
+    },
+    {
+      "group": "calendar-rules",
+      "id": "cal_booked-kind_anonymous",
+      "expected": "deny",
+      "status": "passed",
+      "detail": {
+        "outcome": "deny",
+        "code": "permission-denied",
+        "requestedPatch": {
+          "kind": "learn"
+        },
+        "storedState": {
+          "owner_id": "h_owner",
+          "partner_id": "h_partner",
+          "kind": "teach",
+          "peerpoint_cost": 1,
+          "status": "confirmed",
+          "owner_done": false,
+          "partner_done": false
+        },
+        "effect": "no state mutation"
+      },
+      "elapsedMs": 31
+    },
+    {
+      "group": "calendar-rules",
+      "id": "cal_booked-kind_admin",
+      "expected": "allow",
+      "status": "passed",
+      "detail": {
+        "outcome": "allow",
+        "requestedPatch": {
+          "kind": "learn"
+        },
+        "storedState": {
+          "owner_id": "h_owner",
+          "partner_id": "h_partner",
+          "peerpoint_cost": 1,
+          "status": "confirmed",
+          "owner_done": false,
+          "partner_done": false,
+          "kind": "learn"
+        },
+        "effect": "client changes stored trusted state; no backend invoked in this case"
+      },
+      "elapsedMs": 15
+    },
+    {
+      "group": "calendar-rules",
+      "id": "cal_booked-cost_owner",
+      "expected": "allow",
+      "status": "passed",
+      "detail": {
+        "outcome": "allow",
+        "requestedPatch": {
+          "peerpoint_cost": 9
+        },
+        "storedState": {
+          "owner_id": "h_owner",
+          "partner_id": "h_partner",
+          "kind": "teach",
+          "status": "confirmed",
+          "owner_done": false,
+          "partner_done": false,
+          "peerpoint_cost": 9
+        },
+        "effect": "client changes stored trusted state; no backend invoked in this case"
+      },
+      "elapsedMs": 30
+    }
+  ],
+  "notRun": [
+    {
+      "id": "session-duration-and-cost-updates",
+      "status": "not-applicable",
+      "reason": "Swap session model and settlement have no duration/cost fields. Settlement transfers the fixed one point; do not invent fields."
+    },
+    {
+      "id": "completeSession-network-wrapper",
+      "status": "not-run",
+      "reason": "Wrapper calls isCallerAdmin, which can provision admin documents. H forbids invoking that helper. Its shared settlement function and non-admin attendance entry callback are exercised instead."
+    },
+    {
+      "id": "adminResolveSession-completion-and-cancellation",
+      "status": "not-run",
+      "reason": "Calls the prohibited provisioning-capable isCallerAdmin helper. Static trace only; prior tests are not fresh H evidence."
+    },
+    {
+      "id": "financial-refund-callable",
+      "status": "not-applicable",
+      "reason": "No legacy point-refund entrypoint was found. Legacy cancellation has no precharge reversal; do not invent a refund implementation."
+    }
+  ],
+  "externalAttempts": []
+}

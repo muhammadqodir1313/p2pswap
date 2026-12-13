@@ -1,0 +1,40 @@
+{
+  "date": "2026-12-03",
+  "fileName": "PeerSwap — Product Design V2",
+  "fileKey": "hQIoVYIPSwqrimz9NJIqDT",
+  "fileURL": "https://www.figma.com/design/hQIoVYIPSwqrimz9NJIqDT",
+  "plan": "starter",
+  "seat": "Full",
+  "educationStatus": "UNKNOWN",
+  "connection": "AVAILABLE",
+  "nativeRead": "BLOCKED NOW — earlier native reads succeeded",
+  "nativeWrite": "AVAILABLE — file, editable components and frames created; further unchecked visual mutations paused",
+  "modes": {
+    "requested": [
+      "Light",
+      "Dark"
+    ],
+    "materialized": [
+      "Light"
+    ],
+    "error": "Limited to 1 modes only"
+  },
+  "screenshotStatus": {
+    "success": 2,
+    "limitResponses": 2,
+    "error": "Reached the Figma MCP tool call limit on the Starter plan",
+    "resetTime": "UNKNOWN"
+  },
+  "pages": {
+    "brief": "0:1",
+    "concepts": "2:29",
+    "foundations": "2:30"
+  },
+  "buttonVariants": 54,
+  "nodeVariants": 60,
+  "functionalIconComponents": 19,
+  "completedNativeRefinementCycles": 0,
+  "prototypeCreated": false,
+  "creditsConsumedByGeneration": 0,
+  "founderApproval": "PENDING"
+}

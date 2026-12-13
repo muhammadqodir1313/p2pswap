@@ -1,0 +1,46 @@
+{
+  "stage": "before",
+  "hover": {
+    "transform": "matrix(1, 0, 0, 1, 0, 0)",
+    "translate": "none",
+    "animations": [
+      {
+        "state": "finished",
+        "timing": {
+          "delay": 0,
+          "direction": "normal",
+          "duration": 260,
+          "easing": "linear",
+          "endDelay": 0,
+          "fill": "both",
+          "iterationStart": 0,
+          "iterations": 1,
+          "activeDuration": 260,
+          "currentIteration": 0,
+          "endTime": 260,
+          "localTime": 260,
+          "progress": 1
+        }
+      }
+    ]
+  },
+  "sheetTiming": {
+    "duration": "0.28s",
+    "easing": "cubic-bezier(0.22, 1, 0.36, 1)",
+    "name": "enter"
+  },
+  "frames": [],
+  "checks": [],
+  "frameProbe": {
+    "cpuThrottle": 4,
+    "samples": 40,
+    "p50": 16.699999999999818,
+    "p95": 133.30000000000007,
+    "max": 383.33799999999997,
+    "over25ms": 3,
+    "longTasks": [
+      432,
+      111
+    ]
+  }
+}

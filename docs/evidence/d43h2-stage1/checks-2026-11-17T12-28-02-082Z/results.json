@@ -1,0 +1,79 @@
+{
+  "node": "v26.13.0",
+  "credentialsInherited": false,
+  "networkGuard": "loopback-8487-only; no emulator used by these checks",
+  "results": [
+    {
+      "name": "backend-availability",
+      "args": [
+        "--test",
+        "functions/test/session-availability.test.mjs"
+      ],
+      "exitCode": 0
+    },
+    {
+      "name": "root-unit",
+      "args": [
+        "--experimental-strip-types",
+        "--test",
+        "test/weekly-points.test.mjs",
+        "test/*.unit.test.mjs"
+      ],
+      "exitCode": 0
+    },
+    {
+      "name": "functions-types",
+      "args": [
+        "node_modules/typescript/bin/tsc",
+        "--noEmit",
+        "--incremental",
+        "false",
+        "-p",
+        "functions/tsconfig.json"
+      ],
+      "exitCode": 0
+    },
+    {
+      "name": "frontend-types",
+      "args": [
+        "node_modules/typescript/bin/tsc",
+        "--noEmit",
+        "--incremental",
+        "false"
+      ],
+      "exitCode": 0
+    },
+    {
+      "name": "e2e-types",
+      "args": [
+        "node_modules/typescript/bin/tsc",
+        "--noEmit",
+        "--incremental",
+        "false",
+        "-p",
+        "e2e/tsconfig.json"
+      ],
+      "exitCode": 0
+    },
+    {
+      "name": "scoped-eslint",
+      "args": [
+        "node_modules/eslint/bin/eslint.js",
+        "functions/src/index.ts",
+        "functions/src/calendar.ts",
+        "functions/src/session-availability.ts",
+        "src/lib/functions.ts",
+        "src/lib/calendar.ts",
+        "src/lib/peerswap.ts",
+        "functions/test/session-availability.test.mjs",
+        "test/stage1-client.unit.test.mjs",
+        "test/stage1-containment.emulator.mjs",
+        "test/helpers/stage1-source.mjs",
+        "test/helpers/stage1-transport.mjs",
+        "scripts/d43h2-stage1-checks.mjs",
+        "scripts/d43h2-stage1-emulator.mjs"
+      ],
+      "exitCode": 0
+    }
+  ]
+}

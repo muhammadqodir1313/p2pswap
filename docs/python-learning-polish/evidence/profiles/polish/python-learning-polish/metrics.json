@@ -1,0 +1,11 @@
+{
+  "journeyRenderMs": 2558,
+  "editorReadyMs": 4881,
+  "coldRunMs": 2973,
+  "warmRunMs": 61,
+  "testBatchMs": 1951,
+  "testCases": 3,
+  "cancelMs": 101,
+  "recoveryAfterCancelMs": 2401,
+  "timeoutMs": 5440
+}
