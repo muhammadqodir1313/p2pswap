@@ -129,3 +129,12 @@ Sayt build'i: `VITE_FIREBASE_TARGET=staging`, `VITE_FUNCTIONS_URL=https://<rende
 ### Chat on staging (13 December 2026)
 
 Chat opens only on staging, behind two switches: `CHAT_REQUESTS_STAGING_ENABLED=true` on Render and `VITE_CHAT_STAGING=true` in the staging build env. Production stays locked.
+
+### Site on Render (13 December 2026)
+
+`*.workers.dev` does not open in Chrome on the founder's network (likely ISP filtering), so the staging site also runs on Render: service `peerswap-staging-web`, Free plan, Frankfurt, https://peerswap-staging-web.onrender.com.
+
+- Build: `cp .env.production.example .env.production && npm ci && npm run build`
+- Start: `node .output/server/index.mjs`
+- Env: `NITRO_PRESET=node-server`, `NODE_VERSION=24.22.2`, `VITE_FIREBASE_TARGET=staging`, `VITE_FUNCTIONS_URL=https://peerswap-staging-api.onrender.com`, `VITE_CHAT_STAGING=true`
+- The domain is in Firebase Auth authorized domains. The free instance sleeps after 15 minutes idle.
