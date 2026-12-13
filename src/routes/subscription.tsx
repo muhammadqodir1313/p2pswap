@@ -1,4 +1,4 @@
-import { MvpUnavailable } from "@/components/MvpUnavailable";
+import { TelegramPlans } from "@/components/TelegramPlans";
 import { productMode } from "@/lib/product-mode";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
@@ -37,7 +37,7 @@ export const Route = createFileRoute("/subscription")({
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
-  component: () => (productMode.chatFirst ? <MvpUnavailable /> : <SubscriptionPage />),
+  component: () => (productMode.chatFirst ? <TelegramPlans /> : <SubscriptionPage />),
 });
 
 type PlanCard = {
