@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo } from "react";
 import { Link } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
 import type { CourseRelease } from "../content/schema";
@@ -17,7 +17,8 @@ const pythonIds = new Set(pythonLessons.map(({ id }) => id));
 function usePythonPracticed() {
   const scope = useLearningScope();
   const generation = scope?.session?.state === "active" ? scope.session.generation : null;
-  const [count] = useState(() => {
+  // Re-read once the learning session is ready; a first render has no scope yet.
+  return useMemo(() => {
     if (!scope || !generation || scope.closing) return 0;
     const draft = openDraft(
       {
@@ -32,8 +33,7 @@ function usePythonPracticed() {
       () => false,
     );
     return new Set(draft.text.split(",").filter((id) => pythonIds.has(id))).size;
-  });
-  return count;
+  }, [scope, generation]);
 }
 
 /**
