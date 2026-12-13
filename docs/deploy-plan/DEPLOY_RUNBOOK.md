@@ -125,3 +125,7 @@ Sayt build'i: `VITE_FIREBASE_TARGET=staging`, `VITE_FUNCTIONS_URL=https://<rende
 - API: https://peerswap-staging-api.onrender.com.
 - Deploy: `.env.production.example` + `VITE_FIREBASE_TARGET=staging` va `VITE_FUNCTIONS_URL` bilan `npm run build`, keyin `npx wrangler deploy --config .output/server/wrangler.json --name peerswap-staging`.
 - Worker bepul tarif chegarasiga yaqin: gzip 2.94 MB, chegara 3 MB.
+
+### Chat on staging (13 December 2026)
+
+Chat opens only on staging, behind two switches: `CHAT_REQUESTS_STAGING_ENABLED=true` on Render and `VITE_CHAT_STAGING=true` in the staging build env. Production stays locked.
