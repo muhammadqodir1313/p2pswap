@@ -15,6 +15,8 @@ import { auth } from "@/lib/firebase";
 import { courseLessons, pythonCourse } from "../content/python-course/course";
 import { useLearningScope } from "../persistence/scope";
 import { openDraft } from "../workspace/drafts";
+import { useJump } from "../course-ui/jump";
+import { pythonLocked, pythonUnitIds } from "./python-gate";
 import { useWorkspaceTheme } from "@/components/workspace/useWorkspaceTheme";
 import { useTranslation } from "@/lib/i18n";
 import { activateFeedbackAudio, setEnabled, useFeedbackSound } from "../activities/feedback-audio";
@@ -127,12 +129,14 @@ function Study({
   );
   const next = lessons[index + 1];
   const previous = index > 0 ? lessons[index - 1] : undefined;
-  // Step by step (founder, 13 December 2026): a lesson opens once the one before it is practised.
-  const locked = (id: string) => {
-    const at = lessons.findIndex((item) => item.id === id);
-    return at > 0 && !practiced.has(lessons[at - 1]!.id);
-  };
-  const resume = lessons.find(({ id }) => !practiced.has(id)) ?? lessons[0];
+  const [jumped, setJumped] = useJump(owner?.scope.uid, pythonStudyCourse, pythonUnitIds);
+  const locked = (id: string) => pythonLocked(id, practiced, jumped);
+  const jumpFirst = pythonCourse.modules.find(({ id }) => id === jumped)?.lessons[0];
+  const from = jumpFirst ? lessons.indexOf(jumpFirst) : 0;
+  const resume =
+    lessons.find((item, at) => at >= from && !practiced.has(item.id) && !locked(item.id)) ??
+    lessons.find(({ id }) => !practiced.has(id)) ??
+    lessons[0];
   // Lessons with authored steps open as short steps; the full workspace is one click away.
   const [fullLesson, setFullLesson] = useState<string>();
   const stepMode = !!lesson?.steps && fullLesson !== lesson.id;
@@ -226,7 +230,14 @@ function Study({
               {t("Practiced on this device", "Shu qurilmada mashq qilingan")}
             </p>
           </header>
-          {resume && <PythonJourney practiced={practiced} current={resume.id} />}
+          {resume && (
+            <PythonJourney
+              practiced={practiced}
+              current={resume.id}
+              locked={locked}
+              onJumped={setJumped}
+            />
+          )}
         </>
       ) : lesson && previous && locked(lesson.id) ? (
         <header className="lv2-python-intro">

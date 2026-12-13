@@ -1,10 +1,14 @@
-import { useEffect, useRef } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useEffect, useMemo, useRef } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { ArrowLeft, BookOpen } from "lucide-react";
 import { useTranslation } from "@/lib/i18n";
 import { catalog, contentCopy, pathCourses } from "../content/catalog";
-import { loadDisciplineModules } from "../content/expanded/load";
+import { choiceIds, loadDisciplineModules } from "../content/expanded/load";
+import { spread, useJump } from "../course-ui/jump";
+import type { JumpQuestion } from "../course-ui/JumpQuiz";
+import { verifiedRelease } from "../persistence/publication";
+import { useLearningScope } from "../persistence/scope";
 import type { ExpansionLesson } from "../content/expanded/types";
 import { CraftedJourney, type JourneyUnit } from "../course-ui/CraftedJourney";
 import type { JourneyEntry } from "../course-ui/journey-entry";
@@ -51,6 +55,14 @@ export default function CourseJourney({
     retry: false,
   });
   const heading = useRef<HTMLHeadingElement>(null);
+  const scope = useLearningScope();
+  const cache = useQueryClient();
+  const firstModules = map.courseRows[0]?.modules;
+  const unitIds = useMemo(
+    () => (firstModules ?? []).map((module) => module.key.replace(/^module:/, "")),
+    [firstModules],
+  );
+  const [jumped, setJumped] = useJump(scope?.uid, pathId, unitIds);
   const returning = Boolean(current);
   useEffect(() => {
     if (!returning) heading.current?.focus({ preventScroll: true });
@@ -72,15 +84,67 @@ export default function CourseJourney({
     ? current.slice(course.releaseId.length + 1)
     : undefined;
   // Step by step (founder, 13 December 2026): only the first unfinished required lesson is open.
+  // Units before the one the learner jumped to stay open; the jumped unit starts fresh.
   const gated = new Set<string>();
+  const jumpAt = jumped ? unitIds.indexOf(jumped) : -1;
   if (row.source?.state === "known") {
     let open = true;
-    for (const node of row.modules.flatMap((module) => module.nodes)) {
-      if (node.state === "verified") continue;
-      if (!open) gated.add(node.lesson.id);
-      else if (node.activityId) open = false;
-    }
+    row.modules.forEach((module, m) => {
+      if (m < jumpAt) return;
+      if (m === jumpAt) open = true;
+      for (const node of module.nodes) {
+        if (node.state === "verified") continue;
+        if (!open) gated.add(node.lesson.id);
+        else if (node.activityId) open = false;
+      }
+    });
   }
+  const activities = verifiedRelease(course.releaseId)?.activities ?? [];
+  let enrolled = Boolean(row.source?.enrollment);
+  /** Answers go to the server check: a correct one verifies that lesson for real. */
+  const check = async (activityId: string, choice: number) => {
+    const generation = scope?.session?.state === "active" ? scope.session.generation : null;
+    const activity = activities.find(({ id }) => id === activityId);
+    const answer = choiceIds[choice];
+    if (!scope || !generation || !activity || !answer) throw new Error("unavailable");
+    if (!enrolled) {
+      await scope.run(() => scope.api.enroll(generation, course.releaseId), generation);
+      enrolled = true;
+    }
+    const { attemptToken } = await scope.run(
+      () =>
+        scope.api.begin({
+          generation,
+          courseReleaseId: course.releaseId,
+          activityId,
+          activityVersionId: activity.version,
+          lessonRevisionId: activity.lessonRevision,
+        }),
+      generation,
+    );
+    const ack = await scope.run(() => scope.api.submit(attemptToken, answer), generation);
+    void cache.invalidateQueries({ queryKey: [...scope.key, generation] });
+    return ack.outcome === "passed";
+  };
+  const jumpQuestions = (unitIndex: number): JumpQuestion[] =>
+    spread(
+      row.modules
+        .slice(0, unitIndex)
+        .flatMap((module) => module.nodes)
+        .flatMap((node) => {
+          const lesson = authored.get(node.lesson.id);
+          const activityId = node.activityId;
+          return node.state !== "verified" && activityId && lesson
+            ? [{ id: node.lesson.id, activityId, question: lesson.question }]
+            : [];
+        }),
+      5,
+    ).map(({ id, activityId, question }) => ({
+      id,
+      prompt: word(question.prompt),
+      choices: question.options.map(word),
+      check: (choice) => check(activityId, choice),
+    }));
   let number = 0;
 
   const units: JourneyUnit[] = row.modules.map((module, index) => {
@@ -147,6 +211,10 @@ export default function CourseJourney({
           : `${done}/${total} ${t("verified", "tasdiqlangan")}`) +
         (minutes ? ` · ${minutes} ${t("min", "daqiqa")}` : ""),
       share: total ? Math.round((done / total) * 100) : 0,
+      jump:
+        index > 0 && module.nodes[0] && gated.has(module.nodes[0].lesson.id)
+          ? () => jumpQuestions(index)
+          : undefined,
       done,
       total,
       entries,
@@ -225,6 +293,7 @@ export default function CourseJourney({
               : undefined
           }
           units={units}
+          onJumped={setJumped}
           {...(focusId ? { focus: focusId } : {})}
           cue={
             target?.action === "resume"

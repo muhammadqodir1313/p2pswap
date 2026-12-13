@@ -1,8 +1,18 @@
 import { useEffect, useState, type CSSProperties, type MouseEvent, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
-import { ArrowRight, Check, LayoutGrid, List, LockKeyhole, Play, Sparkles } from "lucide-react";
+import {
+  ArrowRight,
+  Check,
+  FastForward,
+  LayoutGrid,
+  List,
+  LockKeyhole,
+  Play,
+  Sparkles,
+} from "lucide-react";
 import { local, useLanguage } from "../v2/client";
 import { JourneyConnectors } from "./JourneyConnectors";
+import { JumpQuiz, type JumpQuestion } from "./JumpQuiz";
 import {
   finishedState as finished,
   firstSentence,
@@ -187,6 +197,8 @@ export type JourneyUnit = {
   done: number;
   total: number;
   entries: JourneyEntry[];
+  /** Quiz that opens this locked unit ("Jump here"); absent when the unit is open. */
+  jump?: (() => JumpQuestion[]) | undefined;
 };
 
 /**
@@ -207,6 +219,7 @@ export function CraftedJourney({
   note,
   extra,
   cue,
+  onJumped,
 }: {
   idPrefix: string;
   /** Id of the course card heading. */
@@ -224,6 +237,8 @@ export function CraftedJourney({
   note: string;
   extra?: ReactNode | undefined;
   cue?: string | undefined;
+  /** Called after the learner passes a unit's jump quiz. */
+  onJumped?: ((unitId: string) => void) | undefined;
 }) {
   const t = local(useLanguage());
   const [outline, setOutline] = useState(false);
@@ -244,12 +259,22 @@ export function CraftedJourney({
     // Focus once on arrival.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+  const [quiz, setQuiz] = useState<{ unit: JourneyUnit; questions: JumpQuestion[] }>();
+  // One unit at a time, with the next one peeking in; the outline view lists every unit.
+  const activeIndex = Math.max(
+    0,
+    units.findIndex(({ id }) => id === active),
+  );
+  const shown = outline ? units : units.slice(activeIndex, activeIndex + 2);
   const go = (id: string) => {
     setActive(id);
-    const heading = document.getElementById("chapter-" + id);
-    const smooth = !matchMedia("(prefers-reduced-motion: reduce)").matches;
-    heading?.scrollIntoView({ block: "start", behavior: smooth ? "smooth" : "auto" });
-    heading?.focus({ preventScroll: true });
+    // The unit may mount only after this render, so look for its heading on the next frame.
+    requestAnimationFrame(() => {
+      const heading = document.getElementById("chapter-" + id);
+      const smooth = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+      heading?.scrollIntoView({ block: "start", behavior: smooth ? "smooth" : "auto" });
+      heading?.focus({ preventScroll: true });
+    });
   };
 
   return (
@@ -307,51 +332,91 @@ export function CraftedJourney({
           <p className="lr-course-note">{note}</p>
         </aside>
         <div className="lr-chapters">
-          {units.map((unit, index) => (
-            <section
-              key={unit.id}
-              data-chapter={unit.id}
-              data-motif={unit.motif}
-              aria-label={unit.title}
-            >
-              <header className="lr-unit">
-                <div>
-                  <p className="lr-unit-index">{t("Unit", "Bo‘lim") + " " + (index + 1)}</p>
-                  <h2 id={"chapter-" + unit.id} tabIndex={-1}>
-                    {unit.title}
-                  </h2>
-                  {unit.goal && <p className="lr-unit-goal">{unit.goal}</p>}
-                  <p className="lr-unit-meta">{unit.meta}</p>
-                  <span className="lr-unit-bar" aria-hidden="true">
-                    <span style={{ inlineSize: unit.share + "%" }} />
-                  </span>
-                </div>
-                {!outline && unit.art && (
-                  <svg className="lr-unit-art" aria-hidden="true" viewBox="0 0 128 128">
-                    <path d={unit.art} />
-                  </svg>
-                )}
-              </header>
-              <JourneyLessonPath
-                version={[outline, unit.id, ...unit.entries.map((entry) => entry.state)].join("|")}
-                outline={outline}
+          {shown.map((unit, position) => {
+            const index = units.indexOf(unit);
+            const peek = !outline && position === 1;
+            return (
+              <section
+                key={unit.id}
+                data-chapter={unit.id}
+                data-motif={unit.motif}
+                data-peek={peek ? "" : undefined}
+                aria-label={unit.title}
               >
-                {unit.entries.map((entry) => (
-                  <JourneyNode
-                    key={entry.id}
-                    entry={entry}
-                    idPrefix={idPrefix}
+                {unit.jump && onJumped && (
+                  <div className="lr-jump-marker">
+                    <button
+                      type="button"
+                      className="lv2-button"
+                      onClick={() => {
+                        const questions = unit.jump?.() ?? [];
+                        if (questions.length) setQuiz({ unit, questions });
+                      }}
+                    >
+                      <FastForward aria-hidden="true" />
+                      {t("Jump here?", "Shu yerga o‘tasizmi?")}
+                    </button>
+                  </div>
+                )}
+                <div className="lr-unit-body" inert={peek}>
+                  <header className="lr-unit">
+                    <div>
+                      <p className="lr-unit-index">{t("Unit", "Bo‘lim") + " " + (index + 1)}</p>
+                      <h2 id={"chapter-" + unit.id} tabIndex={-1}>
+                        {unit.title}
+                      </h2>
+                      {unit.goal && <p className="lr-unit-goal">{unit.goal}</p>}
+                      <p className="lr-unit-meta">{unit.meta}</p>
+                      <span className="lr-unit-bar" aria-hidden="true">
+                        <span style={{ inlineSize: unit.share + "%" }} />
+                      </span>
+                    </div>
+                    {!outline && unit.art && (
+                      <svg className="lr-unit-art" aria-hidden="true" viewBox="0 0 128 128">
+                        <path d={unit.art} />
+                      </svg>
+                    )}
+                  </header>
+                  <JourneyLessonPath
+                    version={[outline, unit.id, ...unit.entries.map((entry) => entry.state)].join(
+                      "|",
+                    )}
                     outline={outline}
-                    shift={pathShift[(entry.number - 1) % pathShift.length]}
-                    cue={cue}
-                    onSelect={() => setActive(unit.id)}
-                  />
-                ))}
-              </JourneyLessonPath>
-            </section>
-          ))}
+                  >
+                    {unit.entries.map((entry) => (
+                      <JourneyNode
+                        key={entry.id}
+                        entry={entry}
+                        idPrefix={idPrefix}
+                        outline={outline}
+                        shift={pathShift[(entry.number - 1) % pathShift.length]}
+                        cue={cue}
+                        onSelect={() => setActive(unit.id)}
+                      />
+                    ))}
+                  </JourneyLessonPath>
+                </div>
+              </section>
+            );
+          })}
+          {!outline && activeIndex + 2 < units.length && (
+            <p className="lr-unit-more">
+              {t("More units ahead", "Keyingi bo‘limlar")}: {units.length - activeIndex - 2}
+            </p>
+          )}
         </div>
       </div>
+      {quiz && (
+        <JumpQuiz
+          title={quiz.unit.title}
+          questions={quiz.questions}
+          onPass={() => {
+            onJumped?.(quiz.unit.id);
+            go(quiz.unit.id);
+          }}
+          onClose={() => setQuiz(undefined)}
+        />
+      )}
     </section>
   );
 }

@@ -473,3 +473,77 @@
 .lr-challenge code {
   white-space: pre-wrap;
 }
+
+/* Journey: one unit at a time, the next one peeking in, and "Jump here" (13 December 2026). */
+.lr-journey[data-crafted] .lr-chapters > section[data-peek] {
+  position: relative;
+  max-block-size: 22rem;
+  overflow: hidden;
+}
+.lr-journey[data-crafted] .lr-chapters > section[data-peek] .lr-unit-body {
+  opacity: 0.32;
+  filter: blur(1.5px);
+  mask-image: linear-gradient(to bottom, #000 25%, transparent 92%);
+}
+.lr-jump-marker {
+  display: flex;
+  justify-content: center;
+  margin-block: 1.4rem 1rem;
+}
+.lr-jump-marker .lv2-button {
+  gap: 0.5rem;
+}
+.lr-unit-more {
+  margin-block-start: 0.5rem;
+  color: var(--lv2-muted);
+  font-size: 0.85rem;
+  text-align: center;
+}
+.lr-jump-quiz {
+  inline-size: min(34rem, calc(100vw - 2rem));
+  padding: 1.4rem;
+  border: 1px solid var(--lv2-line, #d9d9d0);
+  border-radius: 1rem;
+  background: var(--lv2-surface, #fff);
+  color: inherit;
+}
+.lr-jump-quiz::backdrop {
+  background: rgb(0 0 0 / 0.45);
+}
+.lr-jump-quiz header {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.2rem 1rem;
+  margin-block-end: 1rem;
+}
+.lr-jump-quiz header .lr-action {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+}
+.lr-jump-quiz form,
+.lr-jump-result {
+  display: grid;
+  gap: 0.8rem;
+}
+.lr-jump-result {
+  justify-items: center;
+  text-align: center;
+}
+.lr-jump-prompt {
+  font-weight: 600;
+}
+.lr-jump-code {
+  overflow-x: auto;
+  padding: 0.8rem;
+  border-radius: 0.6rem;
+  background: #161a16;
+  color: #e8f5d0;
+  font-size: 0.85rem;
+}
+.lr-jump-quiz fieldset {
+  display: grid;
+  gap: 0.5rem;
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
