@@ -51,6 +51,16 @@ export function chatEmulatorWritesEnabled(env = process.env): boolean {
   );
 }
 
+/** Staging (founder, 13 December 2026): chat writes on peerswap-staging only, never production. */
+export function chatStagingWritesEnabled(env = process.env): boolean {
+  return (
+    env.CHAT_REQUESTS_STAGING_ENABLED === "true" &&
+    env.GCLOUD_PROJECT === "peerswap-staging" &&
+    env.PEERSWAP_LEARNING_TARGET === "staging" &&
+    !env.FIRESTORE_EMULATOR_HOST
+  );
+}
+
 function input(operation: ChatOperation, raw: unknown): Record<string, string> {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) throw invalid();
   const data = raw as Record<string, unknown>;

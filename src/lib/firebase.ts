@@ -33,13 +33,17 @@ export const emulatorSettings = resolveEmulatorSettings(
   import.meta.env["VITE_D4_QA"] === "true",
 );
 export const chatWorkspaceEnabled =
-  import.meta.env.DEV &&
-  !!emulatorSettings &&
-  (emulatorSettings.projectId === "demo-peerswap-chat-ui" ||
-    emulatorSettings.projectId === "demo-peerswap-chat-activity" ||
-    (import.meta.env["VITE_D4_QA"] === "true" &&
-      emulatorSettings.projectId === "demo-peerswap-d4-qa") ||
-    /^demo-peerswap-chat-demoday(?:-[a-z0-9]+)?$/.test(emulatorSettings.projectId));
+  (import.meta.env.DEV &&
+    !!emulatorSettings &&
+    (emulatorSettings.projectId === "demo-peerswap-chat-ui" ||
+      emulatorSettings.projectId === "demo-peerswap-chat-activity" ||
+      (import.meta.env["VITE_D4_QA"] === "true" &&
+        emulatorSettings.projectId === "demo-peerswap-d4-qa") ||
+      /^demo-peerswap-chat-demoday(?:-[a-z0-9]+)?$/.test(emulatorSettings.projectId))) ||
+  // Staging (founder, 13 December 2026): the server opens chat only on peerswap-staging too.
+  (firebaseTarget === "staging" &&
+    !emulatorSettings &&
+    import.meta.env["VITE_CHAT_STAGING"] === "true");
 const appConfig = emulatorSettings
   ? {
       projectId: emulatorSettings.projectId,

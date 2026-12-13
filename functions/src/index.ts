@@ -11,7 +11,12 @@ import { onCall, HttpsError, type CallableRequest } from "firebase-functions/v2/
 import { onSchedule } from "firebase-functions/v2/scheduler";
 import { logger } from "firebase-functions";
 import { createHash } from "node:crypto";
-import { createChatService, chatEmulatorWritesEnabled, type ChatOperation } from "./chat";
+import {
+  createChatService,
+  chatEmulatorWritesEnabled,
+  chatStagingWritesEnabled,
+  type ChatOperation,
+} from "./chat";
 import { d4QaEnvironment, assertD4QaIdentity } from "./d4-qa";
 import {
   activityEnvironment,
@@ -135,9 +140,9 @@ export function getChatDb() {
 
 function chatCallable(operation: ChatOperation) {
   return onCall({ cors: true }, (request) => {
-    if (!request.auth) throw new HttpsError("unauthenticated", "Avval hisobingizga kiring.");
+    // Fail before obtaining a database handle. Emulator, or peerswap-staging behind its own switch.
     // Fail before obtaining a database handle. No production enable switch in Phase 2.
-    if (!chatEmulatorWritesEnabled()) {
+    if (!chatEmulatorWritesEnabled() && !chatStagingWritesEnabled()) {
       throw new HttpsError("failed-precondition", "Chat so‘rovlari hozircha yoqilmagan.");
     }
     return createChatService(getChatDb(), { enabled: true })(operation, request);
