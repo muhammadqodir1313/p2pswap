@@ -127,7 +127,11 @@ function Study({
   );
   const next = lessons[index + 1];
   const previous = index > 0 ? lessons[index - 1] : undefined;
-  const projectLocked = !practiced.has("py-combine");
+  // Step by step (founder, 13 December 2026): a lesson opens once the one before it is practised.
+  const locked = (id: string) => {
+    const at = lessons.findIndex((item) => item.id === id);
+    return at > 0 && !practiced.has(lessons[at - 1]!.id);
+  };
   const resume = lessons.find(({ id }) => !practiced.has(id)) ?? lessons[0];
   // Lessons with authored steps open as short steps; the full workspace is one click away.
   const [fullLesson, setFullLesson] = useState<string>();
@@ -169,7 +173,7 @@ function Study({
             <span className="lr-nav-label">{t("Journey", "O‘quv yo‘li")}</span>
           </Link>
         )}
-        {lesson && !stepMode && !(projectLocked && lesson.id === "py-project") && (
+        {lesson && !stepMode && !locked(lesson.id) && (
           <span className="lr-lesson-order">
             {previous && (
               <Link
@@ -181,7 +185,7 @@ function Study({
                 <span className="lr-nav-label">{t("Previous lesson", "Oldingi dars")}</span>
               </Link>
             )}
-            {next && !(projectLocked && next.id === "py-project") && (
+            {next && !locked(next.id) && (
               <Link
                 className="lr-action lr-next"
                 to={lessonRoute}
@@ -224,21 +228,19 @@ function Study({
           </header>
           {resume && <PythonJourney practiced={practiced} current={resume.id} />}
         </>
-      ) : lesson && projectLocked && lesson.id === "py-project" ? (
+      ) : lesson && previous && locked(lesson.id) ? (
         <header className="lv2-python-intro">
           <h1 id="python-study-title" ref={heading} tabIndex={-1}>
-            {t("Project locked", "Loyiha yopiq")}
+            {t("Lesson locked", "Dars yopiq")}
           </h1>
           <p>
-            {t(
-              "Practice Functions and lists to open the project.",
-              "Loyihani ochish uchun Funksiyalar va ro‘yxatlar darsini mashq qiling.",
-            )}
+            {t("Finish the previous lesson first:", "Avval oldingi darsni tugating:")}{" "}
+            {previous.title[locale === "uz" ? 0 : 1]}
           </p>
           <Link
             className="lv2-button"
             to={lessonRoute}
-            params={{ ...courseParams, lessonId: "py-combine" }}
+            params={{ ...courseParams, lessonId: previous.id }}
           >
             {t("Open prerequisite", "Kerakli darsni ochish")}
           </Link>
@@ -258,7 +260,7 @@ function Study({
             onFinish={() => storePractice(lesson.id)}
             done={
               <div className="ls-done-actions">
-                {next && !(next.id === "py-project" && projectLocked) && (
+                {next && !locked(next.id) && (
                   <Link
                     className="lv2-button"
                     to={lessonRoute}
@@ -303,7 +305,7 @@ function Study({
             practiced={practiced.has(lesson.id)}
             owner={owner}
             onPractice={() => storePractice(lesson.id)}
-            nextLesson={next?.id === "py-project" && projectLocked ? undefined : next}
+            nextLesson={next && !locked(next.id) ? next : undefined}
             exampleOutput={lesson.exampleOutput ?? workedOutput[lesson.id]}
           />
           <p role="status" className="lv2-python-muted">

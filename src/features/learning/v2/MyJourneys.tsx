@@ -1,0 +1,87 @@
+import { useState } from "react";
+import { Link } from "@tanstack/react-router";
+import { ArrowRight } from "lucide-react";
+import type { CourseRelease } from "../content/schema";
+import { courseLessons as pythonLessons } from "../content/python-course/course";
+import { useJourneyProgress } from "../persistence/journey-progress";
+import { useLearningScope } from "../persistence/scope";
+import { openDraft } from "../workspace/drafts";
+import { local, useLanguage } from "./client";
+import { pythonStudyCourse, pythonStudyRelease } from "./python-study-id";
+
+type Track = { pathId: string; kicker: string; course: CourseRelease };
+
+const pythonIds = new Set(pythonLessons.map(({ id }) => id));
+
+/** Python practice is a local formative draft (same key PythonStudy writes); read-only here. */
+function usePythonPracticed() {
+  const scope = useLearningScope();
+  const generation = scope?.session?.state === "active" ? scope.session.generation : null;
+  const [count] = useState(() => {
+    if (!scope || !generation || scope.closing) return 0;
+    const draft = openDraft(
+      {
+        environment: scope.api.key,
+        uid: scope.uid,
+        generation,
+        release: pythonStudyRelease,
+        lesson: "course",
+        activity: "formative-study",
+      },
+      "",
+      () => false,
+    );
+    return new Set(draft.text.split(",").filter((id) => pythonIds.has(id))).size;
+  });
+  return count;
+}
+
+/**
+ * "My journeys": courses the learner has started, from server-verified enrollments (journey
+ * tracks) and the local Python practice draft. Hidden until something is started.
+ */
+export function MyJourneys({ tracks }: { tracks: readonly Track[] }) {
+  const locale = useLanguage();
+  const t = local(locale);
+  const map = useJourneyProgress(tracks.map(({ course }) => course));
+  const python = usePythonPracticed();
+  const rows = [
+    ...(python > 0
+      ? [
+          {
+            pathId: pythonStudyCourse,
+            title: t("Python for beginners", "Boshlovchilar uchun Python"),
+            progress: `${python}/${pythonIds.size} ${t("practised", "mashq qilingan")}`,
+          },
+        ]
+      : []),
+    ...map.courseRows.flatMap((row, index) => {
+      const track = tracks[index];
+      if (!track || !row.source?.enrollment) return [];
+      return [
+        {
+          pathId: track.pathId,
+          title: row.course.title[locale] ?? row.course.title["uz"] ?? track.kicker,
+          progress: `${row.completed}/${row.required} ${t("verified", "tasdiqlangan")}`,
+        },
+      ];
+    }),
+  ];
+  if (!rows.length) return null;
+  return (
+    <section className="lv2-track-index lv2-my-journeys" aria-labelledby="lv2-my-journeys">
+      <h2 id="lv2-my-journeys">{t("My journeys", "Mening yo‘llarim")}</h2>
+      <ul>
+        {rows.map(({ pathId, title, progress }) => (
+          <li key={pathId}>
+            <strong>{title}</strong>
+            <span>{progress}</span>
+            <Link className="lv2-text-button" to="/learn/paths/$pathId" params={{ pathId }}>
+              {t("Continue", "Davom etish")} <ArrowRight size={15} aria-hidden="true" />
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}

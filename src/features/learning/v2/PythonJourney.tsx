@@ -43,9 +43,12 @@ export default function PythonJourney({
   const locale = useLanguage();
   const t = local(locale);
   const word = (pair: readonly [string, string]) => pair[locale === "uz" ? 0 : 1];
-  const projectLocked = !practiced.has("py-combine");
-  const locked = (id: string) => id === "py-project" && projectLocked;
   const allLessons = pythonModules.flatMap(({ lessons }) => lessons);
+  // Step by step: a lesson opens once the one before it is practised.
+  const locked = (id: string) => {
+    const at = allLessons.findIndex((item) => item.id === id);
+    return at > 0 && !practiced.has(allLessons[at - 1]!.id);
+  };
   const byId = new Map(allLessons.map((item) => [item.id, item]));
   const state = (id: string): NodeState => {
     const item = byId.get(id);
@@ -97,10 +100,7 @@ export default function PythonJourney({
     stateLabel: label(item.id),
     kindLabel: kindLabel(lessonKind(item)),
     actionLabel: action(item.id),
-    lockReason: t(
-      "Practice Functions and lists first.",
-      "Avval Funksiyalar va ro‘yxatlarni mashq qiling.",
-    ),
+    lockReason: t("Finish the previous lesson first.", "Avval oldingi darsni tugating."),
     project: item.id === "py-project",
     reached: reached(item.id),
     number: numberOf(chapter, index),

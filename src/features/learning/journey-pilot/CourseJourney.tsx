@@ -71,6 +71,16 @@ export default function CourseJourney({
   const focusId = current?.startsWith(course.releaseId + ":")
     ? current.slice(course.releaseId.length + 1)
     : undefined;
+  // Step by step (founder, 13 December 2026): only the first unfinished required lesson is open.
+  const gated = new Set<string>();
+  if (row.source?.state === "known") {
+    let open = true;
+    for (const node of row.modules.flatMap((module) => module.nodes)) {
+      if (node.state === "verified") continue;
+      if (!open) gated.add(node.lesson.id);
+      else if (node.activityId) open = false;
+    }
+  }
   let number = 0;
 
   const units: JourneyUnit[] = row.modules.map((module, index) => {
@@ -80,7 +90,7 @@ export default function CourseJourney({
       const state: NodeState =
         progress === "verified"
           ? "verified"
-          : progress === "unavailable"
+          : progress === "unavailable" || gated.has(lesson.id)
             ? "locked"
             : lesson.id === resumeId
               ? "current"
@@ -116,7 +126,9 @@ export default function CourseJourney({
             : state === "current" && target?.action === "resume"
               ? t("Continue lesson", "Darsni davom ettirish")
               : t("Start lesson", "Darsni boshlash"),
-        lockReason: i18n("learning.journey.unavailable"),
+        lockReason: gated.has(lesson.id)
+          ? t("Finish the previous lesson first.", "Avval oldingi darsni tugating.")
+          : i18n("learning.journey.unavailable"),
         reached: state === "verified" || state === "current",
         number,
         link: { courseId: course.courseId, lessonId: lesson.id, ...(search ? { search } : {}) },
