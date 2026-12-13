@@ -118,3 +118,10 @@ Render servisi:
 | Maxfiy (asoschi kiritadi) | `PEERSWAP_LEARNING_ACTIVE_KEY`, `PEERSWAP_LEARNING_KEYS`, secret file `service-account.json` |
 
 Sayt build'i: `VITE_FIREBASE_TARGET=staging`, `VITE_FUNCTIONS_URL=https://<render-servis>.onrender.com`.
+
+## Staging manzili (13-dekabr 2026)
+
+- Sayt: https://peerswap-staging.peerswap.workers.dev (Cloudflare Worker `peerswap-staging`, subdomain `peerswap.workers.dev`).
+- API: https://peerswap-staging-api.onrender.com.
+- Deploy: `.env.production.example` + `VITE_FIREBASE_TARGET=staging` va `VITE_FUNCTIONS_URL` bilan `npm run build`, keyin `npx wrangler deploy --config .output/server/wrangler.json --name peerswap-staging`.
+- Worker bepul tarif chegarasiga yaqin: gzip 2.94 MB, chegara 3 MB.

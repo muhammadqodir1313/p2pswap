@@ -30,6 +30,9 @@ async function bytes(url: string) {
 }
 
 function loadPythonAssets() {
+  // The runner is browser-only; keeping Pyodide out of the SSR bundle also keeps its raw
+  // source (which the SSR build emits as an invalid module) out of the Cloudflare upload.
+  if (import.meta.env.SSR) return Promise.reject(new Error("runtime asset unavailable"));
   pythonAssets ??= Promise.all([
     import("pyodide/pyodide.mjs?raw").then((module) => module.default),
     import("pyodide/pyodide.asm.mjs?raw").then((module) => module.default),
