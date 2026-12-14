@@ -17,6 +17,7 @@ import { normalizePrivateMessage } from "../../../functions/src/chat-text";
 import { fetchPrivateMessagePage, outgoingMessageReceipt } from "@/lib/private-message-history";
 import { Peer, PeerProfile } from "./Peer";
 import { Report } from "./Consent";
+import { MessageBody, type MessageChange } from "./MessageBody";
 import { conversationRef, useRows, useRecord } from "./data";
 import { useAction, useActive, useOnline, chatError } from "./actions";
 import { useDisplayRead } from "./useDisplayRead";
@@ -33,6 +34,8 @@ type Message = {
   senderId: string;
   text: string;
   createdAt: Timestamp;
+  editedAt?: Timestamp | null;
+  deletedAt?: Timestamp;
 };
 export function Conversation({ uid, id, back }: { uid: string; id: string; back: () => void }) {
   const { t } = useTranslation();
@@ -227,6 +230,20 @@ function Messages({
       });
   }, [head.rows]);
   const rows = useMemo(() => archive.slice().sort((a, b) => a.sequence - b.sequence), [archive]);
+  // Show an edit or delete at once; the live listener confirms it for recent messages.
+  const patch = (messageId: string, change: MessageChange) =>
+    setArchive((prev) =>
+      prev.map((m) =>
+        m.id !== messageId
+          ? m
+          : {
+              ...m,
+              text: change.text,
+              ...(change.edited ? { editedAt: m.createdAt } : {}),
+              ...(change.deleted ? { deletedAt: m.createdAt } : {}),
+            },
+      ),
+    );
   const cursor = parent.readState?.readSequence[parent.participantIds.indexOf(uid)] ?? 0;
   const [draft, setDraft] = useState(
       () => cache.getQueryData<ComposerDraft>(["chat-draft", uid, id])?.text ?? "",
@@ -424,11 +441,20 @@ function Messages({
                 data-message-id={m.id}
                 data-message-sequence={m.sequence}
               >
-                <p>{m.text}</p>
+                <MessageBody
+                  conversationId={id}
+                  messageId={m.id}
+                  text={m.text}
+                  mine={m.senderId === uid}
+                  sequence={m.sequence}
+                  deleted={Boolean(m.deletedAt)}
+                  onChanged={(change) => patch(m.id, change)}
+                />
                 <small>
                   {m.createdAt
                     .toDate()
                     .toLocaleTimeString("uz-UZ", { hour: "2-digit", minute: "2-digit" })}
+                  {m.editedAt && !m.deletedAt && " · " + t("chatMessage.edited")}
                   {m.senderId === uid &&
                     " · " +
                       (outgoingMessageReceipt(m, uid, parent) === "read"

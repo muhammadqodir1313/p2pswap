@@ -711,5 +711,17 @@
     "lessonTitle": "Practice: CTF challenge",
     "lessonBody": "Try the lesson topic on a fictional system: find the hidden flag and the server checks it.",
     "lessonOpen": "Open the challenge"
+  },
+  "chatMessage": {
+    "edit": "Edit",
+    "delete": "Delete",
+    "save": "Save",
+    "cancel": "Cancel",
+    "confirmDelete": "Delete this message?",
+    "yes": "Yes, delete",
+    "deleted": "Message deleted",
+    "edited": "edited",
+    "editLabel": "Edit message",
+    "actions": "Message actions"
   }
 }

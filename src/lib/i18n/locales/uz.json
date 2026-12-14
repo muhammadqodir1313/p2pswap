@@ -903,5 +903,17 @@
     "lessonTitle": "Amaliyot: CTF topshirig‘i",
     "lessonBody": "Darsdagi mavzuni xayoliy tizimda sinab ko‘ring: yashirin flagni toping, server uni tekshiradi.",
     "lessonOpen": "Topshiriqni ochish"
+  },
+  "chatMessage": {
+    "edit": "Tahrirlash",
+    "delete": "O‘chirish",
+    "save": "Saqlash",
+    "cancel": "Bekor qilish",
+    "confirmDelete": "Xabar o‘chirilsinmi?",
+    "yes": "Ha, o‘chirish",
+    "deleted": "Xabar o‘chirildi",
+    "edited": "tahrirlangan",
+    "editLabel": "Xabarni tahrirlash",
+    "actions": "Xabar amallari"
   }
 }

@@ -462,3 +462,60 @@ body:has(.dm-workspace) .firebase-emulator-warning {
     font-size: 16px;
   }
 }
+
+/* Edit and delete your own messages (14 December 2026). */
+.chat-bubble {
+  position: relative;
+}
+.chat-message-actions {
+  display: inline-flex;
+  gap: 0.15rem;
+  float: right;
+  margin-inline-start: 0.5rem;
+  opacity: 0;
+  transition: opacity 120ms ease;
+}
+.chat-bubble:hover .chat-message-actions,
+.chat-bubble:focus-within .chat-message-actions {
+  opacity: 1;
+}
+@media (hover: none) {
+  .chat-message-actions {
+    opacity: 1;
+  }
+}
+.chat-message-actions button {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
+  border-radius: 0.5rem;
+  color: var(--muted-foreground);
+}
+.chat-message-actions button:hover,
+.chat-message-actions button:focus-visible {
+  background: color-mix(in srgb, var(--foreground) 8%, transparent);
+  color: var(--foreground);
+}
+.chat-message-actions svg {
+  inline-size: 0.95rem;
+  block-size: 0.95rem;
+}
+.chat-deleted {
+  font-style: italic;
+  color: var(--muted-foreground);
+}
+.chat-edit {
+  display: grid;
+  gap: 0.4rem;
+  min-inline-size: min(22rem, 70vw);
+}
+.chat-edit-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.4rem;
+  margin-top: 0.35rem;
+  font-size: 0.85rem;
+}

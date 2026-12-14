@@ -12,6 +12,7 @@ const https_1 = require("firebase-functions/v2/https");
 const chat_access_1 = require("./chat-access");
 const chat_read_1 = require("./chat-read");
 const private_message_1 = require("./private-message");
+const message_edit_1 = require("./message-edit");
 const chat_text_1 = require("./chat-text");
 const d4_qa_1 = require("./d4-qa");
 const DAY = 24 * 60 * 60 * 1000;
@@ -95,6 +96,8 @@ function createChatService(db, options) {
             throw unavailable();
         if (operation === "send")
             return (0, private_message_1.sendMessage)(db, actor, request.data, options.now);
+        if (operation === "edit" || operation === "delete")
+            return (0, message_edit_1.changeMessage)(db, actor, operation, request.data, options.now);
         if (operation === "read" || operation === "initialize")
             return (0, chat_read_1.readOperation)(db, actor, operation, request.data);
         const data = input(operation, request.data);

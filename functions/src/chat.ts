@@ -11,6 +11,7 @@ import {
   notifyMessage,
 } from "./chat-read";
 import { sendMessage } from "./private-message";
+import { changeMessage } from "./message-edit";
 import { normalizeChatIntroduction } from "./chat-text";
 import { d4QaEnvironment } from "./d4-qa";
 
@@ -18,6 +19,8 @@ export type ChatOperation =
   | "read"
   | "initialize"
   | "send"
+  | "edit"
+  | "delete"
   | "create"
   | "accept"
   | "reject"
@@ -116,6 +119,8 @@ export function createChatService(
     const actor = id(request.auth.uid);
     if (!options.enabled) throw unavailable();
     if (operation === "send") return sendMessage(db, actor, request.data, options.now);
+    if (operation === "edit" || operation === "delete")
+      return changeMessage(db, actor, operation, request.data, options.now);
     if (operation === "read" || operation === "initialize")
       return readOperation(db, actor, operation, request.data);
     const data = input(operation, request.data);

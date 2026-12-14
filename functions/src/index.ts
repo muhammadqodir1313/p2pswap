@@ -166,6 +166,8 @@ export const exchangeSessionSignal = onCall({ cors: true }, (request) => {
 export const markConversationRead = chatCallable("read");
 export const initializeConversationReads = chatCallable("initialize");
 export const sendPrivateMessage = chatCallable("send");
+export const editPrivateMessage = chatCallable("edit");
+export const deletePrivateMessage = chatCallable("delete");
 export const createChatRequest = chatCallable("create");
 export const acceptChatRequest = chatCallable("accept");
 export const rejectChatRequest = chatCallable("reject");
