@@ -7,6 +7,7 @@ import { useJourneyProgress } from "../persistence/journey-progress";
 import { useLearningScope } from "../persistence/scope";
 import { openDraft } from "../workspace/drafts";
 import { local, useLanguage } from "./client";
+import { readPythonPractice } from "./python-marks";
 import { pythonStudyCourse, pythonStudyRelease } from "./python-study-id";
 
 type Track = { pathId: string; kicker: string; course: CourseRelease };
@@ -32,7 +33,10 @@ function usePythonPracticed() {
       "",
       () => false,
     );
-    return new Set(draft.text.split(",").filter((id) => pythonIds.has(id))).size;
+    return new Set([
+      ...readPythonPractice(scope.uid, pythonIds),
+      ...draft.text.split(",").filter((id) => pythonIds.has(id)),
+    ]).size;
   }, [scope, generation]);
 }
 

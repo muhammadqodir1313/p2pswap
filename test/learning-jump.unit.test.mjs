@@ -42,3 +42,22 @@ test("spread keeps order and caps the count", () => {
   assert.deepEqual(spread([1, 2, 3], 5), [1, 2, 3]);
   assert.deepEqual(spread([0, 1, 2, 3, 4, 5, 6, 7, 8, 9], 5), [0, 2, 4, 6, 8]);
 });
+
+test("python practice marks survive per account and clear on erase", async () => {
+  const store = new Map();
+  globalThis.localStorage = {
+    getItem: (k) => (store.has(k) ? store.get(k) : null),
+    setItem: (k, v) => store.set(k, String(v)),
+    removeItem: (k) => store.delete(k),
+  };
+  const { readPythonPractice, savePythonPractice, clearPythonPractice } =
+    await import("../src/features/learning/v2/python-marks.ts");
+  const known = new Set(["a", "b"]);
+  assert.deepEqual(readPythonPractice("u1", known), []);
+  assert.equal(savePythonPractice("u1", ["a", "zzz"]), true);
+  assert.deepEqual(readPythonPractice("u1", known), ["a"]);
+  assert.deepEqual(readPythonPractice("u2", known), []);
+  clearPythonPractice("u1");
+  assert.deepEqual(readPythonPractice("u1", known), []);
+  delete globalThis.localStorage;
+});

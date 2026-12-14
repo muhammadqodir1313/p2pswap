@@ -17,6 +17,7 @@ import { useLearningScope } from "../persistence/scope";
 import { openDraft } from "../workspace/drafts";
 import { useJump } from "../course-ui/jump";
 import { pythonLocked, pythonUnitIds } from "./python-gate";
+import { readPythonPractice, savePythonPractice } from "./python-marks";
 import { useWorkspaceTheme } from "@/components/workspace/useWorkspaceTheme";
 import { useTranslation } from "@/lib/i18n";
 import { activateFeedbackAudio, setEnabled, useFeedbackSound } from "../activities/feedback-audio";
@@ -118,8 +119,13 @@ function Study({
         )
       : null,
   );
+  // Older marks lived in the code draft, which sign-out clears; merge them into the kept store.
   const [practiced, setPracticed] = useState(
-    () => new Set(draft?.text.split(",").filter((id) => lessonIds.has(id))),
+    () =>
+      new Set([
+        ...(owner ? readPythonPractice(owner.scope.uid, lessonIds) : []),
+        ...(draft?.text.split(",").filter((id) => lessonIds.has(id)) ?? []),
+      ]),
   );
   const [saved, setSaved] = useState(true);
   const index = lessonId ? lessons.findIndex(({ id }) => id === lessonId) : -1;
@@ -148,7 +154,14 @@ function Study({
     if (practiced.has(id)) return;
     const updated = new Set(practiced).add(id);
     setPracticed(updated);
-    setSaved(draft?.save([...updated].join(",")) === "saved");
+    setSaved(
+      Boolean(
+        owner &&
+        !owner.scope.closing &&
+        auth.currentUser?.uid === owner.scope.uid &&
+        savePythonPractice(owner.scope.uid, updated),
+      ),
+    );
   };
 
   return (
