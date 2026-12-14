@@ -50,8 +50,11 @@ export function MyJourneys({ tracks }: { tracks: readonly Track[] }) {
       ? [
           {
             pathId: pythonStudyCourse,
+            kicker: "Python",
             title: t("Python for beginners", "Boshlovchilar uchun Python"),
-            progress: `${python}/${pythonIds.size} ${t("practised", "mashq qilingan")}`,
+            done: python,
+            total: pythonIds.size,
+            unit: t("practised", "mashq qilingan"),
           },
         ]
       : []),
@@ -61,26 +64,47 @@ export function MyJourneys({ tracks }: { tracks: readonly Track[] }) {
       return [
         {
           pathId: track.pathId,
+          kicker: track.kicker,
           title: row.course.title[locale] ?? row.course.title["uz"] ?? track.kicker,
-          progress: `${row.completed}/${row.required} ${t("verified", "tasdiqlangan")}`,
+          done: row.completed,
+          total: row.required,
+          unit: t("verified", "tasdiqlangan"),
         },
       ];
     }),
   ];
   if (!rows.length) return null;
   return (
-    <section className="lv2-track-index lv2-my-journeys" aria-labelledby="lv2-my-journeys">
+    <section className="lv2-my-journeys" aria-labelledby="lv2-my-journeys">
       <h2 id="lv2-my-journeys">{t("My journeys", "Mening yo‘llarim")}</h2>
       <ul>
-        {rows.map(({ pathId, title, progress }) => (
-          <li key={pathId}>
-            <strong>{title}</strong>
-            <span>{progress}</span>
-            <Link className="lv2-text-button" to="/learn/paths/$pathId" params={{ pathId }}>
-              {t("Continue", "Davom etish")} <ArrowRight size={15} aria-hidden="true" />
-            </Link>
-          </li>
-        ))}
+        {rows.map(({ pathId, kicker, title, done, total, unit }) => {
+          const share = total ? Math.round((done / total) * 100) : 0;
+          return (
+            <li key={pathId}>
+              <p className="lv2-meta">{kicker}</p>
+              <h3>{title}</h3>
+              <div className="lv2-my-progress">
+                <span
+                  className="lv2-my-bar"
+                  role="progressbar"
+                  aria-valuenow={share}
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-label={title}
+                >
+                  <span style={{ inlineSize: share + "%" }} />
+                </span>
+                <small>
+                  {done}/{total} {t("lessons", "dars")} {unit} · {share}%
+                </small>
+              </div>
+              <Link className="lv2-button" to="/learn/paths/$pathId" params={{ pathId }}>
+                {t("Continue", "Davom etish")} <ArrowRight size={17} aria-hidden="true" />
+              </Link>
+            </li>
+          );
+        })}
       </ul>
     </section>
   );
