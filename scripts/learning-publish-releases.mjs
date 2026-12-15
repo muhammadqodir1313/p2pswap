@@ -6,16 +6,23 @@
 //
 //   FIRESTORE_EMULATOR_HOST=127.0.0.1:8187 GCLOUD_PROJECT=demo-peerswap-chat-ui \
 //     node scripts/learning-publish-releases.mjs [--dry-run]
+// Staging (founder, 13 December 2026): GCLOUD_PROJECT=peerswap-staging PEERSWAP_LEARNING_TARGET=staging
+// GOOGLE_APPLICATION_CREDENTIALS=<staging service account>, with no emulator hosts set.
 import { createRequire } from "node:module";
 
 const project = process.env.GCLOUD_PROJECT ?? "";
-if (
-  !/^(127\.0\.0\.1|localhost):\d+$/.test(process.env.FIRESTORE_EMULATOR_HOST ?? "") ||
-  !project.startsWith("demo-") ||
-  process.env.GOOGLE_APPLICATION_CREDENTIALS ||
-  process.env.PEERSWAP_LEARNING_TARGET
-) {
-  console.error("Refused: this script runs only against a local emulator with a demo- project.");
+const emulator =
+  /^(127\.0\.0\.1|localhost):\d+$/.test(process.env.FIRESTORE_EMULATOR_HOST ?? "") &&
+  project.startsWith("demo-") &&
+  !process.env.GOOGLE_APPLICATION_CREDENTIALS &&
+  !process.env.PEERSWAP_LEARNING_TARGET;
+const staging =
+  project === "peerswap-staging" &&
+  process.env.PEERSWAP_LEARNING_TARGET === "staging" &&
+  !!process.env.GOOGLE_APPLICATION_CREDENTIALS &&
+  !process.env.FIRESTORE_EMULATOR_HOST;
+if (!emulator && !staging) {
+  console.error("Refused: this script runs only against a local emulator or peerswap-staging.");
   process.exit(2);
 }
 

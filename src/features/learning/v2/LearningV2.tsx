@@ -20,6 +20,7 @@ import { catalog, pathCourses } from "../content/catalog";
 import { courseLessons } from "../content/schema";
 import { catalogHidden, journeyPilots } from "../journey-pilot/pilots";
 import { CourseLab } from "./CourseLab";
+import { MyJourneys } from "./MyJourneys";
 import { pythonStudyCourse } from "./python-study-id";
 import "./v2.css";
 import "./learning-rebuild.css";
@@ -138,6 +139,7 @@ export function CatalogV2() {
           </Link>
         )}
       </section>
+      <MyJourneys tracks={journeyTracks} />
       <div className="lv2-filters">
         <label>
           <Search size={18} aria-hidden="true" />
@@ -175,10 +177,10 @@ export function CatalogV2() {
             </p>
             <Link
               className="lv2-button"
-              to="/learn/courses/$courseId"
-              params={{ courseId: pythonStudyCourse }}
+              to="/learn/paths/$pathId"
+              params={{ pathId: pythonStudyCourse }}
             >
-              {t("Explore Python", "Python kursini ko‘rish")}{" "}
+              {t("Open learning journey", "O‘quv yo‘lini ochish")}{" "}
               <ArrowRight size={17} aria-hidden="true" />
             </Link>
           </div>

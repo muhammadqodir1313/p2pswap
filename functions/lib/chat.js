@@ -2,6 +2,7 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.chatPairKey = void 0;
 exports.chatEmulatorWritesEnabled = chatEmulatorWritesEnabled;
+exports.chatStagingWritesEnabled = chatStagingWritesEnabled;
 exports.createChatService = createChatService;
 const chat_keys_1 = require("./chat-keys");
 var chat_keys_2 = require("./chat-keys");
@@ -11,6 +12,7 @@ const https_1 = require("firebase-functions/v2/https");
 const chat_access_1 = require("./chat-access");
 const chat_read_1 = require("./chat-read");
 const private_message_1 = require("./private-message");
+const message_edit_1 = require("./message-edit");
 const chat_text_1 = require("./chat-text");
 const d4_qa_1 = require("./d4-qa");
 const DAY = 24 * 60 * 60 * 1000;
@@ -34,6 +36,13 @@ function chatEmulatorWritesEnabled(env = process.env) {
     return (env.CHAT_REQUESTS_EMULATOR_ENABLED === "true" &&
         /^demo-peerswap-chat-[a-z0-9-]+$/.test(env.GCLOUD_PROJECT || "") &&
         /^(127\.0\.0\.1|localhost):\d+$/.test(env.FIRESTORE_EMULATOR_HOST || ""));
+}
+/** Staging (founder, 13 December 2026): chat writes on peerswap-staging only, never production. */
+function chatStagingWritesEnabled(env = process.env) {
+    return (env.CHAT_REQUESTS_STAGING_ENABLED === "true" &&
+        env.GCLOUD_PROJECT === "peerswap-staging" &&
+        env.PEERSWAP_LEARNING_TARGET === "staging" &&
+        !env.FIRESTORE_EMULATOR_HOST);
 }
 function input(operation, raw) {
     if (!raw || typeof raw !== "object" || Array.isArray(raw))
@@ -87,6 +96,8 @@ function createChatService(db, options) {
             throw unavailable();
         if (operation === "send")
             return (0, private_message_1.sendMessage)(db, actor, request.data, options.now);
+        if (operation === "edit" || operation === "delete")
+            return (0, message_edit_1.changeMessage)(db, actor, operation, request.data, options.now);
         if (operation === "read" || operation === "initialize")
             return (0, chat_read_1.readOperation)(db, actor, operation, request.data);
         const data = input(operation, request.data);

@@ -24,39 +24,58 @@ export const learningProductionTarget = {
   region: "us-central1",
 } as const;
 
-export type LearningTargetName = "emulator" | "production";
+/**
+ * The staging project (docs/deploy-plan/): a separate Firebase project on the no-cost plan whose
+ * callables run on a plain Node server. Chosen only by `PEERSWAP_LEARNING_TARGET=staging`.
+ */
+export const learningStagingTarget = {
+  project: "peerswap-staging",
+  database: "(default)",
+  region: "us-central1",
+} as const;
 
-/** The binding this environment asks for; anything but unset, emulator or production is refused. */
+export type LearningTargetName = "emulator" | "production" | "staging";
+
+/** The binding this environment asks for; anything but unset, emulator, production or staging is refused. */
 export function learningTargetName(env: NodeJS.ProcessEnv): LearningTargetName {
   const raw = env.PEERSWAP_LEARNING_TARGET;
   if (raw === undefined || raw === "emulator") return "emulator";
-  if (raw === "production") return "production";
+  if (raw === "production" || raw === "staging") return raw;
   throw learningError("failed-precondition", "binding");
 }
 
 // Fixed when the process loads; a later environment that asks for another target is refused.
+const requested = process.env.PEERSWAP_LEARNING_TARGET;
 const loaded: LearningTargetName =
-  process.env.PEERSWAP_LEARNING_TARGET === "production" ? "production" : "emulator";
+  requested === "production" || requested === "staging" ? requested : "emulator";
 export const learningTargetLoaded = loaded;
 
-/** Attempt tokens and release digests are bound to the target they were made for. */
-export const learningBinding = Object.values(
-  loaded === "production" ? learningProductionTarget : learningTarget,
-).join("|");
-export const learningProject =
-  loaded === "production" ? learningProductionTarget.project : learningTarget.project;
+/** The real project this process serves, or undefined for the emulator. */
+const remoteTarget =
+  loaded === "production"
+    ? learningProductionTarget
+    : loaded === "staging"
+      ? learningStagingTarget
+      : undefined;
 
-/** Emulator: loopback pages only. Production: like the app's other callables (auth is checked). */
-export const learningCors: RegExp | true =
-  loaded === "production" ? true : /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/;
+/** Attempt tokens and release digests are bound to the target they were made for. */
+export const learningBinding = Object.values(remoteTarget ?? learningTarget).join("|");
+export const learningProject = (remoteTarget ?? learningTarget).project;
+
+/** Emulator: loopback pages only. Remote: like the app's other callables (auth is checked). */
+export const learningCors: RegExp | true = remoteTarget
+  ? true
+  : /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/;
 
 export function learningError(code: ConstructorParameters<typeof HttpsError>[0], reason: string) {
   return new HttpsError(code, "O‘rganish so‘rovini bajarib bo‘lmadi.", { reason });
 }
 
-function assertProductionEnvironment(env: NodeJS.ProcessEnv) {
+function assertRemoteEnvironment(
+  env: NodeJS.ProcessEnv,
+  target: typeof learningProductionTarget | typeof learningStagingTarget,
+) {
   const fail = () => learningError("failed-precondition", "binding");
-  const target = learningProductionTarget;
   // A production run must not see a single emulator setting: a mixed environment is refused.
   if (
     env.PEERSWAP_LEARNING_EMULATOR !== undefined ||
@@ -91,7 +110,8 @@ export function assertLearningEnvironment(env: NodeJS.ProcessEnv) {
   const fail = () => learningError("failed-precondition", "binding");
   const name = learningTargetName(env);
   if (name !== loaded) throw fail();
-  if (name === "production") return assertProductionEnvironment(env);
+  if (name === "production") return assertRemoteEnvironment(env, learningProductionTarget);
+  if (name === "staging") return assertRemoteEnvironment(env, learningStagingTarget);
   if (
     env.PEERSWAP_LEARNING_EMULATOR !== "true" ||
     env.FUNCTIONS_EMULATOR !== "true" ||
@@ -142,11 +162,11 @@ const databases = new WeakMap<App, Firestore>();
 
 export function learningDatabase() {
   assertLearningEnvironment(process.env);
-  if (loaded === "production") {
+  if (remoteTarget) {
     const app = getApps().find((candidate) => candidate.name === "[DEFAULT]") ?? initializeApp();
-    if (app.options.projectId && app.options.projectId !== learningProductionTarget.project)
+    if (app.options.projectId && app.options.projectId !== remoteTarget.project)
       throw learningError("failed-precondition", "binding");
-    return getFirestore(app, learningProductionTarget.database);
+    return getFirestore(app, remoteTarget.database);
   }
   const app =
     getApps().find((candidate) => candidate.name === learningTarget.app) ??
@@ -179,7 +199,7 @@ export function learningDatabase() {
 /** Admin Auth on the same app as `learningDatabase()` (the emulator app or the default app). */
 export function learningAuth() {
   learningDatabase();
-  const name = loaded === "production" ? "[DEFAULT]" : learningTarget.app;
+  const name = remoteTarget ? "[DEFAULT]" : learningTarget.app;
   const app = getApps().find((candidate) => candidate.name === name);
   if (!app) throw learningError("failed-precondition", "binding");
   return getAuth(app);

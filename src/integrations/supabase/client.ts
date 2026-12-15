@@ -45,9 +45,6 @@ function isOfflineHost(url: string | undefined): boolean {
   return false;
 }
 
-export const DEFAULT_SUPABASE_URL = "https://sfymvxrcyamothgrkbtn.supabase.co";
-export const DEFAULT_SUPABASE_KEY = "sb_publishable_nBwy0FEsE0tK5dvXy4MBhQ_xIfOAJDN";
-
 function createSupabaseClient() {
   // E2E uses Firestore for persistent chat and local-only BroadcastChannel for typing.
   if (import.meta.env.DEV && import.meta.env["VITE_FIREBASE_EMULATORS"] === "true") {
@@ -62,16 +59,16 @@ function createSupabaseClient() {
     customUrl ||
     import.meta.env["VITE_SUPABASE_URL"] ||
     process.env["SUPABASE_URL"] ||
-    process.env["VITE_SUPABASE_URL"] ||
-    DEFAULT_SUPABASE_URL;
+    process.env["VITE_SUPABASE_URL"];
 
   const SUPABASE_PUBLISHABLE_KEY =
     customKey ||
     import.meta.env["VITE_SUPABASE_PUBLISHABLE_KEY"] ||
     process.env["SUPABASE_PUBLISHABLE_KEY"] ||
-    process.env["VITE_SUPABASE_PUBLISHABLE_KEY"] ||
-    DEFAULT_SUPABASE_KEY;
+    process.env["VITE_SUPABASE_PUBLISHABLE_KEY"];
 
+  // No built-in project: Supabase only serves the switched-off session recordings, so a build
+  // without VITE_SUPABASE_* stays local instead of calling a legacy project (docs/deploy-plan/).
   if (!SUPABASE_URL || !SUPABASE_PUBLISHABLE_KEY || isOfflineHost(SUPABASE_URL)) {
     console.info("[PeerSwap] Running in autonomous local storage mode.");
     return createMockSupabaseClient() as unknown as ReturnType<typeof createClient<Database>>;

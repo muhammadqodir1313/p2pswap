@@ -362,6 +362,12 @@
       "fallback": "Tekshiriladigan o‘rganish hozir mavjud emas. Mashqni davom ettirishingiz mumkin."
     },
     "certificate": {
+      "subtitle": "kurs tugatilgani haqida",
+      "title": "Sertifikat",
+      "motto": "O‘rgan · Ulash · O‘s",
+      "dateLabel": "Tugatilgan sana",
+      "team": "PeerSwap jamoasi",
+      "strip": "Bilim almashish hamjamiyati",
       "open": "Sertifikatni ochish",
       "loading": "Sertifikat yuklanmoqda…",
       "unavailable": "Sertifikatni hozir ko‘rsatib bo‘lmaydi.",
@@ -834,12 +840,27 @@
     "requestLoading": "So‘rov yuklanmoqda…"
   },
   "resume": {
+    "contact": "Aloqa",
+    "hintLinks": "Havolalaringizni chapdagi «Havolalar» bo‘limidan qo‘shing.",
+    "hintCourses": "Tugatgan kurslaringiz shu yerda chiqadi.",
+    "strip": "Bilim almashish hamjamiyati",
+    "basics": "Asosiy",
+    "unsaved": "Saqlanmagan o‘zgarishlar bor",
+    "allSaved": "Hammasi saqlangan",
+    "saving": "Saqlanmoqda…",
+    "choosePdf": "PDF faylni tanlang",
+    "replacePdf": "Boshqa PDF tanlash",
+    "hintHeadline": "Lavozimingiz yoki sarlavha",
+    "hintSummary": "O‘zingiz haqingizda qisqacha matn shu yerda ko‘rinadi.",
+    "hintExperience": "Tajribangizni chapdagi «Tajriba» bo‘limidan qo‘shing.",
+    "hintEducation": "Ta’limingizni chapdagi «Ta’lim» bo‘limidan qo‘shing.",
     "open": "Rezyumeni tayyorlash",
     "title": "Rezyume",
     "intro": "Formani to‘ldiring. Ismingiz, bio, o‘rgatadigan ko‘nikmalaringiz va tugatgan kurslaringiz PeerSwap profilidan qo‘shiladi.",
     "document": "Rezyume",
     "loading": "Rezyume yuklanmoqda…",
     "unavailable": "Rezyumeni hozir ochib bo‘lmaydi.",
+    "retry": "Qayta urinish",
     "notFound": "Bu rezyume topilmadi yoki egasi uni yopgan.",
     "failed": "Saqlab bo‘lmadi. Qayta urinib ko‘ring.",
     "headline": "Lavozim yoki sarlavha",
@@ -879,7 +900,7 @@
     "publicOff": "Ochiq havola o‘chirildi.",
     "preview": "Ko‘rinishi",
     "print": "Chop etish yoki PDF saqlash",
-    "back": "Katalogga qaytish",
+    "back": "Profilga qaytish",
     "skills": "Ko‘nikmalar",
     "courses": "Tugatilgan kurslar",
     "errors": {
@@ -903,5 +924,17 @@
     "lessonTitle": "Amaliyot: CTF topshirig‘i",
     "lessonBody": "Darsdagi mavzuni xayoliy tizimda sinab ko‘ring: yashirin flagni toping, server uni tekshiradi.",
     "lessonOpen": "Topshiriqni ochish"
+  },
+  "chatMessage": {
+    "edit": "Tahrirlash",
+    "delete": "O‘chirish",
+    "save": "Saqlash",
+    "cancel": "Bekor qilish",
+    "confirmDelete": "Xabar o‘chirilsinmi?",
+    "yes": "Ha, o‘chirish",
+    "deleted": "Xabar o‘chirildi",
+    "edited": "tahrirlangan",
+    "editLabel": "Xabarni tahrirlash",
+    "actions": "Xabar amallari"
   }
 }

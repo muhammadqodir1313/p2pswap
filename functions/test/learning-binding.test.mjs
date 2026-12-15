@@ -7,6 +7,7 @@ import {
   learningCors,
   learningProductionTarget,
   learningProject,
+  learningStagingTarget,
   learningTarget,
   learningTargetName,
 } from "../lib/learning/environment.js";
@@ -18,7 +19,7 @@ const production = {
 };
 
 // The target is fixed when the module loads, so the production side runs in a child process.
-function inProduction(cases) {
+function inProduction(cases, target = "production") {
   const script = `
     const m = await import(${JSON.stringify(new URL("../lib/learning/environment.js", import.meta.url).href)});
     const cases = ${JSON.stringify(cases)};
@@ -31,7 +32,7 @@ function inProduction(cases) {
       binding: m.learningBinding,
       xp: m.learningXpActivation({ ...cases[0], PEERSWAP_LEARNING_XP: "true", PEERSWAP_LEARNING_XP_ACTIVATED_AT: "1000000000000" }) ?? null,
     }));`;
-  const env = { ...process.env, PEERSWAP_LEARNING_TARGET: "production" };
+  const env = { ...process.env, PEERSWAP_LEARNING_TARGET: target };
   for (const key of [
     "FUNCTIONS_EMULATOR",
     "FIRESTORE_EMULATOR_HOST",
@@ -45,7 +46,8 @@ test("an emulator process keeps today's binding and refuses other targets", () =
   assert.equal(learningTargetName({}), "emulator");
   assert.equal(learningTargetName({ PEERSWAP_LEARNING_TARGET: "emulator" }), "emulator");
   assert.equal(learningTargetName({ PEERSWAP_LEARNING_TARGET: "production" }), "production");
-  for (const raw of ["", "staging", "Production"])
+  assert.equal(learningTargetName({ PEERSWAP_LEARNING_TARGET: "staging" }), "staging");
+  for (const raw of ["", "Staging", "Production"])
     assert.throws(() => learningTargetName({ PEERSWAP_LEARNING_TARGET: raw }), {
       code: "failed-precondition",
     });
@@ -81,5 +83,37 @@ test("a production process accepts only a clean production environment", () => {
   assert.equal(result.cors, true);
   assert.equal(result.project, learningProductionTarget.project);
   assert.equal(result.binding, Object.values(learningProductionTarget).join("|"));
+  assert.equal(result.xp, null, "XP stays emulator-only");
+});
+
+test("a staging process accepts only a clean staging environment", () => {
+  const staging = {
+    PEERSWAP_LEARNING_TARGET: "staging",
+    GCLOUD_PROJECT: learningStagingTarget.project,
+    PEERSWAP_LEARNING_REGION: learningStagingTarget.region,
+  };
+  const result = inProduction(
+    [
+      staging,
+      { ...staging, FIRESTORE_DATABASE_ID: "(default)" },
+      { ...staging, FIREBASE_CONFIG: JSON.stringify({ projectId: learningStagingTarget.project }) },
+      { ...staging, PEERSWAP_LEARNING_TARGET: "production" },
+      { ...staging, GCLOUD_PROJECT: learningProductionTarget.project },
+      { ...staging, FIRESTORE_DATABASE_ID: learningProductionTarget.database },
+      { ...staging, FIRESTORE_EMULATOR_HOST: "127.0.0.1:8187" },
+      { ...staging, FUNCTIONS_EMULATOR: "true" },
+      {
+        ...staging,
+        FIREBASE_CONFIG: JSON.stringify({ projectId: learningProductionTarget.project }),
+      },
+    ],
+    "staging",
+  );
+  assert.deepEqual(result.verdicts.slice(0, 3), ["ok", "ok", "ok"]);
+  for (const verdict of result.verdicts.slice(3)) assert.equal(verdict, "failed-precondition");
+  assert.equal(result.loaded, "staging");
+  assert.equal(result.cors, true);
+  assert.equal(result.project, learningStagingTarget.project);
+  assert.equal(result.binding, Object.values(learningStagingTarget).join("|"));
   assert.equal(result.xp, null, "XP stays emulator-only");
 });

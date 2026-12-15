@@ -11,7 +11,12 @@ import { onCall, HttpsError, type CallableRequest } from "firebase-functions/v2/
 import { onSchedule } from "firebase-functions/v2/scheduler";
 import { logger } from "firebase-functions";
 import { createHash } from "node:crypto";
-import { createChatService, chatEmulatorWritesEnabled, type ChatOperation } from "./chat";
+import {
+  createChatService,
+  chatEmulatorWritesEnabled,
+  chatStagingWritesEnabled,
+  type ChatOperation,
+} from "./chat";
 import { d4QaEnvironment, assertD4QaIdentity } from "./d4-qa";
 import {
   activityEnvironment,
@@ -135,9 +140,9 @@ export function getChatDb() {
 
 function chatCallable(operation: ChatOperation) {
   return onCall({ cors: true }, (request) => {
-    if (!request.auth) throw new HttpsError("unauthenticated", "Avval hisobingizga kiring.");
+    // Fail before obtaining a database handle. Emulator, or peerswap-staging behind its own switch.
     // Fail before obtaining a database handle. No production enable switch in Phase 2.
-    if (!chatEmulatorWritesEnabled()) {
+    if (!chatEmulatorWritesEnabled() && !chatStagingWritesEnabled()) {
       throw new HttpsError("failed-precondition", "Chat so‘rovlari hozircha yoqilmagan.");
     }
     return createChatService(getChatDb(), { enabled: true })(operation, request);
@@ -161,6 +166,8 @@ export const exchangeSessionSignal = onCall({ cors: true }, (request) => {
 export const markConversationRead = chatCallable("read");
 export const initializeConversationReads = chatCallable("initialize");
 export const sendPrivateMessage = chatCallable("send");
+export const editPrivateMessage = chatCallable("edit");
+export const deletePrivateMessage = chatCallable("delete");
 export const createChatRequest = chatCallable("create");
 export const acceptChatRequest = chatCallable("accept");
 export const rejectChatRequest = chatCallable("reject");
@@ -215,6 +222,13 @@ export function getDb() {
     }
     return getFirestore(app);
   }
+  // The staging project (docs/deploy-plan/) has only the default database.
+  if (
+    process.env.PEERSWAP_LEARNING_TARGET === "staging" &&
+    app.options.projectId === "peerswap-staging" &&
+    databaseId === "(default)"
+  )
+    return getFirestore(app);
   if (databaseId !== "ai-studio-p2pswap-dd0d3ce1-74df-4783-ac3d-28766ee593b1") {
     throw new HttpsError("failed-precondition", "Ma’lumotlar bazasi sozlamasi noto‘g‘ri.");
   }

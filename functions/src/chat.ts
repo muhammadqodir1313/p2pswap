@@ -11,6 +11,7 @@ import {
   notifyMessage,
 } from "./chat-read";
 import { sendMessage } from "./private-message";
+import { changeMessage } from "./message-edit";
 import { normalizeChatIntroduction } from "./chat-text";
 import { d4QaEnvironment } from "./d4-qa";
 
@@ -18,6 +19,8 @@ export type ChatOperation =
   | "read"
   | "initialize"
   | "send"
+  | "edit"
+  | "delete"
   | "create"
   | "accept"
   | "reject"
@@ -48,6 +51,16 @@ export function chatEmulatorWritesEnabled(env = process.env): boolean {
     env.CHAT_REQUESTS_EMULATOR_ENABLED === "true" &&
     /^demo-peerswap-chat-[a-z0-9-]+$/.test(env.GCLOUD_PROJECT || "") &&
     /^(127\.0\.0\.1|localhost):\d+$/.test(env.FIRESTORE_EMULATOR_HOST || "")
+  );
+}
+
+/** Staging (founder, 13 December 2026): chat writes on peerswap-staging only, never production. */
+export function chatStagingWritesEnabled(env = process.env): boolean {
+  return (
+    env.CHAT_REQUESTS_STAGING_ENABLED === "true" &&
+    env.GCLOUD_PROJECT === "peerswap-staging" &&
+    env.PEERSWAP_LEARNING_TARGET === "staging" &&
+    !env.FIRESTORE_EMULATOR_HOST
   );
 }
 
@@ -106,6 +119,8 @@ export function createChatService(
     const actor = id(request.auth.uid);
     if (!options.enabled) throw unavailable();
     if (operation === "send") return sendMessage(db, actor, request.data, options.now);
+    if (operation === "edit" || operation === "delete")
+      return changeMessage(db, actor, operation, request.data, options.now);
     if (operation === "read" || operation === "initialize")
       return readOperation(db, actor, operation, request.data);
     const data = input(operation, request.data);

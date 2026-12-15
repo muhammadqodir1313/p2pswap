@@ -1,8 +1,8 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.classroomRestore = exports.classroomPreviewJoin = exports.classroomMemberAction = exports.classroomListMine = exports.classroomLearningAccess = exports.classroomLeave = exports.classroomJoin = exports.classroomGet = exports.classroomCreate = exports.classroomUnsubmit = exports.classroomTurnIn = exports.classroomSubmissionGet = exports.classroomReviewQueue = exports.classroomReview = exports.classroomDraftSave = exports.classroomComment = exports.classroomAssignmentState = exports.classroomAssignmentSave = exports.classroomAssignmentList = exports.classroomAssignmentGet = exports.classroomAttendanceSave = exports.classroomAttendanceList = exports.classroomArchive = exports.resumeUpload = exports.resumeSetPublic = exports.resumeSave = exports.resumeRemoveFile = exports.resumePublic = exports.resumeGet = exports.resumeDownload = exports.submitLearningCtfFlag = exports.getLearningCtf = exports.spendLearningGems = exports.getLearningGems = exports.exchangeLearningGems = exports.claimLearningGems = exports.markLearningV2 = exports.cancelLearningV2 = exports.submitLearningV2 = exports.beginLearningV2 = exports.enrollLearningV2 = exports.getLearningV2 = exports.repairLearningXpSummary = exports.reconcileLearningXp = exports.getLearningXpSummary = exports.requestLearningErase = exports.submitVerifiedLearningAttempt = exports.beginVerifiedLearningAttempt = exports.enrollLearningCourse = exports.getLearningSession = void 0;
-exports.reportUser = exports.confirmSessionAttendance = exports.createSwapRequest = exports.completeSession = exports.PLAN_LIMITS = exports.confirmCalendarSessionAttendance = exports.getMyActivityCounts = exports.reportChatRequest = exports.acknowledgeChatNotification = exports.unblockChatUser = exports.blockChatUser = exports.cancelChatRequest = exports.rejectChatRequest = exports.acceptChatRequest = exports.createChatRequest = exports.sendPrivateMessage = exports.initializeConversationReads = exports.markConversationRead = exports.exchangeSessionSignal = exports.classroomTeacherRequests = exports.classroomTeacherRequest = exports.classroomSimilarity = exports.classroomSetClassOnly = exports.classroomPurge = exports.classroomAdminAudit = exports.classroomAdminResolve = exports.classroomAdminFreeze = exports.classroomAdminReports = exports.classroomEraseMine = exports.classroomReport = exports.classroomDeleteCancel = exports.classroomDelete = exports.classroomFileDiscard = exports.classroomFileGet = exports.classroomFileUpload = exports.classroomTemplateDelete = exports.classroomTemplateList = exports.classroomTemplateSave = exports.classroomNotificationsRead = exports.classroomNotifications = exports.classroomPostList = exports.classroomPostDelete = exports.classroomPostSave = exports.classroomAssignmentCopy = exports.classroomExportCsv = exports.classroomGradebook = exports.classroomInviteCoteacher = exports.classroomUpdate = exports.classroomSetTeacher = exports.classroomRotateCode = void 0;
-exports.accountDeletionSweep = exports.accountDeletionStatus = exports.accountDeletionCancel = exports.accountDeletionRequest = exports.adminResolveSession = exports.adminSetUserPlan = exports.cancelSubscription = exports.requestSubscriptionUpgrade = exports.autoResolveStaleSessions = exports.weeklyReset = void 0;
+exports.createSwapRequest = exports.completeSession = exports.PLAN_LIMITS = exports.confirmCalendarSessionAttendance = exports.getMyActivityCounts = exports.reportChatRequest = exports.acknowledgeChatNotification = exports.unblockChatUser = exports.blockChatUser = exports.cancelChatRequest = exports.rejectChatRequest = exports.acceptChatRequest = exports.createChatRequest = exports.deletePrivateMessage = exports.editPrivateMessage = exports.sendPrivateMessage = exports.initializeConversationReads = exports.markConversationRead = exports.exchangeSessionSignal = exports.classroomTeacherRequests = exports.classroomTeacherRequest = exports.classroomSimilarity = exports.classroomSetClassOnly = exports.classroomPurge = exports.classroomAdminAudit = exports.classroomAdminResolve = exports.classroomAdminFreeze = exports.classroomAdminReports = exports.classroomEraseMine = exports.classroomReport = exports.classroomDeleteCancel = exports.classroomDelete = exports.classroomFileDiscard = exports.classroomFileGet = exports.classroomFileUpload = exports.classroomTemplateDelete = exports.classroomTemplateList = exports.classroomTemplateSave = exports.classroomNotificationsRead = exports.classroomNotifications = exports.classroomPostList = exports.classroomPostDelete = exports.classroomPostSave = exports.classroomAssignmentCopy = exports.classroomExportCsv = exports.classroomGradebook = exports.classroomInviteCoteacher = exports.classroomUpdate = exports.classroomSetTeacher = exports.classroomRotateCode = void 0;
+exports.accountDeletionSweep = exports.accountDeletionStatus = exports.accountDeletionCancel = exports.accountDeletionRequest = exports.adminResolveSession = exports.adminSetUserPlan = exports.cancelSubscription = exports.requestSubscriptionUpgrade = exports.autoResolveStaleSessions = exports.weeklyReset = exports.reportUser = exports.confirmSessionAttendance = void 0;
 exports.getChatDb = getChatDb;
 exports.getDb = getDb;
 exports.isCallerAdmin = isCallerAdmin;
@@ -128,10 +128,9 @@ function getChatDb() {
 }
 function chatCallable(operation) {
     return (0, https_1.onCall)({ cors: true }, (request) => {
-        if (!request.auth)
-            throw new https_1.HttpsError("unauthenticated", "Avval hisobingizga kiring.");
+        // Fail before obtaining a database handle. Emulator, or peerswap-staging behind its own switch.
         // Fail before obtaining a database handle. No production enable switch in Phase 2.
-        if (!(0, chat_1.chatEmulatorWritesEnabled)()) {
+        if (!(0, chat_1.chatEmulatorWritesEnabled)() && !(0, chat_1.chatStagingWritesEnabled)()) {
             throw new https_1.HttpsError("failed-precondition", "Chat so‘rovlari hozircha yoqilmagan.");
         }
         return (0, chat_1.createChatService)(getChatDb(), { enabled: true })(operation, request);
@@ -148,6 +147,8 @@ exports.exchangeSessionSignal = (0, https_1.onCall)({ cors: true }, (request) =>
 exports.markConversationRead = chatCallable("read");
 exports.initializeConversationReads = chatCallable("initialize");
 exports.sendPrivateMessage = chatCallable("send");
+exports.editPrivateMessage = chatCallable("edit");
+exports.deletePrivateMessage = chatCallable("delete");
 exports.createChatRequest = chatCallable("create");
 exports.acceptChatRequest = chatCallable("accept");
 exports.rejectChatRequest = chatCallable("reject");
@@ -194,6 +195,11 @@ function getDb() {
         }
         return (0, firestore_1.getFirestore)(app);
     }
+    // The staging project (docs/deploy-plan/) has only the default database.
+    if (process.env.PEERSWAP_LEARNING_TARGET === "staging" &&
+        app.options.projectId === "peerswap-staging" &&
+        databaseId === "(default)")
+        return (0, firestore_1.getFirestore)(app);
     if (databaseId !== "ai-studio-p2pswap-dd0d3ce1-74df-4783-ac3d-28766ee593b1") {
         throw new https_1.HttpsError("failed-precondition", "Ma’lumotlar bazasi sozlamasi noto‘g‘ri.");
     }

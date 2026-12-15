@@ -309,6 +309,12 @@
       }
     },
     "certificate": {
+      "subtitle": "of completion",
+      "title": "Certificate",
+      "motto": "Learn · Share · Grow",
+      "dateLabel": "Date of completion",
+      "team": "PeerSwap team",
+      "strip": "Skill exchange community",
       "open": "Open certificate",
       "loading": "Loading certificate…",
       "unavailable": "The certificate can’t be shown right now.",
@@ -642,12 +648,27 @@
     "profile": "Profile"
   },
   "resume": {
+    "contact": "Contact",
+    "hintLinks": "Add your links in the Links section.",
+    "hintCourses": "Your completed courses appear here.",
+    "strip": "Skill exchange community",
+    "basics": "Basics",
+    "unsaved": "Unsaved changes",
+    "allSaved": "All saved",
+    "saving": "Saving…",
+    "choosePdf": "Choose a PDF file",
+    "replacePdf": "Choose another PDF",
+    "hintHeadline": "Your role or headline",
+    "hintSummary": "A short summary about you appears here.",
+    "hintExperience": "Add your experience in the Experience section.",
+    "hintEducation": "Add your education in the Education section.",
     "open": "Build resume",
     "title": "Resume",
     "intro": "Fill in the form. Your name, bio, skills you teach and completed courses come from your PeerSwap profile.",
     "document": "Resume",
     "loading": "Loading resume…",
     "unavailable": "The resume can’t be opened right now.",
+    "retry": "Try again",
     "notFound": "This resume was not found or its owner closed it.",
     "failed": "Couldn’t save. Try again.",
     "headline": "Title or headline",
@@ -687,7 +708,7 @@
     "publicOff": "Public link turned off.",
     "preview": "Preview",
     "print": "Print or save as PDF",
-    "back": "Back to catalog",
+    "back": "Back to profile",
     "skills": "Skills",
     "courses": "Completed courses",
     "errors": {
@@ -711,5 +732,17 @@
     "lessonTitle": "Practice: CTF challenge",
     "lessonBody": "Try the lesson topic on a fictional system: find the hidden flag and the server checks it.",
     "lessonOpen": "Open the challenge"
+  },
+  "chatMessage": {
+    "edit": "Edit",
+    "delete": "Delete",
+    "save": "Save",
+    "cancel": "Cancel",
+    "confirmDelete": "Delete this message?",
+    "yes": "Yes, delete",
+    "deleted": "Message deleted",
+    "edited": "edited",
+    "editLabel": "Edit message",
+    "actions": "Message actions"
   }
 }

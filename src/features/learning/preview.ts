@@ -46,3 +46,11 @@ export const learningCourseLabEnabled =
 /** Lesson mechanics: bite-sized steps, field feedback, hint ladder, recap and handoff. */
 export const learningLessonMechanicsEnabled =
   learningV2Enabled && import.meta.env["VITE_LEARNING_LESSON_MECHANICS"] === "true";
+
+/**
+ * Staging (founder, 13 December 2026): the built peerswap-staging site shows the course, path
+ * and lesson screens that otherwise run only in dev. Production builds stay unchanged.
+ */
+export const learningJourneyBuild =
+  import.meta.env.DEV ||
+  (learningProductionBuild && import.meta.env["VITE_FIREBASE_TARGET"] === "staging");

@@ -14,9 +14,17 @@ import {
 } from "firebase/firestore";
 import { getFunctions, httpsCallable } from "firebase/functions";
 import { z } from "zod";
-import { app, auth, db, emulatorSettings, firestoreEmulatorEndpoint } from "@/lib/firebase";
+import {
+  app,
+  auth,
+  db,
+  emulatorSettings,
+  firebaseTarget,
+  firestoreEmulatorEndpoint,
+  functionsUrl,
+} from "@/lib/firebase";
 import { learningPreviewEnabled, learningProductionBuild } from "../preview";
-import { verifiedBinding } from "./binding";
+import { productionTarget, stagingTarget, verifiedBinding } from "./binding";
 
 export const persistenceRequested =
   learningPreviewEnabled && import.meta.env["VITE_LEARNING_PERSISTENCE"] === "true";
@@ -124,11 +132,13 @@ export function learningApi() {
     auth.emulatorConfig,
     firestoreEmulatorEndpoint,
     learningProductionBuild,
+    firebaseTarget === "staging" ? stagingTarget : productionTarget,
+    functionsUrl,
   );
   if (!binding) return null;
   const functions = getFunctions(app, binding.endpoint);
   async function call<T>(name: string, data: unknown, schema: z.ZodType<T>) {
-    const result = await httpsCallable(functions, name, { timeout: 15_000 })(data);
+    const result = await httpsCallable(functions, name, { timeout: 70_000 })(data);
     return schema.parse(result.data);
   }
   const enrollments = (uid: string) => collection(db, "profiles", uid, "learning_enrollments");

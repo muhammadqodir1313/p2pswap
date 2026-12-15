@@ -3,11 +3,11 @@ import { OfferedLevels } from "@/components/OfferedLevels";
 import type { Proficiency } from "@/lib/discovery";
 import { spokenLanguageLabel } from "@/lib/i18n";
 import { useQuery } from "@tanstack/react-query";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { doc, updateDoc, arrayUnion, arrayRemove } from "firebase/firestore";
-import { Languages, Plus, X, UserRound, ArrowDown } from "lucide-react";
+import { Languages, Plus, X, UserRound, ArrowDown, FileText } from "lucide-react";
 
 import { AppShell, AppLoading } from "@/components/AppHeader";
 import { normalizeSkills } from "@/lib/skills";
@@ -21,7 +21,11 @@ import { db, handleFirestoreError, OperationType } from "@/lib/firebase";
 import { useAuth, useRequireAuth } from "@/lib/auth";
 import { useTranslation, POPULAR_SPOKEN_LANGUAGES } from "@/lib/i18n";
 import { fetchProfile, type SkillKind } from "@/lib/peerswap";
-import { learningV2Enabled, learningXpEnabled } from "@/features/learning/preview";
+import {
+  learningJourneyBuild,
+  learningV2Enabled,
+  learningXpEnabled,
+} from "@/features/learning/preview";
 import { AccountDeletion } from "@/features/account/AccountDeletion";
 
 const ProfileLearningXp =
@@ -241,6 +245,14 @@ function ProfilePage() {
             </h1>
             <p>{profile?.bio || t("redesign.profileNudgeBody")}</p>
           </div>
+          {learningJourneyBuild && (
+            <Button asChild>
+              <Link to="/learn/resume">
+                <FileText size={16} />
+                {t("resume.open")}
+              </Link>
+            </Button>
+          )}
           <Button asChild variant="outline">
             <a href="#profile-details">
               {t("redesign.edit")}

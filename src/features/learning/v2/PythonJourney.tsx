@@ -1,6 +1,7 @@
 import { pythonCourse } from "../content/python-course/course";
 import type { CourseLesson, CourseModule } from "../content/course/types";
 import { CraftedJourney } from "../course-ui/CraftedJourney";
+import { pythonJumpQuestions } from "./python-gate";
 import type { JourneyEntry } from "../course-ui/journey-entry";
 import { lessonKind, nodeState, type LessonKind, type NodeState } from "../course-ui/lesson-kind";
 import { learningGemsEnabled } from "../preview";
@@ -36,15 +37,18 @@ const chapterArt: Record<string, string> = {
 export default function PythonJourney({
   practiced,
   current,
+  locked,
+  onJumped,
 }: {
   practiced: ReadonlySet<string>;
   current: string;
+  /** Step-by-step lock, including any "Jump here" the learner passed. */
+  locked: (id: string) => boolean;
+  onJumped: (unitId: string) => void;
 }) {
   const locale = useLanguage();
   const t = local(locale);
   const word = (pair: readonly [string, string]) => pair[locale === "uz" ? 0 : 1];
-  const projectLocked = !practiced.has("py-combine");
-  const locked = (id: string) => id === "py-project" && projectLocked;
   const allLessons = pythonModules.flatMap(({ lessons }) => lessons);
   const byId = new Map(allLessons.map((item) => [item.id, item]));
   const state = (id: string): NodeState => {
@@ -97,10 +101,7 @@ export default function PythonJourney({
     stateLabel: label(item.id),
     kindLabel: kindLabel(lessonKind(item)),
     actionLabel: action(item.id),
-    lockReason: t(
-      "Practice Functions and lists first.",
-      "Avval Funksiyalar va ro‘yxatlarni mashq qiling.",
-    ),
+    lockReason: t("Finish the previous lesson first.", "Avval oldingi darsni tugating."),
     project: item.id === "py-project",
     reached: reached(item.id),
     number: numberOf(chapter, index),
@@ -135,6 +136,7 @@ export default function PythonJourney({
         "Mashq faqat o‘rganish uchun: kod faqat brauzeringizda ishlaydi va baholanmaydi. 0 XP.",
       )}
       cue={cue}
+      onJumped={onJumped}
       units={pythonModules.map((chapter, index) => {
         const done = chapter.lessons.filter(({ id }) => practiced.has(id)).length;
         return {
@@ -150,6 +152,10 @@ export default function PythonJourney({
           done,
           total: chapter.lessons.length,
           entries: chapter.lessons.map((item, at) => entry(chapter, item, at)),
+          jump:
+            index > 0 && chapter.lessons[0] && locked(chapter.lessons[0].id)
+              ? () => pythonJumpQuestions(chapter.id, practiced, locale === "uz" ? "uz" : "en")
+              : undefined,
         };
       })}
     />

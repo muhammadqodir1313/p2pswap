@@ -132,3 +132,25 @@ export async function initializeConversationReads(conversationId: string) {
     (result) => result.ready,
   );
 }
+
+/** Edit or delete your own message. The server checks the sender; delete clears the text. */
+export async function editPrivateMessage(payload: {
+  conversationId: string;
+  messageId: string;
+  text: string;
+}) {
+  return (
+    await httpsCallable<typeof payload, { success: true; messageId: string }>(
+      functions,
+      "editPrivateMessage",
+    )(payload)
+  ).data;
+}
+export async function deletePrivateMessage(payload: { conversationId: string; messageId: string }) {
+  return (
+    await httpsCallable<typeof payload, { success: true; messageId: string }>(
+      functions,
+      "deletePrivateMessage",
+    )(payload)
+  ).data;
+}

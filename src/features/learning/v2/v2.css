@@ -768,3 +768,60 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* My journeys: started courses as progress cards (14 December 2026). */
+.lv2-my-journeys {
+  margin-top: clamp(1.4rem, 3vw, 2.4rem);
+}
+.lv2-my-journeys ul {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+  gap: 1rem;
+  margin: 0.9rem 0 0;
+  padding: 0;
+}
+.lv2-my-journeys li {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 1.2rem;
+  border: 1px solid var(--lv2-line);
+  border-radius: 1rem;
+  background: var(--lv2-surface);
+}
+.lv2-my-journeys h3 {
+  margin: 0;
+  font-size: 1.15rem;
+  line-height: 1.25;
+}
+.lv2-my-journeys .lv2-meta {
+  margin: 0;
+}
+.lv2-my-progress {
+  display: grid;
+  gap: 0.35rem;
+  margin-top: auto;
+}
+.lv2-my-progress small {
+  color: var(--lv2-muted);
+  font-size: 0.85rem;
+}
+.lv2-my-bar {
+  display: block;
+  height: 0.55rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--lv2-paper);
+  border: 1px solid var(--lv2-line);
+}
+.lv2-my-bar > span {
+  display: block;
+  min-inline-size: 0.55rem;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--lv2-focus);
+}
+.lv2-my-journeys .lv2-button {
+  align-self: flex-start;
+}

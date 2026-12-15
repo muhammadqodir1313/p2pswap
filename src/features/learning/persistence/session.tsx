@@ -1,3 +1,4 @@
+import { clearPythonPractice } from "../v2/python-marks";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type { User } from "firebase/auth";
 import { useEffect, useRef, useState, type ReactNode } from "react";
@@ -137,6 +138,7 @@ function SessionProvider({
       checkSession();
       clearWorkspaceDrafts(viewer.user.uid);
       clearWorkspaceReview(viewer.user.uid);
+      clearPythonPractice(viewer.user.uid);
       return result.state;
     } finally {
       if (isCurrent()) {

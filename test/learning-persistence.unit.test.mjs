@@ -1,6 +1,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { verifiedBinding } from "../src/features/learning/persistence/binding.ts";
+import {
+  productionTarget,
+  stagingTarget,
+  verifiedBinding,
+} from "../src/features/learning/persistence/binding.ts";
 import {
   lessonProgress,
   nextRequired,
@@ -63,6 +67,65 @@ test("production binding needs the production app and no emulator setting", () =
   // The emulator app is never accepted as production, and production never as the emulator.
   assert.equal(verifiedBinding(true, "127.0.0.1", settings, app, auth, endpoint, true), null);
   assert.equal(verifiedBinding(true, "peerswap.example", undefined, prod, null, undefined), null);
+});
+
+test("staging binding needs the staging app and an https callables origin", () => {
+  const staging = {
+    name: "[DEFAULT]",
+    options: {
+      projectId: "peerswap-staging",
+      apiKey: "key",
+      authDomain: "peerswap-staging.firebaseapp.com",
+    },
+  };
+  const prod = {
+    ...staging,
+    options: {
+      ...staging.options,
+      projectId: "beaming-multiplexer-qsmzh",
+      authDomain: "beaming-multiplexer-qsmzh.firebaseapp.com",
+    },
+  };
+  const base = [true, "peerswap.example", undefined, staging, null, undefined, true, stagingTarget];
+  const url = "https://peerswap-api.onrender.com";
+  assert.equal(verifiedBinding(...base, url).endpoint, url);
+  assert.equal(verifiedBinding(...base).endpoint, "us-central1");
+  // The production app is never accepted as staging, and staging never as production.
+  assert.equal(
+    verifiedBinding(
+      true,
+      "peerswap.example",
+      undefined,
+      prod,
+      null,
+      undefined,
+      true,
+      stagingTarget,
+      url,
+    ),
+    null,
+  );
+  assert.equal(
+    verifiedBinding(
+      true,
+      "peerswap.example",
+      undefined,
+      staging,
+      null,
+      undefined,
+      true,
+      productionTarget,
+      url,
+    ),
+    null,
+  );
+  for (const bad of [
+    "http://peerswap-api.onrender.com",
+    "https://x.example/path",
+    "us-central1",
+    "",
+  ])
+    assert.equal(verifiedBinding(...base, bad), null, bad);
 });
 
 test("public verified activities pin existing authored revisions without evaluator fields", () => {

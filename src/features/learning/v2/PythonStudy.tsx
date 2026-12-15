@@ -15,6 +15,9 @@ import { auth } from "@/lib/firebase";
 import { courseLessons, pythonCourse } from "../content/python-course/course";
 import { useLearningScope } from "../persistence/scope";
 import { openDraft } from "../workspace/drafts";
+import { useJump } from "../course-ui/jump";
+import { pythonLocked, pythonUnitIds } from "./python-gate";
+import { readPythonPractice, savePythonPractice } from "./python-marks";
 import { useWorkspaceTheme } from "@/components/workspace/useWorkspaceTheme";
 import { useTranslation } from "@/lib/i18n";
 import { activateFeedbackAudio, setEnabled, useFeedbackSound } from "../activities/feedback-audio";
@@ -116,8 +119,13 @@ function Study({
         )
       : null,
   );
+  // Older marks lived in the code draft, which sign-out clears; merge them into the kept store.
   const [practiced, setPracticed] = useState(
-    () => new Set(draft?.text.split(",").filter((id) => lessonIds.has(id))),
+    () =>
+      new Set([
+        ...(owner ? readPythonPractice(owner.scope.uid, lessonIds) : []),
+        ...(draft?.text.split(",").filter((id) => lessonIds.has(id)) ?? []),
+      ]),
   );
   const [saved, setSaved] = useState(true);
   const index = lessonId ? lessons.findIndex(({ id }) => id === lessonId) : -1;
@@ -127,8 +135,14 @@ function Study({
   );
   const next = lessons[index + 1];
   const previous = index > 0 ? lessons[index - 1] : undefined;
-  const projectLocked = !practiced.has("py-combine");
-  const resume = lessons.find(({ id }) => !practiced.has(id)) ?? lessons[0];
+  const [jumped, setJumped] = useJump(owner?.scope.uid, pythonStudyCourse, pythonUnitIds);
+  const locked = (id: string) => pythonLocked(id, practiced, jumped);
+  const jumpFirst = pythonCourse.modules.find(({ id }) => id === jumped)?.lessons[0];
+  const from = jumpFirst ? lessons.indexOf(jumpFirst) : 0;
+  const resume =
+    lessons.find((item, at) => at >= from && !practiced.has(item.id) && !locked(item.id)) ??
+    lessons.find(({ id }) => !practiced.has(id)) ??
+    lessons[0];
   // Lessons with authored steps open as short steps; the full workspace is one click away.
   const [fullLesson, setFullLesson] = useState<string>();
   const stepMode = !!lesson?.steps && fullLesson !== lesson.id;
@@ -140,7 +154,14 @@ function Study({
     if (practiced.has(id)) return;
     const updated = new Set(practiced).add(id);
     setPracticed(updated);
-    setSaved(draft?.save([...updated].join(",")) === "saved");
+    setSaved(
+      Boolean(
+        owner &&
+        !owner.scope.closing &&
+        auth.currentUser?.uid === owner.scope.uid &&
+        savePythonPractice(owner.scope.uid, updated),
+      ),
+    );
   };
 
   return (
@@ -169,7 +190,7 @@ function Study({
             <span className="lr-nav-label">{t("Journey", "O‘quv yo‘li")}</span>
           </Link>
         )}
-        {lesson && !stepMode && !(projectLocked && lesson.id === "py-project") && (
+        {lesson && !stepMode && !locked(lesson.id) && (
           <span className="lr-lesson-order">
             {previous && (
               <Link
@@ -181,7 +202,7 @@ function Study({
                 <span className="lr-nav-label">{t("Previous lesson", "Oldingi dars")}</span>
               </Link>
             )}
-            {next && !(projectLocked && next.id === "py-project") && (
+            {next && !locked(next.id) && (
               <Link
                 className="lr-action lr-next"
                 to={lessonRoute}
@@ -222,23 +243,28 @@ function Study({
               {t("Practiced on this device", "Shu qurilmada mashq qilingan")}
             </p>
           </header>
-          {resume && <PythonJourney practiced={practiced} current={resume.id} />}
+          {resume && (
+            <PythonJourney
+              practiced={practiced}
+              current={resume.id}
+              locked={locked}
+              onJumped={setJumped}
+            />
+          )}
         </>
-      ) : lesson && projectLocked && lesson.id === "py-project" ? (
+      ) : lesson && previous && locked(lesson.id) ? (
         <header className="lv2-python-intro">
           <h1 id="python-study-title" ref={heading} tabIndex={-1}>
-            {t("Project locked", "Loyiha yopiq")}
+            {t("Lesson locked", "Dars yopiq")}
           </h1>
           <p>
-            {t(
-              "Practice Functions and lists to open the project.",
-              "Loyihani ochish uchun Funksiyalar va ro‘yxatlar darsini mashq qiling.",
-            )}
+            {t("Finish the previous lesson first:", "Avval oldingi darsni tugating:")}{" "}
+            {previous.title[locale === "uz" ? 0 : 1]}
           </p>
           <Link
             className="lv2-button"
             to={lessonRoute}
-            params={{ ...courseParams, lessonId: "py-combine" }}
+            params={{ ...courseParams, lessonId: previous.id }}
           >
             {t("Open prerequisite", "Kerakli darsni ochish")}
           </Link>
@@ -258,7 +284,7 @@ function Study({
             onFinish={() => storePractice(lesson.id)}
             done={
               <div className="ls-done-actions">
-                {next && !(next.id === "py-project" && projectLocked) && (
+                {next && !locked(next.id) && (
                   <Link
                     className="lv2-button"
                     to={lessonRoute}
@@ -303,7 +329,7 @@ function Study({
             practiced={practiced.has(lesson.id)}
             owner={owner}
             onPractice={() => storePractice(lesson.id)}
-            nextLesson={next?.id === "py-project" && projectLocked ? undefined : next}
+            nextLesson={next && !locked(next.id) ? next : undefined}
             exampleOutput={lesson.exampleOutput ?? workedOutput[lesson.id]}
           />
           <p role="status" className="lv2-python-muted">

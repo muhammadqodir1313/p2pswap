@@ -86,8 +86,13 @@
   flex-shrink: 0;
 }
 
-.learning-outline-label { display: block; }
-.learning-outline a small { display: inline-block; margin-inline-end: .45em; }
+.learning-outline-label {
+  display: block;
+}
+.learning-outline a small {
+  display: inline-block;
+  margin-inline-end: 0.45em;
+}
 
 .learning-section-title {
   margin-bottom: 12px;
@@ -602,143 +607,354 @@
   }
 }
 
-/* Ink certificate in the landing language: lime strands, orbit seal, serif name. */
+/* Certificate (founder reference, 15 December 2026): ink sheet, lime frame, laurels, medals.
+   Sized in container units so screen and landscape print keep the same composition. */
 .learning-certificate {
-  --cert-ink: #0b0b0c;
-  --cert-lime: #c6f432;
-  --cert-text: rgb(255 255 255 / 92%);
-  --cert-muted: rgb(255 255 255 / 64%);
+  --cert-ink: #070708;
+  --cert-lime: #b8f227;
+  --cert-glow: rgb(184 242 39 / 55%);
+  container-type: inline-size;
   position: relative;
   isolation: isolate;
   overflow: hidden;
   display: grid;
   justify-items: center;
-  align-content: center;
-  gap: 0.75rem;
-  max-width: 60rem;
-  min-height: 34rem;
+  align-content: start;
+  width: 100%;
+  max-width: 64rem;
+  aspect-ratio: 3 / 2;
   margin: 1.5rem auto 0;
-  padding: 4rem 2.5rem 3.25rem;
-  border: 1px solid rgb(255 255 255 / 10%);
-  border-radius: 20px;
-  background: var(--cert-ink);
-  box-shadow: 0 24px 60px -28px rgb(0 0 0 / 55%);
-  color: var(--cert-text);
+  padding: 3.2cqw 7cqw 0;
+  border-radius: 14px;
+  background:
+    repeating-linear-gradient(135deg, rgb(255 255 255 / 2.2%) 0 1px, transparent 1px 7cqw),
+    radial-gradient(ellipse at 50% 35%, #17181a 0%, var(--cert-ink) 70%);
+  box-shadow: 0 30px 70px -30px rgb(0 0 0 / 70%);
+  color: #fff;
   text-align: center;
 }
 
-.learning-certificate::before {
+/* Double frame: a lime outer line and a faint inner line. */
+.learning-certificate::before,
+.learning-certificate::after {
   content: "";
   position: absolute;
-  inset: 14px;
   z-index: -1;
-  border: 1px solid rgb(198 244 50 / 32%);
-  border-radius: 12px;
   pointer-events: none;
 }
+.learning-certificate::before {
+  inset: 1.6cqw;
+  border: 0.16cqw solid var(--cert-lime);
+  box-shadow:
+    0 0 1.2cqw var(--cert-glow),
+    inset 0 0 1.2cqw rgb(184 242 39 / 18%);
+}
+.learning-certificate::after {
+  inset: 2.5cqw;
+  border: 0.08cqw solid rgb(255 255 255 / 22%);
+}
 
-.learning-certificate-seal {
+/* Lime and silver bands sweep across two corners, under the text. */
+.cert-ribbons {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 0 0.7cqw var(--cert-glow));
+}
+.cert-band-lime {
+  fill: var(--cert-lime);
+}
+.cert-band-silver {
+  fill: #e6e9ec;
+}
+
+.cert-top,
+.cert-bottom {
+  position: relative;
+  z-index: 1;
+}
+.cert-top {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: start;
+  width: 100%;
+}
+.learning-certificate .cert-brand {
+  display: flex;
+  align-items: center;
+  gap: 1.3cqw;
+  font-size: 2.6cqw;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: #fff;
+}
+.cert-brand-box {
+  display: grid;
+  place-items: center;
+  width: 5.6cqw;
+  height: 5.6cqw;
+  border: 0.25cqw solid var(--cert-lime);
+  border-radius: 1.2cqw;
+}
+.cert-brand-box svg {
+  width: 3.4cqw;
+  height: 3.4cqw;
+}
+.learning-certificate .cert-motto {
+  justify-self: end;
+  margin-right: 13cqw;
+  padding-bottom: 0.8cqw;
+  border-bottom: 0.12cqw solid var(--cert-lime);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.8cqw;
+  font-style: italic;
+  color: #fff;
+}
+
+.cert-medal {
   position: relative;
   display: grid;
   place-items: center;
-  width: 6.5rem;
-  height: 6.5rem;
-  margin-bottom: 0.5rem;
 }
-
-.learning-certificate-seal svg {
-  position: absolute;
-  inset: 0;
+.cert-medal > svg:first-child {
   width: 100%;
   height: 100%;
+}
+.cert-medal-edge {
+  fill: #f4f5f6;
+}
+.cert-medal-ring {
+  fill: none;
   stroke: var(--cert-lime);
-  stroke-width: 1.2;
+  stroke-width: 2.5;
 }
-
-.learning-certificate-seal svg > circle:first-child {
-  stroke-opacity: 0.35;
-}
-
-.learning-certificate-orbit {
-  stroke-dasharray: 1000;
-  animation: learning-certificate-draw 1.8s 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-.learning-certificate-node {
+.cert-medal-core {
   fill: var(--cert-ink);
 }
-
-.learning-certificate-seal > svg + svg {
-  position: static;
-  width: 2.4rem;
-  height: 2.4rem;
-  stroke-width: 1.6;
+.cert-medal-tail {
+  fill: var(--cert-lime);
+}
+.cert-medal-stars {
+  font-size: 9px;
+  letter-spacing: 1px;
+  fill: #fff;
+}
+.cert-medal-mark {
+  position: absolute;
+  top: 26%;
+  left: 50%;
+  width: 34%;
+  height: auto;
+  transform: translate(-50%, -18%);
+}
+.cert-medal-main {
+  width: 14cqw;
+  height: 18.2cqw;
+  margin-top: -1.6cqw;
+}
+.cert-medal-corner {
+  position: absolute;
+  right: 3cqw;
+  bottom: 2.2cqw;
+  width: 12cqw;
+  height: 15.6cqw;
 }
 
-.learning-certificate h1 {
-  font-size: clamp(1.6rem, 3vw, 2.25rem);
-  font-weight: 600;
-  letter-spacing: -0.03em;
-  color: #fff;
+.cert-laurel {
+  position: absolute;
+  top: 13.5cqw;
+  width: 12cqw;
+  height: 23cqw;
+  overflow: visible;
+  fill: var(--cert-lime);
+  filter: drop-shadow(0 0 0.8cqw var(--cert-glow));
+}
+.cert-laurel-stem {
+  fill: none;
+  stroke: var(--cert-lime);
+  stroke-width: 3;
+}
+.cert-laurel-left {
+  left: 9.5cqw;
+}
+.cert-laurel-right {
+  right: 9.5cqw;
+  transform: scaleX(-1);
 }
 
-.learning-certificate .learning-certificate-kicker {
-  font-size: 0.8rem;
-  font-weight: 600;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--cert-lime);
+.learning-certificate .cert-title {
+  display: grid;
+  justify-items: center;
+  margin-top: 0.4cqw;
 }
-
-.learning-certificate p {
-  color: var(--cert-muted);
-}
-
-.learning-certificate .learning-certificate-name {
-  margin-top: 0.25rem;
-  padding-bottom: 0.4rem;
-  border-bottom: 1px solid rgb(198 244 50 / 45%);
+.cert-title > span:first-child {
   font-family: Georgia, "Times New Roman", serif;
-  font-size: clamp(2rem, 5vw, 3.25rem);
+  font-size: 9cqw;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  text-shadow: 0 0.3cqw 1.5cqw rgb(0 0 0 / 60%);
+}
+.learning-certificate .cert-subtitle {
+  display: flex;
+  align-items: center;
+  gap: 2cqw;
+  margin-top: 0.6cqw;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.7cqw;
+  font-weight: 400;
+  letter-spacing: 0.45em;
+  text-transform: uppercase;
+}
+.cert-subtitle::before,
+.cert-subtitle::after {
+  content: "";
+  width: 14cqw;
+  height: 0.2cqw;
+  background: linear-gradient(90deg, transparent, var(--cert-lime), transparent);
+  box-shadow: 0 0 0.8cqw var(--cert-glow);
+}
+
+.learning-certificate .cert-line {
+  margin-top: 1.2cqw;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 2.2cqw;
   font-style: italic;
-  line-height: 1.15;
-  letter-spacing: -0.03em;
   color: #fff;
 }
 
-.learning-certificate .learning-certificate-course {
-  font-size: clamp(1.25rem, 2.4vw, 1.6rem);
-  font-weight: 600;
+/* Name and course sit in pointed lime frames: lime outer shape, ink inner shape. */
+.learning-certificate .cert-frame {
+  --notch: 2.6cqw;
+  display: grid;
+  width: 58cqw;
+  margin-top: 1cqw;
+  padding: 0.22cqw;
+  clip-path: polygon(
+    var(--notch) 0,
+    calc(100% - var(--notch)) 0,
+    100% 50%,
+    calc(100% - var(--notch)) 100%,
+    var(--notch) 100%,
+    0 50%
+  );
+  background: var(--cert-lime);
+  filter: drop-shadow(0 0 0.8cqw var(--cert-glow));
+}
+.cert-frame > span {
+  display: grid;
+  place-items: center;
+  min-height: 5cqw;
+  padding: 0.6cqw var(--notch);
+  clip-path: inherit;
+  background: var(--cert-ink);
+  color: #fff;
+}
+.learning-certificate .cert-name > span {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 3.6cqw;
+  font-style: italic;
+  line-height: 1.1;
+}
+.learning-certificate .cert-course {
+  width: 66cqw;
+}
+.learning-certificate .cert-course > span {
+  font-size: 2.6cqw;
+  font-weight: 650;
   color: var(--cert-lime);
 }
 
-.learning-certificate .learning-certificate-fine {
-  max-width: 32rem;
-  margin-top: 0.75rem;
-  font-size: 0.8rem;
-  color: rgb(255 255 255 / 52%);
+.cert-divider {
+  position: relative;
+  width: 66cqw;
+  height: 0.12cqw;
+  margin-top: 1.6cqw;
+  background: linear-gradient(90deg, transparent, #fff 20%, #fff 80%, transparent);
+}
+.cert-divider::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 1.2cqw;
+  height: 1.2cqw;
+  background: var(--cert-lime);
+  transform: translate(-50%, -50%) rotate(45deg);
+  box-shadow: 0 0 0.8cqw var(--cert-glow);
 }
 
-@keyframes learning-certificate-draw {
-  from {
-    stroke-dashoffset: 1000;
-  }
-  to {
-    stroke-dashoffset: 0;
-  }
+.learning-certificate .cert-fine {
+  max-width: 56cqw;
+  margin-top: 1.4cqw;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.45cqw;
+  font-style: italic;
+  line-height: 1.4;
+  color: rgb(255 255 255 / 78%);
 }
 
-@media (max-width: 640px) {
-  .learning-certificate {
-    min-height: 0;
-    padding: 3rem 1.5rem 2.5rem;
-  }
+.cert-bottom {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: end;
+  width: 100%;
+  margin-top: 2.6cqw;
+  padding: 0 14cqw 0 13cqw;
+}
+.learning-certificate .cert-meta {
+  display: flex;
+  align-items: center;
+  gap: 1.2cqw;
+  font-size: 1.6cqw;
+  color: #fff;
+  text-align: left;
+}
+.cert-meta svg {
+  width: 3.6cqw;
+  height: 3.6cqw;
+  color: var(--cert-lime);
+}
+.cert-meta span {
+  display: grid;
+  gap: 0.3cqw;
+  padding-bottom: 0.4cqw;
+  border-bottom: 0.1cqw solid rgb(255 255 255 / 60%);
+}
+.cert-meta small {
+  font-size: 1.25cqw;
+  color: rgb(255 255 255 / 70%);
+}
+.learning-certificate .cert-sign {
+  min-width: 20cqw;
+  padding-top: 0.9cqw;
+  border-top: 0.2cqw solid var(--cert-lime);
+  box-shadow: 0 -0.6cqw 0.8cqw -0.6cqw var(--cert-glow);
+  font-size: 1.7cqw;
+  font-weight: 600;
+  color: #fff;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .learning-certificate-orbit {
-    animation: none;
-  }
+.learning-certificate .cert-strip {
+  position: absolute;
+  z-index: 1;
+  bottom: 3.1cqw;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font-size: 1.25cqw;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #fff;
+}
+.cert-strip span {
+  margin: 0 1cqw;
+  color: var(--cert-lime);
 }
 
 .learning-certificate-note {
@@ -779,12 +995,12 @@
     inset: 0;
     margin: 0;
     max-width: none;
+    height: 100vh;
+    aspect-ratio: auto;
     border-radius: 0;
+    box-shadow: none;
     print-color-adjust: exact;
     -webkit-print-color-adjust: exact;
-  }
-  .learning-certificate-orbit {
-    animation: none;
   }
 }
 
