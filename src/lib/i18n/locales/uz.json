@@ -840,6 +840,7 @@
     "document": "Rezyume",
     "loading": "Rezyume yuklanmoqda…",
     "unavailable": "Rezyumeni hozir ochib bo‘lmaydi.",
+    "retry": "Qayta urinish",
     "notFound": "Bu rezyume topilmadi yoki egasi uni yopgan.",
     "failed": "Saqlab bo‘lmadi. Qayta urinib ko‘ring.",
     "headline": "Lavozim yoki sarlavha",

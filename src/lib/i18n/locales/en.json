@@ -648,6 +648,7 @@
     "document": "Resume",
     "loading": "Loading resume…",
     "unavailable": "The resume can’t be opened right now.",
+    "retry": "Try again",
     "notFound": "This resume was not found or its owner closed it.",
     "failed": "Couldn’t save. Try again.",
     "headline": "Title or headline",

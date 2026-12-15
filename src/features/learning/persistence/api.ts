@@ -138,7 +138,7 @@ export function learningApi() {
   if (!binding) return null;
   const functions = getFunctions(app, binding.endpoint);
   async function call<T>(name: string, data: unknown, schema: z.ZodType<T>) {
-    const result = await httpsCallable(functions, name, { timeout: 15_000 })(data);
+    const result = await httpsCallable(functions, name, { timeout: 70_000 })(data);
     return schema.parse(result.data);
   }
   const enrollments = (uid: string) => collection(db, "profiles", uid, "learning_enrollments");

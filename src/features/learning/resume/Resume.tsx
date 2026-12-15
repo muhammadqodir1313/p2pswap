@@ -222,7 +222,8 @@ export function ResumeBuilder() {
     queryKey: key,
     queryFn: () => scope!.api.call("resumeGet", {}, mine),
     enabled: Boolean(scope),
-    retry: false,
+    // The free staging API sleeps when idle; the first call may fail while it wakes.
+    retry: 2,
   });
   const [form, setForm] = useState<Form | null>(null);
   const [notice, setNotice] = useState("");
@@ -245,7 +246,15 @@ export function ResumeBuilder() {
   const call = (name: string, data: unknown) => scope!.api.call(name, data, z.unknown());
 
   if (!scope) return <p role="status">{t("resume.unavailable")}</p>;
-  if (query.isError) return <p role="alert">{t("resume.unavailable")}</p>;
+  if (query.isError)
+    return (
+      <div role="alert" className="grid justify-items-start gap-3">
+        <p>{t("resume.unavailable")}</p>
+        <Button variant="outline" onClick={() => void query.refetch()}>
+          {t("resume.retry")}
+        </Button>
+      </div>
+    );
   if (!query.data || !form) return <p role="status">{t("resume.loading")}</p>;
   const { file: saved, publicSlug } = query.data;
   const set = (patch: Partial<Form>) => setForm({ ...form, ...patch });
