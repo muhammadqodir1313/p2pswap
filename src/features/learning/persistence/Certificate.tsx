@@ -1,31 +1,13 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { Award, Lock, Printer } from "lucide-react";
+import { Lock, Printer } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useTranslation } from "@/lib/i18n";
 import { fetchProfile, fullName } from "@/lib/peerswap";
 import { catalog, contentCopy } from "../content/catalog";
-import { LightStrands } from "../LightStrands";
 import { certificateDate, certificateState } from "./certificate-state";
 import { useCourseEnrollment, useLearningScope } from "./scope";
-
-function CertificateSeal() {
-  return (
-    <span className="learning-certificate-seal">
-      <svg viewBox="0 0 160 160" fill="none" aria-hidden="true" focusable="false">
-        <circle cx="80" cy="80" r="74" />
-        <path
-          className="learning-certificate-orbit"
-          pathLength="1000"
-          d="M14 80C14 30 146 30 146 80S14 130 14 80"
-        />
-        <circle className="learning-certificate-node" cx="14" cy="80" r="4" />
-        <circle className="learning-certificate-node" cx="146" cy="80" r="4" />
-      </svg>
-      <Award aria-hidden="true" />
-    </span>
-  );
-}
+import { CertificateSheet } from "./CertificateSheet";
 
 export function CourseCertificate({ release }: { release: string }) {
   const { t, i18n, interfaceLanguage } = useTranslation();
@@ -77,18 +59,12 @@ export function CourseCertificate({ release }: { release: string }) {
   const completed = enrollment.data!.completedAt!.toDate();
   return (
     <>
-      <article className="learning-certificate" aria-labelledby="certificate-heading">
-        <LightStrands className="learning-certificate-art" />
-        <CertificateSeal />
-        <p className="learning-certificate-kicker">PeerSwap</p>
-        <h1 id="certificate-heading">{t("learning.certificate.heading")}</h1>
-        <p>{t("learning.certificate.presented")}</p>
-        <p className="learning-certificate-name">{fullName(profile.data!)}</p>
-        <p>{t("learning.certificate.completed")}</p>
-        <p className="learning-certificate-course">{title}</p>
-        <p>{certificateDate(completed, interfaceLanguage)}</p>
-        <p className="learning-certificate-fine">{t("learning.certificate.scope")}</p>
-      </article>
+      <CertificateSheet
+        name={fullName(profile.data!)}
+        course={title}
+        date={certificateDate(completed, interfaceLanguage)}
+        copy={(key) => t("learning.certificate." + key)}
+      />
       <div className="learning-certificate-actions">
         <Button onClick={() => window.print()}>
           <Printer aria-hidden="true" />

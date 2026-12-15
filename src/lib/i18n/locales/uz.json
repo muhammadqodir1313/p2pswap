@@ -362,6 +362,12 @@
       "fallback": "Tekshiriladigan o‘rganish hozir mavjud emas. Mashqni davom ettirishingiz mumkin."
     },
     "certificate": {
+      "subtitle": "kurs tugatilgani haqida",
+      "title": "Sertifikat",
+      "motto": "O‘rgan · Ulash · O‘s",
+      "dateLabel": "Tugatilgan sana",
+      "team": "PeerSwap jamoasi",
+      "strip": "Bilim almashish hamjamiyati",
       "open": "Sertifikatni ochish",
       "loading": "Sertifikat yuklanmoqda…",
       "unavailable": "Sertifikatni hozir ko‘rsatib bo‘lmaydi.",

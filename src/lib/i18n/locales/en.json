@@ -309,6 +309,12 @@
       }
     },
     "certificate": {
+      "subtitle": "of completion",
+      "title": "Certificate",
+      "motto": "Learn · Share · Grow",
+      "dateLabel": "Date of completion",
+      "team": "PeerSwap team",
+      "strip": "Skill exchange community",
       "open": "Open certificate",
       "loading": "Loading certificate…",
       "unavailable": "The certificate can’t be shown right now.",
