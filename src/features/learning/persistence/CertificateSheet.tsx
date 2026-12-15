@@ -27,6 +27,32 @@ function CertificateMedal({ className }: { className: string }) {
   );
 }
 
+/** Sweeping lime and silver bands across the top-right and bottom-left corners. */
+function CertificateRibbons() {
+  const bands = (
+    <>
+      <path className="cert-band-lime" d="M1150 0 H1215 Q1390 90 1536 250 V310 Q1370 130 1150 0Z" />
+      <path
+        className="cert-band-silver"
+        d="M1250 0 H1275 Q1420 60 1536 165 V190 Q1410 85 1250 0Z"
+      />
+      <path className="cert-band-lime" d="M1330 0 H1370 Q1460 35 1536 95 V125 Q1450 60 1330 0Z" />
+    </>
+  );
+  return (
+    <svg
+      className="cert-ribbons"
+      viewBox="0 0 1536 1024"
+      preserveAspectRatio="none"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <g>{bands}</g>
+      <g transform="rotate(180 768 512)">{bands}</g>
+    </svg>
+  );
+}
+
 // Laurel branch: leaf pairs along a quadratic stem, each turned to the stem's direction.
 const stem = { a: [70, 165], c: [0, 95], b: [42, 8] } as const;
 const leaves = Array.from({ length: 8 }, (_, i) => {
@@ -53,8 +79,8 @@ function Laurel({ side }: { side: "left" | "right" }) {
           key={i}
           transform={`translate(${leaf.x.toFixed(1)} ${leaf.y.toFixed(1)}) rotate(${leaf.angle.toFixed(1)}) scale(${leaf.size})`}
         >
-          <path d="M0 0 C-14 -6 -22 -18 -20 -30 C-8 -24 -2 -12 0 0Z" />
-          <path d="M0 0 C14 -6 22 -18 20 -30 C8 -24 2 -12 0 0Z" />
+          <path d="M0 0 C-18 -4 -29 -19 -25 -36 C-10 -29 -2 -14 0 0Z" />
+          <path d="M0 0 C18 -4 29 -19 25 -36 C10 -29 2 -14 0 0Z" />
         </g>
       ))}
       <path d="M42 8 C34 -2 40 -12 48 -14 C52 -6 50 2 42 8Z" />
@@ -76,8 +102,7 @@ export function CertificateSheet({
 }) {
   return (
     <article className="learning-certificate" aria-labelledby="certificate-heading">
-      <span className="cert-ribbon cert-ribbon-top" aria-hidden="true" />
-      <span className="cert-ribbon cert-ribbon-bottom" aria-hidden="true" />
+      <CertificateRibbons />
       <header className="cert-top">
         <p className="cert-brand">
           <span className="cert-brand-box">
