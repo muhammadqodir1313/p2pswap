@@ -642,6 +642,16 @@
     "profile": "Profile"
   },
   "resume": {
+    "basics": "Basics",
+    "unsaved": "Unsaved changes",
+    "allSaved": "All saved",
+    "saving": "Saving…",
+    "choosePdf": "Choose a PDF file",
+    "replacePdf": "Choose another PDF",
+    "hintHeadline": "Your role or headline",
+    "hintSummary": "A short summary about you appears here.",
+    "hintExperience": "Add your experience in the Experience section.",
+    "hintEducation": "Add your education in the Education section.",
     "open": "Build resume",
     "title": "Resume",
     "intro": "Fill in the form. Your name, bio, skills you teach and completed courses come from your PeerSwap profile.",
@@ -688,7 +698,7 @@
     "publicOff": "Public link turned off.",
     "preview": "Preview",
     "print": "Print or save as PDF",
-    "back": "Back to catalog",
+    "back": "Back to profile",
     "skills": "Skills",
     "courses": "Completed courses",
     "errors": {

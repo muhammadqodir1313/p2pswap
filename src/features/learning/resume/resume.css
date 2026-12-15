@@ -21,38 +21,12 @@
   gap: 0.75rem;
 }
 
-.resume-hero {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  display: grid;
-  gap: 0.5rem;
-  padding: 2.75rem 2.5rem;
-  border: 1px solid rgb(255 255 255 / 10%);
-  border-radius: 20px;
-  background: var(--resume-ink);
-  color: rgb(255 255 255 / 70%);
-}
-
-.resume-hero h1 {
-  font-size: clamp(2rem, 4vw, 3rem);
-  font-weight: 600;
-  letter-spacing: -0.04em;
-  line-height: 1.05;
-  color: #fff;
-}
-
-.resume-hero > p:last-child {
-  max-width: 38rem;
-  line-height: 1.6;
-}
-
 .resume-kicker {
-  font-size: 0.8rem;
+  font-size: 0.72rem;
   font-weight: 600;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: var(--resume-lime);
+  color: var(--resume-lime-deep);
 }
 
 .resume-layout {
@@ -79,31 +53,6 @@
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--muted-foreground);
-}
-
-@media (min-width: 1180px) {
-  .resume-layout {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
-  }
-  .resume-preview {
-    position: sticky;
-    top: 1.5rem;
-    max-height: calc(100vh - 3rem);
-    overflow-y: auto;
-    padding-right: 0.25rem;
-  }
-}
-
-/* Form */
-.resume-form {
-  display: grid;
-  gap: 1rem;
-  padding: 1.5rem;
-}
-
-.resume-form > h2 {
-  font-size: 1.15rem;
-  font-weight: 600;
 }
 
 .resume-field {
@@ -334,9 +283,6 @@
 }
 
 @media (max-width: 640px) {
-  .resume-hero {
-    padding: 2rem 1.5rem;
-  }
   .resume-document-head {
     padding: 1.75rem 1.5rem 1.5rem;
   }
@@ -430,5 +376,223 @@
 @keyframes resume-pop {
   from {
     transform: scale(0.6);
+  }
+}
+
+/* Editor (15 December 2026): sticky action bar, collapsible sections, A4 paper preview. */
+.resume-bar {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+  padding: 0.9rem 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--card) 92%, transparent);
+  backdrop-filter: blur(10px);
+}
+
+.resume-bar h1 {
+  font-size: 1.5rem;
+  font-weight: 650;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+
+.resume-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-right: auto;
+  font-size: 0.85rem;
+  color: var(--muted-foreground);
+}
+
+.resume-state::before {
+  content: "";
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--resume-lime-deep);
+}
+
+.resume-state[data-dirty]::before {
+  background: #d97706;
+}
+
+.resume-bar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.resume-intro {
+  font-size: 0.92rem;
+  line-height: 1.55;
+  color: var(--muted-foreground);
+}
+
+.resume-sections {
+  display: grid;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--card);
+}
+
+.resume-section + .resume-section {
+  border-top: 1px solid var(--border);
+}
+
+.resume-section summary {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 1rem 1.25rem;
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+}
+
+.resume-section summary::-webkit-details-marker {
+  display: none;
+}
+
+.resume-section summary:hover {
+  background: color-mix(in srgb, var(--foreground) 4%, transparent);
+}
+
+.resume-section summary:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+
+.resume-count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.4rem;
+  height: 1.4rem;
+  padding: 0 0.4rem;
+  border-radius: 999px;
+  background: rgb(198 244 50 / 35%);
+  font-size: 0.75rem;
+  color: #26330a;
+}
+
+.resume-chevron {
+  width: 1.1rem;
+  height: 1.1rem;
+  margin-left: auto;
+  color: var(--muted-foreground);
+  transition: transform 160ms ease;
+}
+
+.resume-section[open] .resume-chevron {
+  transform: rotate(180deg);
+}
+
+.resume-section-body {
+  display: grid;
+  gap: 1rem;
+  padding: 0.25rem 1.25rem 1.25rem;
+}
+
+.resume-drop {
+  display: grid;
+  justify-items: center;
+  gap: 0.35rem;
+  padding: 1.5rem 1rem;
+  border: 1.5px dashed color-mix(in srgb, var(--foreground) 22%, transparent);
+  border-radius: 14px;
+  text-align: center;
+  cursor: pointer;
+  transition:
+    border-color 160ms ease,
+    background-color 160ms ease;
+}
+
+.resume-drop:hover,
+.resume-drop:focus-within {
+  border-color: var(--resume-lime-deep);
+  background: rgb(198 244 50 / 10%);
+}
+
+.resume-drop:focus-within {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.resume-drop[data-busy] {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.resume-drop svg {
+  width: 1.4rem;
+  height: 1.4rem;
+  color: var(--resume-lime-deep);
+}
+
+.resume-drop span {
+  font-weight: 600;
+}
+
+.resume-drop small {
+  font-size: 0.8rem;
+  color: var(--muted-foreground);
+}
+
+.resume-public-link {
+  overflow-wrap: anywhere;
+  font-size: 0.9rem;
+}
+
+/* The preview sits on a desk: an A4 sheet, so it reads as the printed page. */
+.resume-paper {
+  padding: clamp(0.75rem, 2.5vw, 2rem);
+  border-radius: 20px;
+  background: color-mix(in srgb, var(--foreground) 6%, var(--background));
+}
+
+.resume-paper .resume-document {
+  min-height: calc(min(100%, 52rem) * 1.414);
+  align-content: start;
+  border-radius: 6px;
+}
+
+.resume-placeholder {
+  font-style: italic;
+  color: #8a8d93;
+}
+
+.resume-document-head .resume-placeholder {
+  color: rgb(198 244 50 / 55%);
+}
+
+@media (min-width: 1100px) {
+  .resume-layout {
+    grid-template-columns: minmax(22rem, 28rem) minmax(0, 1fr);
+  }
+  .resume-preview {
+    position: sticky;
+    top: 6rem;
+    max-height: calc(100vh - 7rem);
+    overflow-y: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .resume-chevron,
+  .resume-drop {
+    transition: none;
+  }
+}
+
+@media print {
+  .resume-placeholder {
+    display: none !important;
   }
 }

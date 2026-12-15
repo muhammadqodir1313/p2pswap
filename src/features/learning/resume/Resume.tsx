@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { Download, Plus, Printer, Trash2, Upload } from "lucide-react";
+import { ChevronDown, Download, Plus, Printer, Trash2, Upload } from "lucide-react";
 import { useEffect, useId, useState, type ReactNode } from "react";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
@@ -50,11 +50,13 @@ function courseTitle(releaseId: string, language: "uz" | "en") {
 }
 
 /** The printable resume, used by the owner preview and the public page. */
-export function ResumeDocument({ data }: { data: Resume }) {
+export function ResumeDocument({ data, draft = false }: { data: Resume; draft?: boolean }) {
   const { t, interfaceLanguage } = useTranslation();
   const courses = data.completedCourses
     .map((id) => courseTitle(id, interfaceLanguage))
     .filter((title): title is string => Boolean(title));
+  // Owner preview only: show where empty parts will go. Never printed or public.
+  const hint = (text: string) => draft && <p className="resume-placeholder">{text}</p>;
   const section = (title: string, children: ReactNode) => (
     <section>
       <h2>{title}</h2>
@@ -66,7 +68,11 @@ export function ResumeDocument({ data }: { data: Resume }) {
       <header className="resume-document-head">
         <LightStrands className="resume-document-art" />
         <h1>{data.name}</h1>
-        {data.headline && <p className="resume-headline">{data.headline}</p>}
+        {data.headline ? (
+          <p className="resume-headline">{data.headline}</p>
+        ) : (
+          draft && <p className="resume-headline resume-placeholder">{t("resume.hintHeadline")}</p>
+        )}
         {data.links.length > 0 && (
           <p className="resume-links">
             {data.links.map((item) => (
@@ -77,8 +83,12 @@ export function ResumeDocument({ data }: { data: Resume }) {
           </p>
         )}
       </header>
-      {(data.summary || data.bio) &&
-        section(t("resume.summary"), <p className="resume-text">{data.summary || data.bio}</p>)}
+      {data.summary || data.bio
+        ? section(t("resume.summary"), <p className="resume-text">{data.summary || data.bio}</p>)
+        : draft && section(t("resume.summary"), hint(t("resume.hintSummary")))}
+      {data.experience.length === 0 &&
+        draft &&
+        section(t("resume.experience"), hint(t("resume.hintExperience")))}
       {data.experience.length > 0 &&
         section(
           t("resume.experience"),
@@ -90,6 +100,9 @@ export function ResumeDocument({ data }: { data: Resume }) {
             </div>
           )),
         )}
+      {data.education.length === 0 &&
+        draft &&
+        section(t("resume.education"), hint(t("resume.hintEducation")))}
       {data.education.length > 0 &&
         section(
           t("resume.education"),
@@ -171,7 +184,7 @@ function Rows<T>({
   const { t } = useTranslation();
   return (
     <fieldset className="resume-rows">
-      <legend>{title}</legend>
+      <legend className="sr-only">{title}</legend>
       {rows.map((row, i) => (
         <div key={i} className="resume-row">
           {render(row, (next) => update(rows.map((old, j) => (j === i ? next : old))))}
@@ -259,246 +272,288 @@ export function ResumeBuilder() {
   const { file: saved, publicSlug } = query.data;
   const set = (patch: Partial<Form>) => setForm({ ...form, ...patch });
 
+  const saved_ = query.data.resume;
+  const dirty =
+    JSON.stringify(form) !==
+    JSON.stringify({
+      headline: saved_.headline,
+      summary: saved_.summary,
+      experience: saved_.experience,
+      education: saved_.education,
+      links: saved_.links,
+    });
+
   return (
     <div className="resume-page">
-      <header className="resume-hero">
-        <LightStrands className="resume-hero-art" />
-        <p className="resume-kicker">PeerSwap</p>
-        <h1>{t("resume.title")}</h1>
-        <p>{t("resume.intro")}</p>
+      <header className="resume-bar">
+        <div>
+          <p className="resume-kicker">PeerSwap</p>
+          <h1>{t("resume.title")}</h1>
+        </div>
+        <p className="resume-state" data-dirty={dirty || undefined} role="status">
+          {action.isPending
+            ? t("resume.saving")
+            : dirty
+              ? t("resume.unsaved")
+              : t("resume.allSaved")}
+        </p>
+        <div className="resume-bar-actions">
+          <Button variant="ghost" asChild>
+            <Link to="/profile">{t("resume.back")}</Link>
+          </Button>
+          <Button type="button" variant="outline" onClick={() => window.print()}>
+            <Printer aria-hidden="true" />
+            {t("resume.print")}
+          </Button>
+          <Button type="submit" form="resume-form" disabled={action.isPending || !dirty}>
+            {t("resume.save")}
+          </Button>
+        </div>
       </header>
 
       <div className="resume-layout">
         <div className="resume-editor">
+          <p className="resume-intro">{t("resume.intro")}</p>
           <form
-            className="learning-panel resume-form"
+            id="resume-form"
+            className="resume-sections"
             onSubmit={(event) => {
               event.preventDefault();
               action.mutate(async () => (await call("resumeSave", form), t("resume.saved")));
             }}
           >
-            <Field
-              label={t("resume.headline")}
-              value={form.headline}
-              max={120}
-              onChange={(headline) => set({ headline })}
-            />
-            <Field
-              label={t("resume.summary")}
-              value={form.summary}
-              max={1500}
-              multiline
-              onChange={(summary) => set({ summary })}
-            />
-            <Rows
-              title={t("resume.experience")}
-              rows={form.experience}
-              blank={{ title: "", organization: "", period: "", details: "" }}
-              max={10}
-              update={(experience) => set({ experience })}
-              render={(row, put) => (
-                <>
-                  <Field
-                    label={t("resume.role")}
-                    value={row.title}
-                    max={120}
-                    onChange={(title) => put({ ...row, title })}
-                  />
-                  <Field
-                    label={t("resume.organization")}
-                    value={row.organization}
-                    max={120}
-                    onChange={(organization) => put({ ...row, organization })}
-                  />
-                  <Field
-                    label={t("resume.period")}
-                    value={row.period}
-                    max={60}
-                    onChange={(period) => put({ ...row, period })}
-                  />
-                  <Field
-                    label={t("resume.details")}
-                    value={row.details}
-                    max={800}
-                    multiline
-                    onChange={(details) => put({ ...row, details })}
-                  />
-                </>
-              )}
-            />
-            <Rows
-              title={t("resume.education")}
-              rows={form.education}
-              blank={{ school: "", degree: "", period: "" }}
-              max={10}
-              update={(education) => set({ education })}
-              render={(row, put) => (
-                <>
-                  <Field
-                    label={t("resume.school")}
-                    value={row.school}
-                    max={120}
-                    onChange={(school) => put({ ...row, school })}
-                  />
-                  <Field
-                    label={t("resume.degree")}
-                    value={row.degree}
-                    max={120}
-                    onChange={(degree) => put({ ...row, degree })}
-                  />
-                  <Field
-                    label={t("resume.period")}
-                    value={row.period}
-                    max={60}
-                    onChange={(period) => put({ ...row, period })}
-                  />
-                </>
-              )}
-            />
-            <Rows
-              title={t("resume.links")}
-              rows={form.links}
-              blank={{ label: "", url: "https://" }}
-              max={5}
-              update={(links) => set({ links })}
-              render={(row, put) => (
-                <>
-                  <Field
-                    label={t("resume.linkLabel")}
-                    value={row.label}
-                    max={60}
-                    onChange={(label) => put({ ...row, label })}
-                  />
-                  <Field
-                    label={t("resume.linkUrl")}
-                    value={row.url}
-                    max={300}
-                    onChange={(url) => put({ ...row, url })}
-                  />
-                </>
-              )}
-            />
-            <p className="learning-muted">{t("resume.auto")}</p>
-            <Button type="submit" disabled={action.isPending}>
-              {t("resume.save")}
-            </Button>
+            <Section title={t("resume.basics")} open>
+              <Field
+                label={t("resume.headline")}
+                value={form.headline}
+                max={120}
+                onChange={(headline) => set({ headline })}
+              />
+              <Field
+                label={t("resume.summary")}
+                value={form.summary}
+                max={1500}
+                multiline
+                onChange={(summary) => set({ summary })}
+              />
+              <p className="learning-muted">{t("resume.auto")}</p>
+            </Section>
+            <Section title={t("resume.experience")} count={form.experience.length}>
+              <Rows
+                title={t("resume.experience")}
+                rows={form.experience}
+                blank={{ title: "", organization: "", period: "", details: "" }}
+                max={10}
+                update={(experience) => set({ experience })}
+                render={(row, put) => (
+                  <>
+                    <Field
+                      label={t("resume.role")}
+                      value={row.title}
+                      max={120}
+                      onChange={(title) => put({ ...row, title })}
+                    />
+                    <Field
+                      label={t("resume.organization")}
+                      value={row.organization}
+                      max={120}
+                      onChange={(organization) => put({ ...row, organization })}
+                    />
+                    <Field
+                      label={t("resume.period")}
+                      value={row.period}
+                      max={60}
+                      onChange={(period) => put({ ...row, period })}
+                    />
+                    <Field
+                      label={t("resume.details")}
+                      value={row.details}
+                      max={800}
+                      multiline
+                      onChange={(details) => put({ ...row, details })}
+                    />
+                  </>
+                )}
+              />
+            </Section>
+            <Section title={t("resume.education")} count={form.education.length}>
+              <Rows
+                title={t("resume.education")}
+                rows={form.education}
+                blank={{ school: "", degree: "", period: "" }}
+                max={10}
+                update={(education) => set({ education })}
+                render={(row, put) => (
+                  <>
+                    <Field
+                      label={t("resume.school")}
+                      value={row.school}
+                      max={120}
+                      onChange={(school) => put({ ...row, school })}
+                    />
+                    <Field
+                      label={t("resume.degree")}
+                      value={row.degree}
+                      max={120}
+                      onChange={(degree) => put({ ...row, degree })}
+                    />
+                    <Field
+                      label={t("resume.period")}
+                      value={row.period}
+                      max={60}
+                      onChange={(period) => put({ ...row, period })}
+                    />
+                  </>
+                )}
+              />
+            </Section>
+            <Section title={t("resume.links")} count={form.links.length}>
+              <Rows
+                title={t("resume.links")}
+                rows={form.links}
+                blank={{ label: "", url: "https://" }}
+                max={5}
+                update={(links) => set({ links })}
+                render={(row, put) => (
+                  <>
+                    <Field
+                      label={t("resume.linkLabel")}
+                      value={row.label}
+                      max={60}
+                      onChange={(label) => put({ ...row, label })}
+                    />
+                    <Field
+                      label={t("resume.linkUrl")}
+                      value={row.url}
+                      max={300}
+                      onChange={(url) => put({ ...row, url })}
+                    />
+                  </>
+                )}
+              />
+            </Section>
           </form>
 
-          <section className="learning-panel resume-form" aria-labelledby="resume-file">
-            <h2 id="resume-file">{t("resume.file")}</h2>
-            <p className="learning-muted">
-              {saved ? i18n.t("resume.fileSaved", { name: saved.name }) : t("resume.fileNone")}
-            </p>
-            <Label htmlFor="resume-upload">{t("resume.upload")}</Label>
-            <Input
-              id="resume-upload"
-              type="file"
-              accept="application/pdf,.pdf"
-              onChange={(event) => {
-                const chosen = event.target.files?.[0];
-                event.target.value = "";
-                if (!chosen) return;
-                if (chosen.size > 3 * 1024 * 1024) return setNotice(t("resume.tooLarge"));
-                setUpload("busy");
-                action.mutate(
-                  async () => {
-                    await call("resumeUpload", { name: chosen.name, data: await asBase64(chosen) });
-                    return t("resume.uploaded");
-                  },
-                  {
-                    onSuccess: () => setUpload("done"),
-                    onError: () => setUpload(undefined),
-                  },
-                );
-              }}
-              disabled={upload === "busy"}
-            />
-            {upload && (
-              <p
-                className="resume-upload"
-                data-state={upload}
-                role="status"
-                aria-hidden={upload === "done" || undefined}
-              >
-                <span className="resume-upload-mark">
-                  {upload === "done" ? <DrawnCheck /> : <span className="resume-upload-ring" />}
-                </span>
-                {upload === "done" ? t("resume.uploaded") : t("resume.uploading")}
+          <div className="resume-sections">
+            <Section title={t("resume.file")} count={saved ? 1 : 0}>
+              <p className="learning-muted">
+                {saved ? i18n.t("resume.fileSaved", { name: saved.name }) : t("resume.fileNone")}
               </p>
-            )}
-            {saved && (
-              <div className="learning-certificate-actions">
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={() =>
-                    action.mutate(async () => {
-                      const got = await scope.api.call(
-                        "resumeDownload",
-                        {},
-                        z.object({ name: z.string(), data: z.string() }),
-                      );
-                      const bytes = Uint8Array.from(atob(got.data), (c) => c.charCodeAt(0));
-                      const url = URL.createObjectURL(
-                        new Blob([bytes], { type: "application/pdf" }),
-                      );
-                      const anchor = document.createElement("a");
-                      anchor.href = url;
-                      anchor.download = got.name;
-                      anchor.click();
-                      URL.revokeObjectURL(url);
-                      return t("resume.downloaded");
-                    })
-                  }
-                >
-                  <Download aria-hidden="true" />
-                  {t("resume.download")}
-                </Button>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  onClick={() => {
-                    setUpload(undefined);
+              <label className="resume-drop" data-busy={upload === "busy" || undefined}>
+                <input
+                  type="file"
+                  className="sr-only"
+                  accept="application/pdf,.pdf"
+                  aria-describedby="resume-file-rule"
+                  onChange={(event) => {
+                    const chosen = event.target.files?.[0];
+                    event.target.value = "";
+                    if (!chosen) return;
+                    if (chosen.size > 3 * 1024 * 1024) return setNotice(t("resume.tooLarge"));
+                    setUpload("busy");
                     action.mutate(
-                      async () => (await call("resumeRemoveFile", {}), t("resume.fileRemoved")),
+                      async () => {
+                        await call("resumeUpload", {
+                          name: chosen.name,
+                          data: await asBase64(chosen),
+                        });
+                        return t("resume.uploaded");
+                      },
+                      {
+                        onSuccess: () => setUpload("done"),
+                        onError: () => setUpload(undefined),
+                      },
                     );
                   }}
+                  disabled={upload === "busy"}
+                />
+                <Upload aria-hidden="true" />
+                <span>{saved ? t("resume.replacePdf") : t("resume.choosePdf")}</span>
+                <small id="resume-file-rule">{t("resume.fileRule")}</small>
+              </label>
+              {upload && (
+                <p
+                  className="resume-upload"
+                  data-state={upload}
+                  role="status"
+                  aria-hidden={upload === "done" || undefined}
                 >
-                  <Trash2 aria-hidden="true" />
-                  {t("resume.removeFile")}
-                </Button>
-              </div>
-            )}
-            <p className="learning-muted">
-              <Upload aria-hidden="true" className="inline size-4" /> {t("resume.fileRule")}
-            </p>
-          </section>
+                  <span className="resume-upload-mark">
+                    {upload === "done" ? <DrawnCheck /> : <span className="resume-upload-ring" />}
+                  </span>
+                  {upload === "done" ? t("resume.uploaded") : t("resume.uploading")}
+                </p>
+              )}
+              {saved && (
+                <div className="learning-certificate-actions">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() =>
+                      action.mutate(async () => {
+                        const got = await scope.api.call(
+                          "resumeDownload",
+                          {},
+                          z.object({ name: z.string(), data: z.string() }),
+                        );
+                        const bytes = Uint8Array.from(atob(got.data), (c) => c.charCodeAt(0));
+                        const url = URL.createObjectURL(
+                          new Blob([bytes], { type: "application/pdf" }),
+                        );
+                        const anchor = document.createElement("a");
+                        anchor.href = url;
+                        anchor.download = got.name;
+                        anchor.click();
+                        URL.revokeObjectURL(url);
+                        return t("resume.downloaded");
+                      })
+                    }
+                  >
+                    <Download aria-hidden="true" />
+                    {t("resume.download")}
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    onClick={() => {
+                      setUpload(undefined);
+                      action.mutate(
+                        async () => (await call("resumeRemoveFile", {}), t("resume.fileRemoved")),
+                      );
+                    }}
+                  >
+                    <Trash2 aria-hidden="true" />
+                    {t("resume.removeFile")}
+                  </Button>
+                </div>
+              )}
+            </Section>
 
-          <section className="learning-panel resume-form" aria-labelledby="resume-public">
-            <h2 id="resume-public">{t("resume.public")}</h2>
-            <div className="resume-switch">
-              <Switch
-                id="resume-public-switch"
-                checked={Boolean(publicSlug)}
-                disabled={action.isPending}
-                onCheckedChange={(on) =>
-                  action.mutate(async () => {
-                    await call("resumeSetPublic", { public: on });
-                    return on ? t("resume.publicOn") : t("resume.publicOff");
-                  })
-                }
-              />
-              <Label htmlFor="resume-public-switch">{t("resume.publicLabel")}</Label>
-            </div>
-            <p className="learning-muted">{t("resume.publicRule")}</p>
-            {publicSlug && (
-              <p>
-                <a href={publicResumeUrl(publicSlug)} target="_blank" rel="noopener noreferrer">
-                  {publicResumeUrl(publicSlug)}
-                </a>
-              </p>
-            )}
-          </section>
+            <Section title={t("resume.public")} count={publicSlug ? 1 : 0}>
+              <div className="resume-switch">
+                <Switch
+                  id="resume-public-switch"
+                  checked={Boolean(publicSlug)}
+                  disabled={action.isPending}
+                  onCheckedChange={(on) =>
+                    action.mutate(async () => {
+                      await call("resumeSetPublic", { public: on });
+                      return on ? t("resume.publicOn") : t("resume.publicOff");
+                    })
+                  }
+                />
+                <Label htmlFor="resume-public-switch">{t("resume.publicLabel")}</Label>
+              </div>
+              <p className="learning-muted">{t("resume.publicRule")}</p>
+              {publicSlug && (
+                <p className="resume-public-link">
+                  <a href={publicResumeUrl(publicSlug)} target="_blank" rel="noopener noreferrer">
+                    {publicResumeUrl(publicSlug)}
+                  </a>
+                </p>
+              )}
+            </Section>
+          </div>
 
           <p role="status" aria-live="polite" className="resume-notice">
             {notice}
@@ -509,19 +564,36 @@ export function ResumeBuilder() {
           <h2 id="resume-preview-title" className="resume-preview-title">
             {t("resume.preview")}
           </h2>
-          <ResumeDocument data={{ ...query.data.resume, ...form }} />
-          <div className="learning-certificate-actions">
-            <Button type="button" onClick={() => window.print()}>
-              <Printer aria-hidden="true" />
-              {t("resume.print")}
-            </Button>
-            <Button variant="outline" asChild>
-              <Link to="/learn/catalog">{t("resume.back")}</Link>
-            </Button>
+          <div className="resume-paper">
+            <ResumeDocument data={{ ...query.data.resume, ...form }} draft />
           </div>
         </aside>
       </div>
     </div>
+  );
+}
+
+/** One collapsible part of the editor; the count says what is already filled. */
+function Section({
+  title,
+  count,
+  open = false,
+  children,
+}: {
+  title: string;
+  count?: number;
+  open?: boolean;
+  children: ReactNode;
+}) {
+  return (
+    <details className="resume-section" open={open}>
+      <summary>
+        <span>{title}</span>
+        {count !== undefined && count > 0 && <span className="resume-count">{count}</span>}
+        <ChevronDown aria-hidden="true" className="resume-chevron" />
+      </summary>
+      <div className="resume-section-body">{children}</div>
+    </details>
   );
 }
 
