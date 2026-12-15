@@ -841,7 +841,7 @@ export const networksModules: ExpansionModule[] = [
           "Explain how a trunk port and router subinterfaces route between VLANs.",
         ],
         explanation: [
-          "VLAN lar ajratilgan, lekin xodimlar o‘quvchilar zalidagi printerga chiqishi kerak. Har VLAN — alohida IP tarmoq, ularni router bog‘laydi. Har VLAN ga alohida kabel tortmaslik uchun kommutator va router orasida bitta trunk ishlatiladi: u barcha VLAN larni olib o‘tadi va har kadrga 802.1Q yorlig‘ini qo‘shadi. Router tomonda bitta fizik port subinterfeyslarga bo‘linadi (G0/0.10, G0/0.20). Har subinterfeys o‘z VLAN ining shlyuzi bo‘ladi. Bu usul “router-on-a-stick” deb ataladi.",
+          "VLAN lar ajratilgan, lekin xodimlar o‘quvchilar zalidagi printerga chiqishi kerak. Har VLAN — alohida IP tarmoq, ularni router bog‘laydi. Har VLAN ga alohida kabel tortmaslik uchun kommutator va router orasida bitta trunk ishlatiladi: u barcha VLAN larni olib o‘tadi va har VLAN kadriga 802.1Q yorlig‘ini qo‘shadi. Router tomonda bitta fizik port subinterfeyslarga bo‘linadi (G0/0.10, G0/0.20). Har subinterfeys o‘z VLAN ining shlyuzi bo‘ladi. Bu usul “router-on-a-stick” deb ataladi.",
           "The VLANs are separated, but staff still need the printer in the reading room. Each VLAN is its own IP network, and a router joins them. Instead of one cable per VLAN, one trunk links the switch and the router: it carries every VLAN and tags each frame with 802.1Q. On the router, one physical port is split into subinterfaces (G0/0.10, G0/0.20), each the gateway for its VLAN. This is called router-on-a-stick.",
         ],
         example: {
@@ -1027,7 +1027,7 @@ export const networksModules: ExpansionModule[] = [
           "Explain how standard ACL rules are checked and which interface an ACL belongs on.",
         ],
         explanation: [
-          "Kutubxonaning hisob-kitob serveri alohida tarmoqda. Mehmonlar kompyuteri unga kira olmasligi, xodimlar esa kira olishi kerak. ACL (access control list) — routerdagi qoidalar ro‘yxati: qaysi paket o‘tadi (permit), qaysi to‘xtaydi (deny). Qoidalar yuqoridan pastga tekshiriladi, birinchi mos kelgani ishlaydi. Ro‘yxat oxirida yashirin “deny any” bor. Standart ACL (1–99) faqat manba manzilini ko‘radi, shuning uchun uni manzilga yaqin interfeysga, chiquvchi yo‘nalishda qo‘yiladi.",
+          "Kutubxonaning hisob-kitob serveri alohida tarmoqda. Mehmonlar kompyuteri unga kira olmasligi, xodimlar esa kira olishi kerak. ACL (access control list) — routerdagi qoidalar ro‘yxati: qaysi paket o‘tadi (permit), qaysi to‘xtaydi (deny). Qoidalar yuqoridan pastga tekshiriladi, birinchi mos kelgani ishlaydi. Ro‘yxat oxirida yashirin “deny any” bor. Standart ACL (1–99) faqat manba manzilini ko‘radi, shuning uchun u serverga (maqsadga) yaqin interfeysga, chiquvchi yo‘nalishda qo‘yiladi.",
           "The library's accounts server sits on its own network. The guest computer must not reach it, while staff must. An ACL (access control list) is a list of rules on a router: which packets pass (permit) and which stop (deny). Rules are checked from the top and the first match wins. A hidden deny any sits at the end. A standard ACL (1–99) only sees the source address, so it goes on the interface nearest the destination, outbound.",
         ],
         example: {

@@ -954,7 +954,7 @@ export const networksSteps: Readonly<Record<string, readonly LessonStep[]>> = {
     {
       kind: "read",
       text: [
-        "Trunk port barcha VLAN larni bitta kabelda olib o‘tadi. Har kadrga 802.1Q yorlig‘i qo‘shiladi.",
+        "Trunk port barcha VLAN larni bitta kabelda olib o‘tadi. Har VLAN kadriga 802.1Q yorlig‘i qo‘shiladi.",
         "A trunk port carries every VLAN on one cable, tagging each frame with 802.1Q.",
       ],
       code: "S1(config-if)#switchport mode trunk",
@@ -1136,7 +1136,7 @@ export const networksSteps: Readonly<Record<string, readonly LessonStep[]>> = {
     {
       kind: "read",
       text: [
-        "Standart ACL faqat manbani ko‘radi. Uni manzilga yaqin interfeysga, out yo‘nalishda qo‘ying.",
+        "Standart ACL faqat manbani ko‘radi. Uni serverga (maqsadga) yaqin interfeysga, out yo‘nalishda qo‘ying.",
         "A standard ACL only sees the source. Put it on the interface nearest the destination, outbound.",
       ],
       code: "R1(config)#interface g0/1\nR1(config-if)#ip access-group 1 out",

@@ -16,8 +16,8 @@ export const cyberModules: ExpansionModule[] = [
           "Explain cybersecurity through confidentiality, integrity and availability.",
         ],
         explanation: [
-          "Kiberxavfsizlik — ma’lumot va qurilmalarni ruxsatsiz kirish, buzilish va to‘xtab qolishdan himoya qilish. Uning uchta asosiy maqsadi bor. Maxfiylik: ma’lumotni faqat ruxsati borlar ko‘radi. Yaxlitlik: ma’lumot bilmasdan o‘zgartirilmaydi. Mavjudlik: kerak bo‘lganda ma’lumot va xizmat ishlab turadi. Xayoliy Nur o‘quv markazida o‘quvchilar ro‘yxati, baholar va dars jadvali shu uch maqsad bilan himoya qilinadi.",
-          "Cybersecurity protects data and devices from unauthorised access, damage and downtime. It has three main goals. Confidentiality: only authorised people see the data. Integrity: the data is not changed without anyone knowing. Availability: the data and services work when needed. At the fictional Nur learning centre, the student list, the grades and the timetable are protected with these three goals.",
+          "Kiberxavfsizlik — ma’lumot va qurilmalarni ruxsatsiz kirish, buzilish va to‘xtab qolishdan himoya qilish. Uning uchta asosiy maqsadi bor. Maxfiylik: ma’lumotni faqat ruxsati borlar ko‘radi. Yaxlitlik: ma’lumot ruxsatsiz o‘zgartirilmaydi. Mavjudlik: kerak bo‘lganda ma’lumot va xizmat ishlab turadi. Xayoliy Nur o‘quv markazida o‘quvchilar ro‘yxati, baholar va dars jadvali shu uch maqsad bilan himoya qilinadi.",
+          "Cybersecurity protects data and devices from unauthorised access, damage and downtime. It has three main goals. Confidentiality: only authorised people see the data. Integrity: the data is not changed without permission. Availability: the data and services work when needed. At the fictional Nur learning centre, the student list, the grades and the timetable are protected with these three goals.",
         ],
         example: {
           caption: ["Nur markazidagi uch maqsad", "The three goals at the Nur centre"],
@@ -91,6 +91,13 @@ export const cyberModules: ExpansionModule[] = [
             [
               ["Zaiflik", "Vulnerability"],
               ["Qulflanmagan, ochiq qolgan kompyuter.", "A computer left open and unlocked."],
+            ],
+            [
+              ["Xavf", "Risk"],
+              [
+                "Begona odam ma’lumotni ko‘chirib olishi ehtimoli.",
+                "The chance that the stranger copies the data.",
+              ],
             ],
             [
               ["Xavfni kamaytirish", "Reducing the risk"],
@@ -299,7 +306,7 @@ export const cyberModules: ExpansionModule[] = [
               "Not giving the code, and calling the bank’s official number yourself.",
             ],
             ["Kodni aytish, chunki u bankdan.", "Giving the code, because they are from the bank."],
-            ["Kodni yarmini aytish.", "Giving half of the code."],
+            ["Kodning yarmini aytish.", "Giving half of the code."],
           ],
           explanation: [
             "Haqiqiy bank kod so‘ramaydi. Shubha bo‘lsa, rasmiy raqamga o‘zingiz qo‘ng‘iroq qiling.",
@@ -515,8 +522,8 @@ export const cyberModules: ExpansionModule[] = [
           "Read where a link really leads and recognise a fake site.",
         ],
         explanation: [
-          "Havola matni bir narsa, haqiqiy manzil esa boshqa bo‘lishi mumkin. Kompyuterda sichqonchani havola ustiga olib boring — haqiqiy manzil pastda ko‘rinadi. Asosiy domenni o‘ngdan o‘qing: “nur.example.com.login.test” manzilining asosiy domeni “login.test”, ya’ni markazniki emas. Qulf belgisi (HTTPS) faqat aloqa shifrlanganini bildiradi, sayt halol ekanini emas. Muhim saytlarga xatcho‘p yoki rasmiy ilova orqali kiring.",
-          "A link’s text can say one thing while its real address is another. On a computer, hover over the link — the real address shows at the bottom. Read the main domain from the right: in “nur.example.com.login.test” the main domain is “login.test”, not the centre’s. The padlock (HTTPS) only means the connection is encrypted, not that the site is honest. Open important sites from a bookmark or the official app.",
+          "Havola matni bir narsa, haqiqiy manzil esa boshqa bo‘lishi mumkin. Kompyuterda sichqonchani havola ustiga olib boring — haqiqiy manzil pastda ko‘rinadi. Asosiy domenni o‘ngdan o‘qing: “nur.example.com.kirish.test” manzilining asosiy domeni “kirish.test”, ya’ni markazniki emas. Qulf belgisi (HTTPS) faqat aloqa shifrlanganini bildiradi, sayt halol ekanini emas. Muhim saytlarga xatcho‘p yoki rasmiy ilova orqali kiring.",
+          "A link’s text can say one thing while its real address is another. On a computer, hover over the link — the real address shows at the bottom. Read the main domain from the right: in “nur.example.com.kirish.test” the main domain is “kirish.test”, not the centre’s. The padlock (HTTPS) only means the connection is encrypted, not that the site is honest. Open important sites from a bookmark or the official app.",
         ],
         example: {
           caption: ["Qaysi manzil haqiqiy?", "Which address is real?"],
@@ -665,8 +672,8 @@ export const cyberModules: ExpansionModule[] = [
             [
               ["Mehmon tarmog‘i", "Guest network"],
               [
-                "Mehmonlar alohida tarmoqqa ulanadi va xodimlar kompyuterlarini ko‘rmaydi.",
-                "Guests join a separate network and cannot see staff computers.",
+                "Mehmonlar alohida tarmoqqa ulanadi va sizning qurilmalaringizni ko‘rmaydi.",
+                "Guests join a separate network and cannot see your devices.",
               ],
             ],
           ],
@@ -825,8 +832,8 @@ export const cyberModules: ExpansionModule[] = [
           "Follow the steps for a hacked account in the right order.",
         ],
         explanation: [
-          "Belgilar: siz yubormagan xatlar, tanimagan kirish haqida xabar, o‘zgargan parol. Qadamlar: 1) boshqa, toza qurilmadan parolni almashtiring; 2) ikki bosqichli tekshiruvni yoqing va barcha qurilmalardan chiqing; 3) shu parol ishlatilgan boshqa hisoblarda ham parolni almashtiring; 4) do‘stlaringizni ogohlantiring va tashkilotda mas’ul odamga xabar qiling. Firibgarga pul to‘lamang va dalillarni (skrinshot) saqlang.",
-          "Signs: messages you did not send, a sign-in alert you do not recognise, a changed password. Steps: 1) change the password from another, clean device; 2) turn on two-step verification and sign out of all devices; 3) change the password on other accounts that used it; 4) warn your friends and tell the person in charge at your organisation. Do not pay a fraudster, and keep evidence (screenshots).",
+          "Belgilar: siz yubormagan xatlar, tanimagan kirish haqida xabar, o‘zgargan parol. Qadamlar: 1) boshqa, toza qurilmadan parolni almashtiring va barcha qurilmalardan chiqing; 2) ikki bosqichli tekshiruvni yoqing; 3) shu parol ishlatilgan boshqa hisoblarda ham parolni almashtiring; 4) do‘stlaringizni ogohlantiring va tashkilotda mas’ul odamga xabar qiling. Firibgarga pul to‘lamang va dalillarni (skrinshot) saqlang.",
+          "Signs: messages you did not send, a sign-in alert you do not recognise, a changed password. Steps: 1) change the password from another, clean device and sign out of all devices; 2) turn on two-step verification; 3) change the password on other accounts that used it; 4) warn your friends and tell the person in charge at your organisation. Do not pay a fraudster, and keep evidence (screenshots).",
         ],
         example: {
           caption: ["Nur markazidagi hodisa", "An incident at the Nur centre"],

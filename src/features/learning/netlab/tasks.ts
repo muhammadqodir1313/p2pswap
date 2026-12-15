@@ -496,7 +496,7 @@ export const labTasks: readonly LabTask[] = [
         "Each VLAN is its own IP network, and a router joins them.",
       ),
       read(
-        "Har VLAN ga alohida kabel tortish o‘rniga bitta trunk ishlatiladi. Trunk port barcha VLAN larni olib o‘tadi: har paketga 802.1Q yorlig‘i (tag) qo‘shiladi.",
+        "Har VLAN ga alohida kabel tortish o‘rniga bitta trunk ishlatiladi. Trunk port barcha VLAN larni olib o‘tadi: har VLAN kadriga 802.1Q yorlig‘i (tag) qo‘shiladi.",
         "Instead of one cable per VLAN, one trunk carries all VLANs, tagging each frame with 802.1Q.",
         "S1(config)#interface fa0/3\nS1(config-if)#switchport mode trunk",
       ),
@@ -883,7 +883,7 @@ export const labTasks: readonly LabTask[] = [
         "R1(config)#access-list 1 deny host 192.168.10.10\nR1(config)#access-list 1 permit any",
       ),
       read(
-        "Standart ACL (1–99) faqat manba manzilini ko‘radi, shuning uchun uni manzilga yaqin interfeysga, chiquvchi (out) yo‘nalishda qo‘yiladi.",
+        "Standart ACL (1–99) faqat manba manzilini ko‘radi, shuning uchun u serverga (maqsadga) yaqin interfeysga, chiquvchi (out) yo‘nalishda qo‘yiladi.",
         "A standard ACL (1–99) only sees the source, so place it close to the destination, outbound.",
         "R1(config)#interface g0/1\nR1(config-if)#ip access-group 1 out",
       ),

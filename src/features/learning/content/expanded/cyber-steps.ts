@@ -17,8 +17,8 @@ export const cyberSteps: Readonly<Record<string, readonly LessonStep[]>> = {
     {
       kind: "read",
       text: [
-        "Uchta maqsad bor. Maxfiylik: faqat ruxsati borlar ko‘radi. Yaxlitlik: ma’lumot bilmasdan o‘zgarmaydi. Mavjudlik: kerak paytda ishlaydi.",
-        "There are three goals. Confidentiality: only authorised people see it. Integrity: data is not changed unnoticed. Availability: it works when needed.",
+        "Uchta maqsad bor. Maxfiylik: faqat ruxsati borlar ko‘radi. Yaxlitlik: ma’lumot ruxsatsiz o‘zgarmaydi. Mavjudlik: kerak paytda ishlaydi.",
+        "There are three goals. Confidentiality: only authorised people see it. Integrity: data is not changed without permission. Availability: it works when needed.",
       ],
     },
     {
@@ -442,7 +442,7 @@ export const cyberSteps: Readonly<Record<string, readonly LessonStep[]>> = {
       ],
       choices: [
         [
-          "Qarindoshga ma’lum raqamiga o‘zim qo‘ng‘iroq qilaman.",
+          "Qarindoshimning ma’lum raqamiga o‘zim qo‘ng‘iroq qilaman.",
           "I call my relative on their known number myself.",
         ],
         ["Darhol pul o‘tkazaman.", "I send the money at once."],
