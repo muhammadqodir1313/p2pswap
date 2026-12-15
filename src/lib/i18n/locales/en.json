@@ -648,6 +648,10 @@
     "profile": "Profile"
   },
   "resume": {
+    "contact": "Contact",
+    "hintLinks": "Add your links in the Links section.",
+    "hintCourses": "Your completed courses appear here.",
+    "strip": "Skill exchange community",
     "basics": "Basics",
     "unsaved": "Unsaved changes",
     "allSaved": "All saved",

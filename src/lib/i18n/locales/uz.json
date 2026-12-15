@@ -840,6 +840,10 @@
     "requestLoading": "So‘rov yuklanmoqda…"
   },
   "resume": {
+    "contact": "Aloqa",
+    "hintLinks": "Havolalaringizni chapdagi «Havolalar» bo‘limidan qo‘shing.",
+    "hintCourses": "Tugatgan kurslaringiz shu yerda chiqadi.",
+    "strip": "Bilim almashish hamjamiyati",
     "basics": "Asosiy",
     "unsaved": "Saqlanmagan o‘zgarishlar bor",
     "allSaved": "Hammasi saqlangan",

@@ -1,6 +1,22 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { ChevronDown, Download, Plus, Printer, Trash2, Upload } from "lucide-react";
+import {
+  BookOpen,
+  BriefcaseBusiness,
+  ChevronDown,
+  CircleCheck,
+  Download,
+  GraduationCap,
+  Link2,
+  Plus,
+  Printer,
+  Rocket,
+  Settings,
+  Trash2,
+  Upload,
+  UserRound,
+} from "lucide-react";
+import { BrandMark } from "@/components/BrandMark";
 import { useEffect, useId, useState, type ReactNode } from "react";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
@@ -12,7 +28,6 @@ import { useTranslation } from "@/lib/i18n";
 import { catalog, contentCopy } from "../content/catalog";
 import { learningApi } from "../persistence/api";
 import { useLearningScope } from "../persistence/scope";
-import { LightStrands } from "../LightStrands";
 import { DrawnCheck } from "../course-ui/LessonSteps";
 import "./resume.css";
 
@@ -49,6 +64,16 @@ function courseTitle(releaseId: string, language: "uz" | "en") {
   return course ? contentCopy(course.title, language) : null;
 }
 
+/** Pointed lime label with an icon tile, as in the founder's resume sample. */
+function Tag({ icon, children }: { icon: ReactNode; children: ReactNode }) {
+  return (
+    <h2 className="resume-tag">
+      <span className="resume-tag-icon">{icon}</span>
+      <span>{children}</span>
+    </h2>
+  );
+}
+
 /** The printable resume, used by the owner preview and the public page. */
 export function ResumeDocument({ data, draft = false }: { data: Resume; draft?: boolean }) {
   const { t, interfaceLanguage } = useTranslation();
@@ -57,80 +82,150 @@ export function ResumeDocument({ data, draft = false }: { data: Resume; draft?: 
     .filter((title): title is string => Boolean(title));
   // Owner preview only: show where empty parts will go. Never printed or public.
   const hint = (text: string) => draft && <p className="resume-placeholder">{text}</p>;
-  const section = (title: string, children: ReactNode) => (
-    <section>
-      <h2>{title}</h2>
-      {children}
-    </section>
-  );
+  const initials = data.name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0])
+    .join("")
+    .toLocaleUpperCase("uz");
+  const summary = data.summary || data.bio;
   return (
     <article className="resume-document" aria-label={t("resume.document")}>
-      <header className="resume-document-head">
-        <LightStrands className="resume-document-art" />
-        <h1>{data.name}</h1>
-        {data.headline ? (
-          <p className="resume-headline">{data.headline}</p>
-        ) : (
-          draft && <p className="resume-headline resume-placeholder">{t("resume.hintHeadline")}</p>
+      <svg
+        className="resume-bands"
+        viewBox="0 0 1000 1414"
+        preserveAspectRatio="none"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <path className="resume-band" d="M0 0 H190 Q80 70 0 170Z" />
+        <path className="resume-band-line" d="M235 0 Q170 40 120 80" />
+        <path className="resume-band" d="M1000 120 V260 Q930 190 870 200 Q940 150 1000 120Z" />
+        <path className="resume-band" d="M0 1330 Q420 1290 1000 1250 V1300 Q450 1330 0 1414Z" />
+        <path className="resume-band" d="M560 1414 Q800 1340 1000 1300 V1414Z" />
+      </svg>
+
+      <aside className="resume-side">
+        <span className="resume-avatar" aria-hidden="true">
+          {initials || <UserRound />}
+        </span>
+
+        <section>
+          <Tag icon={<UserRound />}>{t("resume.contact")}</Tag>
+          {data.links.length > 0 ? (
+            <ul className="resume-contacts">
+              {data.links.map((item) => (
+                <li key={item.url}>
+                  <Link2 aria-hidden="true" />
+                  <a href={item.url} target="_blank" rel="noopener noreferrer nofollow">
+                    {item.label || item.url.replace(/^https?:\/\//, "")}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            hint(t("resume.hintLinks"))
+          )}
+        </section>
+
+        <section>
+          <Tag icon={<GraduationCap />}>{t("resume.education")}</Tag>
+          {data.education.length > 0 ? (
+            <ol className="resume-timeline">
+              {data.education.map((item, i) => (
+                <li key={i}>
+                  <h3>{item.school}</h3>
+                  {item.degree && <p>{item.degree}</p>}
+                  {item.period && <p className="resume-period">{item.period}</p>}
+                </li>
+              ))}
+            </ol>
+          ) : (
+            hint(t("resume.hintEducation"))
+          )}
+        </section>
+
+        <section>
+          <Tag icon={<BriefcaseBusiness />}>{t("resume.experience")}</Tag>
+          {data.experience.length > 0 ? (
+            <ol className="resume-timeline">
+              {data.experience.map((item, i) => (
+                <li key={i}>
+                  <h3>{item.title}</h3>
+                  {item.organization && <p>{item.organization}</p>}
+                  {item.period && <p className="resume-period">{item.period}</p>}
+                  {item.details && <p className="resume-text">{item.details}</p>}
+                </li>
+              ))}
+            </ol>
+          ) : (
+            hint(t("resume.hintExperience"))
+          )}
+        </section>
+
+        {data.skills.length > 0 && (
+          <section>
+            <Tag icon={<Settings />}>{t("resume.skills")}</Tag>
+            <ul className="resume-checks">
+              {data.skills.map((skill) => (
+                <li key={skill}>
+                  <CircleCheck aria-hidden="true" />
+                  {skill}
+                </li>
+              ))}
+            </ul>
+          </section>
         )}
-        {data.links.length > 0 && (
-          <p className="resume-links">
-            {data.links.map((item) => (
-              <a key={item.url} href={item.url} target="_blank" rel="noopener noreferrer nofollow">
-                {item.label}
-              </a>
-            ))}
+      </aside>
+
+      <div className="resume-main">
+        <header className="resume-head">
+          <p className="resume-brand">
+            <span className="resume-brand-box">
+              <BrandMark />
+            </span>
+            PeerSwap
           </p>
-        )}
-      </header>
-      {data.summary || data.bio
-        ? section(t("resume.summary"), <p className="resume-text">{data.summary || data.bio}</p>)
-        : draft && section(t("resume.summary"), hint(t("resume.hintSummary")))}
-      {data.experience.length === 0 &&
-        draft &&
-        section(t("resume.experience"), hint(t("resume.hintExperience")))}
-      {data.experience.length > 0 &&
-        section(
-          t("resume.experience"),
-          data.experience.map((item, i) => (
-            <div key={i} className="resume-item">
-              <h3>{[item.title, item.organization].filter(Boolean).join(" — ")}</h3>
-              {item.period && <p className="resume-period">{item.period}</p>}
-              {item.details && <p className="resume-text">{item.details}</p>}
-            </div>
-          )),
-        )}
-      {data.education.length === 0 &&
-        draft &&
-        section(t("resume.education"), hint(t("resume.hintEducation")))}
-      {data.education.length > 0 &&
-        section(
-          t("resume.education"),
-          data.education.map((item, i) => (
-            <div key={i} className="resume-item">
-              <h3>{[item.school, item.degree].filter(Boolean).join(" — ")}</h3>
-              {item.period && <p className="resume-period">{item.period}</p>}
-            </div>
-          )),
-        )}
-      {data.skills.length > 0 &&
-        section(
-          t("resume.skills"),
-          <ul className="resume-tags">
-            {data.skills.map((skill) => (
-              <li key={skill}>{skill}</li>
-            ))}
-          </ul>,
-        )}
-      {courses.length > 0 &&
-        section(
-          t("resume.courses"),
-          <ul className="resume-courses">
-            {courses.map((title) => (
-              <li key={title}>{title}</li>
-            ))}
-          </ul>,
-        )}
+          <p className="resume-word">{t("resume.title")}</p>
+          <h1>{data.name}</h1>
+          {data.headline ? (
+            <p className="resume-headline">{data.headline}</p>
+          ) : (
+            draft && (
+              <p className="resume-headline resume-placeholder">{t("resume.hintHeadline")}</p>
+            )
+          )}
+        </header>
+
+        <div className="resume-panel">
+          <section>
+            <Tag icon={<Rocket />}>{t("resume.summary")}</Tag>
+            {summary ? <p className="resume-text">{summary}</p> : hint(t("resume.hintSummary"))}
+          </section>
+          {(courses.length > 0 || draft) && (
+            <section>
+              <Tag icon={<BookOpen />}>{t("resume.courses")}</Tag>
+              {courses.length > 0 ? (
+                <ul className="resume-checks resume-checks-dark">
+                  {courses.map((title) => (
+                    <li key={title}>
+                      <CircleCheck aria-hidden="true" />
+                      {title}
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                hint(t("resume.hintCourses"))
+              )}
+            </section>
+          )}
+        </div>
+      </div>
+
+      <p className="resume-strip">
+        PeerSwap <span aria-hidden="true">•</span> {t("resume.strip")}
+      </p>
     </article>
   );
 }
