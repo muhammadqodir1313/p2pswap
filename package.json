@@ -35,7 +35,8 @@
     "demo:credentials": "node scripts/demo-credentials.mjs",
     "demo:certify": "node --test e2e/demoday.browser.mjs",
     "demo:backup": "node scripts/demo-backup.mjs",
-    "demo:identity": "node scripts/demo-identity.mjs"
+    "demo:identity": "node scripts/demo-identity.mjs",
+    "start:node": "node serve.mjs"
   },
   "overrides": {
     "rolldown": "1.2.1",
@@ -84,7 +85,10 @@
     "cmdk": "^1.1.1",
     "date-fns": "^4.1.0",
     "embla-carousel-react": "^8.6.0",
+    "express": "^4.22.3",
     "firebase": "^13.0.0",
+    "firebase-admin": "^13.10.0",
+    "firebase-functions": "^6.6.0",
     "i18next": "^26.5.11",
     "i18next-browser-languagedetector": "^8.2.3",
     "input-otp": "^1.4.2",

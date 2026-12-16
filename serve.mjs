@@ -1,0 +1,37 @@
+// One Node process for the site and the callables, for hosts with a single port and no Cloud
+// Functions, such as Google AI Studio (Cloud Run). Build the site with NITRO_PRESET=node-middleware;
+// see docs/deploy-plan/DEPLOY_RUNBOOK.md. Callables keep their own CORS, ID-token check and errors.
+import { writeFileSync } from "node:fs";
+import { createRequire } from "node:module";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+
+const require = createRequire(import.meta.url);
+
+// The host's own Google identity belongs to another project: use the staging service account.
+const serviceAccount = process.env.FIREBASE_SERVICE_ACCOUNT;
+if (serviceAccount) {
+  // Parse first: a broken secret fails at start, not at the first request.
+  const { project_id: project } = JSON.parse(serviceAccount);
+  const file = join(tmpdir(), "peerswap-service-account.json");
+  writeFileSync(file, serviceAccount, { mode: 0o600 });
+  process.env.GOOGLE_APPLICATION_CREDENTIALS = file;
+  // The host may announce its own project; the callables must see the account's project.
+  process.env.GCLOUD_PROJECT = project;
+  process.env.GOOGLE_CLOUD_PROJECT = project;
+}
+
+const express = require("express");
+const { createServer } = require("./functions/server.cjs");
+const callables = require("./functions/lib/index.js");
+const { middleware } = await import("./.output/server/index.mjs");
+
+const app = express();
+app.disable("x-powered-by");
+app.use("/api/callable", createServer(callables));
+app.use(middleware);
+
+const port = Number(process.env.PORT) || 3000;
+app.listen(port, process.env.HOST || "0.0.0.0", () => {
+  console.log(`PeerSwap site and callables listening on ${port}`);
+});

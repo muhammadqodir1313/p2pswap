@@ -138,3 +138,17 @@ Chat opens only on staging, behind two switches: `CHAT_REQUESTS_STAGING_ENABLED=
 - Start: `node .output/server/index.mjs`
 - Env: `NITRO_PRESET=node-server`, `NODE_VERSION=24.22.2`, `VITE_FIREBASE_TARGET=staging`, `VITE_FUNCTIONS_URL=https://peerswap-staging-api.onrender.com`, `VITE_CHAT_STAGING=true`
 - The domain is in Firebase Auth authorized domains. The free instance sleeps after 15 minutes idle.
+
+### Site and callables on Google AI Studio (16 December 2026)
+
+The site runs on Google AI Studio (Cloud Run) at https://peerswap.ai.studio. Cloud Run in our own Google Cloud project needs billing, which is blocked, so the callables run inside the site's own Node process instead of on Render. `serve.mjs` mounts `functions/server.cjs` at `/api/callable` and hands every other request to the Nitro site.
+
+- Build: `NITRO_PRESET=node-middleware npm run build` (exports `middleware` from `.output/server/index.mjs`).
+- Start: `node serve.mjs` (`npm run start:node`).
+- `functions/lib` is committed and is what runs: rebuild it with `npm --prefix functions run build` after changing `functions/src`.
+- Build env: Release A flags, `VITE_FIREBASE_TARGET=staging`, `VITE_FUNCTIONS_URL=https://peerswap.ai.studio/api/callable`, `VITE_CHAT_STAGING=true`.
+- Runtime env: `PEERSWAP_LEARNING_TARGET=staging`, `PEERSWAP_LEARNING_V2=true`, `PEERSWAP_LEARNING_REGION=us-central1`, `FIRESTORE_DATABASE_ID=(default)`, `FIREBASE_CONFIG={"projectId":"peerswap-staging"}`, `CHAT_REQUESTS_STAGING_ENABLED=true`.
+- Secrets (founder enters): `FIREBASE_SERVICE_ACCOUNT` (the whole service-account JSON on one line), `PEERSWAP_LEARNING_ACTIVE_KEY`, `PEERSWAP_LEARNING_KEYS`.
+- `serve.mjs` writes `FIREBASE_SERVICE_ACCOUNT` to a temporary file for `GOOGLE_APPLICATION_CREDENTIALS` and sets `GCLOUD_PROJECT` and `GOOGLE_CLOUD_PROJECT` from its `project_id`, because the host's own identity belongs to another project.
+- Cloud Run stops idle instances; the first request after a pause takes a few seconds, not Render's 30–60 s.
+- Do not name the entry `server.mjs`: Nitro v3 takes a root `server.*` file as its own server entry.
