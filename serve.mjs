@@ -5,6 +5,7 @@ import { writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 
 const require = createRequire(import.meta.url);
 
@@ -29,6 +30,13 @@ const { middleware } = await import("./.output/server/index.mjs");
 const app = express();
 app.disable("x-powered-by");
 app.use("/api/callable", createServer(callables));
+// The node-middleware preset leaves static files to the host: serve the built public folder.
+const publicDir = fileURLToPath(new URL("./.output/public", import.meta.url));
+app.use(
+  "/assets",
+  express.static(join(publicDir, "assets"), { immutable: true, maxAge: "1y", fallthrough: false }),
+);
+app.use(express.static(publicDir, { index: false }));
 app.use(middleware);
 
 const port = Number(process.env.PORT) || 3000;
