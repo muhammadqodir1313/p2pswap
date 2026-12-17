@@ -643,3 +643,46 @@
     stroke-dasharray: 0 100;
   }
 }
+
+/* Founder sample (17 December 2026): near-black hero, lime name and second line, lime corner
+   sweeps and the PeerSwap mark in the orbit. */
+.exchange-hero {
+  border-color: #23261d;
+  /* Lime sweep at the bottom right (dark ellipse cut from a lime one) and a lime corner. */
+  background:
+    radial-gradient(ellipse 52% 62% at 92% 128%, #0f110c 0 70%, transparent 71%),
+    radial-gradient(ellipse 54% 70% at 96% 132%, #c6f432 0 70%, transparent 71%),
+    linear-gradient(135deg, #c6f432 0 4%, transparent 4.2%),
+    radial-gradient(circle at 80% 40%, rgb(198 244 50 / 12%), transparent 45%), #0f110c;
+}
+.exchange-hero .exchange-greeting-name {
+  color: var(--peer-lime);
+}
+.exchange-hero h1 .exchange-word:nth-last-child(-n + 2) {
+  color: var(--peer-lime);
+}
+.exchange-hero-mark,
+.exchange-hero-mark > span {
+  border-color: rgb(198 244 50 / 45%);
+  background: transparent;
+}
+.exchange-hero-mark {
+  box-shadow: 0 0 60px -18px rgb(198 244 50 / 55%);
+}
+.exchange-hero-logo {
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 38%;
+  aspect-ratio: 1;
+  border: 2px solid var(--peer-lime);
+  border-radius: 22%;
+  background: #0f110c;
+  box-shadow: 0 0 24px -4px rgb(198 244 50 / 60%);
+}
+.exchange-hero-logo svg {
+  width: 62%;
+  height: 62%;
+  padding: 0;
+  background: none;
+}

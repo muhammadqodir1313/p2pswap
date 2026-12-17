@@ -1,5 +1,5 @@
+import { BrandMark } from "@/components/BrandMark";
 import {
-  ArrowLeftRight,
   ArrowRight,
   ArrowUpRight,
   BookOpen,
@@ -105,7 +105,7 @@ function DashboardContent({ uid }: { uid: string }) {
         <div className="exchange-hero-copy">
           {name && (
             <p className="exchange-greeting">
-              {t("redesign.hello")}, {name}
+              {t("redesign.hello")}, <span className="exchange-greeting-name">{name}</span>
             </p>
           )}
           <h1 className="exchange-title">
@@ -138,7 +138,9 @@ function DashboardContent({ uid }: { uid: string }) {
           <span />
           <i className="exchange-orbit" />
           <i className="exchange-orbit" />
-          <ArrowLeftRight size={54} strokeWidth={1.2} />
+          <span className="exchange-hero-logo">
+            <BrandMark size={56} />
+          </span>
         </div>
       </header>
 

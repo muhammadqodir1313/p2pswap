@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { Link } from "@tanstack/react-router";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, BarChart3, GraduationCap, Zap } from "lucide-react";
 import type { CourseRelease } from "../content/schema";
 import { courseLessons as pythonLessons } from "../content/python-course/course";
 import { useJourneyProgress } from "../persistence/journey-progress";
@@ -78,10 +78,33 @@ export function MyJourneys({ tracks }: { tracks: readonly Track[] }) {
     }),
   ];
   if (!rows.length) return null;
+  const finished = rows.filter(({ done, total }) => total > 0 && done >= total).length;
+  const doneAll = rows.reduce((sum, { done }) => sum + done, 0);
+  const totalAll = rows.reduce((sum, { total }) => sum + total, 0);
+  const stats = [
+    [GraduationCap, rows.length - finished, t("Active courses", "Faol kurslar")],
+    [BarChart3, finished, t("Finished courses", "Tugatilgan kurslar")],
+    [
+      Zap,
+      (totalAll ? Math.round((doneAll / totalAll) * 100) : 0) + "%",
+      t("Overall progress", "Umumiy progress"),
+    ],
+  ] as const;
   return (
     <section className="lv2-my-journeys" aria-labelledby="lv2-my-journeys">
+      <ul className="lv2-my-stats" aria-label={t("Learning summary", "O‘qish qisqacha")}>
+        {stats.map(([Icon, value, label]) => (
+          <li key={label}>
+            <span aria-hidden="true">
+              <Icon />
+            </span>
+            <strong>{value}</strong>
+            <small>{label}</small>
+          </li>
+        ))}
+      </ul>
       <h2 id="lv2-my-journeys">{t("My journeys", "Mening yo‘llarim")}</h2>
-      <ul>
+      <ul className="lv2-my-list">
         {rows.map(({ pathId, kicker, title, done, total, unit }) => {
           const share = total ? Math.round((done / total) * 100) : 0;
           return (

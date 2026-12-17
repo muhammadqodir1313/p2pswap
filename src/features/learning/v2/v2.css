@@ -825,3 +825,119 @@
 .lv2-my-journeys .lv2-button {
   align-self: flex-start;
 }
+
+/* Founder sample (17 December 2026): dark catalog hero, stat tiles and course rows. */
+.lv2-catalog-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  align-items: center;
+  padding: clamp(1.5rem, 4vw, 2.75rem);
+  border-radius: 1.6rem;
+  background:
+    radial-gradient(ellipse 40% 80% at 92% 0%, rgb(212 243 90 / 28%), transparent 70%),
+    radial-gradient(ellipse 30% 60% at 100% 100%, rgb(212 243 90 / 18%), transparent 70%), #0f110c;
+  color: #fff;
+}
+.lv2-catalog-hero h1 {
+  color: #fff;
+  font-size: clamp(2rem, 4.2vw, 3.4rem);
+  line-height: 1.05;
+  letter-spacing: -0.04em;
+}
+.lv2-catalog-hero p {
+  color: #d7dbd0;
+}
+.lv2-catalog-hero .lv2-button {
+  border-color: var(--lv2-lime);
+  background: var(--lv2-lime);
+  color: #0f110c;
+}
+.lv2-my-stats {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: 1rem;
+  margin: 0 0 clamp(1.2rem, 3vw, 2rem);
+  padding: 0;
+}
+.lv2-my-stats li {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-rows: auto auto;
+  column-gap: 1rem;
+  align-items: center;
+  padding: 1.1rem 1.2rem;
+  border: 1px solid var(--lv2-line);
+  border-radius: 1.2rem;
+  background: var(--lv2-surface);
+}
+.lv2-my-stats li > span {
+  grid-row: span 2;
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 0.9rem;
+  background: #ecf9c1;
+  color: #0f110c;
+}
+.lv2-my-stats strong {
+  font-size: 1.6rem;
+  line-height: 1.1;
+}
+.lv2-my-stats small {
+  color: var(--lv2-muted);
+}
+.lv2-my-journeys .lv2-my-list {
+  grid-template-columns: 1fr;
+  gap: 0;
+  padding: 0.4rem 1.2rem;
+  border: 1px solid var(--lv2-line);
+  border-radius: 1.2rem;
+  background: var(--lv2-surface);
+}
+.lv2-my-journeys .lv2-my-list li {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(8rem, 1fr) auto;
+  grid-template-areas: "meta bar go" "title bar go";
+  align-items: center;
+  column-gap: 1.2rem;
+  row-gap: 0.1rem;
+  padding: 1rem 0;
+  border: 0;
+  border-bottom: 1px solid var(--lv2-line);
+  border-radius: 0;
+  background: none;
+}
+.lv2-my-journeys .lv2-my-list li:last-child {
+  border-bottom: 0;
+}
+.lv2-my-list .lv2-meta {
+  grid-area: meta;
+}
+.lv2-my-list h3 {
+  grid-area: title;
+}
+.lv2-my-list .lv2-my-progress {
+  grid-area: bar;
+  margin: 0;
+}
+.lv2-my-list .lv2-button {
+  grid-area: go;
+}
+.lv2-my-list .lv2-my-bar {
+  height: 0.65rem;
+  border: 0;
+  background: color-mix(in srgb, var(--lv2-line) 55%, transparent);
+}
+.lv2-my-list .lv2-my-bar > span {
+  background: var(--lv2-lime);
+}
+@media (max-width: 40rem) {
+  .lv2-my-journeys .lv2-my-list li {
+    grid-template-columns: 1fr;
+    grid-template-areas: "meta" "title" "bar" "go";
+    row-gap: 0.5rem;
+  }
+}

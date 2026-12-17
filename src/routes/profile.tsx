@@ -16,6 +16,7 @@ import {
   FileText,
   GraduationCap,
   Sparkles,
+  Coins,
 } from "lucide-react";
 import "@/components/profile-hero.css";
 
@@ -269,30 +270,30 @@ function ProfilePage() {
               )}
             </div>
           </div>
+          <ul className="profile-stats" aria-label={t("profileHero.stats")}>
+            <li>
+              <span aria-hidden="true">
+                <Coins />
+              </span>
+              <strong>{profile?.peercoins ?? 0}</strong>
+              <small>PeerPoints</small>
+            </li>
+            <li>
+              <span aria-hidden="true">
+                <GraduationCap />
+              </span>
+              <strong>{profile?.teach?.length ?? 0}</strong>
+              <small>{t("profileHero.teach")}</small>
+            </li>
+            <li>
+              <span aria-hidden="true">
+                <Sparkles />
+              </span>
+              <strong>{profile?.learn?.length ?? 0}</strong>
+              <small>{t("profileHero.learn")}</small>
+            </li>
+          </ul>
         </section>
-        <ul className="profile-stats" aria-label={t("profileHero.stats")}>
-          <li>
-            <span aria-hidden="true">
-              <GraduationCap />
-            </span>
-            <strong>{profile?.teach?.length ?? 0}</strong>
-            <small>{t("profileHero.teach")}</small>
-          </li>
-          <li>
-            <span aria-hidden="true">
-              <Sparkles />
-            </span>
-            <strong>{profile?.learn?.length ?? 0}</strong>
-            <small>{t("profileHero.learn")}</small>
-          </li>
-          <li>
-            <span aria-hidden="true">
-              <Languages />
-            </span>
-            <strong>{spokenLangs.length}</strong>
-            <small>{t("profileHero.languages")}</small>
-          </li>
-        </ul>
         <section className="surface-card mt-6 space-y-4 p-6">
           <OfferedLevels
             skills={profile?.teach ?? []}

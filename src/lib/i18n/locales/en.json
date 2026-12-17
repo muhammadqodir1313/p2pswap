@@ -651,8 +651,7 @@
     "hello": "Hello!",
     "stats": "Profile at a glance",
     "teach": "Skills I teach",
-    "learn": "Skills I want to learn",
-    "languages": "Languages I speak"
+    "learn": "Skills I want to learn"
   },
   "resume": {
     "contact": "Contact",
