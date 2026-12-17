@@ -519,3 +519,142 @@ body:has(.dm-workspace) .firebase-emulator-warning {
   margin-top: 0.35rem;
   font-size: 0.85rem;
 }
+
+/* Founder sample (17 December 2026): dark chat surface with lime accents. Local dark tokens,
+   the same pattern as .peer-app-header, so inputs, buttons and menus follow along. */
+.dm-workspace .dm-grid {
+  --background: #0b0b0c;
+  --card: #141416;
+  --popover: #1b1b1e;
+  --popover-foreground: #ffffff;
+  --foreground: #ffffff;
+  --card-foreground: #ffffff;
+  --muted: #1f1f22;
+  --muted-foreground: #b4b4ba;
+  --secondary: #232326;
+  --secondary-foreground: #ffffff;
+  --accent: #2c2c30;
+  --accent-foreground: #ffffff;
+  --border: #2e2e32;
+  --input: #3a3a3f;
+  --ring: #c6f432;
+  --primary: #c6f432;
+  --primary-foreground: #0b0b0c;
+  --primary-ink: #c6f432;
+  --ui-tint: #1d2410;
+  --ui-control-line: #3a3a3f;
+  color: var(--foreground);
+  border-radius: 22px;
+  border: 1px solid color-mix(in srgb, #c6f432 45%, transparent);
+  background: var(--card);
+  box-shadow:
+    0 0 0 1px #000,
+    0 0 28px -10px rgb(198 244 50 / 45%);
+}
+.dm-workspace .dm-list {
+  background: #101012;
+}
+.dm-workspace .chat-tabs {
+  border-bottom: 0;
+}
+.dm-workspace .chat-tabs button {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  border-radius: 99px;
+  background: var(--secondary);
+  color: #e6e6ea;
+  box-shadow: none;
+}
+.dm-workspace .chat-tabs [aria-current] {
+  background: #c6f432;
+  color: #0b0b0c;
+  box-shadow: none;
+}
+.dm-workspace .dm-list input {
+  border-radius: 99px;
+  background: var(--background);
+}
+.dm-workspace .chat-row {
+  width: calc(100% - 20px);
+  margin: 4px 10px;
+  padding: 14px 12px;
+  border: 1px solid transparent;
+  border-bottom-color: var(--border);
+  border-radius: 16px;
+}
+.dm-workspace .chat-row.selected {
+  border-color: #c6f432;
+  background: #15190d;
+  box-shadow: 0 0 18px -8px rgb(198 244 50 / 60%);
+}
+.dm-workspace .chat-avatar,
+.dm-workspace .chat-row.selected .chat-avatar {
+  border: 2px solid #c6f432;
+  border-radius: 50%;
+  background: #1b1b1e;
+  color: #c6f432;
+}
+.dm-workspace .chat-count {
+  min-width: 1.4rem;
+  text-align: center;
+  color: #0b0b0c;
+}
+.dm-workspace .chat-thread-header {
+  background: var(--card);
+}
+.dm-workspace .chat-log {
+  background: #0b0b0c;
+}
+.dm-workspace .chat-day {
+  position: relative;
+  border-color: #3a3a3f;
+  background: #0b0b0c;
+  color: #fff;
+}
+.dm-workspace .chat-bubble {
+  border-color: #2e2e32;
+  background: #1c1c1f;
+  color: #fff;
+}
+.dm-workspace .chat-bubble.mine {
+  border-color: transparent;
+  background: linear-gradient(135deg, #d4f75a, #b5e61d);
+  color: #0b0b0c;
+}
+.dm-workspace .chat-bubble.mine small,
+.dm-workspace .chat-bubble.mine .chat-message-actions button {
+  color: #26300a;
+}
+.dm-workspace .chat-bubble.mine .chat-message-actions button:hover {
+  background: rgb(0 0 0 / 12%);
+  color: #0b0b0c;
+}
+.dm-workspace .chat-composer {
+  background: var(--card);
+}
+.dm-workspace .chat-composer textarea {
+  border-radius: 24px;
+  background: #1b1b1e;
+  padding-inline: 18px;
+}
+.dm-workspace .chat-composer [data-ui="button"] {
+  border-radius: 50%;
+  min-height: 48px;
+  min-width: 48px;
+}
+.dm-workspace .chat-empty > svg {
+  border-color: #c6f432;
+  color: #c6f432;
+}
+@media (max-width: 1023px) {
+  /* Icon above the label on narrow screens, so long labels fit. */
+  .dm-workspace .chat-tabs button {
+    display: grid;
+    gap: 2px;
+    min-height: 56px;
+    border-radius: 16px;
+  }
+}
