@@ -68,6 +68,7 @@ function DashboardContent({ uid }: { uid: string }) {
   const retryBlocks = () => void blocks.refetch();
   const basicProfile = !profile.isError ? profile.data : undefined;
   const name = typeof basicProfile?.first_name === "string" ? basicProfile.first_name.trim() : "";
+  const lastName = typeof basicProfile?.last_name === "string" ? basicProfile.last_name.trim() : "";
   const profileReady =
     typeof basicProfile?.bio === "string" &&
     Boolean(basicProfile.bio.trim() && basicProfile.teach.length && basicProfile.learn.length);
@@ -105,7 +106,10 @@ function DashboardContent({ uid }: { uid: string }) {
         <div className="exchange-hero-copy">
           {name && (
             <p className="exchange-greeting">
-              {t("redesign.hello")}, <span className="exchange-greeting-name">{name}</span>
+              {t("redesign.hello")},{" "}
+              <span className="exchange-greeting-name">
+                {[name, lastName].filter(Boolean).join(" ")}
+              </span>
             </p>
           )}
           <h1 className="exchange-title">

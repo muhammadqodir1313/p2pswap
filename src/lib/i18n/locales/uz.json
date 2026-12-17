@@ -675,6 +675,7 @@
     "compact": "Faqat so‘nggi sahifani ko‘rsatish"
   },
   "redesign": {
+    "chatsSubtitle": "Hamkorlar bilan muloqot qiling va bilim almashing.",
     "nav": {
       "home": "Bosh sahifa",
       "discover": "Hamkorlar",
@@ -840,10 +841,14 @@
     "requestLoading": "So‘rov yuklanmoqda…"
   },
   "profileHero": {
-    "hello": "Salom!",
     "stats": "Profil qisqacha",
-    "teach": "O‘rgatadigan ko‘nikmalar",
-    "learn": "O‘rganmoqchi bo‘lganlar"
+    "teach": "O‘rgatadigan ko‘nikma",
+    "learn": "O‘rganmoqchi ko‘nikma",
+    "member": "Platforma a’zosi",
+    "edit": "Profilni tahrirlash",
+    "sections": "Profil bo‘limlari",
+    "skills": "Ko‘nikmalar",
+    "account": "Hisob"
   },
   "resume": {
     "contact": "Aloqa",

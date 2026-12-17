@@ -81,10 +81,9 @@ export function useMyJourneyRows(tracks: readonly Track[]) {
 }
 export type JourneyRow = ReturnType<typeof useMyJourneyRows>[number];
 
-/** "My courses": summary tiles and one row per started course. Hidden until something is started. */
+/** "My courses": summary tiles and one row per started course; zeros and a hint before any start. */
 export function MyJourneys({ rows }: { rows: readonly JourneyRow[] }) {
   const t = local(useLanguage());
-  if (!rows.length) return null;
   const finished = rows.filter(({ done, total }) => total > 0 && done >= total).length;
   const doneAll = rows.reduce((sum, { done }) => sum + done, 0);
   const totalAll = rows.reduce((sum, { total }) => sum + total, 0);
@@ -112,6 +111,14 @@ export function MyJourneys({ rows }: { rows: readonly JourneyRow[] }) {
       </ul>
       <div className="lv2-my-card">
         <h2 id="lv2-my-journeys">{t("My courses", "Mening kurslarim")}</h2>
+        {!rows.length && (
+          <p className="lv2-my-empty">
+            {t(
+              "No course started yet. Pick one from the catalog below.",
+              "Hali kurs boshlanmagan. Quyidagi katalogdan kurs tanlang.",
+            )}
+          </p>
+        )}
         <ul className="lv2-my-list">
           {rows.map(({ pathId, kicker, title, done, total, unit }) => {
             const share = total ? Math.round((done / total) * 100) : 0;

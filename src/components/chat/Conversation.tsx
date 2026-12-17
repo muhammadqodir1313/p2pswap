@@ -3,7 +3,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "@/lib/i18n";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { collection, doc, limit, orderBy, query, type Timestamp } from "firebase/firestore";
-import { ArrowLeft, LockKeyhole, Send, ArrowDown } from "lucide-react";
+import { ArrowLeft, LockKeyhole, Send, ArrowDown, EllipsisVertical } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { auth, db } from "@/lib/firebase";
@@ -140,8 +140,8 @@ function Thread({
             }
           }}
         >
-          <summary aria-label={t("redesign.copy.c24")} className="cursor-pointer rounded px-2 py-2">
-            {t("redesign.copy.c25")}
+          <summary aria-label={t("redesign.copy.c24")} title={t("redesign.copy.c25")}>
+            <EllipsisVertical aria-hidden size={20} />
           </summary>
           <div className="chat-menu">
             <Button
@@ -510,8 +510,8 @@ function Messages({
           <Textarea
             id="chat-message"
             placeholder={t("redesign.composePlaceholder")}
-            rows={2}
-            className="min-h-12 resize-y"
+            rows={1}
+            className="min-h-12 resize-none"
             value={draft}
             disabled={sending || !enabled || !head.synced || head.error || denied}
             onChange={(e) => {

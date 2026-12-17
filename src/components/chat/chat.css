@@ -520,95 +520,254 @@ body:has(.dm-workspace) .firebase-emulator-warning {
   font-size: 0.85rem;
 }
 
-/* Founder sample (17 December 2026, light version): white panels, dark avatar tiles,
-   a dark active tab, lime selection and lime own messages. */
-.peer-app .dm-workspace .dm-grid {
-  border-radius: 22px;
-  box-shadow: 0 10px 32px -22px rgb(0 0 0 / 35%);
+/* Founder sample (17 December 2026, light version): two white cards (list and thread), the heading
+   inside the list card, dark avatar tiles, a dark active tab, grey incoming and lime own messages.
+   The [data-workspace] and [data-section] prefix outranks workspace.css, which loads later. */
+.peer-app[data-workspace] .dm-workspace[data-section] .chat-heading {
+  align-items: flex-start;
+  margin: 0;
+  padding: 22px 20px 8px;
 }
-.peer-app .dm-workspace .dm-list .chat-tabs {
-  margin: 4px 12px 0;
+.peer-app[data-workspace] .dm-workspace[data-section] .chat-heading h1 {
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+.peer-app[data-workspace] .dm-workspace[data-section] .chat-heading p {
+  margin-top: 4px;
+  color: var(--muted-foreground);
+  font-size: 13px;
+}
+.peer-app[data-workspace] .dm-workspace[data-section] .chat-heading [data-ui="button"] {
+  flex: none;
+  min-height: 44px;
+  border-radius: 14px;
+  font-weight: 700;
+}
+.peer-app[data-workspace] .dm-workspace[data-section] .chat-environment {
+  display: block;
+  padding: 4px 0 0;
+  text-align: left;
+}
+.peer-app[data-workspace] .dm-workspace[data-section] .dm-list .chat-tabs {
+  margin: 4px 20px 0;
   padding: 4px;
   border: 1px solid var(--border);
   border-radius: 99px;
   background: var(--secondary);
 }
-.peer-app .dm-workspace .dm-list .chat-tabs button {
+.peer-app[data-workspace] .dm-workspace[data-section] .dm-list .chat-tabs button {
   display: flex;
   justify-content: center;
   align-items: center;
   gap: 6px;
-  min-height: 40px;
+  min-height: 42px;
   border-radius: 99px;
   box-shadow: none;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 650;
 }
 /* The pill marks the active tab, so the old underline goes. */
-.peer-app .dm-workspace .dm-list .chat-tabs > button::after {
+.peer-app[data-workspace] .dm-workspace[data-section] .dm-list .chat-tabs > button::after {
   content: none;
 }
-.peer-app .dm-workspace .dm-list .chat-tabs button[aria-current] {
+.peer-app[data-workspace] .dm-workspace[data-section] .dm-list .chat-tabs button[aria-current] {
   background: #0b0b0c;
   color: #c6f432;
   box-shadow: none;
 }
-.peer-app .dm-workspace .dm-list input,
-.peer-app .dm-workspace .chat-composer textarea {
-  border-radius: 16px;
+.peer-app[data-workspace] .dm-workspace[data-section] .chat-search {
+  position: relative;
+  padding: 14px 20px 6px;
 }
-.peer-app .dm-workspace .chat-row {
-  width: calc(100% - 20px);
-  margin: 4px 10px;
+.peer-app[data-workspace] .dm-workspace[data-section] .chat-search svg {
+  position: absolute;
+  top: 50%;
+  left: 36px;
+  translate: 0 calc(-50% + 4px);
+  color: var(--muted-foreground);
+  pointer-events: none;
+}
+.peer-app[data-workspace] .dm-workspace[data-section] .chat-search input {
+  height: 50px;
+  padding-left: 46px;
+  border-color: #e6e6ea;
+  border-radius: 16px;
+  background: #f7f7f8;
+}
+.peer-app[data-workspace] .dm-workspace[data-section] .dm-scroll > p.text-xs {
+  padding: 2px 20px 6px;
+  font-size: 11px;
+}
+/* Row: avatar spans two lines, name and preview stack beside it, time and count on the right. */
+.peer-app[data-workspace] .dm-workspace[data-section] .chat-row {
+  width: calc(100% - 24px);
+  margin: 2px 12px;
   padding: 14px 12px;
   border-bottom: 1px solid var(--border);
-  border-radius: 16px;
+  border-radius: 18px;
 }
-.peer-app .dm-workspace .chat-row.selected {
+.peer-app[data-workspace] .dm-workspace[data-section] .chat-row > span:first-child {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr);
+  column-gap: 14px;
+  align-items: center;
+}
+.peer-app[data-workspace]
+  .dm-workspace[data-section]
+  .chat-row
+  > span:first-child
+  > span:first-child {
+  display: contents;
+}
+.peer-app[data-workspace] .dm-workspace[data-section] .chat-row .chat-avatar {
+  grid-row: span 2;
+}
+.peer-app[data-workspace] .dm-workspace[data-section] .chat-row strong {
+  font-size: 16px;
+  font-weight: 750;
+}
+.peer-app[data-workspace]
+  .dm-workspace[data-section]
+  .chat-row
+  > span:first-child
+  > span:last-child {
+  margin-top: 2px;
+  font-size: 14px;
+}
+.peer-app[data-workspace] .dm-workspace[data-section] .chat-row::before {
+  content: none;
+}
+.peer-app[data-workspace] .dm-workspace[data-section] .chat-row.selected {
   border-bottom-color: transparent;
-  background: color-mix(in srgb, #c6f432 22%, var(--card));
+  background: color-mix(in srgb, #c6f432 24%, var(--card));
   box-shadow: none;
 }
-.peer-app .dm-workspace .chat-avatar,
-.peer-app .dm-workspace .chat-row.selected .chat-avatar {
-  width: 3rem;
-  height: 3rem;
+.peer-app[data-workspace] .dm-workspace[data-section] .chat-avatar,
+.peer-app[data-workspace] .dm-workspace[data-section] .chat-row.selected .chat-avatar {
+  width: 52px;
+  height: 52px;
   border: 0;
   border-radius: 14px;
   background: #0b0b0c;
   color: #c6f432;
+  font-size: 18px;
+  font-weight: 800;
 }
-.peer-app .dm-workspace .chat-count {
-  min-width: 1.5rem;
+.peer-app[data-workspace] .dm-workspace[data-section] .chat-count {
+  min-width: 1.6rem;
+  border-radius: 99px;
+  background: #c6f432;
   text-align: center;
   color: #0b0b0c;
 }
-.peer-app .dm-workspace .chat-bubble {
-  border-color: transparent;
+.peer-app[data-workspace] .dm-workspace[data-section] .chat-thread-header {
+  padding: 16px 20px;
+}
+.peer-app[data-workspace] .dm-workspace[data-section] .chat-thread-header strong {
+  font-size: 19px;
+  font-weight: 800;
+}
+.peer-app[data-workspace]
+  .dm-workspace[data-section]
+  .chat-thread-header
+  > [data-ui="button"]:not(:first-child),
+.peer-app[data-workspace] .dm-workspace[data-section] .chat-thread-header summary {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--card);
+  list-style: none;
+  cursor: pointer;
+}
+.peer-app[data-workspace]
+  .dm-workspace[data-section]
+  .chat-thread-header
+  summary::-webkit-details-marker {
+  display: none;
+}
+.peer-app[data-workspace] .dm-workspace[data-section] .chat-log {
+  background: var(--card);
+}
+.peer-app[data-workspace] .dm-workspace[data-section] .chat-day {
+  border: 0;
   background: var(--secondary);
 }
-.peer-app .dm-workspace .chat-bubble.mine {
+.peer-app[data-workspace] .dm-workspace[data-section] .chat-bubble {
+  border-color: transparent;
+  border-radius: 18px;
+  background: #f1f2f4;
+  box-shadow: none;
+}
+.peer-app[data-workspace] .dm-workspace[data-section] .chat-bubble.mine {
+  background: #d5f55e;
+  color: #0b0b0c;
+}
+.peer-app[data-workspace] .dm-workspace[data-section] .chat-bubble.mine small,
+.peer-app[data-workspace]
+  .dm-workspace[data-section]
+  .chat-bubble.mine
+  .chat-message-actions
+  button {
+  color: #36430c;
+}
+.peer-app[data-workspace] .dm-workspace[data-section] .chat-composer {
+  border-top: 0;
+  padding: 12px 20px 20px;
+}
+.peer-app[data-workspace] .dm-workspace[data-section] .chat-composer textarea {
+  min-height: 54px;
+  padding: 15px 18px;
+  border-radius: 16px;
+}
+.peer-app[data-workspace] .dm-workspace[data-section] .chat-composer [data-ui="button"] {
+  min-width: 54px;
+  min-height: 54px;
+  border-radius: 14px;
   background: #c6f432;
   color: #0b0b0c;
 }
-.peer-app .dm-workspace .chat-bubble.mine small,
-.peer-app .dm-workspace .chat-bubble.mine .chat-message-actions button {
-  color: #36430c;
+/* The key hint stays for screen readers; the sample shows only the field and the button. */
+.peer-app[data-workspace] .dm-workspace[data-section] .chat-composer > small {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
-.peer-app .dm-workspace .chat-composer [data-ui="button"] {
-  min-height: 48px;
-  min-width: 48px;
-  border-radius: 14px;
+@media (min-width: 1024px) {
+  /* Two separate cards on wide screens. */
+  .peer-app[data-workspace] .dm-workspace[data-section] .dm-grid {
+    height: max(560px, calc(100dvh - 130px));
+    gap: 20px;
+    overflow: visible;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+  .peer-app[data-workspace] .dm-workspace[data-section] .dm-list,
+  .peer-app[data-workspace] .dm-workspace[data-section] .dm-detail {
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    background: var(--card);
+    box-shadow: 0 12px 32px -26px rgb(0 0 0 / 35%);
+  }
 }
 @media (max-width: 1023px) {
   /* Icon above the label on narrow screens, so long labels fit. */
-  .peer-app .dm-workspace .dm-list .chat-tabs button {
+  .peer-app[data-workspace] .dm-workspace[data-section] .dm-list .chat-tabs button {
     display: grid;
     gap: 2px;
     min-height: 52px;
     border-radius: 16px;
   }
-  .peer-app .dm-workspace .dm-list .chat-tabs {
+  .peer-app[data-workspace] .dm-workspace[data-section] .dm-list .chat-tabs {
     border-radius: 20px;
   }
 }

@@ -30,6 +30,7 @@ import { courseLessons } from "../content/schema";
 import { catalogHidden, journeyPilots } from "../journey-pilot/pilots";
 import { CourseLab } from "./CourseLab";
 import { MyJourneys, useMyJourneyRows } from "./MyJourneys";
+import { HubArt } from "./HubArt";
 import { useAuth } from "@/lib/auth";
 import { pythonStudyCourse } from "./python-study-id";
 import "./v2.css";
@@ -124,6 +125,7 @@ export function CatalogV2() {
     <div className="lv2 lv2-page" data-rebuild="catalog" data-learning-page="catalog">
       <Header />
       <section className="lv2-catalog-hero" aria-labelledby="lv2-catalog-title">
+        <HubArt />
         <div>
           {learner && <p className="lv2-catalog-name">{learner}</p>}
           <h1 id="lv2-catalog-title">{t("Learning hub", "O‘rganish markazi")}</h1>
@@ -185,102 +187,104 @@ export function CatalogV2() {
           </select>
         </label>
       </div>
-      {showPython && (
-        <article className="lv2-feature lr-catalog-feature">
-          <div>
-            <div className="lv2-meta">
-              <Code2 size={18} aria-hidden="true" />{" "}
-              {t("Python · Beginner", "Python · Boshlang‘ich")}
-            </div>
-            <h2>{t("Python for beginners", "Boshlovchilar uchun Python")}</h2>
-            <p>
-              {t(
-                "20 formative lessons with short programs, guided hints, and a book loan project.",
-                "Qisqa dasturlar, bosqichli ko‘rsatmalar va kitob qarzlari loyihasidan iborat 20 dars.",
-              )}
-            </p>
-            <Link
-              className="lv2-button"
-              to="/learn/paths/$pathId"
-              params={{ pathId: pythonStudyCourse }}
-            >
-              {t("Open learning journey", "O‘quv yo‘lini ochish")}{" "}
-              <ArrowRight size={17} aria-hidden="true" />
-            </Link>
-          </div>
-        </article>
-      )}
-      {shownJourneys.map(({ pathId, kicker, course }) => (
-        <article
-          key={pathId}
-          className="lv2-feature lr-catalog-feature"
-          data-journey-pilot={pathId}
-        >
-          <div>
-            <div className="lv2-meta">
-              <Code2 size={18} aria-hidden="true" /> {kicker} · {t("Beginner", "Boshlang‘ich")}
-            </div>
-            <h2>{course.title[locale] ?? course.title["uz"]}</h2>
-            <p>{course.summary[locale] ?? course.summary["uz"]}</p>
-            <p className="lv2-meta">
-              {courseLessons(course).length} {t("lessons", "dars")} · {course.estimatedMinutes}{" "}
-              {t("min", "daqiqa")}
-            </p>
-            <Link className="lv2-button" to="/learn/paths/$pathId" params={{ pathId }}>
-              {t("Open learning journey", "O‘quv yo‘lini ochish")}{" "}
-              <ArrowRight size={17} aria-hidden="true" />
-            </Link>
-          </div>
-        </article>
-      ))}
-      {showCourse && (
-        <article className="lv2-feature lr-catalog-feature">
-          <div>
-            <div className="lv2-meta">
-              <Code2 size={18} aria-hidden="true" /> {pilot.track.title[locale]} <span>·</span>{" "}
-              {t("Studio · Pilot", "Amaliyot · Sinov")}
-            </div>
-            <h2>{pilot.course.title[locale]}</h2>
-            <p>{pilot.course.summary[locale]}</p>
-            <dl className="lv2-facts">
-              <div>
-                <dt>{t("Level", "Daraja")}</dt>
-                <dd>{t("Intermediate", "O‘rta")}</dd>
+      <div className="lv2-catalog-grid">
+        {showPython && (
+          <article className="lv2-feature lr-catalog-feature">
+            <div>
+              <div className="lv2-meta">
+                <Code2 size={18} aria-hidden="true" />{" "}
+                {t("Python · Beginner", "Python · Boshlang‘ich")}
               </div>
-              <div>
-                <dt>{t("Effort", "Davomiyligi")}</dt>
-                <dd>
-                  {duration} {t("min", "daq")}
-                </dd>
-              </div>
-              <div>
-                <dt>{t("Verified mastery", "Tasdiqlangan o‘zlashtirish")}</dt>
-                <dd>
-                  <span role="status">
-                    {mastery.status === "confirmed"
-                      ? `${mastery.count}/${pilot.lessons.length}`
-                      : mastery.status === "pending"
-                        ? t("Loading progress…", "Natijalar yuklanmoqda…")
-                        : t("Progress unavailable", "Natijalar mavjud emas")}
-                  </span>
-                </dd>
-              </div>
-            </dl>
-            <div className="lv2-course-readout">
-              <strong>{pilot.lessons[0]?.objective[locale]}</strong>
-              <small>
+              <h2>{t("Python for beginners", "Boshlovchilar uchun Python")}</h2>
+              <p>
                 {t(
-                  "Entry knowledge: basic selectors, box widths and source order.",
-                  "Kirish bilimi: asosiy selektorlar, element kengligi va kod tartibi.",
+                  "20 formative lessons with short programs, guided hints, and a book loan project.",
+                  "Qisqa dasturlar, bosqichli ko‘rsatmalar va kitob qarzlari loyihasidan iborat 20 dars.",
                 )}
-              </small>
+              </p>
+              <Link
+                className="lv2-button"
+                to="/learn/paths/$pathId"
+                params={{ pathId: pythonStudyCourse }}
+              >
+                {t("Open learning journey", "O‘quv yo‘lini ochish")}{" "}
+                <ArrowRight size={17} aria-hidden="true" />
+              </Link>
             </div>
-            <Link className="lv2-button" {...courseLink}>
-              {t("Explore course", "Kursni ko‘rish")} <ArrowRight size={17} aria-hidden="true" />
-            </Link>
-          </div>
-        </article>
-      )}
+          </article>
+        )}
+        {shownJourneys.map(({ pathId, kicker, course }) => (
+          <article
+            key={pathId}
+            className="lv2-feature lr-catalog-feature"
+            data-journey-pilot={pathId}
+          >
+            <div>
+              <div className="lv2-meta">
+                <Code2 size={18} aria-hidden="true" /> {kicker} · {t("Beginner", "Boshlang‘ich")}
+              </div>
+              <h2>{course.title[locale] ?? course.title["uz"]}</h2>
+              <p>{course.summary[locale] ?? course.summary["uz"]}</p>
+              <p className="lv2-meta">
+                {courseLessons(course).length} {t("lessons", "dars")} · {course.estimatedMinutes}{" "}
+                {t("min", "daqiqa")}
+              </p>
+              <Link className="lv2-button" to="/learn/paths/$pathId" params={{ pathId }}>
+                {t("Open learning journey", "O‘quv yo‘lini ochish")}{" "}
+                <ArrowRight size={17} aria-hidden="true" />
+              </Link>
+            </div>
+          </article>
+        ))}
+        {showCourse && (
+          <article className="lv2-feature lr-catalog-feature">
+            <div>
+              <div className="lv2-meta">
+                <Code2 size={18} aria-hidden="true" /> {pilot.track.title[locale]} <span>·</span>{" "}
+                {t("Studio · Pilot", "Amaliyot · Sinov")}
+              </div>
+              <h2>{pilot.course.title[locale]}</h2>
+              <p>{pilot.course.summary[locale]}</p>
+              <dl className="lv2-facts">
+                <div>
+                  <dt>{t("Level", "Daraja")}</dt>
+                  <dd>{t("Intermediate", "O‘rta")}</dd>
+                </div>
+                <div>
+                  <dt>{t("Effort", "Davomiyligi")}</dt>
+                  <dd>
+                    {duration} {t("min", "daq")}
+                  </dd>
+                </div>
+                <div>
+                  <dt>{t("Verified mastery", "Tasdiqlangan o‘zlashtirish")}</dt>
+                  <dd>
+                    <span role="status">
+                      {mastery.status === "confirmed"
+                        ? `${mastery.count}/${pilot.lessons.length}`
+                        : mastery.status === "pending"
+                          ? t("Loading progress…", "Natijalar yuklanmoqda…")
+                          : t("Progress unavailable", "Natijalar mavjud emas")}
+                    </span>
+                  </dd>
+                </div>
+              </dl>
+              <div className="lv2-course-readout">
+                <strong>{pilot.lessons[0]?.objective[locale]}</strong>
+                <small>
+                  {t(
+                    "Entry knowledge: basic selectors, box widths and source order.",
+                    "Kirish bilimi: asosiy selektorlar, element kengligi va kod tartibi.",
+                  )}
+                </small>
+              </div>
+              <Link className="lv2-button" {...courseLink}>
+                {t("Explore course", "Kursni ko‘rish")} <ArrowRight size={17} aria-hidden="true" />
+              </Link>
+            </div>
+          </article>
+        )}
+      </div>
       {plannedTracks.length > 0 && (
         <section className="lv2-track-index" aria-labelledby="lv2-planned">
           <h2 id="lv2-planned">{t("Planned tracks", "Rejadagi yo‘nalishlar")}</h2>

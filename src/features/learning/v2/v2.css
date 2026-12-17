@@ -1024,3 +1024,145 @@
     grid-template-areas: "icon title go" "icon meta go" "bar bar bar";
   }
 }
+
+/* Founder sample (17 December 2026), third pass: full-width hub, hero art, course cards in a grid. */
+.learning:has(> .lv2[data-learning-page="catalog"]) {
+  max-width: none;
+}
+.lv2[data-learning-page="catalog"] {
+  padding: 0;
+  background: transparent;
+}
+.lv2-catalog-hero {
+  min-height: 20rem;
+  padding: clamp(1.75rem, 4vw, 3rem);
+  border-radius: 28px;
+  background:
+    radial-gradient(ellipse 40% 90% at 80% 60%, rgb(198 244 50 / 12%), transparent 70%), #0f110c;
+}
+/* Text on top, buttons in one row under it, art on the right. */
+.lv2-catalog-hero {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: center;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.75rem;
+}
+.lv2-catalog-hero > div {
+  position: relative;
+  z-index: 1;
+  flex: 0 0 100%;
+  margin-bottom: 0.75rem;
+}
+.lv2-catalog-hero > div > p {
+  max-width: 34rem;
+}
+.lv2-catalog-hero h1 {
+  font-size: clamp(2.2rem, 4.6vw, 3.8rem);
+}
+.lv2-catalog-hero .lv2-button {
+  position: relative;
+  z-index: 1;
+  min-height: 3.1rem;
+  padding-inline: 1.4rem;
+  border-radius: 14px;
+  font-weight: 750;
+}
+.lv2-hub-art {
+  position: absolute;
+  z-index: 0;
+  right: 3%;
+  bottom: 0;
+  width: auto;
+  height: 94%;
+  pointer-events: none;
+}
+.lv2-my-journeys {
+  display: grid;
+  gap: 1.25rem;
+  margin-bottom: 1rem;
+}
+.lv2-my-journeys .lv2-my-stats {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 0;
+}
+@media (max-width: 720px) {
+  .lv2-my-journeys .lv2-my-stats {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.lv2-my-stats li {
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 10px 28px -24px rgb(0 0 0 / 35%);
+}
+.lv2-my-card {
+  border-radius: 22px;
+  background: #fff;
+}
+.lv2-my-card h2 {
+  font-size: 1.5rem;
+  font-weight: 800;
+}
+.lv2-my-empty {
+  margin: 0;
+  padding: 1.1rem 0 1rem;
+  color: var(--lv2-muted);
+}
+.lv2-my-list:empty {
+  display: none;
+}
+.lv2-catalog-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(22rem, 1fr));
+  gap: 1.25rem;
+}
+.lv2-catalog-grid > .lv2-feature,
+.lv2[data-rebuild="catalog"] .lv2-catalog-grid > .lv2-feature + .lv2-feature {
+  grid-template-columns: minmax(0, 1fr);
+  margin: 0;
+  padding: 1.4rem 1.5rem;
+  border: 1px solid var(--lv2-line);
+  border-radius: 22px;
+  background: #fff;
+  box-shadow: 0 10px 28px -24px rgb(0 0 0 / 35%);
+}
+.lv2-catalog-grid > .lv2-feature > div {
+  display: grid;
+  align-content: start;
+  gap: 0.55rem;
+  height: 100%;
+}
+.lv2-catalog-grid .lv2-feature h2 {
+  margin: 0;
+  font-size: 1.3rem;
+  font-weight: 800;
+}
+.lv2-catalog-grid .lv2-feature p {
+  margin: 0;
+}
+.lv2-catalog-grid .lv2-feature > div > .lv2-meta:first-child svg {
+  box-sizing: content-box;
+  padding: 0.55rem;
+  border-radius: 0.75rem;
+  background: #0f110c;
+  color: var(--lv2-lime);
+}
+.lv2-catalog-grid .lv2-button {
+  align-self: end;
+  justify-self: start;
+  margin-top: 0.4rem;
+  border-radius: 14px;
+}
+@media (max-width: 1100px) {
+  .lv2-hub-art {
+    height: 70%;
+    opacity: 0.55;
+  }
+}
+@media (max-width: 720px) {
+  .lv2-hub-art {
+    display: none;
+  }
+}

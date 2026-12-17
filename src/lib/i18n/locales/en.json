@@ -387,6 +387,7 @@
     "closeMenu": "Close More menu"
   },
   "redesign": {
+    "chatsSubtitle": "Talk with partners and exchange knowledge.",
     "nav": {
       "home": "Home",
       "discover": "Discover",
@@ -648,10 +649,14 @@
     "profile": "Profile"
   },
   "profileHero": {
-    "hello": "Hello!",
     "stats": "Profile at a glance",
-    "teach": "Skills I teach",
-    "learn": "Skills I want to learn"
+    "teach": "Skills to teach",
+    "learn": "Skills to learn",
+    "member": "Platform member",
+    "edit": "Edit profile",
+    "sections": "Profile sections",
+    "skills": "Skills",
+    "account": "Account"
   },
   "resume": {
     "contact": "Contact",

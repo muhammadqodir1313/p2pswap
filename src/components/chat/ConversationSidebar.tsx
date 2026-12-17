@@ -6,6 +6,7 @@ import { useTranslation } from "@/lib/i18n";
 import { activityTime, conversationMatches, messagePreview } from "@/lib/chat-workspace";
 import { readChatPeer, useDirectory } from "./data";
 import { Peer } from "./Peer";
+import { Search } from "lucide-react";
 import { RevealGroup } from "../workspace/WorkspaceReveal";
 export function ConversationSidebar({
   selected,
@@ -29,8 +30,9 @@ export function ConversationSidebar({
   );
   return (
     <>
-      <label className="block p-3">
+      <label className="chat-search block p-3">
         <span className="sr-only">{t("workspace.search")}</span>
+        <Search aria-hidden size={18} />
         <Input
           value={search}
           onChange={(e) => setSearch(e.target.value)}

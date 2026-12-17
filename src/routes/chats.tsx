@@ -8,13 +8,7 @@ import { isLearningPeerSkill, type LearningPeerSkill } from "@/lib/learning-peer
 import { requestDirection } from "@/lib/app-navigation";
 import { useTranslation } from "@/lib/i18n";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import {
-  Bell,
-  MessageCircle,
-  MessagesSquare,
-  Inbox as InboxIcon,
-  ArrowUpRight,
-} from "lucide-react";
+import { Bell, MessageCircle, MessagesSquare, Inbox as InboxIcon, Plus } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useRequireAuth, useAuth } from "@/lib/auth";
 import { chatWorkspaceEnabled } from "@/lib/firebase";
@@ -106,20 +100,24 @@ function Workspace() {
 
   return (
     <div data-section={tab} className={"dm-workspace " + (s.conversation ? "dm-selected" : "")}>
-      <small className="chat-environment">{t("redesign.local")}</small>
-      <div className="chat-heading">
-        <h1 ref={title} tabIndex={-1}>
-          {items.find(([key]) => key === tab)?.[1]}
-        </h1>
-        <Button asChild variant="outline">
-          <Link to="/matches">
-            {t("redesign.find")} <ArrowUpRight />
-          </Link>
-        </Button>
-      </div>
       {!online && <p role="status">{t("redesign.copy.c13")}</p>}
       <div className="dm-grid">
         <aside className="dm-list">
+          {/* Heading, subtitle and the find-partner button sit inside the list card, as in the sample. */}
+          <div className="chat-heading">
+            <div className="min-w-0">
+              <h1 ref={title} tabIndex={-1}>
+                {items.find(([key]) => key === tab)?.[1]}
+              </h1>
+              <p>{t("redesign.chatsSubtitle")}</p>
+              <small className="chat-environment">{t("redesign.local")}</small>
+            </div>
+            <Button asChild>
+              <Link to="/matches">
+                <Plus /> {t("redesign.find")}
+              </Link>
+            </Button>
+          </div>
           {/* Notifications have their own sidebar entry, so the tabs hold only chats and requests. */}
           {tab !== "notifications" && (
             <nav aria-label={t("exchangeHome.chatSections")} className="chat-tabs">

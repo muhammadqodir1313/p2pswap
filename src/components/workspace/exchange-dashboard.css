@@ -690,3 +690,43 @@
   padding: 0;
   background: none;
 }
+
+/* Founder sample (17 December 2026), third pass: full width like the other pages, a larger
+   title, the logo centred in the rings (it matched `.exchange-hero-mark > span` and sat at
+   the top left), and taller stat tiles. */
+.exchange-dashboard {
+  max-width: none;
+}
+.exchange-hero .exchange-title {
+  font-size: clamp(40px, 4.4vw, 62px);
+  line-height: 1.05;
+}
+.exchange-hero-mark {
+  flex-basis: 300px;
+  width: min(26vw, 300px);
+  margin-inline: auto 6%;
+}
+.exchange-hero-mark > .exchange-hero-logo {
+  position: relative;
+  inset: auto;
+  width: 32%;
+  border-width: 2px;
+  border-color: var(--peer-lime);
+  border-radius: 24%;
+  background: #0f110c;
+}
+.exchange-stats li {
+  padding: 20px 22px;
+  border-radius: 20px;
+  box-shadow: 0 10px 28px -24px rgb(0 0 0 / 35%);
+}
+.exchange-stats svg {
+  width: 52px;
+  height: 52px;
+  padding: 14px;
+  border-radius: 15px;
+}
+.exchange-stats strong {
+  font-size: 1.85rem;
+  font-weight: 750;
+}

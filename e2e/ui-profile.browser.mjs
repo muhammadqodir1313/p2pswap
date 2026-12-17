@@ -35,7 +35,7 @@ test("UI-1 full profile names and edit anchors remain readable at all five width
         return r.getClientRects().length;
       }, state.users[0]);
       assert.equal(fragments, 1, "given name fits as a complete word at " + width);
-      await p.getByRole("link", { name: "Tahrirlash", exact: true }).click();
+      await p.getByRole("button", { name: "Profilni tahrirlash", exact: true }).click();
       const heading = await p.locator("#profile-details h2").boundingBox(),
         header = await p.locator(".peer-app-header").boundingBox();
       assert.ok(

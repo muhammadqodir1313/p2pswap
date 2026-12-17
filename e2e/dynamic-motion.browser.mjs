@@ -715,7 +715,7 @@ try {
   await expect(page.getByRole("button", { name: "Xabar yuborish", exact: true })).toBeDisabled();
   await page.screenshot({ path: join(out, "conversation-dark-en-1440.png"), fullPage: true });
   checks.push("English conversation controls");
-  await page.getByText("Amallar", { exact: true }).click();
+  await page.getByLabel("Suhbat bo‘yicha amallar", { exact: true }).click();
   await page.getByRole("button", { name: "Bloklash", exact: true }).click();
   await expect(page.locator("#chat-message")).toBeDisabled();
   checks.push("blocked conversation disables composer");
