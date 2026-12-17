@@ -7,7 +7,17 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { doc, updateDoc, arrayUnion, arrayRemove } from "firebase/firestore";
-import { Languages, Plus, X, UserRound, ArrowDown, FileText } from "lucide-react";
+import {
+  Languages,
+  Plus,
+  X,
+  UserRound,
+  ArrowDown,
+  FileText,
+  GraduationCap,
+  Sparkles,
+} from "lucide-react";
+import "@/components/profile-hero.css";
 
 import { AppShell, AppLoading } from "@/components/AppHeader";
 import { normalizeSkills } from "@/lib/skills";
@@ -227,7 +237,7 @@ function ProfilePage() {
             <ProfileLearningXp />
           </Suspense>
         )}
-        <section className="surface-card peer-profile-header ui-profile-header">
+        <section className="surface-card peer-profile-header ui-profile-header profile-hero">
           <div className="peer-profile-avatar" aria-hidden="true">
             {(
               (profile?.first_name?.[0] ?? user.displayName?.[0] ?? "P") +
@@ -235,31 +245,54 @@ function ProfilePage() {
             ).toLocaleUpperCase("uz")}
           </div>
           <div className="flex-1">
-            <p className="text-xs font-medium text-muted-foreground mb-1">
-              {t("redesign.profileEyebrow")}
-            </p>
+            <p className="profile-hero-hello">{t("profileHero.hello")}</p>
             <h1>
               {[profile?.first_name, profile?.last_name].filter(Boolean).join(" ") ||
                 user.displayName ||
                 t("redesign.profileEmpty")}
             </h1>
-            <p>{profile?.bio || t("redesign.profileNudgeBody")}</p>
+            <p className="profile-hero-bio">{profile?.bio || t("redesign.profileNudgeBody")}</p>
+            <div className="profile-hero-actions">
+              <Button asChild>
+                <a href="#profile-details">
+                  {t("redesign.edit")}
+                  <ArrowDown size={16} />
+                </a>
+              </Button>
+              {learningJourneyBuild && (
+                <Button asChild variant="outline">
+                  <Link to="/learn/resume">
+                    <FileText size={16} />
+                    {t("resume.open")}
+                  </Link>
+                </Button>
+              )}
+            </div>
           </div>
-          {learningJourneyBuild && (
-            <Button asChild>
-              <Link to="/learn/resume">
-                <FileText size={16} />
-                {t("resume.open")}
-              </Link>
-            </Button>
-          )}
-          <Button asChild variant="outline">
-            <a href="#profile-details">
-              {t("redesign.edit")}
-              <ArrowDown size={16} />
-            </a>
-          </Button>
         </section>
+        <ul className="profile-stats" aria-label={t("profileHero.stats")}>
+          <li>
+            <span aria-hidden="true">
+              <GraduationCap />
+            </span>
+            <strong>{profile?.teach?.length ?? 0}</strong>
+            <small>{t("profileHero.teach")}</small>
+          </li>
+          <li>
+            <span aria-hidden="true">
+              <Sparkles />
+            </span>
+            <strong>{profile?.learn?.length ?? 0}</strong>
+            <small>{t("profileHero.learn")}</small>
+          </li>
+          <li>
+            <span aria-hidden="true">
+              <Languages />
+            </span>
+            <strong>{spokenLangs.length}</strong>
+            <small>{t("profileHero.languages")}</small>
+          </li>
+        </ul>
         <section className="surface-card mt-6 space-y-4 p-6">
           <OfferedLevels
             skills={profile?.teach ?? []}

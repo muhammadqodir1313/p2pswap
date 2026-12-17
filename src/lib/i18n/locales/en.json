@@ -647,6 +647,13 @@
     "logout": "Sign out",
     "profile": "Profile"
   },
+  "profileHero": {
+    "hello": "Hello!",
+    "stats": "Profile at a glance",
+    "teach": "Skills I teach",
+    "learn": "Skills I want to learn",
+    "languages": "Languages I speak"
+  },
   "resume": {
     "contact": "Contact",
     "hintLinks": "Add your links in the Links section.",

@@ -839,6 +839,13 @@
     "requestError": "So‘rovni ochib bo‘lmadi.",
     "requestLoading": "So‘rov yuklanmoqda…"
   },
+  "profileHero": {
+    "hello": "Salom!",
+    "stats": "Profil qisqacha",
+    "teach": "O‘rgatadigan ko‘nikmalar",
+    "learn": "O‘rganmoqchi bo‘lganlar",
+    "languages": "Biladigan tillar"
+  },
   "resume": {
     "contact": "Aloqa",
     "hintLinks": "Havolalaringizni chapdagi «Havolalar» bo‘limidan qo‘shing.",
