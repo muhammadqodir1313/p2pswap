@@ -143,10 +143,10 @@ Chat opens only on staging, behind two switches: `CHAT_REQUESTS_STAGING_ENABLED=
 
 The site runs on Google AI Studio (Cloud Run) at https://peerswap.ai.studio. Cloud Run in our own Google Cloud project needs billing, which is blocked, so the callables run inside the site's own Node process instead of on Render. `serve.mjs` mounts `functions/server.cjs` at `/api/callable` and hands every other request to the Nitro site.
 
-- Build: `NITRO_PRESET=node-middleware npm run build` (exports `middleware` from `.output/server/index.mjs`).
+- Build: `NITRO_PRESET=node-middleware npm run build` (exports `middleware` from `.output/server/index.mjs`; this preset serves no static files, so `serve.mjs` serves `.output/public`).
 - Start: `node serve.mjs` (`npm run start:node`).
 - `functions/lib` is committed and is what runs: rebuild it with `npm --prefix functions run build` after changing `functions/src`.
-- Build env: Release A flags, `VITE_FIREBASE_TARGET=staging`, `VITE_FUNCTIONS_URL=https://peerswap.ai.studio/api/callable`, `VITE_CHAT_STAGING=true`.
+- Build env: Release A flags, `VITE_FIREBASE_TARGET=staging`, `VITE_FUNCTIONS_URL=https://peerswap.ai.studio` (a bare origin: Learning's endpoint guard in `src/features/learning/persistence/binding.ts` refuses a path, so `serve.mjs` also answers callables at the root, for POST or OPTIONS to an exported `onCall` name only), `VITE_CHAT_STAGING=true`.
 - Runtime env: `PEERSWAP_LEARNING_TARGET=staging`, `PEERSWAP_LEARNING_V2=true`, `PEERSWAP_LEARNING_REGION=us-central1`, `FIRESTORE_DATABASE_ID=(default)`, `FIREBASE_CONFIG={"projectId":"peerswap-staging"}`, `CHAT_REQUESTS_STAGING_ENABLED=true`.
 - Secrets (founder enters): `FIREBASE_SERVICE_ACCOUNT` (the whole service-account JSON on one line), `PEERSWAP_LEARNING_ACTIVE_KEY`, `PEERSWAP_LEARNING_KEYS`.
 - `serve.mjs` writes `FIREBASE_SERVICE_ACCOUNT` to a temporary file for `GOOGLE_APPLICATION_CREDENTIALS` and sets `GCLOUD_PROJECT` and `GOOGLE_CLOUD_PROJECT` from its `project_id`, because the host's own identity belongs to another project.

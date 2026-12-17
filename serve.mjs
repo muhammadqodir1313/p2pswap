@@ -29,7 +29,16 @@ const { middleware } = await import("./.output/server/index.mjs");
 
 const app = express();
 app.disable("x-powered-by");
-app.use("/api/callable", createServer(callables));
+const callableApp = createServer(callables);
+app.use("/api/callable", callableApp);
+// Learning's endpoint guard accepts only a bare origin (persistence/binding.ts), so callables
+// also answer at the root: POST or OPTIONS to an exported onCall name; all else goes to the site.
+app.use((req, res, next) => {
+  const fn = Object.hasOwn(callables, req.path.slice(1)) && callables[req.path.slice(1)];
+  if (["POST", "OPTIONS"].includes(req.method) && fn?.__endpoint?.callableTrigger)
+    return callableApp(req, res, next);
+  return next();
+});
 // The node-middleware preset leaves static files to the host: serve the built public folder.
 const publicDir = fileURLToPath(new URL("./.output/public", import.meta.url));
 app.use(
