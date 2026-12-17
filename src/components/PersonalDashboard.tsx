@@ -133,6 +133,34 @@ function DashboardContent({ uid }: { uid: string }) {
           </nav>
         </div>
         <i className="exchange-hero-wash" aria-hidden="true" />
+        <svg
+          className="exchange-hero-shapes"
+          viewBox="0 0 1400 500"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <defs>
+            <linearGradient id="exchange-wave" x1="0" y1="1" x2="1" y2="0">
+              <stop offset="0" stopColor="#3f5410" />
+              <stop offset="0.45" stopColor="#8fbf1c" />
+              <stop offset="1" stopColor="#d6ff4a" />
+            </linearGradient>
+          </defs>
+          <path d="M0 0H84C56 30 24 76 0 140Z" fill="#c6f432" />
+          <path
+            d="M930 500C1080 486 1200 430 1290 350C1340 306 1370 290 1400 284V500Z"
+            fill="url(#exchange-wave)"
+          />
+          <path
+            d="M930 500C1080 486 1200 430 1290 350C1340 306 1370 290 1400 284"
+            fill="none"
+            stroke="#eaff9e"
+            strokeOpacity="0.6"
+            strokeWidth="3"
+            vectorEffect="non-scaling-stroke"
+          />
+        </svg>
         <div className="exchange-hero-mark" aria-hidden="true">
           <span />
           <span />
