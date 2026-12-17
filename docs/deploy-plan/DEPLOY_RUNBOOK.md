@@ -145,6 +145,7 @@ The site runs on Google AI Studio (Cloud Run) at https://peerswap.ai.studio. Clo
 
 - Build: `NITRO_PRESET=node-middleware npm run build` (exports `middleware` from `.output/server/index.mjs`; this preset serves no static files, so `serve.mjs` serves `.output/public`).
 - Start: `node serve.mjs` (`npm run start:node`).
+- Python runner (founder decision 17 December 2026): build env `VITE_LEARNING_RUNNER=true` turns on the in-browser Pyodide runner on this staging build only (`VITE_FIREBASE_TARGET=staging`); formative practice, no grading, XP, gems or mastery. Pyodide adds about 12 MB of assets.
 - `functions/lib` is committed and is what runs: rebuild it with `npm --prefix functions run build` after changing `functions/src`.
 - Build env: Release A flags, `VITE_FIREBASE_TARGET=staging`, `VITE_FUNCTIONS_URL=https://peerswap.ai.studio` (a bare origin: Learning's endpoint guard in `src/features/learning/persistence/binding.ts` refuses a path, so `serve.mjs` also answers callables at the root, for POST or OPTIONS to an exported `onCall` name only), `VITE_CHAT_STAGING=true`.
 - Runtime env: `PEERSWAP_LEARNING_TARGET=staging`, `PEERSWAP_LEARNING_V2=true`, `PEERSWAP_LEARNING_REGION=us-central1`, `FIRESTORE_DATABASE_ID=(default)`, `FIREBASE_CONFIG={"projectId":"peerswap-staging"}`, `CHAT_REQUESTS_STAGING_ENABLED=true`.
