@@ -759,6 +759,10 @@ body:has(.dm-workspace) .firebase-emulator-warning {
     box-shadow: 0 12px 32px -26px rgb(0 0 0 / 35%);
   }
 }
+/* Time and status stay on one line inside the bubble. */
+.peer-app[data-workspace] .dm-workspace[data-section] .chat-bubble small {
+  white-space: nowrap;
+}
 @media (max-width: 1023px) {
   /* Icon above the label on narrow screens, so long labels fit. */
   .peer-app[data-workspace] .dm-workspace[data-section] .dm-list .chat-tabs button {
@@ -769,5 +773,32 @@ body:has(.dm-workspace) .firebase-emulator-warning {
   }
   .peer-app[data-workspace] .dm-workspace[data-section] .dm-list .chat-tabs {
     border-radius: 20px;
+  }
+}
+@media (max-width: 640px) {
+  /* Phone thread header: smaller tiles and buttons so the name has room. */
+  .peer-app[data-workspace] .dm-workspace[data-section] .chat-thread-header {
+    gap: 8px;
+    padding: 10px 12px;
+  }
+  .peer-app[data-workspace] .dm-workspace[data-section] .chat-thread-header .chat-avatar {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+  }
+  .peer-app[data-workspace] .dm-workspace[data-section] .chat-thread-header strong {
+    font-size: 16px;
+  }
+  .peer-app[data-workspace]
+    .dm-workspace[data-section]
+    .chat-thread-header
+    > [data-ui="button"]:not(:first-child),
+  .peer-app[data-workspace] .dm-workspace[data-section] .chat-thread-header summary {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+  }
+  .peer-app[data-workspace] .dm-workspace[data-section] .chat-composer {
+    padding: 10px 12px 12px;
   }
 }

@@ -203,6 +203,44 @@
   }
 }
 @media (max-width: 640px) {
+  .peer-app .workspace-profile .profile-hero {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 20px;
+  }
+  /* In a column the 18rem basis would become height. */
+  .peer-app .workspace-profile .profile-hero-main {
+    flex: none;
+  }
+  /* The stretched wave reads as a stray line on a tall phone card. */
+  .peer-app .workspace-profile .profile-hero-shapes {
+    display: none;
+  }
+  .peer-app .workspace-profile .profile-stats small {
+    max-width: none;
+    font-size: 12px;
+    overflow-wrap: normal;
+  }
+  .peer-app .workspace-profile .profile-hero-actions {
+    flex-wrap: wrap;
+  }
+  .peer-app .workspace-profile .profile-hero-actions [data-ui="button"] {
+    flex: 1 0 auto;
+  }
+  /* Three tabs fit without scrolling: icon above a short label. */
+  .peer-app .workspace-profile .profile-tabs {
+    overflow: visible;
+  }
+  .peer-app .workspace-profile .profile-tabs button {
+    flex: 1 1 0;
+    flex-direction: column;
+    gap: 4px;
+    min-height: 60px;
+    padding: 8px 6px;
+    font-size: 12px;
+    white-space: normal;
+    text-align: center;
+  }
   .peer-app .workspace-profile .profile-hero .peer-profile-avatar {
     width: 112px;
     height: 112px;

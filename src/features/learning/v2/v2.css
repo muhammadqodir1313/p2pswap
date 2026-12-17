@@ -1088,8 +1088,25 @@
   margin: 0;
 }
 @media (max-width: 720px) {
+  /* Phone: three compact tiles, icon above the figure. */
   .lv2-my-journeys .lv2-my-stats {
+    gap: 0.6rem;
+  }
+  .lv2-my-journeys .lv2-my-stats li {
     grid-template-columns: minmax(0, 1fr);
+    row-gap: 0.4rem;
+    padding: 0.8rem;
+  }
+  .lv2-my-journeys .lv2-my-stats li > span {
+    grid-row: auto;
+    width: 2.4rem;
+    height: 2.4rem;
+  }
+  .lv2-my-journeys .lv2-my-stats strong {
+    font-size: 1.3rem;
+  }
+  .lv2-my-journeys .lv2-my-stats small {
+    font-size: 0.75rem;
   }
 }
 .lv2-my-stats li {
@@ -1164,5 +1181,8 @@
 @media (max-width: 720px) {
   .lv2-hub-art {
     display: none;
+  }
+  .lv2-catalog-hero {
+    min-height: 0;
   }
 }

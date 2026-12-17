@@ -730,3 +730,25 @@
   font-size: 1.85rem;
   font-weight: 750;
 }
+@media (max-width: 760px) {
+  /* Phone: icon above the figure so labels keep whole words. */
+  .exchange-stats li {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 8px;
+    padding: 14px;
+  }
+  .exchange-stats svg {
+    grid-row: auto;
+    width: 40px;
+    height: 40px;
+    padding: 10px;
+    border-radius: 12px;
+  }
+  .exchange-stats strong {
+    font-size: 1.5rem;
+  }
+  .exchange-stats li > span {
+    overflow-wrap: normal;
+    word-break: normal;
+  }
+}
