@@ -522,18 +522,18 @@ body:has(.dm-workspace) .firebase-emulator-warning {
 
 /* Founder sample (17 December 2026, light version): white panels, dark avatar tiles,
    a dark active tab, lime selection and lime own messages. */
-.dm-workspace .dm-grid {
+.peer-app .dm-workspace .dm-grid {
   border-radius: 22px;
   box-shadow: 0 10px 32px -22px rgb(0 0 0 / 35%);
 }
-.dm-workspace .chat-tabs {
+.peer-app .dm-workspace .dm-list .chat-tabs {
   margin: 4px 12px 0;
   padding: 4px;
   border: 1px solid var(--border);
   border-radius: 99px;
   background: var(--secondary);
 }
-.dm-workspace .chat-tabs button {
+.peer-app .dm-workspace .dm-list .chat-tabs button {
   display: flex;
   justify-content: center;
   align-items: center;
@@ -541,30 +541,36 @@ body:has(.dm-workspace) .firebase-emulator-warning {
   min-height: 40px;
   border-radius: 99px;
   box-shadow: none;
+  font-size: 13px;
+  font-weight: 650;
 }
-.dm-workspace .chat-tabs [aria-current] {
+/* The pill marks the active tab, so the old underline goes. */
+.peer-app .dm-workspace .dm-list .chat-tabs > button::after {
+  content: none;
+}
+.peer-app .dm-workspace .dm-list .chat-tabs button[aria-current] {
   background: #0b0b0c;
   color: #c6f432;
   box-shadow: none;
 }
-.dm-workspace .dm-list input,
-.dm-workspace .chat-composer textarea {
+.peer-app .dm-workspace .dm-list input,
+.peer-app .dm-workspace .chat-composer textarea {
   border-radius: 16px;
 }
-.dm-workspace .chat-row {
+.peer-app .dm-workspace .chat-row {
   width: calc(100% - 20px);
   margin: 4px 10px;
   padding: 14px 12px;
   border-bottom: 1px solid var(--border);
   border-radius: 16px;
 }
-.dm-workspace .chat-row.selected {
+.peer-app .dm-workspace .chat-row.selected {
   border-bottom-color: transparent;
   background: color-mix(in srgb, #c6f432 22%, var(--card));
   box-shadow: none;
 }
-.dm-workspace .chat-avatar,
-.dm-workspace .chat-row.selected .chat-avatar {
+.peer-app .dm-workspace .chat-avatar,
+.peer-app .dm-workspace .chat-row.selected .chat-avatar {
   width: 3rem;
   height: 3rem;
   border: 0;
@@ -572,37 +578,37 @@ body:has(.dm-workspace) .firebase-emulator-warning {
   background: #0b0b0c;
   color: #c6f432;
 }
-.dm-workspace .chat-count {
+.peer-app .dm-workspace .chat-count {
   min-width: 1.5rem;
   text-align: center;
   color: #0b0b0c;
 }
-.dm-workspace .chat-bubble {
+.peer-app .dm-workspace .chat-bubble {
   border-color: transparent;
   background: var(--secondary);
 }
-.dm-workspace .chat-bubble.mine {
+.peer-app .dm-workspace .chat-bubble.mine {
   background: #c6f432;
   color: #0b0b0c;
 }
-.dm-workspace .chat-bubble.mine small,
-.dm-workspace .chat-bubble.mine .chat-message-actions button {
+.peer-app .dm-workspace .chat-bubble.mine small,
+.peer-app .dm-workspace .chat-bubble.mine .chat-message-actions button {
   color: #36430c;
 }
-.dm-workspace .chat-composer [data-ui="button"] {
+.peer-app .dm-workspace .chat-composer [data-ui="button"] {
   min-height: 48px;
   min-width: 48px;
   border-radius: 14px;
 }
 @media (max-width: 1023px) {
   /* Icon above the label on narrow screens, so long labels fit. */
-  .dm-workspace .chat-tabs button {
+  .peer-app .dm-workspace .dm-list .chat-tabs button {
     display: grid;
     gap: 2px;
     min-height: 52px;
     border-radius: 16px;
   }
-  .dm-workspace .chat-tabs {
+  .peer-app .dm-workspace .dm-list .chat-tabs {
     border-radius: 20px;
   }
 }

@@ -1,7 +1,16 @@
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useMutation } from "@tanstack/react-query";
-import { ArrowRight, BookOpen, Clock3, Code2, Layers, LockKeyhole, Search } from "lucide-react";
+import {
+  ArrowRight,
+  BookOpen,
+  Clock3,
+  Code2,
+  Layers,
+  LockKeyhole,
+  Play,
+  Search,
+} from "lucide-react";
 import {
   canStart,
   pilot,
@@ -20,7 +29,8 @@ import { catalog, pathCourses } from "../content/catalog";
 import { courseLessons } from "../content/schema";
 import { catalogHidden, journeyPilots } from "../journey-pilot/pilots";
 import { CourseLab } from "./CourseLab";
-import { MyJourneys } from "./MyJourneys";
+import { MyJourneys, useMyJourneyRows } from "./MyJourneys";
+import { useAuth } from "@/lib/auth";
 import { pythonStudyCourse } from "./python-study-id";
 import "./v2.css";
 import "./learning-rebuild.css";
@@ -105,6 +115,8 @@ export function CatalogV2() {
             matches(title),
         )
       : [];
+  const myRows = useMyJourneyRows(journeyTracks);
+  const learner = useAuth().user?.displayName?.trim();
   const remaining = pilot.lessons.find(
     (lesson) => canStart(lesson, progress) && !progress?.lessonStates[lesson.id]?.mastered,
   );
@@ -113,7 +125,8 @@ export function CatalogV2() {
       <Header />
       <section className="lv2-catalog-hero" aria-labelledby="lv2-catalog-title">
         <div>
-          <h1 id="lv2-catalog-title">{t("Learning tracks", "O‘rganish yo‘nalishlari")}</h1>
+          {learner && <p className="lv2-catalog-name">{learner}</p>}
+          <h1 id="lv2-catalog-title">{t("Learning hub", "O‘rganish markazi")}</h1>
           <p>
             {t(
               "Follow a course from worked examples to independent projects.",
@@ -121,6 +134,17 @@ export function CatalogV2() {
             )}
           </p>
         </div>
+        {myRows[0] && (
+          <Link
+            className="lv2-button"
+            to="/learn/paths/$pathId"
+            params={{ pathId: myRows[0].pathId }}
+          >
+            <Play size={17} aria-hidden="true" />
+            {t("Continue learning", "O‘qishni davom ettirish")}
+            <ArrowRight size={17} aria-hidden="true" />
+          </Link>
+        )}
         {progress?.enrolled && remaining && (
           <Link
             className="lv2-button"
@@ -139,7 +163,7 @@ export function CatalogV2() {
           </Link>
         )}
       </section>
-      <MyJourneys tracks={journeyTracks} />
+      <MyJourneys rows={myRows} />
       <div className="lv2-filters">
         <label>
           <Search size={18} aria-hidden="true" />

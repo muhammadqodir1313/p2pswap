@@ -648,11 +648,17 @@
    sweeps and the PeerSwap mark in the orbit. */
 .exchange-hero {
   border-color: #23261d;
-  /* Lime sweep at the bottom right (dark ellipse cut from a lime one) and a lime corner. */
+  /* A lime arc across the top-left corner, and a lime wave in the bottom-right corner (a dark
+     ellipse cut out of a lime one). */
   background:
-    radial-gradient(ellipse 52% 62% at 92% 128%, #0f110c 0 70%, transparent 71%),
-    radial-gradient(ellipse 54% 70% at 96% 132%, #c6f432 0 70%, transparent 71%),
-    linear-gradient(135deg, #c6f432 0 4%, transparent 4.2%),
+    radial-gradient(
+      ellipse 5% 30% at -1% -10%,
+      transparent 0 72%,
+      #c6f432 73% 94%,
+      transparent 95%
+    ),
+    radial-gradient(ellipse 46% 52% at 66% 128%, #0f110c 0 70%, transparent 71%),
+    radial-gradient(ellipse 40% 62% at 102% 118%, #c6f432 0 70%, transparent 71%),
     radial-gradient(circle at 80% 40%, rgb(198 244 50 / 12%), transparent 45%), #0f110c;
 }
 .exchange-hero .exchange-greeting-name {

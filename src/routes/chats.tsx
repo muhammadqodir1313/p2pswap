@@ -120,18 +120,21 @@ function Workspace() {
       {!online && <p role="status">{t("redesign.copy.c13")}</p>}
       <div className="dm-grid">
         <aside className="dm-list">
-          <nav aria-label={t("exchangeHome.chatSections")} className="chat-tabs">
-            {items.map(([key, label, Icon]) => (
-              <button
-                key={key}
-                aria-current={tab === key ? "page" : undefined}
-                onClick={() => go(key === "chats" ? {} : { tab: key })}
-              >
-                <Icon aria-hidden size={17} />
-                {label}
-              </button>
-            ))}
-          </nav>
+          {/* Notifications have their own sidebar entry, so the tabs hold only chats and requests. */}
+          {tab !== "notifications" && (
+            <nav aria-label={t("exchangeHome.chatSections")} className="chat-tabs">
+              {items.slice(0, 2).map(([key, label, Icon]) => (
+                <button
+                  key={key}
+                  aria-current={tab === key ? "page" : undefined}
+                  onClick={() => go(key === "chats" ? {} : { tab: key })}
+                >
+                  <Icon aria-hidden size={17} />
+                  {label}
+                </button>
+              ))}
+            </nav>
+          )}
           <div className="dm-scroll">
             {tab === "chats" ? (
               <ConversationSidebar selected={s.conversation} open={open} />

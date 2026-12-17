@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { Link } from "@tanstack/react-router";
-import { ArrowRight, BarChart3, GraduationCap, Zap } from "lucide-react";
+import { BarChart3, BookOpen, Code2, GraduationCap, Play, Zap } from "lucide-react";
 import type { CourseRelease } from "../content/schema";
 import { courseLessons as pythonLessons } from "../content/python-course/course";
 import { useJourneyProgress } from "../persistence/journey-progress";
@@ -41,10 +41,10 @@ function usePythonPracticed() {
 }
 
 /**
- * "My journeys": courses the learner has started, from server-verified enrollments (journey
- * tracks) and the local Python practice draft. Hidden until something is started.
+ * Courses the learner has started, from server-verified enrollments (journey tracks) and the
+ * local Python practice draft. The catalog calls this once and shares the rows with the hero.
  */
-export function MyJourneys({ tracks }: { tracks: readonly Track[] }) {
+export function useMyJourneyRows(tracks: readonly Track[]) {
   const locale = useLanguage();
   const t = local(locale);
   const map = useJourneyProgress(tracks.map(({ course }) => course));
@@ -77,6 +77,13 @@ export function MyJourneys({ tracks }: { tracks: readonly Track[] }) {
       ];
     }),
   ];
+  return rows;
+}
+export type JourneyRow = ReturnType<typeof useMyJourneyRows>[number];
+
+/** "My courses": summary tiles and one row per started course. Hidden until something is started. */
+export function MyJourneys({ rows }: { rows: readonly JourneyRow[] }) {
+  const t = local(useLanguage());
   if (!rows.length) return null;
   const finished = rows.filter(({ done, total }) => total > 0 && done >= total).length;
   const doneAll = rows.reduce((sum, { done }) => sum + done, 0);
@@ -103,36 +110,47 @@ export function MyJourneys({ tracks }: { tracks: readonly Track[] }) {
           </li>
         ))}
       </ul>
-      <h2 id="lv2-my-journeys">{t("My journeys", "Mening yo‘llarim")}</h2>
-      <ul className="lv2-my-list">
-        {rows.map(({ pathId, kicker, title, done, total, unit }) => {
-          const share = total ? Math.round((done / total) * 100) : 0;
-          return (
-            <li key={pathId}>
-              <p className="lv2-meta">{kicker}</p>
-              <h3>{title}</h3>
-              <div className="lv2-my-progress">
-                <span
-                  className="lv2-my-bar"
-                  role="progressbar"
-                  aria-valuenow={share}
-                  aria-valuemin={0}
-                  aria-valuemax={100}
-                  aria-label={title}
-                >
-                  <span style={{ inlineSize: share + "%" }} />
+      <div className="lv2-my-card">
+        <h2 id="lv2-my-journeys">{t("My courses", "Mening kurslarim")}</h2>
+        <ul className="lv2-my-list">
+          {rows.map(({ pathId, kicker, title, done, total, unit }) => {
+            const share = total ? Math.round((done / total) * 100) : 0;
+            return (
+              <li key={pathId}>
+                <span className="lv2-my-icon" aria-hidden="true">
+                  {kicker === "Python" ? <Code2 /> : <BookOpen />}
                 </span>
-                <small>
-                  {done}/{total} {t("lessons", "dars")} {unit} · {share}%
-                </small>
-              </div>
-              <Link className="lv2-button" to="/learn/paths/$pathId" params={{ pathId }}>
-                {t("Continue", "Davom etish")} <ArrowRight size={17} aria-hidden="true" />
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
+                <h3>{title}</h3>
+                <p className="lv2-meta">{kicker}</p>
+                <div className="lv2-my-progress">
+                  <strong>{share}%</strong>
+                  <span
+                    className="lv2-my-bar"
+                    role="progressbar"
+                    aria-valuenow={share}
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                    aria-label={title}
+                  >
+                    <span style={{ inlineSize: share + "%" }} />
+                  </span>
+                  <small>
+                    {done}/{total} {t("lessons", "dars")} {unit}
+                  </small>
+                </div>
+                <Link
+                  className="lv2-my-go"
+                  to="/learn/paths/$pathId"
+                  params={{ pathId }}
+                  aria-label={t("Continue", "Davom etish") + ": " + title}
+                >
+                  <Play aria-hidden="true" />
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
     </section>
   );
 }

@@ -101,9 +101,7 @@ test("Learning V2 owned pilot proves browser mastery, award states, accessibilit
   }
   const balance = (amount) =>
     expect(page.locator('[data-lv2-balance="' + amount + '"]')).toBeVisible();
-  await expect(
-    page.getByRole("heading", { name: "O‘rganish yo‘nalishlari", exact: true }),
-  ).toBeVisible();
+  await expect(page.getByRole("heading", { name: "O‘rganish markazi", exact: true })).toBeVisible();
   try {
     await expect(page.locator(".lv2-facts [role=status]")).toHaveText("Natijalar yuklanmoqda…");
   } finally {
