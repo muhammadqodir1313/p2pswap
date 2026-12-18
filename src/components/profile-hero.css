@@ -208,6 +208,11 @@
     align-items: flex-start;
     gap: 20px;
   }
+  /* Whole first name on a 320px screen. */
+  .peer-app .workspace-profile .profile-hero h1 {
+    font-size: clamp(24px, 8vw, 30px);
+    overflow-wrap: break-word;
+  }
   /* In a column the 18rem basis would become height. */
   .peer-app .workspace-profile .profile-hero-main {
     flex: none;
