@@ -508,7 +508,10 @@ body:has(.dm-workspace) .firebase-emulator-warning {
 .chat-edit {
   display: grid;
   gap: 0.4rem;
-  min-inline-size: min(22rem, 70vw);
+}
+/* While editing, the bubble takes its full width so the form and its buttons stay inside. */
+.peer-app .chat-bubble:has(.chat-edit) {
+  width: 100%;
 }
 .chat-edit-actions {
   display: flex;
@@ -524,9 +527,14 @@ body:has(.dm-workspace) .firebase-emulator-warning {
    inside the list card, dark avatar tiles, a dark active tab, grey incoming and lime own messages.
    The [data-workspace] and [data-section] prefix outranks workspace.css, which loads later. */
 .peer-app[data-workspace] .dm-workspace[data-section] .chat-heading {
+  flex-wrap: wrap;
   align-items: flex-start;
   margin: 0;
   padding: 22px 20px 8px;
+}
+/* A narrow list card puts the button under the title instead of squeezing the title. */
+.peer-app[data-workspace] .dm-workspace[data-section] .chat-heading > div {
+  flex: 1 1 12rem;
 }
 .peer-app[data-workspace] .dm-workspace[data-section] .chat-heading h1 {
   font-size: 30px;
