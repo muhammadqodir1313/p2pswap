@@ -29,6 +29,16 @@ const { middleware } = await import("./.output/server/index.mjs");
 
 const app = express();
 app.disable("x-powered-by");
+// Time spent inside this process, so host latency can be told apart from ours (DevTools > Timing).
+app.use((req, res, next) => {
+  const start = performance.now();
+  const writeHead = res.writeHead;
+  res.writeHead = function (...args) {
+    res.setHeader("Server-Timing", `app;dur=${(performance.now() - start).toFixed(1)}`);
+    return writeHead.apply(this, args);
+  };
+  next();
+});
 const callableApp = createServer(callables);
 app.use("/api/callable", callableApp);
 // Learning's endpoint guard accepts only a bare origin (persistence/binding.ts), so callables
