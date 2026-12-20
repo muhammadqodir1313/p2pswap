@@ -783,7 +783,15 @@ body:has(.dm-workspace) .firebase-emulator-warning {
     border-radius: 20px;
   }
 }
+/* One column no wider than the list, so long notification rows wrap instead of being cut. */
+.peer-app[data-workspace] .workspace-notifications {
+  grid-template-columns: minmax(0, 1fr);
+}
 @media (max-width: 640px) {
+  /* "Bildirishnomalar" stays one word on a 320px phone. */
+  .peer-app[data-workspace] .dm-workspace[data-section] .chat-heading h1 {
+    font-size: clamp(24px, 7.5vw, 30px);
+  }
   /* Phone thread header: smaller tiles and buttons so the name has room. */
   .peer-app[data-workspace] .dm-workspace[data-section] .chat-thread-header {
     gap: 8px;
