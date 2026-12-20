@@ -135,7 +135,7 @@ test("Python Journey preview, chapter identity and responsive interaction", asyn
   );
   await page.keyboard.press("Escape");
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.getByRole("button", { name: "Qorong‘i mavzu", exact: true }).click();
+  await page.getByRole("button", { name: "Tungi (Qorong‘i mavzu)", exact: true }).click();
   await page.locator("#chapter-py-data").evaluate((el) => el.scrollIntoView());
   await capture("chapter-dark");
   const project = node("py-project");

@@ -47,8 +47,13 @@
 .peer-app[data-workspace] .peer-sidebar > .peer-app-brand {
   position: relative;
   z-index: 2;
-  margin: 0 8px 36px;
+  margin: 0 4px 36px;
   font-size: 21px;
+}
+/* The slogan fits the 216px sidebar on one line only without extra tracking. */
+.peer-app[data-workspace] .peer-sidebar > .peer-app-brand small {
+  letter-spacing: 0;
+  white-space: nowrap;
 }
 .peer-app[data-workspace] .peer-brand-symbol {
   border-radius: 14px;
@@ -69,6 +74,12 @@
 }
 .peer-app[data-workspace] .peer-sidebar .peer-nav-link[aria-current] {
   background: transparent;
+  color: var(--primary-foreground);
+  font-weight: 600;
+}
+.peer-app[data-workspace] .peer-sidebar .peer-nav-link[aria-current] > .peer-activity-badge {
+  background: var(--primary-foreground);
+  color: var(--primary);
 }
 .peer-app[data-workspace] .peer-sidebar .peer-nav-link[aria-current]::before {
   display: none;
@@ -83,9 +94,9 @@
   left: 12px;
   right: 12px;
   height: 46px;
-  border: 1px solid color-mix(in srgb, var(--primary) 32%, var(--border));
+  border: 1px solid var(--primary);
   border-radius: 12px;
-  background: color-mix(in srgb, var(--primary) 13%, var(--card));
+  background: var(--primary);
   pointer-events: none;
 }
 .peer-app[data-workspace] .peer-sidebar-note {
@@ -127,11 +138,14 @@
   gap: 14px;
   font-size: 13px;
 }
+.workspace-breadcrumb {
+  font-size: 16px;
+}
 .workspace-breadcrumb > span {
   color: var(--muted-foreground);
 }
 .workspace-breadcrumb strong {
-  font-weight: 500;
+  font-weight: 700;
 }
 .workspace-language select {
   font: inherit;
@@ -145,13 +159,18 @@
   max-width: 148px;
 }
 .workspace-theme {
-  width: 40px;
-  height: 40px;
-  display: grid;
-  place-items: center;
-  border: 1px solid var(--border);
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 20px 0 16px;
+  border: 1.5px solid var(--primary);
   background: var(--card);
-  border-radius: 12px;
+  color: var(--foreground);
+  border-radius: 999px;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 600;
   cursor: pointer;
   transition: transform 160ms ease;
 }
@@ -771,7 +790,7 @@
     min-height: 64px;
   }
   .workspace-breadcrumb {
-    font-size: 12px;
+    font-size: 13px;
     gap: 8px;
   }
   .peer-app[data-workspace] .peer-mobile-header {
@@ -966,5 +985,15 @@
   }
   to {
     opacity: 1;
+  }
+}
+@media (max-width: 430px) {
+  .workspace-theme {
+    width: 44px;
+    padding: 0;
+    justify-content: center;
+  }
+  .workspace-theme-label {
+    display: none;
   }
 }

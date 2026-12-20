@@ -352,12 +352,7 @@ function Destination({
         : undefined,
   );
   const Icon = icons[item.id];
-  const note =
-    item.id === "calendar"
-      ? t("redesign.sample")
-      : item.id === "chats" && !chatAvailable
-        ? t("redesign.closed")
-        : undefined;
+  const note = item.id === "chats" && !chatAvailable ? t("redesign.closed") : undefined;
   return (
     <Link
       to={item.to}
