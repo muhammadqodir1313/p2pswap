@@ -9,7 +9,7 @@ import type { CallableRequest } from "firebase-functions/v2/https";
 import { learningKeys, safeMacEqual } from "./attempt-token";
 import { learningBinding, learningError } from "./environment";
 import { idPattern, opaquePattern } from "./publication";
-import { actorOf, learningRefs, opaqueId, readAccess } from "./service";
+import { actorOf, learningRefs, opaqueId, readAccessWith } from "./service";
 import { pilot, pilotRubrics } from "./v2-pilot";
 import { awardXpV2, readXpV2 } from "./xp-v2";
 
@@ -269,10 +269,15 @@ export function createLearningV2Service(db: Firestore, keys: Keys, clock = Date.
 
   type Owner = ReturnType<typeof owner>;
   async function context(tx: Transaction, current: Owner, generation: string) {
-    const access = await readAccess(tx, current.refs, current.uid);
+    const [access, [pin, stored]] = await readAccessWith(
+      tx,
+      current.refs,
+      current.uid,
+      current.control,
+      current.enrollment,
+    );
     if (access?.state !== "active" || access.generation !== generation)
       throw unavailable("generation");
-    const [pin, stored] = await tx.getAll(current.control, current.enrollment);
     const release = pin.data();
     if (
       release?.schemaVersion !== 2 ||

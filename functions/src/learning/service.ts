@@ -2,6 +2,8 @@ import { randomBytes } from "node:crypto";
 import {
   FieldValue,
   type DocumentData,
+  type DocumentReference,
+  type DocumentSnapshot,
   type Firestore,
   type Transaction,
   Timestamp,
@@ -142,7 +144,21 @@ export type LearningRefs = ReturnType<typeof learningRefs>;
 type Access = Awaited<ReturnType<typeof readAccess>>;
 
 export async function readAccess(tx: Transaction, refs: LearningRefs, uid: string) {
-  const [profile, lifecycle] = await tx.getAll(refs.profile, refs.lifecycle);
+  return (await readAccessWith(tx, refs, uid))[0];
+}
+
+/** readAccess plus more documents in the same round trip (the host is far from Firestore). */
+export async function readAccessWith(
+  tx: Transaction,
+  refs: LearningRefs,
+  uid: string,
+  ...more: DocumentReference[]
+) {
+  const [profile, lifecycle, ...rest] = await tx.getAll(refs.profile, refs.lifecycle, ...more);
+  return [accessOf(profile, lifecycle, uid), rest] as const;
+}
+
+function accessOf(profile: DocumentSnapshot, lifecycle: DocumentSnapshot, uid: string) {
   if (!eligibleProfile(profile.data(), uid)) throw denied();
   if (!lifecycle.exists) return null;
   const state = lifecycle.data()!;
@@ -186,31 +202,53 @@ export function createLearningService(
     return { actor, refs: learningRefs(db, actor.uid) };
   };
 
-  const getSession = (request: Request) => {
+  const getSession = async (request: Request) => {
     const { actor, refs } = identity(request);
     input(request.data, []);
+    const releases = [...registry.values()];
+    const releaseRefs = releases.map((release) => refs.releases.doc(release.id));
+    const expiredBy = (now: Timestamp) =>
+      [refs.attempts, refs.limits].map((collection) =>
+        collection.where("expiresAt", "<=", now).limit(20),
+      );
+    const replayOver = (access: Access, now: Timestamp) =>
+      access?.lastErase?.replayUntil instanceof Timestamp &&
+      access.lastErase.replayUntil.toMillis() <= now.toMillis();
+    const session = (generation: string, control: DocumentSnapshot[]) => ({
+      state: "active",
+      generation,
+      releases: Object.fromEntries(
+        releases.map((release, i) => [release.id, publicationState(release, control[i].data())]),
+      ),
+      attemptsPerActivity: learningPolicy.attemptsPerActivity,
+    });
+
+    // A returning learner with nothing to clean up needs no transaction: one parallel round trip.
+    const seen = Timestamp.fromMillis(clock());
+    const [[profile, lifecycle, ...seenControl], ...seenExpired] = await Promise.all([
+      db.getAll(refs.profile, refs.lifecycle, ...releaseRefs),
+      ...expiredBy(seen).map((query) => query.get()),
+    ]);
+    const seenAccess = accessOf(profile, lifecycle, actor.uid);
+    if (seenAccess?.state === "erasing")
+      return { state: "erasing", generation: seenAccess.generation };
+    if (
+      seenAccess?.state === "active" &&
+      seenExpired.every((page) => page.empty) &&
+      !replayOver(seenAccess, seen)
+    )
+      return session(seenAccess.generation, seenControl);
+
     return db.runTransaction(async (tx) => {
-      const access = await readAccess(tx, refs, actor.uid);
+      const [access, control] = await readAccessWith(tx, refs, actor.uid, ...releaseRefs);
       if (access?.state === "erasing") return { state: "erasing", generation: access.generation };
       if (access && access.state !== "active") throw closed();
       const generation = access?.generation ?? opaqueId();
-      const releases = [...registry.values()];
-      const control = await tx.getAll(...releases.map((release) => refs.releases.doc(release.id)));
-      const status = Object.fromEntries(
-        releases.map((release, i) => [release.id, publicationState(release, control[i].data())]),
-      );
       const now = Timestamp.fromMillis(clock());
       if (access) {
-        const expired = await Promise.all(
-          [refs.attempts, refs.limits].map((collection) =>
-            tx.get(collection.where("expiresAt", "<=", now).limit(20)),
-          ),
-        );
+        const expired = await Promise.all(expiredBy(now).map((query) => tx.get(query)));
         for (const page of expired) for (const doc of page.docs) tx.delete(doc.ref);
-        if (
-          access.lastErase?.replayUntil instanceof Timestamp &&
-          access.lastErase.replayUntil.toMillis() <= now.toMillis()
-        ) {
+        if (replayOver(access, now)) {
           tx.update(refs.lifecycle, { lastErase: FieldValue.delete() });
         }
       } else {
@@ -221,12 +259,7 @@ export function createLearningService(
           updatedAt: now,
         });
       }
-      return {
-        state: "active",
-        generation,
-        releases: status,
-        attemptsPerActivity: learningPolicy.attemptsPerActivity,
-      };
+      return session(generation, control);
     });
   };
 
@@ -237,8 +270,14 @@ export function createLearningService(
     const release = releaseFor(data.courseReleaseId);
     const target = refs.enrollments.doc(release.id);
     return db.runTransaction(async (tx) => {
-      active(await readAccess(tx, refs, actor.uid), generation);
-      const [enrolled, control] = await tx.getAll(target, refs.releases.doc(release.id));
+      const [access, [enrolled, control]] = await readAccessWith(
+        tx,
+        refs,
+        actor.uid,
+        target,
+        refs.releases.doc(release.id),
+      );
+      active(access, generation);
       if (enrolled.exists) {
         const current = requireEnrollment(release, generation, enrolled.data());
         return { courseReleaseId: release.id, enrolledAt: current.enrolledAt.toMillis() };
@@ -281,15 +320,18 @@ export function createLearningService(
       throw unavailable();
     const target = refs.enrollments.doc(release.id);
     const { until, nonce } = await db.runTransaction(async (tx) => {
-      active(await readAccess(tx, refs, actor.uid), generation);
       const now = clock();
       const minute = Math.floor(now / 60_000);
       const limiter = refs.limits.doc(`issue-${minute}`);
-      const [enrolled, control, issue] = await tx.getAll(
+      const [access, [enrolled, control, issue]] = await readAccessWith(
+        tx,
+        refs,
+        actor.uid,
         target,
         refs.releases.doc(release.id),
         limiter,
       );
+      active(access, generation);
       requireEnrollment(release, generation, enrolled.data());
       const status = publicationState(release, control.data());
       if (status !== "published" && status !== "archived") throw unavailable();
@@ -346,12 +388,19 @@ export function createLearningService(
     const result = target.collection("results").doc(activity.id);
     return db.runTransaction(async (tx) => {
       const generation = ticket.generation;
-      active(await readAccess(tx, refs, actor.uid), generation);
-      const [enrolled, control, prior] = await tx.getAll(
+      const day = Math.floor(clock() / dayMs);
+      const quota = refs.limits.doc(`submit-${day}`);
+      const [access, [enrolled, control, prior, existing, quotaDoc]] = await readAccessWith(
+        tx,
+        refs,
+        actor.uid,
         target,
         refs.releases.doc(release.id),
         receipt,
+        result,
+        quota,
       );
+      active(access, generation);
       const enrollment = requireEnrollment(release, generation, enrolled.data());
       requireLiveAttempt(ticket.until, clock());
       if (prior.exists) {
@@ -368,9 +417,6 @@ export function createLearningService(
       }
       const status = publicationState(release, control.data());
       if (status !== "published" && status !== "archived") throw unavailable();
-      const day = Math.floor(clock() / dayMs);
-      const quota = refs.limits.doc(`submit-${day}`);
-      const [existing, quotaDoc] = await tx.getAll(result, quota);
       const now = clock();
       requireLiveAttempt(ticket.until, now);
       if (day !== Math.floor(now / dayMs)) throw learningError("aborted", "retry");

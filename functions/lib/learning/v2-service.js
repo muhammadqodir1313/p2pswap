@@ -169,10 +169,9 @@ function createLearningV2Service(db, keys, clock = Date.now) {
         return { uid, refs, enrollment, attempts, limits, control };
     }
     async function context(tx, current, generation) {
-        const access = await (0, service_1.readAccess)(tx, current.refs, current.uid);
+        const [access, [pin, stored]] = await (0, service_1.readAccessWith)(tx, current.refs, current.uid, current.control, current.enrollment);
         if (access?.state !== "active" || access.generation !== generation)
             throw unavailable("generation");
-        const [pin, stored] = await tx.getAll(current.control, current.enrollment);
         const release = pin.data();
         if (release?.schemaVersion !== 2 ||
             release.digest !== v2_pilot_1.pilot.digest ||
