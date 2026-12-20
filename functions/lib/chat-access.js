@@ -2,6 +2,8 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.eligibleChatProfile = exports.isChatUid = exports.unavailable = void 0;
 exports.assertClassOnlyContact = assertClassOnlyContact;
+exports.conversationRefs = conversationRefs;
+exports.prefetchedReader = prefetchedReader;
 exports.assertClassOnlyPeer = assertClassOnlyPeer;
 exports.authorizeConversation = authorizeConversation;
 const https_1 = require("firebase-functions/v2/https");
@@ -26,6 +28,40 @@ async function assertClassOnlyContact(db, tx, people) {
         if (!other || !Array.isArray(allowed) || !allowed.includes(other))
             throw (0, exports.unavailable)();
     }
+}
+/**
+ * The documents authorizeConversation will read, best effort, so a caller can fetch them in one
+ * round trip with its own. Malformed conversations get none and fail in the real check.
+ */
+function conversationRefs(db, conversation, c, actor) {
+    const members = c?.participantIds;
+    if (!Array.isArray(members) ||
+        members.length !== 2 ||
+        !members.every(exports.isChatUid) ||
+        !members.includes(actor) ||
+        typeof c?.originRequestId !== "string" ||
+        !/^req_[a-f0-9]{64}$/.test(c.originRequestId))
+        return [];
+    const peer = members.find((uid) => uid !== actor) ?? actor;
+    return [
+        db.doc(`chat_pairs/${(0, chat_keys_1.chatPairKey)(actor, peer)}`),
+        db.doc(`chat_requests/${c.originRequestId}`),
+        ...members.map((uid) => db.doc(`profiles/${uid}`)),
+        conversation.collection("messages").doc(`intro_${c.originRequestId}`),
+    ];
+}
+/** Serves documents this transaction already read; anything else is read through. */
+function prefetchedReader(tx, refs, snapshots) {
+    const cache = new Map(refs.map((ref, i) => [ref.path, snapshots[i]]));
+    const getAll = async (...wanted) => {
+        const missing = [
+            ...new Map(wanted.filter((r) => !cache.has(r.path)).map((r) => [r.path, r])).values(),
+        ];
+        if (missing.length)
+            (await tx.getAll(...missing)).forEach((snap, i) => cache.set(missing[i].path, snap));
+        return wanted.map((ref) => cache.get(ref.path));
+    };
+    return { get: async (ref) => (await getAll(ref))[0], getAll };
 }
 /** The same check for an existing conversation (send and read), from the two profiles. */
 async function assertClassOnlyPeer(db, tx, actor, peer) {

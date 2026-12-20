@@ -9,6 +9,7 @@ import { HttpsError } from "firebase-functions/v2/https";
 import {
   assertClassOnlyPeer,
   authorizeConversation,
+  isChatUid,
   unavailable,
   type ChatReader,
 } from "./chat-access";
@@ -65,6 +66,22 @@ const inbox = (db: Firestore, uid: string, id: string) =>
   db.doc(`profiles/${uid}/chat_inbox/${id}`);
 const position = (ref: DocumentReference, seq: number) =>
   ref.collection("read_positions").doc(String(seq));
+/** The documents requireReadyState will read, best effort, so a caller can fetch them early. */
+export function readStateRefs(
+  db: Firestore,
+  ref: DocumentReference,
+  c: DocumentData | undefined,
+  members: unknown,
+) {
+  if (!Array.isArray(members) || !members.every(isChatUid)) return [];
+  const s = c?.readState;
+  const read: unknown[] = Array.isArray(s?.readSequence) ? s.readSequence : [];
+  const sequences = [s?.through, ...read].filter((seq): seq is number => integer(seq) && seq > 0);
+  return [
+    ...members.map((uid: string) => inbox(db, uid, ref.id)),
+    ...[...new Set(sequences)].map((seq) => position(ref, seq)),
+  ];
+}
 export function inboxProjection(s: State, i: number) {
   return {
     readVersion: 1,

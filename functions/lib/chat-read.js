@@ -1,6 +1,7 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.newState = newState;
+exports.readStateRefs = readStateRefs;
 exports.inboxProjection = inboxProjection;
 exports.requireReadyState = requireReadyState;
 exports.appendOrdinal = appendOrdinal;
@@ -43,6 +44,18 @@ function checkedState(c) {
 }
 const inbox = (db, uid, id) => db.doc(`profiles/${uid}/chat_inbox/${id}`);
 const position = (ref, seq) => ref.collection("read_positions").doc(String(seq));
+/** The documents requireReadyState will read, best effort, so a caller can fetch them early. */
+function readStateRefs(db, ref, c, members) {
+    if (!Array.isArray(members) || !members.every(chat_access_1.isChatUid))
+        return [];
+    const s = c?.readState;
+    const read = Array.isArray(s?.readSequence) ? s.readSequence : [];
+    const sequences = [s?.through, ...read].filter((seq) => integer(seq) && seq > 0);
+    return [
+        ...members.map((uid) => inbox(db, uid, ref.id)),
+        ...[...new Set(sequences)].map((seq) => position(ref, seq)),
+    ];
+}
 function inboxProjection(s, i) {
     return {
         readVersion: 1,

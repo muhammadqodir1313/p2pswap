@@ -1,7 +1,18 @@
 import { Timestamp, type Firestore } from "firebase-admin/firestore";
 import { HttpsError } from "firebase-functions/v2/https";
-import { assertClassOnlyPeer, authorizeConversation } from "./chat-access";
-import { requireReadyState, appendOrdinal, inboxProjection, notifyMessage } from "./chat-read";
+import {
+  assertClassOnlyPeer,
+  authorizeConversation,
+  conversationRefs,
+  prefetchedReader,
+} from "./chat-access";
+import {
+  requireReadyState,
+  appendOrdinal,
+  inboxProjection,
+  notifyMessage,
+  readStateRefs,
+} from "./chat-read";
 import { hash } from "./chat-keys";
 import { normalizePrivateMessage } from "./chat-text";
 
@@ -42,9 +53,25 @@ export async function sendMessage(db: Firestore, actor: string, raw: unknown, cl
   const payloadHash = hash([conversationId, text]);
 
   return db.runTransaction(async (tx) => {
-    const { c, members, peer } = await authorizeConversation(db, tx, conversation, actor);
-    await assertClassOnlyPeer(db, tx, actor, peer);
-    const [previous, stored, quota] = await tx.getAll(receipt, message, limiter);
+    // Firestore is a region away (~250 ms a round trip): read everything the checks below need in
+    // one parallel wave after the conversation, then run the unchanged checks against it.
+    const first = await tx.get(conversation);
+    const data = first.data();
+    const refs = [
+      receipt,
+      message,
+      limiter,
+      ...conversationRefs(db, conversation, data, actor),
+      ...readStateRefs(db, conversation, data, data?.participantIds),
+    ];
+    const [snapshots, tail] = await Promise.all([
+      tx.getAll(...refs),
+      tx.get(messages.orderBy("sequence", "desc").limit(1)),
+    ]);
+    const reader = prefetchedReader(tx, [conversation, ...refs], [first, ...snapshots]);
+    const { c, members, peer } = await authorizeConversation(db, reader, conversation, actor);
+    await assertClassOnlyPeer(db, reader, actor, peer);
+    const [previous, stored, quota] = await reader.getAll(receipt, message, limiter);
     if (previous.exists) {
       if (previous.get("payloadHash") !== payloadHash) throw invalid();
       const ack = previous.get("result");
@@ -72,7 +99,6 @@ export async function sendMessage(db: Firestore, actor: string, raw: unknown, cl
       };
     }
     if (stored.exists || !Number.isSafeInteger(c.lastSequence + 1)) throw unavailable();
-    const tail = await tx.get(messages.orderBy("sequence", "desc").limit(1));
     if (tail.docs[0]?.get("sequence") !== c.lastSequence) throw unavailable();
     const now = clock();
     const slots: unknown = quota.exists ? quota.get("createdMs") : [];
@@ -88,7 +114,7 @@ export async function sendMessage(db: Firestore, actor: string, raw: unknown, cl
     const at = Timestamp.fromMillis(now);
     const sequence = c.lastSequence + 1;
     const result = { success: true, conversationId, messageId, sequence, createdAt: now };
-    const state = await requireReadyState(db, tx, conversation, c, members);
+    const state = await requireReadyState(db, reader, conversation, c, members);
     appendOrdinal(tx, conversation, state, members.indexOf(peer), peer, messageId, sequence);
     notifyMessage(db, tx, peer, conversationId, messageId, sequence, at);
     tx.create(message, { senderId: actor, text, sequence, createdAt: at });
