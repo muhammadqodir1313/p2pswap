@@ -2,6 +2,7 @@ import { lessonStatus } from "./calendar-lifecycle";
 import { LifecycleControls } from "./LifecycleControls";
 import { BookingActions } from "./BookingPanels";
 import { useState } from "react";
+import { Plus } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -116,7 +117,10 @@ export function CreateSlot({
       }}
     >
       <DialogTrigger asChild>
-        <Button>{t("add")}</Button>
+        <Button className="cv-add">
+          <Plus aria-hidden />
+          {t("add")}
+        </Button>
       </DialogTrigger>
       <DialogContent closeLabel={t("close")} className="cv-dialog">
         <DialogHeader>

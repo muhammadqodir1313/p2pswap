@@ -184,7 +184,7 @@ const pairs = {
   otherParticipant: ["Hamkor", "Other participant"],
 
   title: ["Kalendar", "Calendar"],
-  intro: ["Bilim almashish uchun dars vaqtlarini ko‘ring.", "Explore teaching availability."],
+  intro: ["Bilim almashish uchun dars vaqtlarini rejalashtiring.", "Plan teaching times."],
   notice: [
     "Faqat namuna · Haqiqiy dars band qilinmaydi",
     "Preview only · No real lessons are booked",

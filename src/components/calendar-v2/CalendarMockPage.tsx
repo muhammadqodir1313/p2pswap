@@ -28,6 +28,15 @@ const views = [
   ["mine", "Mening darslarim"],
 ] as const;
 const days = ["Du", "Se", "Chor", "Pay", "Jum", "Shan", "Yak"];
+/** Pixel height of one hour row; the grid opens at 09:00. */
+const HOUR = 44;
+const weekRange = (week: number, lang: CalendarLanguage) => {
+  const end = week + 6 * DAY;
+  const first = new Date(week);
+  const same = first.getUTCMonth() === new Date(end).getUTCMonth();
+  const from = same ? String(first.getUTCDate()) : dayLabel(week, lang) + " ";
+  return `${from}–${same ? "" : " "}${dayLabel(end, lang)} ${new Date(end).getUTCFullYear()}`;
+};
 export function CalendarMockPage({
   provider: supplied,
   target = {},
@@ -47,7 +56,7 @@ export function CalendarMockPage({
   const [message, setMessage] = useState("");
   const trigger = useRef<HTMLButtonElement | null>(null);
   const initializeScroll = useCallback((node: HTMLDivElement | null) => {
-    if (node) node.scrollTop = 8 * 64;
+    if (node) node.scrollTop = 9 * HOUR;
   }, []);
   const [week, setWeek] = useState(() => monday(provider.now));
   const [data, setData] = useState<CalendarSnapshot | null>(null);
@@ -125,7 +134,7 @@ export function CalendarMockPage({
             )}
           </div>
         </div>
-        <div className="cv-toolbar">
+        <div className="cv-toolbar cv-nav">
           <div className="flex items-center gap-2">
             <Button
               variant="outline"
@@ -147,19 +156,212 @@ export function CalendarMockPage({
               <ChevronRight aria-hidden />
             </Button>
           </div>
-          <p aria-live="polite">
-            {dayLabel(week, lang)} — {dayLabel(week + 6 * DAY, lang)}{" "}
-            {new Date(week + 6 * DAY).getUTCFullYear()}
+          <p className="cv-range" aria-live="polite">
+            <span>{weekRange(week, lang)}</span>
+            <span aria-hidden>|</span>
+            <span>Asia/Tashkent · UTC+05:00</span>
           </p>
         </div>
-        <p className="cv-zone">
-          Asia/Tashkent · UTC+05:00 · {t(mode === "demo" ? "demo" : "real")}:{" "}
-          {dayLabel(wallDay(provider.now), lang)}, {timeLabel(provider.now)}
-        </p>
-        <p className="cv-zone">{t("privacy")}</p>
+        {message && <p role="status">{message}</p>}
+        {data?.warning && (
+          <p role="alert" className="cv-notice">
+            {t("storageWarning")}
+          </p>
+        )}
+        <Tabs value={view} onValueChange={(v) => setView(v as CalendarView)}>
+          <div className="cv-tabbar">
+            <TabsList className="cv-tabs" aria-label={t("title")}>
+              {views.map(([id]) => (
+                <TabsTrigger className="min-h-11" value={id} key={id}>
+                  {t(id)}
+                </TabsTrigger>
+              ))}
+            </TabsList>
+            <p className="cv-legend">
+              <span className="cv-key cv-key-open">{t("open")}</span>
+              <span className="cv-key cv-key-booked">{t("booked")}</span>
+            </p>
+          </div>
+          {views.map(([id]) => (
+            <TabsContent value={id} key={id}>
+              {!data && !error ? (
+                <p role="status" className="cv-state">
+                  {t("loading")}
+                </p>
+              ) : error ? (
+                <div role="alert" className="cv-state">
+                  <p>{t("error")}</p>
+                  <Button variant="outline" onClick={() => retry(attempt + 1)}>
+                    {t("retry")}
+                  </Button>
+                </div>
+              ) : (
+                data &&
+                (() => {
+                  const slots = (
+                    id === "mine"
+                      ? mySlots(data, role)
+                      : visibleSlots(data, id, provider.now, id === "all" ? filters : undefined)
+                  ).filter(
+                    (s) =>
+                      Date.parse(s.startsAt) < week + 7 * DAY - 18_000_000 &&
+                      Date.parse(s.endsAt) > week - 18_000_000,
+                  );
+                  return (
+                    <>
+                      {!slots.length && (
+                        <p role="status" className="cv-state">
+                          {t("empty")}{" "}
+                          {id === "recommended" && (
+                            <Button variant="link" onClick={() => setView("all")}>
+                              {t("all")}
+                            </Button>
+                          )}
+                        </p>
+                      )}
+                      {id === "all" && (
+                        <DiscoveryFilters filters={filters} set={setFilters} data={data} t={t} />
+                      )}
+                      {id === "mine" && <MyRoleFilter role={role} setRole={setRole} t={t} />}
+                      <div
+                        className="cv-scroll"
+                        ref={initializeScroll}
+                        tabIndex={0}
+                        role="region"
+                        aria-label={t("grid")}
+                      >
+                        <div className="cv-grid">
+                          <div className="cv-corner">{t("time")}</div>
+                          {days.map((day, i) => {
+                            const date = week + i * DAY;
+                            const today = date === wallDay(provider.now);
+                            return (
+                              <div
+                                className="cv-day"
+                                key={day}
+                                aria-current={today ? "date" : undefined}
+                              >
+                                {day}{" "}
+                                <span className={today ? "cv-today" : undefined}>
+                                  {new Date(date).getUTCDate()}
+                                </span>
+                                <span className="sr-only"> {dayLabel(date, lang)}</span>
+                              </div>
+                            );
+                          })}
+                          <div className="cv-hours" aria-hidden>
+                            {Array.from({ length: 24 }, (_, h) => (
+                              <span key={h} style={{ top: h * HOUR }}>
+                                {String(h).padStart(2, "0")}:00
+                              </span>
+                            ))}
+                          </div>
+                          {days.map((day, i) => (
+                            <div className="cv-column" key={day}>
+                              {slots.map((slot) => {
+                                const part = segment(slot.startsAt, slot.endsAt, week + i * DAY);
+                                if (!part) return null;
+                                const teacher =
+                                  data.people.find((p) => p.id === slot.teacherId)?.name ??
+                                  "Namuna hamkor";
+                                const currentBooking = data.bookings.find(
+                                  (b) => b.id === slot.currentBookingId,
+                                );
+                                const otherName = currentBooking
+                                  ? data.people.find(
+                                      (p) =>
+                                        p.id ===
+                                        (slot.teacherId === data.viewer.id
+                                          ? currentBooking.learnerId
+                                          : currentBooking.teacherId),
+                                    )?.name
+                                  : undefined;
+                                const status =
+                                  currentBooking &&
+                                  t(lessonStatus(data, currentBooking, provider.now));
+                                const proposal =
+                                  data.proposals?.some(
+                                    (p) =>
+                                      p.bookingId === currentBooking?.id && p.status === "pending",
+                                  ) && t("proposalIndicator");
+                                const time = `${timeLabel(slot.startsAt)} – ${timeLabel(slot.endsAt)}`;
+                                // The card shows skill and time, as designed; the rest stays in its name.
+                                const label = [
+                                  slot.skill,
+                                  time,
+                                  teacher,
+                                  slot.status === "open" ? t("open") : t("booked"),
+                                  status,
+                                  proposal,
+                                  id === "mine" &&
+                                    t(
+                                      slot.teacherId === data.viewer.id ? "teachRole" : "learnRole",
+                                    ),
+                                  id === "mine" && otherName,
+                                ]
+                                  .filter(Boolean)
+                                  .join(" · ");
+                                const height = Math.max(24, (part.duration / 60) * HOUR - 6);
+                                return (
+                                  <button
+                                    type="button"
+                                    onClick={(e) => {
+                                      trigger.current = e.currentTarget;
+                                      setHistorical(false);
+                                      setSelected(slot);
+                                    }}
+                                    className={
+                                      "cv-event " +
+                                      (slot.status === "booked" ? "cv-booked" : "cv-open") +
+                                      (height < 52 ? " cv-compact" : "")
+                                    }
+                                    key={slot.id}
+                                    aria-label={label}
+                                    title={label}
+                                    style={{
+                                      top: (part.top / 60) * HOUR + 3,
+                                      height,
+                                    }}
+                                    tabIndex={0}
+                                  >
+                                    <strong>{slot.skill}</strong>
+                                    <span>{time}</span>
+                                    {id === "mine" && (status || proposal) && (
+                                      <small>
+                                        {[status, proposal].filter(Boolean).join(" · ")}
+                                      </small>
+                                    )}
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                      {id === "mine" && (
+                        <BookingHistory
+                          data={data}
+                          now={provider.now}
+                          role={role}
+                          t={t}
+                          lang={lang}
+                        />
+                      )}
+                    </>
+                  );
+                })()
+              )}
+            </TabsContent>
+          ))}
+        </Tabs>
         {/* Preview-only tools stay available but collapsed, so the calendar itself comes first. */}
         <details className="cv-demo-tools">
           <summary>{t("demoTools")}</summary>
+          <p className="cv-zone">
+            {t(mode === "demo" ? "demo" : "real")}: {dayLabel(wallDay(provider.now), lang)},{" "}
+            {timeLabel(provider.now)}
+          </p>
+          <p className="cv-zone">{t("privacy")}</p>
           <div className="cv-toolbar">
             {!supplied && (
               <label>
@@ -208,171 +410,6 @@ export function CalendarMockPage({
           )}
           {mode === "demo" && !supplied && <p className="cv-zone">{t("demoClockHint")}</p>}
         </details>
-        {message && <p role="status">{message}</p>}
-        {data?.warning && (
-          <p role="alert" className="cv-notice">
-            {t("storageWarning")}
-          </p>
-        )}
-        <Tabs value={view} onValueChange={(v) => setView(v as CalendarView)}>
-          <TabsList className="cv-tabs" aria-label={t("title")}>
-            {views.map(([id]) => (
-              <TabsTrigger className="min-h-11" value={id} key={id}>
-                {t(id)}
-              </TabsTrigger>
-            ))}
-          </TabsList>
-          {views.map(([id]) => (
-            <TabsContent value={id} key={id}>
-              {!data && !error ? (
-                <p role="status" className="cv-state">
-                  {t("loading")}
-                </p>
-              ) : error ? (
-                <div role="alert" className="cv-state">
-                  <p>{t("error")}</p>
-                  <Button variant="outline" onClick={() => retry(attempt + 1)}>
-                    {t("retry")}
-                  </Button>
-                </div>
-              ) : (
-                data &&
-                (() => {
-                  const slots = (
-                    id === "mine"
-                      ? mySlots(data, role)
-                      : visibleSlots(data, id, provider.now, id === "all" ? filters : undefined)
-                  ).filter(
-                    (s) =>
-                      Date.parse(s.startsAt) < week + 7 * DAY - 18_000_000 &&
-                      Date.parse(s.endsAt) > week - 18_000_000,
-                  );
-                  return (
-                    <>
-                      {!slots.length && (
-                        <p role="status" className="cv-state">
-                          {t("empty")}{" "}
-                          {id === "recommended" && (
-                            <Button variant="link" onClick={() => setView("all")}>
-                              {t("all")}
-                            </Button>
-                          )}
-                        </p>
-                      )}
-                      {id === "all" && (
-                        <DiscoveryFilters filters={filters} set={setFilters} data={data} t={t} />
-                      )}
-                      {id === "mine" && <MyRoleFilter role={role} setRole={setRole} t={t} />}
-                      <p className="cv-legend">{t("legend")}</p>
-                      <div
-                        className="cv-scroll"
-                        ref={initializeScroll}
-                        tabIndex={0}
-                        role="region"
-                        aria-label={t("grid")}
-                      >
-                        <div className="cv-grid">
-                          <div className="cv-corner">{t("time")}</div>
-                          {days.map((day, i) => (
-                            <div className="cv-day" key={day}>
-                              <span>{days[i]}</span>
-                              <strong>{dayLabel(week + i * DAY, lang)}</strong>
-                            </div>
-                          ))}
-                          <div className="cv-hours" aria-hidden>
-                            {Array.from({ length: 24 }, (_, h) => (
-                              <span key={h} style={{ top: h * 64 }}>
-                                {String(h).padStart(2, "0")}:00
-                              </span>
-                            ))}
-                          </div>
-                          {days.map((day, i) => (
-                            <div className="cv-column" key={day}>
-                              {slots.map((slot) => {
-                                const part = segment(slot.startsAt, slot.endsAt, week + i * DAY);
-                                if (!part) return null;
-                                const teacher =
-                                  data.people.find((p) => p.id === slot.teacherId)?.name ??
-                                  "Namuna hamkor";
-                                const currentBooking = data.bookings.find(
-                                  (b) => b.id === slot.currentBookingId,
-                                );
-                                const otherName = currentBooking
-                                  ? data.people.find(
-                                      (p) =>
-                                        p.id ===
-                                        (slot.teacherId === data.viewer.id
-                                          ? currentBooking.learnerId
-                                          : currentBooking.teacherId),
-                                    )?.name
-                                  : undefined;
-                                return (
-                                  <button
-                                    type="button"
-                                    onClick={(e) => {
-                                      trigger.current = e.currentTarget;
-                                      setHistorical(false);
-                                      setSelected(slot);
-                                    }}
-                                    className={
-                                      "cv-event " + (slot.status === "booked" ? "cv-booked" : "")
-                                    }
-                                    key={slot.id}
-                                    style={{
-                                      top: (part.top / 60) * 64,
-                                      height: Math.max(24, (part.duration / 60) * 64),
-                                    }}
-                                    tabIndex={0}
-                                  >
-                                    <strong>{slot.skill}</strong>
-                                    {currentBooking && (
-                                      <span>
-                                        {t(lessonStatus(data, currentBooking, provider.now))}
-                                      </span>
-                                    )}
-                                    {data.proposals?.some(
-                                      (p) =>
-                                        p.bookingId === currentBooking?.id &&
-                                        p.status === "pending",
-                                    ) && <span>{t("proposalIndicator")}</span>}
-                                    <span>
-                                      {timeLabel(slot.startsAt)}–{timeLabel(slot.endsAt)}
-                                    </span>
-                                    <small>
-                                      {teacher} · {slot.status === "open" ? t("open") : t("booked")}{" "}
-                                      {id === "mine"
-                                        ? " · " +
-                                          t(
-                                            slot.teacherId === data.viewer.id
-                                              ? "teachRole"
-                                              : "learnRole",
-                                          )
-                                        : ""}
-                                    </small>
-                                    {id === "mine" && <span className="sr-only">{otherName}</span>}
-                                  </button>
-                                );
-                              })}
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-                      {id === "mine" && (
-                        <BookingHistory
-                          data={data}
-                          now={provider.now}
-                          role={role}
-                          t={t}
-                          lang={lang}
-                        />
-                      )}
-                    </>
-                  );
-                })()
-              )}
-            </TabsContent>
-          ))}
-        </Tabs>
         {data && (
           <SlotDetails
             slot={selected}
