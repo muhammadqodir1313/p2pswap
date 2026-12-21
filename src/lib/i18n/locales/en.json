@@ -44,6 +44,7 @@
       "mobileSections": "Lesson workspace sections",
       "practice": "Practice",
       "editor": "Code editor",
+      "lab": "Lab",
       "quiz": "Verified quiz",
       "resize": "Resize study and activity panels",
       "position": "Lesson {{position}} of {{total}}",

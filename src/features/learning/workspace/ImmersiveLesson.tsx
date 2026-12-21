@@ -23,6 +23,7 @@ import { PeerAssistance } from "../LearningPrimitives";
 import { VerifiedCoursePanel } from "../persistence/ProgressPanels";
 import type { LearningXpAward } from "../persistence/api";
 import { learningXpEnabled } from "../preview";
+import type { LabTask } from "../netlab/tasks.ts";
 import { lessonAssessments, nextRequired, type VerifiedActivity } from "../persistence/publication";
 import { useCourseEnrollment, useLearningScope, verifiedResultQuery } from "../persistence/scope";
 import "./workspace.css";
@@ -63,6 +64,8 @@ type Props = {
   previous: LessonReference | undefined;
   next: LessonReference | undefined;
   origin: string | undefined;
+  /** Network lab tasks that practise this lesson (networks course only). */
+  labs?: readonly LabTask[];
 };
 
 export default function ImmersiveLesson(props: Props) {
@@ -82,6 +85,7 @@ export default function ImmersiveLesson(props: Props) {
     previous,
     next,
     origin,
+    labs = [],
   } = props;
   const { t, i18n, interfaceLanguage } = useTranslation();
   const { dark, toggleTheme } = useWorkspaceTheme();
@@ -139,6 +143,7 @@ export default function ImmersiveLesson(props: Props) {
   const activityTabs = [
     ...(practice.length ? ["practice"] : []),
     ...(example ? ["editor"] : []),
+    ...(labs.length ? ["lab"] : []),
     "quiz",
   ];
   const headerTitle = useRef<HTMLHeadingElement>(null);
@@ -352,6 +357,29 @@ export default function ImmersiveLesson(props: Props) {
                         <ProgrammingLab example={example} course={course} lesson={lesson} />
                       </Suspense>
                     )}
+                  </TabsContent>
+                )}
+                {labs.length > 0 && (
+                  <TabsContent value="lab" forceMount hidden={activity !== "lab"}>
+                    <section className="immersive-netlab" aria-labelledby="immersive-netlab-title">
+                      <h2 id="immersive-netlab-title">{t("lab.lessonTitle")}</h2>
+                      <p>{t("lab.lessonBody")}</p>
+                      {labs.map((task) => (
+                        <div key={task.id}>
+                          <strong>{task.title}</strong>
+                          <Button asChild>
+                            <Link
+                              to="/learn/lab/$labId"
+                              params={{ labId: task.id }}
+                              aria-label={t("lab.lessonOpen") + ": " + task.title}
+                            >
+                              {t("lab.lessonOpen")}
+                              <ArrowRight aria-hidden="true" />
+                            </Link>
+                          </Button>
+                        </div>
+                      ))}
+                    </section>
                   </TabsContent>
                 )}
                 <TabsContent value="quiz" forceMount hidden={activity !== "quiz"}>

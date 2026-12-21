@@ -212,6 +212,7 @@ export function LearningLesson({
           previous={previous}
           next={next}
           origin={path?.pathId}
+          labs={labTasks}
         />
       </Suspense>
     );

@@ -158,6 +158,9 @@ export function CatalogV2() {
             <ArrowRight size={17} aria-hidden="true" />
           </Link>
         )}
+        <Link className="lv2-button" to="/learn/lab">
+          {t("Network lab", "Tarmoq laboratoriyasi")} <ArrowRight size={17} aria-hidden="true" />
+        </Link>
         {learningCtfEnabled && (
           <Link className="lv2-button" to="/learn/ctf">
             {t("Cybersecurity CTF", "Kiberxavfsizlik CTF")}{" "}
