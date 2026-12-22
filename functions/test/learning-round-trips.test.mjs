@@ -7,6 +7,7 @@ import { registry } from "../lib/learning/publication.js";
 import { learningKeys } from "../lib/learning/attempt-token.js";
 import { createLearningV2Service } from "../lib/learning/v2-service.js";
 import { pilot } from "../lib/learning/v2-pilot.js";
+import { warmLearning } from "../lib/learning/warm-up.js";
 import { xpWeek } from "../lib/learning/xp-policy.js";
 
 // The site runs in asia-southeast1 and Firestore in europe-west3: every Firestore call costs
@@ -153,4 +154,32 @@ test("V2 progress keeps its checks without a transaction", async () => {
   await assert.rejects(get(), reason("release"));
   docs.set("profiles/alice", { id: "alice", is_active: false });
   await assert.rejects(get());
+});
+
+test("the warm-up makes the first callables' own reads and writes nothing", async (t) => {
+  const { db, docs, calls, service } = setupV2();
+  const { generation } = await service.getSession({ auth, data: {} });
+  const paths = [];
+  const spy = {
+    ...db,
+    getAll: (...refs) => (paths.push(refs.map((ref) => ref.path)), db.getAll(...refs)),
+  };
+  const env = { ...process.env };
+  t.after(() => (process.env = env));
+  process.env.PEERSWAP_LEARNING_ACTIVE_KEY = "a";
+  process.env.PEERSWAP_LEARNING_KEYS = `a:${randomBytes(32).toString("hex")}`;
+  const before = [...docs];
+  calls.query = calls.transactions = 0;
+  await warmLearning(spy);
+  assert.deepEqual([...docs], before);
+  assert.deepEqual([calls.query, calls.transactions], [2, 0]);
+  // The same documents as a real learner's session and progress, but for the learner's id.
+  const warmed = paths.splice(0);
+  const keys = learningKeys("a", process.env.PEERSWAP_LEARNING_KEYS);
+  await createLearningService(spy, keys).getSession({ auth, data: {} });
+  await createLearningV2Service(spy, keys).get({ auth, data: { generation } });
+  assert.deepEqual(
+    warmed.map((group) => group.map((path) => path.replace("warm-up", "alice"))),
+    paths,
+  );
 });

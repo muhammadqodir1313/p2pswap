@@ -25,7 +25,8 @@ function createServer(callables) {
 }
 
 // After a pause the first callable waits for Google's sign-in keys, an access token and a new
-// Firestore connection. This opens them ahead of it, and resolves to the milliseconds each took.
+// Firestore connection, slow on its first reads. This does all of that ahead of it, and resolves
+// to the milliseconds each took.
 // Failures are ignored: the callable then opens them itself and reports its own error.
 async function warmUp(callables) {
   const timed = async (open) => {
@@ -49,7 +50,7 @@ async function warmUp(callables) {
       ].join(".");
       return getAuth().verifyIdToken(token);
     }),
-    timed(() => callables.getDb().doc("_warm/up").get()),
+    timed(() => callables.warmLearning()),
   ]);
   return { keys, db };
 }

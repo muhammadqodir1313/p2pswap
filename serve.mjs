@@ -27,11 +27,12 @@ const { createServer, warmUp } = require("./functions/server.cjs");
 const callables = require("./functions/lib/index.js");
 const { middleware } = await import("./.output/server/index.mjs");
 
-// A page's first callable follows it by a second or more: open its connections meanwhile.
+// A page's first callable follows it by a second or more: warm its connections up meanwhile.
+// Google closes a connection after about 10 idle minutes, so a warm-up is good for 5.
 let warmedAt = 0;
 let warmTiming = "";
 const warm = () => {
-  if (Date.now() - warmedAt < 60_000) return;
+  if (Date.now() - warmedAt < 300_000) return;
   warmedAt = Date.now();
   warmUp(callables).then(({ keys, db }) => {
     warmTiming = `, warm-keys;dur=${keys}, warm-db;dur=${db}`;
@@ -41,12 +42,15 @@ const warm = () => {
 const app = express();
 app.disable("x-powered-by");
 // Time spent inside this process, so host latency can be told apart from ours (DevTools > Timing).
-// `up` is the process age in seconds; `warm-*` is what the last warm-up took.
+// `cpu` is the process CPU time meanwhile, `up` the process age in seconds, `warm-*` what the last
+// warm-up took.
 app.use((req, res, next) => {
   const start = performance.now();
+  const used = process.cpuUsage();
   const writeHead = res.writeHead;
   res.writeHead = function (...args) {
-    const own = `app;dur=${(performance.now() - start).toFixed(1)}`;
+    const { user, system } = process.cpuUsage(used);
+    const own = `app;dur=${(performance.now() - start).toFixed(1)}, cpu;dur=${(user + system) / 1000}`;
     res.setHeader("Server-Timing", `${own}, up;dur=${Math.round(process.uptime())}${warmTiming}`);
     return writeHead.apply(this, args);
   };

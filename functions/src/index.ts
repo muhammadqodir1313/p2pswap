@@ -46,6 +46,8 @@ export {
   cancelLearningV2,
   markLearningV2,
 } from "./learning/v2-callables";
+// Not a callable: the host's own warm-up (functions/server.cjs).
+export { warmLearning } from "./learning/warm-up";
 export {
   claimLearningGems,
   exchangeLearningGems,

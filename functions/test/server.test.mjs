@@ -83,16 +83,15 @@ test("CORS preflight is answered by the callable", async () => {
   });
 });
 
-test("warm-up opens the sign-in keys and Firestore, and a failure never escapes", async () => {
+test("warm-up fetches the sign-in keys and warms Learning, and a failure never escapes", async () => {
   const project = "demo-warm-up";
   initializeApp({ projectId: project });
   const verify = mock.method(getAuth(), "verifyIdToken", async () => {
     throw new Error("unknown key");
   });
-  let reads = 0;
-  const getDb = () => ({ doc: () => ({ get: async () => void reads++ }) });
-  const timing = await warmUp({ getDb });
-  assert.equal(reads, 1);
+  const warmLearning = mock.fn(async () => {});
+  const timing = await warmUp({ warmLearning });
+  assert.equal(warmLearning.mock.callCount(), 1);
   assert.ok(timing.keys >= 0 && timing.db >= 0);
   // The admin SDK fetches Google's keys only for a token whose claims fit this project.
   const [header, payload] = verify.mock.calls[0].arguments[0]
@@ -104,7 +103,7 @@ test("warm-up opens the sign-in keys and Firestore, and a failure never escapes"
   assert.equal(payload.aud, project);
   assert.equal(payload.iss, `https://securetoken.google.com/${project}`);
   await warmUp({
-    getDb: () => {
+    warmLearning: () => {
       throw new Error("no database");
     },
   });
