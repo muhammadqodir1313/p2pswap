@@ -3,7 +3,8 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.rewardKeyV2 = exports.validRewardEpoch = exports.xpV2Unavailable = exports.policy2Amounts = void 0;
 exports.xpV2Refs = xpV2Refs;
 exports.readRewardEpoch = readRewardEpoch;
-exports.readXpV2 = readXpV2;
+exports.xpV2Docs = xpV2Docs;
+exports.xpV2Of = xpV2Of;
 exports.awardXpV2 = awardXpV2;
 const node_crypto_1 = require("node:crypto");
 const firestore_1 = require("firebase-admin/firestore");
@@ -33,7 +34,9 @@ function xpV2Refs(refs) {
     };
 }
 async function readRewardEpoch(tx, refs) {
-    const state = (await tx.get(xpV2Refs(refs).epoch)).data();
+    return rewardEpochOf((await tx.get(xpV2Refs(refs).epoch)).data());
+}
+function rewardEpochOf(state) {
     if (!state)
         return null;
     if (!(0, exports.validRewardEpoch)(state.epoch) || !["resetting", "ready"].includes(state.state))
@@ -50,12 +53,15 @@ function projection(data, epoch, generation) {
         throw (0, exports.xpV2Unavailable)();
     return data.xp;
 }
-async function readXpV2(tx, refs, generation) {
-    const state = await readRewardEpoch(tx, refs);
+/** The documents `xpV2Of` needs, for the caller to read together with its own. */
+function xpV2Docs(refs) {
+    const xp = xpV2Refs(refs);
+    return [xp.epoch, xp.summary, xp.weeks.doc((0, xp_policy_1.xpWeek)(Date.now()).id)];
+}
+function xpV2Of([epoch, summary, week], generation) {
+    const state = rewardEpochOf(epoch.data());
     if (!state?.ready)
         return { epoch: null, lifetimeXp: null, weeklyXp: null };
-    const xp = xpV2Refs(refs);
-    const [summary, week] = await tx.getAll(xp.summary, xp.weeks.doc((0, xp_policy_1.xpWeek)(Date.now()).id));
     return {
         epoch: state.epoch,
         lifetimeXp: projection(summary.data(), state.epoch, generation),

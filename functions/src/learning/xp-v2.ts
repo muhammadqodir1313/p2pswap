@@ -1,5 +1,10 @@
 import { createHash } from "node:crypto";
-import { type DocumentData, type Transaction, Timestamp } from "firebase-admin/firestore";
+import {
+  type DocumentData,
+  type DocumentSnapshot,
+  type Transaction,
+  Timestamp,
+} from "firebase-admin/firestore";
 import { learningError } from "./environment";
 import type { LearningRefs } from "./service";
 import { xpAmount, xpWeek } from "./xp-policy";
@@ -39,7 +44,10 @@ export function xpV2Refs(refs: LearningRefs) {
 }
 
 export async function readRewardEpoch(tx: Transaction, refs: LearningRefs) {
-  const state = (await tx.get(xpV2Refs(refs).epoch)).data();
+  return rewardEpochOf((await tx.get(xpV2Refs(refs).epoch)).data());
+}
+
+function rewardEpochOf(state: DocumentData | undefined) {
   if (!state) return null;
   if (!validRewardEpoch(state.epoch) || !["resetting", "ready"].includes(state.state))
     throw xpV2Unavailable();
@@ -58,11 +66,15 @@ function projection(data: DocumentData | undefined, epoch: string, generation: s
   return data.xp as number;
 }
 
-export async function readXpV2(tx: Transaction, refs: LearningRefs, generation: string) {
-  const state = await readRewardEpoch(tx, refs);
-  if (!state?.ready) return { epoch: null, lifetimeXp: null, weeklyXp: null };
+/** The documents `xpV2Of` needs, for the caller to read together with its own. */
+export function xpV2Docs(refs: LearningRefs) {
   const xp = xpV2Refs(refs);
-  const [summary, week] = await tx.getAll(xp.summary, xp.weeks.doc(xpWeek(Date.now()).id));
+  return [xp.epoch, xp.summary, xp.weeks.doc(xpWeek(Date.now()).id)];
+}
+
+export function xpV2Of([epoch, summary, week]: DocumentSnapshot[], generation: string) {
+  const state = rewardEpochOf(epoch.data());
+  if (!state?.ready) return { epoch: null, lifetimeXp: null, weeklyXp: null };
   return {
     epoch: state.epoch,
     lifetimeXp: projection(summary.data(), state.epoch, generation),

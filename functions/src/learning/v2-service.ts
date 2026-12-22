@@ -1,17 +1,12 @@
 import { createHash, createHmac } from "node:crypto";
-import {
-  type DocumentData,
-  type Firestore,
-  type Transaction,
-  Timestamp,
-} from "firebase-admin/firestore";
+import { type DocumentData, type Firestore, Timestamp } from "firebase-admin/firestore";
 import type { CallableRequest } from "firebase-functions/v2/https";
 import { learningKeys, safeMacEqual } from "./attempt-token";
 import { learningBinding, learningError } from "./environment";
 import { idPattern, opaquePattern } from "./publication";
-import { actorOf, learningRefs, opaqueId, readAccessWith } from "./service";
+import { actorOf, learningRefs, opaqueId, readAccessWith, type Reader } from "./service";
 import { pilot, pilotRubrics } from "./v2-pilot";
-import { awardXpV2, readXpV2 } from "./xp-v2";
+import { awardXpV2, xpV2Docs, xpV2Of } from "./xp-v2";
 
 type Request = Pick<CallableRequest, "auth" | "data">;
 type Keys = ReturnType<typeof learningKeys>;
@@ -268,13 +263,14 @@ export function createLearningV2Service(db: Firestore, keys: Keys, clock = Date.
   }
 
   type Owner = ReturnType<typeof owner>;
-  async function context(tx: Transaction, current: Owner, generation: string) {
-    const [access, [pin, stored]] = await readAccessWith(
+  async function context(tx: Reader, current: Owner, generation: string) {
+    const [access, [pin, stored, ...xpDocs]] = await readAccessWith(
       tx,
       current.refs,
       current.uid,
       current.control,
       current.enrollment,
+      ...xpV2Docs(current.refs),
     );
     if (access?.state !== "active" || access.generation !== generation)
       throw unavailable("generation");
@@ -296,11 +292,11 @@ export function createLearningV2Service(db: Firestore, keys: Keys, clock = Date.
         Array.isArray(enrollment.progress))
     )
       throw unavailable("enrollment");
-    const xp = await readXpV2(tx, current.refs, generation);
+    const xp = xpV2Of(xpDocs, generation);
     return { enrollment: enrollment as Enrollment | undefined, xp };
   }
 
-  function view(enrollment: Enrollment | undefined, xp: Awaited<ReturnType<typeof readXpV2>>) {
+  function view(enrollment: Enrollment | undefined, xp: ReturnType<typeof xpV2Of>) {
     return {
       enrolled: !!enrollment,
       lessonStates: Object.fromEntries(
@@ -364,16 +360,15 @@ export function createLearningV2Service(db: Firestore, keys: Keys, clock = Date.
   }
 
   return {
-    get(request: Request) {
+    async get(request: Request) {
       const current = owner(request);
       const generation = getId(
         requestFields(request.data, ["generation"]).generation,
         opaquePattern,
       );
-      return db.runTransaction(async (tx) => {
-        const { enrollment, xp } = await context(tx, current, generation);
-        return view(enrollment, xp);
-      });
+      // Nothing is written, and one getAll is already a consistent read: no transaction.
+      const { enrollment, xp } = await context(db, current, generation);
+      return view(enrollment, xp);
     },
     enroll(request: Request) {
       const current = owner(request);

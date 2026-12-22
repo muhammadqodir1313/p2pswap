@@ -147,9 +147,12 @@ export async function readAccess(tx: Transaction, refs: LearningRefs, uid: strin
   return (await readAccessWith(tx, refs, uid))[0];
 }
 
+/** A transaction, or the database itself when nothing is written afterwards. */
+export type Reader = { getAll(...refs: DocumentReference[]): Promise<DocumentSnapshot[]> };
+
 /** readAccess plus more documents in the same round trip (the host is far from Firestore). */
 export async function readAccessWith(
-  tx: Transaction,
+  tx: Reader,
   refs: LearningRefs,
   uid: string,
   ...more: DocumentReference[]

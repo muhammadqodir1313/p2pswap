@@ -169,7 +169,7 @@ function createLearningV2Service(db, keys, clock = Date.now) {
         return { uid, refs, enrollment, attempts, limits, control };
     }
     async function context(tx, current, generation) {
-        const [access, [pin, stored]] = await (0, service_1.readAccessWith)(tx, current.refs, current.uid, current.control, current.enrollment);
+        const [access, [pin, stored, ...xpDocs]] = await (0, service_1.readAccessWith)(tx, current.refs, current.uid, current.control, current.enrollment, ...(0, xp_v2_1.xpV2Docs)(current.refs));
         if (access?.state !== "active" || access.generation !== generation)
             throw unavailable("generation");
         const release = pin.data();
@@ -186,7 +186,7 @@ function createLearningV2Service(db, keys, clock = Date.now) {
                 !enrollment.progress ||
                 Array.isArray(enrollment.progress)))
             throw unavailable("enrollment");
-        const xp = await (0, xp_v2_1.readXpV2)(tx, current.refs, generation);
+        const xp = (0, xp_v2_1.xpV2Of)(xpDocs, generation);
         return { enrollment: enrollment, xp };
     }
     function view(enrollment, xp) {
@@ -240,13 +240,12 @@ function createLearningV2Service(db, keys, clock = Date.now) {
         return data.count + 1;
     }
     return {
-        get(request) {
+        async get(request) {
             const current = owner(request);
             const generation = getId(requestFields(request.data, ["generation"]).generation, publication_1.opaquePattern);
-            return db.runTransaction(async (tx) => {
-                const { enrollment, xp } = await context(tx, current, generation);
-                return view(enrollment, xp);
-            });
+            // Nothing is written, and one getAll is already a consistent read: no transaction.
+            const { enrollment, xp } = await context(db, current, generation);
+            return view(enrollment, xp);
         },
         enroll(request) {
             const current = owner(request);
