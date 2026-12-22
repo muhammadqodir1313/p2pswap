@@ -742,18 +742,28 @@ exports.reportUser = (0, https_1.onCall)({ cors: true }, async (request) => {
     const db = getDb();
     const reportId = `rep_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`;
     const nowIso = new Date().toISOString();
-    await db
-        .collection("reports")
-        .doc(reportId)
-        .set({
-        id: reportId,
-        reporter_id: callerUid,
-        reported_user_id: reportedUserId,
-        session_id: sessionId || null,
-        reason: reason || "inappropriate_behavior",
-        details: details ? String(details).slice(0, 1000) : "Tafsilot ko‘rsatilmadi",
-        status: "pending",
-        created_at: nowIso,
+    const now = Date.now();
+    const DAY = 24 * 60 * 60 * 1000;
+    // Shares the daily report cap (5/day) with the chat-request report path (chat.ts),
+    // so this legacy entry point cannot be used to spam reports.
+    await db.runTransaction(async (t) => {
+        const limiterRef = db.doc(`profiles/${callerUid}/chat_limits/reports`);
+        const limiter = (await t.get(limiterRef)).data();
+        const recent = (limiter?.createdMs || []).filter((ms) => ms > now - DAY);
+        if (recent.length >= 5) {
+            throw new https_1.HttpsError("resource-exhausted", "Bugungi shikoyatlar limiti tugadi.");
+        }
+        t.set(db.collection("reports").doc(reportId), {
+            id: reportId,
+            reporter_id: callerUid,
+            reported_user_id: reportedUserId,
+            session_id: sessionId || null,
+            reason: reason || "inappropriate_behavior",
+            details: details ? String(details).slice(0, 1000) : "Tafsilot ko‘rsatilmadi",
+            status: "pending",
+            created_at: nowIso,
+        });
+        t.set(limiterRef, { createdMs: [...recent, now] });
     });
     return {
         success: true,

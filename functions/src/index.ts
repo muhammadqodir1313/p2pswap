@@ -938,11 +938,19 @@ export const reportUser = onCall({ cors: true }, async (request) => {
   const db = getDb();
   const reportId = `rep_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`;
   const nowIso = new Date().toISOString();
+  const now = Date.now();
+  const DAY = 24 * 60 * 60 * 1000;
 
-  await db
-    .collection("reports")
-    .doc(reportId)
-    .set({
+  // Shares the daily report cap (5/day) with the chat-request report path (chat.ts),
+  // so this legacy entry point cannot be used to spam reports.
+  await db.runTransaction(async (t) => {
+    const limiterRef = db.doc(`profiles/${callerUid}/chat_limits/reports`);
+    const limiter = (await t.get(limiterRef)).data();
+    const recent = ((limiter?.createdMs || []) as number[]).filter((ms) => ms > now - DAY);
+    if (recent.length >= 5) {
+      throw new HttpsError("resource-exhausted", "Bugungi shikoyatlar limiti tugadi.");
+    }
+    t.set(db.collection("reports").doc(reportId), {
       id: reportId,
       reporter_id: callerUid,
       reported_user_id: reportedUserId,
@@ -952,6 +960,8 @@ export const reportUser = onCall({ cors: true }, async (request) => {
       status: "pending",
       created_at: nowIso,
     });
+    t.set(limiterRef, { createdMs: [...recent, now] });
+  });
 
   return {
     success: true,
