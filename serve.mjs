@@ -23,18 +23,31 @@ if (serviceAccount) {
 }
 
 const express = require("express");
-const { createServer } = require("./functions/server.cjs");
+const { createServer, warmUp } = require("./functions/server.cjs");
 const callables = require("./functions/lib/index.js");
 const { middleware } = await import("./.output/server/index.mjs");
+
+// A page's first callable follows it by a second or more: open its connections meanwhile.
+let warmedAt = 0;
+let warmTiming = "";
+const warm = () => {
+  if (Date.now() - warmedAt < 60_000) return;
+  warmedAt = Date.now();
+  warmUp(callables).then(({ keys, db }) => {
+    warmTiming = `, warm-keys;dur=${keys}, warm-db;dur=${db}`;
+  });
+};
 
 const app = express();
 app.disable("x-powered-by");
 // Time spent inside this process, so host latency can be told apart from ours (DevTools > Timing).
+// `up` is the process age in seconds; `warm-*` is what the last warm-up took.
 app.use((req, res, next) => {
   const start = performance.now();
   const writeHead = res.writeHead;
   res.writeHead = function (...args) {
-    res.setHeader("Server-Timing", `app;dur=${(performance.now() - start).toFixed(1)}`);
+    const own = `app;dur=${(performance.now() - start).toFixed(1)}`;
+    res.setHeader("Server-Timing", `${own}, up;dur=${Math.round(process.uptime())}${warmTiming}`);
     return writeHead.apply(this, args);
   };
   next();
@@ -56,9 +69,14 @@ app.use(
   express.static(join(publicDir, "assets"), { immutable: true, maxAge: "1y", fallthrough: false }),
 );
 app.use(express.static(publicDir, { index: false }));
+app.use((_req, _res, next) => {
+  warm();
+  next();
+});
 app.use(middleware);
 
 const port = Number(process.env.PORT) || 3000;
 app.listen(port, process.env.HOST || "0.0.0.0", () => {
   console.log(`PeerSwap site and callables listening on ${port}`);
+  warm();
 });

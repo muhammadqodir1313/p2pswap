@@ -153,4 +153,5 @@ The site runs on Google AI Studio (Cloud Run) at https://peerswap.ai.studio. Clo
 - Secrets (founder enters): `FIREBASE_SERVICE_ACCOUNT` (the whole service-account JSON on one line), `PEERSWAP_LEARNING_ACTIVE_KEY`, `PEERSWAP_LEARNING_KEYS`.
 - `serve.mjs` writes `FIREBASE_SERVICE_ACCOUNT` to a temporary file for `GOOGLE_APPLICATION_CREDENTIALS` and sets `GCLOUD_PROJECT` and `GOOGLE_CLOUD_PROJECT` from its `project_id`, because the host's own identity belongs to another project.
 - Cloud Run stops idle instances; the first request after a pause takes a few seconds, not Render's 30–60 s.
+- A page request (at most once a minute) and the server start call `warmUp` in `functions/server.cjs`: it fetches Google's sign-in keys and reads one Firestore document, so the page's first callable finds its connections open. `Server-Timing` shows `app`, `up` (process age, seconds) and the last `warm-keys` and `warm-db`.
 - Do not name the entry `server.mjs`: Nitro v3 takes a root `server.*` file as its own server entry.

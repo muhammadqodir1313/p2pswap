@@ -1,9 +1,11 @@
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
-import { test } from "node:test";
+import { mock, test } from "node:test";
 
 const require = createRequire(import.meta.url);
-const { createServer } = require("../server.cjs");
+const { createServer, warmUp } = require("../server.cjs");
+const { initializeApp } = require("firebase-admin/app");
+const { getAuth } = require("firebase-admin/auth");
 const { onCall, HttpsError } = require("firebase-functions/v2/https");
 const { onSchedule } = require("firebase-functions/v2/scheduler");
 
@@ -78,5 +80,32 @@ test("CORS preflight is answered by the callable", async () => {
     });
     assert.ok(response.status < 300);
     assert.equal(response.headers.get("access-control-allow-origin"), "https://peerswap.example");
+  });
+});
+
+test("warm-up opens the sign-in keys and Firestore, and a failure never escapes", async () => {
+  const project = "demo-warm-up";
+  initializeApp({ projectId: project });
+  const verify = mock.method(getAuth(), "verifyIdToken", async () => {
+    throw new Error("unknown key");
+  });
+  let reads = 0;
+  const getDb = () => ({ doc: () => ({ get: async () => void reads++ }) });
+  const timing = await warmUp({ getDb });
+  assert.equal(reads, 1);
+  assert.ok(timing.keys >= 0 && timing.db >= 0);
+  // The admin SDK fetches Google's keys only for a token whose claims fit this project.
+  const [header, payload] = verify.mock.calls[0].arguments[0]
+    .split(".")
+    .slice(0, 2)
+    .map((part) => JSON.parse(Buffer.from(part, "base64url")));
+  assert.equal(header.alg, "RS256");
+  assert.ok(header.kid);
+  assert.equal(payload.aud, project);
+  assert.equal(payload.iss, `https://securetoken.google.com/${project}`);
+  await warmUp({
+    getDb: () => {
+      throw new Error("no database");
+    },
   });
 });
