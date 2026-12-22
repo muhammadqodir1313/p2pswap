@@ -392,7 +392,8 @@
   background-size: 2.5% 4%;
   color: var(--nl-ink);
   overflow: hidden;
-  touch-action: none;
+  /* The canvas is wider than a phone: a finger pans it, devices keep touch-action none to drag. */
+  touch-action: pan-x pan-y;
 }
 .nl-canvas[data-cable] {
   cursor: crosshair;
