@@ -327,7 +327,6 @@ function SessionsPage() {
           reportedUserName={
             partnerOf(reportingSession) ? fullName(partnerOf(reportingSession)!) : "PeerSwap a’zosi"
           }
-          reporterUserId={userId}
           sessionId={reportingSession.id}
         />
       )}

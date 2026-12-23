@@ -736,8 +736,12 @@ exports.reportUser = (0, https_1.onCall)({ cors: true }, async (request) => {
     }
     const callerUid = request.auth.uid;
     const { reportedUserId, sessionId, reason, details } = request.data || {};
-    if (!reportedUserId || typeof reportedUserId !== "string") {
+    if (typeof reportedUserId !== "string" || !/^[a-zA-Z0-9_-]{1,128}$/.test(reportedUserId)) {
         throw new https_1.HttpsError("invalid-argument", "Shikoyat qilinayotgan foydalanuvchi ko‘rsatilmagan.");
+    }
+    if ((sessionId && (typeof sessionId !== "string" || !/^[a-zA-Z0-9_-]{1,128}$/.test(sessionId))) ||
+        (reason && !["no_show", "inappropriate_behavior", "cheating", "spam", "other"].includes(reason))) {
+        throw new https_1.HttpsError("invalid-argument", "Shikoyat ma’lumotlari noto‘g‘ri.");
     }
     if (reportedUserId === callerUid) {
         throw new https_1.HttpsError("invalid-argument", "O‘zingizning ustingizdan shikoyat qila olmaysiz.");
@@ -747,8 +751,7 @@ exports.reportUser = (0, https_1.onCall)({ cors: true }, async (request) => {
     const nowIso = new Date().toISOString();
     const now = Date.now();
     const DAY = 24 * 60 * 60 * 1000;
-    // Shares the daily report cap (5/day) with the chat-request report path (chat.ts),
-    // so this legacy entry point cannot be used to spam reports.
+    // Shares the 5/day cap with the chat-request report path (chat.ts).
     await db.runTransaction(async (t) => {
         const limiterRef = db.doc(`profiles/${callerUid}/chat_limits/reports`);
         const limiter = (await t.get(limiterRef)).data();

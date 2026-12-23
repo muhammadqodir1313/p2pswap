@@ -165,41 +165,14 @@ service cloud.firestore {
           (exists(pair) || exists(/databases/$(database)/documents/chat_pairs/$(reverse)))));
     }
 
-    function validSkillAt(items, index) {
-      return items.size() <= index || (items[index] is string && items[index].size() > 0 && items[index].size() <= 80 && items[index].matches('.*[^ ].*'));
-    }
+    // One pass over the joined list: per-item checks exhausted the 1000-expression limit.
+    // The split comparison rejects non-strings and embedded newlines.
     function validSkills(items) {
-      return items is list && items.size() <= 30 && items.toSet().size() == items.size() &&
-        validSkillAt(items, 0) &&
-        validSkillAt(items, 1) &&
-        validSkillAt(items, 2) &&
-        validSkillAt(items, 3) &&
-        validSkillAt(items, 4) &&
-        validSkillAt(items, 5) &&
-        validSkillAt(items, 6) &&
-        validSkillAt(items, 7) &&
-        validSkillAt(items, 8) &&
-        validSkillAt(items, 9) &&
-        validSkillAt(items, 10) &&
-        validSkillAt(items, 11) &&
-        validSkillAt(items, 12) &&
-        validSkillAt(items, 13) &&
-        validSkillAt(items, 14) &&
-        validSkillAt(items, 15) &&
-        validSkillAt(items, 16) &&
-        validSkillAt(items, 17) &&
-        validSkillAt(items, 18) &&
-        validSkillAt(items, 19) &&
-        validSkillAt(items, 20) &&
-        validSkillAt(items, 21) &&
-        validSkillAt(items, 22) &&
-        validSkillAt(items, 23) &&
-        validSkillAt(items, 24) &&
-        validSkillAt(items, 25) &&
-        validSkillAt(items, 26) &&
-        validSkillAt(items, 27) &&
-        validSkillAt(items, 28) &&
-        validSkillAt(items, 29);
+      return items is list && items.size() <= 30 && (items.size() == 0 || (
+        items.toSet().size() == items.size() &&
+        items.join('\n').split('\n') == items &&
+        items.join('\n').matches('^[^\\n]{1,80}(\\n[^\\n]{1,80})*$') &&
+        items.join('\n').matches('^ *[^ \\n][^\\n]*(\\n *[^ \\n][^\\n]*)*$')));
     }
     function validOfferedLevels(data) {
       return !('offeredLevels' in data) || (data.offeredLevels is map &&
@@ -209,6 +182,24 @@ service cloud.firestore {
     function validOnboarding(data) {
       return (!('onboarding_status' in data) || data.onboarding_status in ['pending','completed','skipped']) &&
         (!('onboarding_prompt_dismissed' in data) || data.onboarding_prompt_dismissed is bool);
+    }
+
+    function boundedText(data, field, max) {
+      return data.get(field, '') is string && data.get(field, '').size() <= max;
+    }
+    function boundedList(data, field) {
+      return data.get(field, []) is list && data.get(field, []).size() <= 40 &&
+        data.get(field, []).join('').size() <= 2000;
+    }
+    // Only changed fields are checked, so a longer value saved before these limits never locks a profile.
+    function boundedProfile(data, changed) {
+      return (!changed.hasAny(['first_name']) || boundedText(data, 'first_name', 200)) &&
+        (!changed.hasAny(['last_name']) || boundedText(data, 'last_name', 200)) &&
+        (!changed.hasAny(['bio']) || boundedText(data, 'bio', 2000)) &&
+        (!changed.hasAny(['avatar_url']) || boundedText(data, 'avatar_url', 2000)) &&
+        (!changed.hasAny(['updated_at']) || boundedText(data, 'updated_at', 40)) &&
+        (!changed.hasAny(['spokenLanguages']) || boundedList(data, 'spokenLanguages')) &&
+        (!changed.hasAny(['learningLanguages']) || boundedList(data, 'learningLanguages'));
     }
 
     // Consent DM: all writes use authenticated, gated callable Functions, including admins.
@@ -331,6 +322,8 @@ service cloud.firestore {
         (
           incoming().keys().hasOnly(['id','first_name','last_name','bio','teach','learn','plan','peercoins','weekly_lessons_used','weekly_points_used','is_active','is_demo','created_at','updated_at','spokenLanguages','learningLanguages','avatar_url','offeredLevels','onboarding_status','onboarding_prompt_dismissed','class_only']) &&
           incoming().get('class_only', false) == false &&
+          incoming().get('is_demo', false) == false &&
+          boundedText(incoming(), 'created_at', 40) && boundedProfile(incoming(), incoming().keys()) &&
           validSkills(incoming().teach) && validSkills(incoming().learn) && validOnboarding(incoming()) && validOfferedLevels(incoming()) &&
           incoming().plan == 'free' &&
           incoming().peercoins == 10 &&
@@ -350,6 +343,7 @@ service cloud.firestore {
         (isAdmin() || (isOwner(userId) &&
           !incoming().diff(existing()).affectedKeys().hasAny(['is_active','is_demo']))) &&
         validOnboarding(incoming()) && validOfferedLevels(incoming()) &&
+        boundedProfile(incoming(), incoming().diff(existing()).affectedKeys()) &&
         (!incoming().diff(existing()).affectedKeys().hasAny(['teach']) || validSkills(incoming().teach)) &&
         (!incoming().diff(existing()).affectedKeys().hasAny(['learn']) || validSkills(incoming().learn));
 
@@ -505,6 +499,12 @@ service cloud.firestore {
     // Feedback Collection
     // Protection: private read access limited to author and admin.
     match /feedback/{feedbackId} {
+      function isFeedbackParticipant(sessionId) {
+        let swap = /databases/$(database)/documents/swap_sessions/$(sessionId);
+        let slot = /databases/$(database)/documents/calendar_slots/$(sessionId);
+        return (exists(swap) && request.auth.uid in [get(swap).data.requester_id, get(swap).data.partner_id]) ||
+          (exists(slot) && request.auth.uid in [get(slot).data.owner_id, get(slot).data.partner_id]);
+      }
       allow get: if isValidId(feedbackId) && isSignedIn() && (
         resource.data.user_id == request.auth.uid ||
         isAdmin()
@@ -514,22 +514,23 @@ service cloud.firestore {
         isAdmin()
       );
       allow create: if isValidId(feedbackId) && isSignedIn() &&
-        incoming().user_id == request.auth.uid;
+        incoming().user_id == request.auth.uid &&
+        incoming().keys().hasAll(['id','session_id','user_id','rating','comment','created_at']) &&
+        incoming().keys().hasOnly(['id','session_id','user_id','rating','comment','created_at']) &&
+        incoming().id == feedbackId &&
+        incoming().rating is int && incoming().rating >= 1 && incoming().rating <= 5 &&
+        boundedText(incoming(), 'comment', 2000) && boundedText(incoming(), 'created_at', 40) &&
+        isValidId(incoming().session_id) && isFeedbackParticipant(incoming().session_id);
       allow update: if isValidId(feedbackId) && isAdmin();
       allow delete: if isValidId(feedbackId) && isAdmin();
     }
 
     // Reports Collection (Abuse handling)
-    // Regular users can only submit their own report against another user.
+    // Reports are created only by the reportUser and reportChatRequest callables, which enforce the daily cap.
     // Reading reports is strictly admin-only.
     match /reports/{reportId} {
       allow get, list: if isAdmin();
-      allow create: if isValidId(reportId) && isSignedIn() &&
-        incoming().reporter_id == request.auth.uid &&
-        // New consent evidence is server-validated; legacy fallback cannot forge it.
-        !incoming().keys().hasAny(['chat_request_id', 'conversation_id', 'message_ids', 'source']) &&
-        incoming().reported_user_id is string &&
-        incoming().reported_user_id != request.auth.uid;
+      allow create: if false;
       allow update, delete: if isValidId(reportId) && isAdmin();
     }
 
@@ -547,6 +548,18 @@ service cloud.firestore {
     // AI Recommendations Collection
     // Protection: private recommendations only visible to user or admin.
     match /ai_recommendations/{recId} {
+      function validRecommendation(items, index) {
+        return items.size() <= index || (items[index] is map &&
+          items[index].keys().hasOnly(['id','score','reason']) &&
+          isValidId(items[index].id) && items[index].score is number &&
+          boundedText(items[index], 'reason', 2000));
+      }
+      function validRecommendations(items) {
+        return items is list && items.size() <= 6 &&
+          validRecommendation(items, 0) && validRecommendation(items, 1) &&
+          validRecommendation(items, 2) && validRecommendation(items, 3) &&
+          validRecommendation(items, 4) && validRecommendation(items, 5);
+      }
       allow get: if isValidId(recId) && isSignedIn() && (
         resource.data.user_id == request.auth.uid ||
         isAdmin()
@@ -555,7 +568,12 @@ service cloud.firestore {
         resource.data.user_id == request.auth.uid ||
         isAdmin()
       );
-      allow create: if isValidId(recId) && isSignedIn() && incoming().user_id == request.auth.uid;
+      allow create: if isValidId(recId) && isSignedIn() && incoming().user_id == request.auth.uid &&
+        incoming().keys().hasAll(['id','user_id','need','quality','note','recommendations','created_at']) &&
+        incoming().keys().hasOnly(['id','user_id','need','quality','note','recommendations','created_at']) &&
+        incoming().id == recId && incoming().quality in ['fast','balanced','deep'] &&
+        boundedText(incoming(), 'need', 600) && boundedText(incoming(), 'note', 1000) &&
+        boundedText(incoming(), 'created_at', 40) && validRecommendations(incoming().recommendations);
       allow update, delete: if isValidId(recId) && isAdmin();
     }
 

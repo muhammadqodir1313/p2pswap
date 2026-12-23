@@ -1,6 +1,5 @@
 import { getFunctions, httpsCallable, connectFunctionsEmulator } from "firebase/functions";
-import { app, auth, db, emulatorSettings, functionsUrl } from "./firebase";
-import { collection, doc, setDoc, updateDoc } from "firebase/firestore";
+import { app, emulatorSettings, functionsUrl } from "./firebase";
 
 export const functions = getFunctions(app, functionsUrl);
 if (emulatorSettings) {
@@ -117,44 +116,18 @@ export async function callConfirmCalendarSessionAttendance(
 
 /**
  * 3. Abuse handling: Report user callable
- * Writes to "reports" collection (admin-only read in firestore.rules).
+ * Server-only: the callable enforces the daily cap, so there is no direct-write fallback.
  */
 export async function callReportUser(data: ReportUserPayload): Promise<{
   success: boolean;
   reportId: string;
   message: string;
 }> {
-  try {
-    const fn = httpsCallable<
-      ReportUserPayload,
-      { success: boolean; reportId: string; message: string }
-    >(functions, "reportUser");
-    const res = await fn(data);
-    return res.data;
-  } catch (err: unknown) {
-    // Client-side fallback write to reports collection (allowed by firestore.rules)
-    try {
-      const reportId = `rep_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`;
-      await setDoc(doc(db, "reports", reportId), {
-        id: reportId,
-        reporter_id: auth.currentUser?.uid || "user",
-        reported_user_id: data.reportedUserId,
-        session_id: data.sessionId || null,
-        reason: data.reason,
-        details: data.details,
-        status: "pending",
-        created_at: new Date().toISOString(),
-      });
-      return {
-        success: true,
-        reportId,
-        message: "Shikoyatingiz qabul qilindi. Ma’murlar tez orada ko‘rib chiqadi.",
-      };
-    } catch {
-      const msg = err instanceof Error ? err.message : String(err);
-      throw new Error(msg);
-    }
-  }
+  const fn = httpsCallable<
+    ReportUserPayload,
+    { success: boolean; reportId: string; message: string }
+  >(functions, "reportUser");
+  return (await fn(data)).data;
 }
 
 /** Upgrade requests stay server-gated; never fall back to a direct write. */

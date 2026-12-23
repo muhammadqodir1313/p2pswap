@@ -344,3 +344,111 @@ describe("explicit named-database rules target", () => {
     }
   });
 });
+
+describe("bounded client writes", () => {
+  const as = (uid, ...path) => doc(dbFor(uid), ...path);
+  const big = "x".repeat(2001);
+
+  it("reports are callable-only and share a daily cap of five", async () => {
+    await assertFails(
+      setDoc(as("alice", "reports", "direct"), { reporter_id: "alice", reported_user_id: "bob" }),
+    );
+    const report = (data) =>
+      backend.reportUser.run({ auth: auth("alice"), data: { reportedUserId: "bob", ...data } });
+    for (const bad of [
+      { reportedUserId: "a/b" },
+      { reportedUserId: big },
+      { reason: big },
+      { reason: ["spam"] },
+      { sessionId: { nested: big } },
+    ])
+      await assert.rejects(report(bad), (e) => e.code === "invalid-argument");
+    const attempts = await Promise.allSettled(
+      Array.from({ length: 7 }, () => report({ reason: "spam", sessionId: "slot_1" })),
+    );
+    assert.equal(attempts.filter((r) => r.status === "fulfilled").length, 5);
+    for (const r of attempts.filter((r) => r.status === "rejected"))
+      assert.equal(r.reason.code, "resource-exhausted");
+    assert.equal((await adminDb.collection("reports").get()).size, 5);
+  });
+
+  it("feedback needs a real session, its participant and a bounded shape", async () => {
+    await adminDb.doc("swap_sessions/s1").set({ requester_id: "alice", partner_id: "bob" });
+    const feedback = {
+      id: "f1",
+      session_id: "s1",
+      user_id: "alice",
+      rating: 5,
+      comment: "Yaxshi",
+      created_at: new Date().toISOString(),
+    };
+    for (const patch of [
+      { session_id: "missing" },
+      { rating: 6 },
+      { rating: 0 },
+      { rating: 4.5 },
+      { comment: big },
+      { created_at: big },
+      { extra: 1 },
+      { id: "other" },
+    ])
+      await assertFails(setDoc(as("alice", "feedback", "f1"), { ...feedback, ...patch }));
+    await assertFails(setDoc(as("eve", "feedback", "f1"), { ...feedback, user_id: "eve" }));
+    await assertSucceeds(setDoc(as("alice", "feedback", "f1"), feedback));
+    await assertSucceeds(
+      setDoc(as("alice", "feedback", "f2"), { ...feedback, id: "f2", session_id: "slot_1" }),
+    );
+  });
+
+  it("AI history accepts only the shape the finder writes", async () => {
+    const item = { id: "bob", score: 80, reason: "Mos" };
+    const rec = {
+      id: "r1",
+      user_id: "alice",
+      need: "React",
+      quality: "deep",
+      note: "Natija",
+      recommendations: Array(6).fill(item),
+      created_at: new Date().toISOString(),
+    };
+    for (const patch of [
+      { need: "x".repeat(601) },
+      { note: big },
+      { quality: "other" },
+      { recommendations: Array(7).fill(item) },
+      { recommendations: [item, item, item, item, item, { ...item, reason: big }] },
+      { recommendations: [{ ...item, junk: big }] },
+      { recommendations: [big] },
+      { junk: 1 },
+    ])
+      await assertFails(setDoc(as("alice", "ai_recommendations", "r1"), { ...rec, ...patch }));
+    await assertSucceeds(setDoc(as("alice", "ai_recommendations", "r1"), rec));
+    await assertSucceeds(
+      setDoc(as("alice", "ai_recommendations", "r2"), { ...rec, id: "r2", recommendations: [] }),
+    );
+  });
+
+  it("profile text is bounded without locking older long profiles", async () => {
+    const profile = { id: "carol", plan: "free", peercoins: 10, teach: [], learn: [] };
+    for (const patch of [
+      { is_demo: true },
+      { bio: big },
+      { first_name: "x".repeat(201) },
+      { avatar_url: big },
+      { created_at: big },
+      { spokenLanguages: [big] },
+      { learningLanguages: Array(41).fill("en") },
+    ])
+      await assertFails(setDoc(as("carol", "profiles", "carol"), { ...profile, ...patch }));
+    await assertSucceeds(
+      setDoc(as("carol", "profiles", "carol"), { ...profile, is_demo: false, bio: "Salom" }),
+    );
+    await assertFails(updateDoc(as("carol", "profiles", "carol"), { bio: big }));
+    await assertFails(updateDoc(as("carol", "profiles", "carol"), { spokenLanguages: [big] }));
+
+    await adminDb.doc("profiles/carol").update({ bio: big });
+    await assertSucceeds(
+      updateDoc(as("carol", "profiles", "carol"), { first_name: "Carol", bio: big }),
+    );
+  });
+});

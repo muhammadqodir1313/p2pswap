@@ -592,12 +592,17 @@ try {
       denied(updateDoc(doc(owner, "profiles", "owner", "chat_blocks", "peer"), { blocked: false })),
     "deny",
   );
-  await check("generic moderation report create preserved", () =>
-    setDoc(doc(owner, "reports", "moderation"), {
-      reporter_id: "owner",
-      reported_user_id: "peer",
-      reason: "spam",
-    }),
+  await check(
+    "direct moderation report create stays denied",
+    () =>
+      denied(
+        setDoc(doc(owner, "reports", "moderation"), {
+          reporter_id: "owner",
+          reported_user_id: "peer",
+          reason: "spam",
+        }),
+      ),
+    "deny",
   );
   await check("discovery profile read preserved", () => getDoc(doc(other, "profiles", "owner")));
   assert.deepEqual(externalAttempts, []);

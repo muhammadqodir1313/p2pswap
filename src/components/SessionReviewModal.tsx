@@ -229,6 +229,7 @@ export function SessionReviewModal({
                   </Label>
                   <Textarea
                     id="review-comment"
+                    maxLength={2000}
                     value={comment}
                     onChange={(e) => setComment(e.target.value)}
                     placeholder="Dars qanday o‘tdi? Hamkoringiz bilimlarini yaxshi tushuntirdimi?"
@@ -279,7 +280,6 @@ export function SessionReviewModal({
           onClose={() => setShowReportModal(false)}
           reportedUserId={partnerId}
           reportedUserName={partnerName}
-          reporterUserId={userId}
           sessionId={sessionId}
         />
       )}

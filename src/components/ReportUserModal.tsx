@@ -14,15 +14,12 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { callReportUser } from "@/lib/functions";
-import { db } from "@/lib/firebase";
-import { doc, setDoc } from "firebase/firestore";
 
 export type ReportUserModalProps = {
   isOpen: boolean;
   onClose: () => void;
   reportedUserId: string;
   reportedUserName: string;
-  reporterUserId: string;
   sessionId?: string | undefined;
 };
 
@@ -59,7 +56,6 @@ export function ReportUserModal({
   onClose,
   reportedUserId,
   reportedUserName,
-  reporterUserId,
   sessionId,
 }: ReportUserModalProps) {
   const [reason, setReason] = useState<(typeof REPORT_REASONS)[number]["id"]>("no_show");
@@ -74,28 +70,7 @@ export function ReportUserModal({
 
     setSubmitting(true);
     try {
-      // First try callable Cloud Function
-      try {
-        await callReportUser({
-          reportedUserId,
-          sessionId,
-          reason,
-          details: details.trim(),
-        });
-      } catch {
-        // Fallback: direct write to reports collection (rules enforce reporter_id == request.auth.uid)
-        const reportId = `rep_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`;
-        await setDoc(doc(db, "reports", reportId), {
-          id: reportId,
-          reporter_id: reporterUserId,
-          reported_user_id: reportedUserId,
-          session_id: sessionId || null,
-          reason,
-          details: details.trim(),
-          status: "pending",
-          created_at: new Date().toISOString(),
-        });
-      }
+      await callReportUser({ reportedUserId, sessionId, reason, details: details.trim() });
 
       toast.success(
         "Shikoyatingiz qabul qilindi. Ma’murlar holatni ko‘rib chiqib, chora ko‘rishadi.",

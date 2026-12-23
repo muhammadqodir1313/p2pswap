@@ -196,7 +196,7 @@ test("failure during introduction write aborts every acceptance mutation", async
   await call("acceptChatRequest", b, requestId);
 });
 
-test("direct legacy reporting cannot forge scoped chat evidence", async () => {
+test("direct reporting is closed, with or without scoped chat evidence", async () => {
   const [a, b] = await users();
   await assertFails(
     setDoc(doc(client(a), "reports", uid()), {
@@ -206,7 +206,7 @@ test("direct legacy reporting cannot forge scoped chat evidence", async () => {
       chat_request_id: "forged",
     }),
   );
-  await assertSucceeds(
+  await assertFails(
     setDoc(doc(client(a), "reports", uid()), {
       reporter_id: a,
       reported_user_id: b,

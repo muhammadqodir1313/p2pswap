@@ -369,6 +369,7 @@ function ProfilePage() {
                       <Label htmlFor="first">{t("profile.firstName", "Ism")}</Label>
                       <Input
                         id="first"
+                        maxLength={200}
                         disabled={saving}
                         value={firstName}
                         onChange={(e) => setFirstName(e.target.value)}
@@ -379,6 +380,7 @@ function ProfilePage() {
                       <Label htmlFor="last">{t("profile.lastName", "Familiya")}</Label>
                       <Input
                         id="last"
+                        maxLength={200}
                         disabled={saving}
                         value={lastName}
                         onChange={(e) => setLastName(e.target.value)}
@@ -391,6 +393,7 @@ function ProfilePage() {
                     <Label htmlFor="bio">{t("profile.bio", "O‘zingiz haqingizda")}</Label>
                     <Textarea
                       id="bio"
+                      maxLength={2000}
                       disabled={saving}
                       rows={4}
                       value={bio}

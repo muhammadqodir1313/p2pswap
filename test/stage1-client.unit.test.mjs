@@ -63,24 +63,15 @@ for (const [name, args] of [
   ["callCreateSwapRequest", [{ partnerId: "peer", requestId: "old_retry_123456" }]],
   ["callConfirmSessionAttendance", [{ sessionId: "existing", didAttend: true }]],
   ["callConfirmCalendarSessionAttendance", ["existing"]],
+  ["callReportUser", [{ reportedUserId: "peer", reason: "spam", details: "Synthetic" }]],
 ])
-  test(`${name}: preserves structured rejection with no direct financial fallback`, async () => {
+  test(`${name}: preserves structured rejection with no direct write fallback`, async () => {
     await assert.rejects(
       () => api[name](...args),
       (e) => e === error,
     );
     assert.deepEqual(state.writes, []);
   });
-test("generic moderation fallback is preserved independently", async () => {
-  const result = await api.callReportUser({
-    reportedUserId: "peer",
-    reason: "spam",
-    details: "Synthetic",
-  });
-  assert.equal(result.success, true);
-  assert.match(state.writes[0].path, /^reports\//);
-  state.writes.length = 0;
-});
 const slots = { calls: [], writes: [], error };
 const calendar = await clientModule("src/lib/calendar.ts", slots);
 test("availability helper creates only the never-bookable namespace with server time and timestamps", async () => {

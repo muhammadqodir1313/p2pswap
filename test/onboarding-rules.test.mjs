@@ -73,8 +73,33 @@ test("onboarding validates statuses, skill types, count, length and duplicates",
     { teach: ["x".repeat(81)] },
     { teach: Array.from({ length: 31 }, (_, i) => `Skill ${i}`) },
     { teach: ["React", "React"] },
+    { teach: ["React", 42] },
+    { teach: ["React", ""] },
+    { learn: ["React", "   ", "SQL"] },
+    { learn: ["React", "x".repeat(81)] },
+    { learn: ["two\nlines"] },
+    { learn: [{ name: "React" }] },
   ])
     await assertFails(updateDoc(profile(), patch));
+});
+test("onboarding saves the largest allowed profile in one write", async () => {
+  const skills = (prefix) =>
+    Array.from({ length: 30 }, (_, i) => `${prefix} ${i} o‘`.padEnd(80, "я"));
+  const teach = skills("T");
+  await assertSucceeds(
+    updateDoc(profile(), {
+      first_name: "Yangi",
+      last_name: "Ism",
+      bio: "x".repeat(2000),
+      teach,
+      learn: skills("L"),
+      offeredLevels: Object.fromEntries(teach.map((skill) => [skill, "beginner"])),
+      spokenLanguages: Array.from({ length: 20 }, (_, i) => `Til ${i}`),
+      learningLanguages: ["English"],
+      onboarding_status: "completed",
+      updated_at: new Date().toISOString(),
+    }),
+  );
 });
 test("onboarding cannot grant roles, plans, balances, quotas or flags", async () => {
   for (const patch of [
