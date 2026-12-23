@@ -6,6 +6,10 @@ import { pythonCourse } from "../src/features/learning/content/python-course/cou
 import { networksModules } from "../src/features/learning/content/expanded/networks.ts";
 import { cyberSteps } from "../src/features/learning/content/expanded/cyber-steps.ts";
 import { cyberModules } from "../src/features/learning/content/expanded/cyber.ts";
+import { physicsSteps } from "../src/features/learning/content/expanded/physics-steps.ts";
+import { physicsModules } from "../src/features/learning/content/expanded/physics.ts";
+import { chemistrySteps } from "../src/features/learning/content/expanded/chemistry-steps.ts";
+import { chemistryModules } from "../src/features/learning/content/expanded/chemistry.ts";
 
 const pythonLessons = pythonCourse.modules
   .flatMap((module) => module.lessons)
@@ -22,6 +26,17 @@ test("every cybersecurity lesson has a short step lesson", () => {
   const ids = cyberModules.flatMap((module) => module.lessons.map((lesson) => lesson.id));
   assert.deepEqual(Object.keys(cyberSteps).sort(), [...ids].sort());
   checkSteps(cyberSteps, ids);
+});
+
+test("every physics and chemistry lesson has a short step lesson", () => {
+  for (const [steps, modules] of [
+    [physicsSteps, physicsModules],
+    [chemistrySteps, chemistryModules],
+  ]) {
+    const ids = modules.flatMap((module) => module.lessons.map((lesson) => lesson.id));
+    assert.deepEqual(Object.keys(steps).sort(), [...ids].sort());
+    checkSteps(steps, ids);
+  }
 });
 
 test("every networks lesson has a short step lesson", () => {

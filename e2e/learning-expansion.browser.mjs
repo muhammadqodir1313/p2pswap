@@ -15,6 +15,8 @@ import { cyberAnswers } from "../functions/lib/learning/expanded/cyber.js";
 import { dsaAnswers } from "../functions/lib/learning/expanded/dsa.js";
 import { promptAnswers } from "../functions/lib/learning/expanded/prompt.js";
 import { pmAnswers } from "../functions/lib/learning/expanded/pm.js";
+import { physicsAnswers } from "../functions/lib/learning/expanded/physics.js";
+import { chemistryAnswers } from "../functions/lib/learning/expanded/chemistry.js";
 
 const root = "http://127.0.0.1:3000";
 const curricula = [
@@ -28,6 +30,8 @@ const curricula = [
   ["dsa", "Ma’lumotlar tuzilmalari va algoritmlar", 15],
   ["prompt", "Prompt muhandisligi asoslari", 15],
   ["pm", "Loyiha boshqaruvi asoslari", 15],
+  ["physics", "Fizika asoslari", 15],
+  ["chemistry", "Kimyo asoslari", 15],
 ];
 const path = (id) => root + "/learn/paths/" + id + "-foundations";
 const lesson = (course, id) => root + "/learn/courses/" + course + "/lessons/" + id;
@@ -297,6 +301,15 @@ test("authenticated six-path Learning journey, pinned history, responsive practi
   await expect(page.getByText("Bajardim deb belgilandi", { exact: true })).toBeVisible();
   await expect(page.getByText("Dars yakunlandi.", { exact: true })).toHaveCount(0);
 
+  // The server allows issuesPerMinute (12) and attemptsPerDay (20). This test needs more, so it
+  // clears the emulator-only counters between courses, whatever minute each attempt falls in.
+  const resetLimits = async () => {
+    const limits = await fixture.db
+      .collection("profiles/" + learner.uid + "/learning_limits")
+      .get();
+    for (const doc of limits.docs) if (/^(issue|submit)-/.test(doc.id)) await doc.ref.delete();
+  };
+  await resetLimits();
   // Computer Networks: a concept lesson whose check is verified by the server like the others.
   await page.goto(path("networks"));
   await start(page);
@@ -369,6 +382,7 @@ test("authenticated six-path Learning journey, pinned history, responsive practi
   await screenshot("11-cyber-steps-1440");
   await page.setViewportSize(viewport);
 
+  await resetLimits();
   // Data Structures and Algorithms: a Python-example lesson with a server-verified check.
   await page.goto(path("dsa"));
   await start(page);
@@ -380,10 +394,6 @@ test("authenticated six-path Learning journey, pinned history, responsive practi
   await expect(page.getByText("Dars yakunlandi.", { exact: true })).toBeVisible();
 
   // Prompt Engineering: a concept lesson whose check is verified by the server like the others.
-  // This test starts more than issuesPerMinute (12) attempts within one minute; reset the
-  // emulator-only per-minute counters so the next attempts are not refused as quota.
-  const limits = await fixture.db.collection("profiles/" + learner.uid + "/learning_limits").get();
-  for (const doc of limits.docs) if (doc.id.startsWith("issue-")) await doc.ref.delete();
   await page.goto(path("prompt"));
   await start(page);
   await page.goto(lesson("prompt-fundamentals", "pe-hallucination"));
@@ -402,6 +412,67 @@ test("authenticated six-path Learning journey, pinned history, responsive practi
   await submit(page, "pm-critical-path", critical === "a" ? "b" : "a", "wrong");
   await submit(page, "pm-critical-path", critical);
   await expect(page.getByText("Dars yakunlandi.", { exact: true })).toBeVisible();
+
+  await resetLimits();
+  // Physics and Chemistry: short steps with formulas, then the server-verified check.
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const [discipline, course, id, heading, first, wrong, second, answers] of [
+    [
+      "physics",
+      "physics-fundamentals",
+      "phys-ohm",
+      "Om qonuni",
+      2,
+      "18 A",
+      ["2 A", "Ikki marta kamayadi"],
+      physicsAnswers,
+    ],
+    [
+      "chemistry",
+      "chemistry-fundamentals",
+      "chem-equations",
+      "Reaksiya tenglamasi",
+      1,
+      "Vodorod",
+      ["Kislorod", "3"],
+      chemistryAnswers,
+    ],
+  ]) {
+    await page.goto(path(discipline));
+    await start(page);
+    await page.goto(lesson(course, id));
+    await expect(page.getByRole("heading", { name: heading, exact: true })).toBeVisible();
+    const steps = page.locator(".learning-steps");
+    const next = steps.getByRole("button", { name: "Davom etish" });
+    for (let i = 0; i < first; i++) await next.click();
+    await steps.getByRole("button", { name: wrong, exact: true }).click();
+    await expect(steps.getByRole("status")).toContainText("Unchalik emas");
+    await steps.getByRole("button", { name: second[0], exact: true }).click();
+    await expect(steps.getByRole("status")).toContainText("To‘g‘ri!");
+    await page.waitForTimeout(800);
+    await screenshot("13-" + discipline + "-quiz-390");
+    await next.click();
+    if (discipline === "chemistry") await next.click();
+    await steps.getByRole("button", { name: second[1], exact: true }).click();
+    await steps.getByRole("button", { name: "Tugatish" }).click();
+    await expect(steps).toContainText("Pastda darsning to‘liq matni");
+    await steps.evaluate((el) =>
+      Promise.all(el.getAnimations({ subtree: true }).map((a) => a.finished)),
+    );
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+    const scienceAxe = await new AxeBuilder({ page })
+      .include(".learning-steps")
+      .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
+      .analyze();
+    assert.deepEqual(
+      scienceAxe.violations.map((entry) => entry.id),
+      [],
+    );
+    await submit(page, id, answers[id] === "a" ? "b" : "a", "wrong");
+    await submit(page, id, answers[id]);
+    await expect(page.getByText("Dars yakunlandi.", { exact: true })).toBeVisible();
+  }
+  await page.setViewportSize(viewport);
 
   await page.goto(root + "/learn");
   await expect(
@@ -526,7 +597,7 @@ test("authenticated six-path Learning journey, pinned history, responsive practi
   try {
     await page.goto(certificate);
     await expect(
-      page.getByRole("heading", { level: 1, name: "Kursni tugatganlik sertifikati" }),
+      page.getByRole("heading", { level: 1, name: "Sertifikat kurs tugatilgani haqida" }),
     ).toBeVisible();
     await expect(page.getByText("C++ asoslari").first()).toBeVisible();
     await expect(page.locator(".learning-certificate")).toContainText(/\d{1,2}-[a-z]+, \d{4}/);
@@ -541,6 +612,9 @@ test("authenticated six-path Learning journey, pinned history, responsive practi
   await expect(page.getByRole("heading", { level: 1, name: "Rezyume" })).toBeVisible();
   const resumeDoc = page.locator(".resume-document");
   await expect(resumeDoc).toContainText("C++ asoslari");
+  // The redesigned form keeps every part but the first collapsed.
+  for (const part of ["Tajriba", "PDF rezyume", "Ochiq havola"])
+    await page.locator(".resume-section > summary", { hasText: part }).click();
   await page.getByLabel("Lavozim yoki sarlavha").fill("Junior C++ dasturchi");
   await page.getByRole("button", { name: "Qo‘shish" }).first().click();
   await page.getByRole("button", { name: "Saqlash", exact: true }).click();
@@ -548,7 +622,7 @@ test("authenticated six-path Learning journey, pinned history, responsive practi
   await page.getByLabel("Lavozim", { exact: true }).fill("Stajyor");
   await page.getByRole("button", { name: "Saqlash", exact: true }).click();
   await expect(page.getByText("Rezyume saqlandi.")).toBeVisible();
-  await page.getByLabel("PDF fayl tanlash").setInputFiles({
+  await page.locator(".resume-drop input").setInputFiles({
     name: "cv.pdf",
     mimeType: "application/pdf",
     buffer: Buffer.from("%PDF-1.4\n% PeerSwap test resume\n%%EOF\n"),
@@ -563,7 +637,7 @@ test("authenticated six-path Learning journey, pinned history, responsive practi
     page.getByRole("button", { name: "PDF ni yuklab olish" }).click(),
   ]);
   assert.equal(download.suggestedFilename(), "cv.pdf");
-  await page.getByLabel("PDF fayl tanlash").setInputFiles({
+  await page.locator(".resume-drop input").setInputFiles({
     name: "cv.pdf",
     mimeType: "application/pdf",
     buffer: Buffer.from("not a pdf"),

@@ -1054,4 +1054,134 @@ export const curriculum = {
       ],
     },
   ],
+  physics: [
+    {
+      id: "phys-motion",
+      title: ["O‘lchov va harakat", "Measurement and motion"],
+      lessons: [
+        { id: "phys-units", title: ["Kattalik va birliklar", "Quantities and units"], minutes: 8 },
+        { id: "phys-speed", title: ["Tezlik", "Speed"], minutes: 9 },
+        { id: "phys-acceleration", title: ["Tezlanish", "Acceleration"], minutes: 9 },
+      ],
+    },
+    {
+      id: "phys-forces",
+      title: ["Kuchlar", "Forces"],
+      lessons: [
+        { id: "phys-mass-weight", title: ["Massa va og‘irlik", "Mass and weight"], minutes: 9 },
+        { id: "phys-newton", title: ["Nyuton qonunlari", "Newton’s laws"], minutes: 10 },
+        { id: "phys-pressure", title: ["Bosim", "Pressure"], minutes: 8 },
+      ],
+    },
+    {
+      id: "phys-energy",
+      title: ["Energiya", "Energy"],
+      lessons: [
+        { id: "phys-work-power", title: ["Ish va quvvat", "Work and power"], minutes: 9 },
+        {
+          id: "phys-conservation",
+          title: ["Energiyaning saqlanishi", "Conservation of energy"],
+          minutes: 9,
+        },
+        { id: "phys-heat", title: ["Issiqlik", "Heat"], minutes: 9 },
+      ],
+    },
+    {
+      id: "phys-electricity",
+      title: ["Elektr", "Electricity"],
+      lessons: [
+        { id: "phys-current", title: ["Tok va kuchlanish", "Current and voltage"], minutes: 9 },
+        { id: "phys-ohm", title: ["Om qonuni", "Ohm’s law"], minutes: 10 },
+        {
+          id: "phys-electric-safety",
+          title: ["Elektr xavfsizligi", "Electrical safety"],
+          minutes: 9,
+        },
+      ],
+    },
+    {
+      id: "phys-waves",
+      title: ["To‘lqinlar", "Waves"],
+      lessons: [
+        { id: "phys-sound", title: ["Tovush", "Sound"], minutes: 9 },
+        { id: "phys-light", title: ["Yorug‘lik", "Light"], minutes: 9 },
+        {
+          id: "phys-project",
+          title: ["Loyiha: o‘z o‘lchovingiz", "Project: your own measurement"],
+          minutes: 12,
+        },
+      ],
+    },
+  ],
+  chemistry: [
+    {
+      id: "chem-matter",
+      title: ["Modda", "Matter"],
+      lessons: [
+        {
+          id: "chem-states",
+          title: ["Modda va uning holatlari", "Matter and its states"],
+          minutes: 8,
+        },
+        {
+          id: "chem-mixtures",
+          title: ["Sof modda va aralashma", "Pure substances and mixtures"],
+          minutes: 8,
+        },
+        {
+          id: "chem-changes",
+          title: ["Fizik va kimyoviy o‘zgarish", "Physical and chemical change"],
+          minutes: 9,
+        },
+      ],
+    },
+    {
+      id: "chem-atom",
+      title: ["Atom", "The atom"],
+      lessons: [
+        { id: "chem-atoms", title: ["Atom tuzilishi", "Structure of the atom"], minutes: 9 },
+        { id: "chem-elements", title: ["Kimyoviy elementlar", "Chemical elements"], minutes: 8 },
+        { id: "chem-periodic", title: ["Davriy jadval", "The periodic table"], minutes: 9 },
+      ],
+    },
+    {
+      id: "chem-bonds",
+      title: ["Bog‘lanish", "Bonding"],
+      lessons: [
+        {
+          id: "chem-molecules",
+          title: ["Molekula va kovalent bog‘", "Molecules and covalent bonds"],
+          minutes: 9,
+        },
+        { id: "chem-ions", title: ["Ionlar va ion bog‘", "Ions and ionic bonds"], minutes: 9 },
+        { id: "chem-formulas", title: ["Formulani o‘qish", "Reading a formula"], minutes: 8 },
+      ],
+    },
+    {
+      id: "chem-reactions",
+      title: ["Reaksiyalar", "Reactions"],
+      lessons: [
+        { id: "chem-equations", title: ["Reaksiya tenglamasi", "Chemical equations"], minutes: 10 },
+        { id: "chem-mass", title: ["Massaning saqlanishi", "Conservation of mass"], minutes: 8 },
+        { id: "chem-rate", title: ["Reaksiya tezligi", "Reaction rate"], minutes: 9 },
+      ],
+    },
+    {
+      id: "chem-solutions",
+      title: ["Eritmalar", "Solutions"],
+      lessons: [
+        {
+          id: "chem-concentration",
+          title: ["Eritma va konsentratsiya", "Solutions and concentration"],
+          minutes: 9,
+        },
+        { id: "chem-acids", title: ["Kislota, asos va pH", "Acids, bases and pH"], minutes: 9 },
+        {
+          id: "chem-project",
+          title: ["Loyiha: uydagi moddalar xaritasi", "Project: a map of substances at home"],
+          minutes: 12,
+        },
+      ],
+    },
+  ],
 } satisfies Record<string, ModuleInventory[]>;

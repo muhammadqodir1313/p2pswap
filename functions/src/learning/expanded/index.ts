@@ -9,6 +9,8 @@ import { cyberAnswers } from "./cyber";
 import { dsaAnswers } from "./dsa";
 import { promptAnswers } from "./prompt";
 import { pmAnswers } from "./pm";
+import { physicsAnswers } from "./physics";
+import { chemistryAnswers } from "./chemistry";
 
 function release(
   courseId: string,
@@ -46,4 +48,6 @@ export const expandedPublications = [
   release("dsa-fundamentals", 1, "EC58A0383884A6D28D450F08881BD755", dsaAnswers),
   release("prompt-fundamentals", 1, "A33458D8308F1F52FFD025909E5F6E60", promptAnswers),
   release("pm-fundamentals", 1, "4A410E5B69885A107186CDFF1C5C874D", pmAnswers),
+  release("physics-fundamentals", 1, "B2EC532E2D57F3CEE4B10B45AACEE828", physicsAnswers),
+  release("chemistry-fundamentals", 1, "5A98A18FAB5930A395008E94B20ADE44", chemistryAnswers),
 ];

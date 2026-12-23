@@ -10,6 +10,7 @@ export const pilotManifest = {
     { id: "cybersecurity", label: { uz: "Kiberxavfsizlik", en: "Cybersecurity" } },
     { id: "design", label: { uz: "Dizayn", en: "Design" } },
     { id: "marketing", label: { uz: "Marketing", en: "Marketing" } },
+    { id: "natural-sciences", label: { uz: "Tabiiy fanlar", en: "Natural Sciences" } },
     { id: "languages", label: { uz: "Tillar", en: "Languages" } },
     { id: "other-skills", label: { uz: "Boshqa ko‘nikmalar", en: "Other Skills" } },
   ],
@@ -53,6 +54,8 @@ export const pilotManifest = {
       label: { uz: "Interfeys dizayni", en: "Interface Design" },
       aliases: ["UI", "maket"],
     },
+    { id: "physics", label: { uz: "Fizika", en: "Physics" }, aliases: ["fizika"] },
+    { id: "chemistry", label: { uz: "Kimyo", en: "Chemistry" }, aliases: ["kimyo", "ximiya"] },
   ],
   courses: [
     {

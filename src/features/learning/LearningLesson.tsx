@@ -27,6 +27,9 @@ import { tasksForLesson } from "./netlab/tasks.ts";
 import { challengesForLesson } from "./ctf/challenges.ts";
 import { networksSteps } from "./content/expanded/networks-steps.ts";
 import { cyberSteps } from "./content/expanded/cyber-steps.ts";
+import { physicsSteps } from "./content/expanded/physics-steps.ts";
+import { chemistrySteps } from "./content/expanded/chemistry-steps.ts";
+import type { LessonStep } from "./content/course/types";
 import { LessonSteps } from "./course-ui/LessonSteps";
 import "./v2/v2.css";
 import "./v2/learning-rebuild.css";
@@ -36,6 +39,14 @@ const ImmersiveLesson =
   (import.meta.env.DEV || learningProductionBuild) && learningWorkspaceEnabled
     ? lazy(() => import("./workspace/ImmersiveLesson"))
     : null;
+
+/** Step lessons shown above the published text, by course. */
+const courseSteps: Readonly<Record<string, Readonly<Record<string, readonly LessonStep[]>>>> = {
+  "networks-fundamentals": networksSteps,
+  "cyber-fundamentals": cyberSteps,
+  "physics-fundamentals": physicsSteps,
+  "chemistry-fundamentals": chemistrySteps,
+};
 
 type BlockContext = {
   practiceLabel: string;
@@ -120,12 +131,7 @@ export function LearningLesson({
   const labTasks = courseId === "networks-fundamentals" ? tasksForLesson(lessonId) : [];
   const ctfTasks =
     learningCtfEnabled && courseId === "cyber-fundamentals" ? challengesForLesson(lessonId) : [];
-  const steps =
-    courseId === "networks-fundamentals"
-      ? networksSteps[lessonId]
-      : courseId === "cyber-fundamentals"
-        ? cyberSteps[lessonId]
-        : undefined;
+  const steps = courseSteps[courseId]?.[lessonId];
   const query = useQuery({
     queryKey: ["learning-content", lesson?.revisionId],
     enabled: Boolean(lesson),

@@ -15,6 +15,8 @@ const loadDiscipline = {
   dsa: () => import("./dsa.ts").then((content) => content.dsaModules),
   prompt: () => import("./prompt.ts").then((content) => content.promptModules),
   pm: () => import("./pm.ts").then((content) => content.pmModules),
+  physics: () => import("./physics.ts").then((content) => content.physicsModules),
+  chemistry: () => import("./chemistry.ts").then((content) => content.chemistryModules),
 } satisfies Record<string, () => Promise<ExpansionModule[]>>;
 
 /** Authored modules of one expanded discipline (objectives, examples), loaded on demand. */

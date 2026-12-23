@@ -43,6 +43,8 @@ import { dsaAnswers } from "../functions/src/learning/expanded/dsa.ts";
 import { promptAnswers } from "../functions/src/learning/expanded/prompt.ts";
 import { pmAnswers } from "../functions/src/learning/expanded/pm.ts";
 import { cyberAnswers } from "../functions/src/learning/expanded/cyber.ts";
+import { physicsAnswers } from "../functions/src/learning/expanded/physics.ts";
+import { chemistryAnswers } from "../functions/src/learning/expanded/chemistry.ts";
 
 const required = [
   ["cpp", "cpp-foundations", "cpp-fundamentals-v2", 20, cppAnswers],
@@ -56,6 +58,8 @@ const required = [
   ["prompt", "prompt-foundations", "prompt-fundamentals-v1", 15, promptAnswers],
   ["pm", "pm-foundations", "pm-fundamentals-v1", 15, pmAnswers],
   ["cyber", "cyber-foundations", "cyber-fundamentals-v1", 15, cyberAnswers],
+  ["physics", "physics-foundations", "physics-fundamentals-v1", 15, physicsAnswers],
+  ["chemistry", "chemistry-foundations", "chemistry-fundamentals-v1", 15, chemistryAnswers],
 ];
 const sections = ["objective-copy", "explanation", "worked-example", "task", "summary"];
 const placeholders = /lorem ipsum|coming soon|placeholder text|tarjima kerak|tez orada|TODO/i;
@@ -126,7 +130,7 @@ test("every expanded discipline connects substantive bilingual content and exact
       assert.ok(assessment.options.some((option) => option.id === answers[reference.id]));
     }
   }
-  assert.equal(lessonIds.size, 185);
+  assert.equal(lessonIds.size, 215);
   for (const lesson of Object.keys(chapterPractice)) assert.ok(lessonIds.has(lesson), lesson);
 });
 

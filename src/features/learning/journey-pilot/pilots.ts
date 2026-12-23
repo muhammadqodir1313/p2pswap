@@ -15,6 +15,8 @@ const kickers: Record<Discipline, string> = {
   dsa: "Algoritmlar",
   prompt: "Prompt",
   pm: "Loyiha",
+  physics: "Fizika",
+  chemistry: "Kimyo",
 };
 
 /**

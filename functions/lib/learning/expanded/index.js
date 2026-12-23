@@ -12,6 +12,8 @@ const cyber_1 = require("./cyber");
 const dsa_1 = require("./dsa");
 const prompt_1 = require("./prompt");
 const pm_1 = require("./pm");
+const physics_1 = require("./physics");
+const chemistry_1 = require("./chemistry");
 function release(courseId, version, salt, answers) {
     return {
         id: courseId + "-v" + version,
@@ -42,5 +44,7 @@ exports.expandedPublications = [
     release("dsa-fundamentals", 1, "EC58A0383884A6D28D450F08881BD755", dsa_1.dsaAnswers),
     release("prompt-fundamentals", 1, "A33458D8308F1F52FFD025909E5F6E60", prompt_1.promptAnswers),
     release("pm-fundamentals", 1, "4A410E5B69885A107186CDFF1C5C874D", pm_1.pmAnswers),
+    release("physics-fundamentals", 1, "B2EC532E2D57F3CEE4B10B45AACEE828", physics_1.physicsAnswers),
+    release("chemistry-fundamentals", 1, "5A98A18FAB5930A395008E94B20ADE44", chemistry_1.chemistryAnswers),
 ];
 //# sourceMappingURL=index.js.map

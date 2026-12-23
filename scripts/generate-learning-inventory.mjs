@@ -11,6 +11,8 @@ import { cyberModules } from "../src/features/learning/content/expanded/cyber.ts
 import { dsaModules } from "../src/features/learning/content/expanded/dsa.ts";
 import { promptModules } from "../src/features/learning/content/expanded/prompt.ts";
 import { pmModules } from "../src/features/learning/content/expanded/pm.ts";
+import { physicsModules } from "../src/features/learning/content/expanded/physics.ts";
+import { chemistryModules } from "../src/features/learning/content/expanded/chemistry.ts";
 
 const tracks = {
   cpp: cppModules,
@@ -24,6 +26,8 @@ const tracks = {
   dsa: dsaModules,
   prompt: promptModules,
   pm: pmModules,
+  physics: physicsModules,
+  chemistry: chemistryModules,
 };
 const entries = Object.entries(tracks).map(([id, modules]) => [
   id,

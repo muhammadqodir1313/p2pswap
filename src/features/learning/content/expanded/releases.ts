@@ -192,6 +192,40 @@ const definitions = {
       "Build a one-page plan for a small project: goal, milestones, roles, risks and change control.",
     ],
   ],
+  physics: [
+    "physics-fundamentals",
+    "physics-foundations",
+    1,
+    "natural-sciences",
+    "physics",
+    undefined,
+    ["Fizika asoslari", "Physics Fundamentals"],
+    [
+      "Harakat, kuch, energiya, elektr va to‘lqinlarni kundalik hayotdagi misollarda o‘rganing.",
+      "Learn motion, forces, energy, electricity and waves through everyday examples.",
+    ],
+    [
+      "Kattaliklarni birligi bilan yozing, oddiy formulalar bilan hisoblang va o‘z o‘lchovingizni o‘tkazing.",
+      "Write quantities with units, calculate with simple formulas and run your own measurement.",
+    ],
+  ],
+  chemistry: [
+    "chemistry-fundamentals",
+    "chemistry-foundations",
+    1,
+    "natural-sciences",
+    "chemistry",
+    undefined,
+    ["Kimyo asoslari", "Chemistry Fundamentals"],
+    [
+      "Modda, atom, bog‘lanish, reaksiya va eritmalarni uydagi tanish moddalar misolida o‘rganing.",
+      "Learn matter, atoms, bonding, reactions and solutions through familiar substances at home.",
+    ],
+    [
+      "Formulani o‘qing, oddiy tenglamani tenglashtiring va eritma konsentratsiyasini hisoblang.",
+      "Read a formula, balance a simple equation and calculate the concentration of a solution.",
+    ],
+  ],
 } satisfies Record<
   Discipline,
   [string, string, number, string, string, ExpandedLanguage | undefined, Words, Words, Words]
