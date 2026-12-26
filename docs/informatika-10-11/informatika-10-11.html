@@ -1,0 +1,2057 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Informatika 10–11</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--paper:#f7f9f8;--card:#fff;--ink:#14231e;--soft:#52625c;--line:#d3dcd8;--board:#17493b;--boardink:#f2f7f4;--chalk:#f6d365;--red:#b23627;--good:#14654a;--tintA:#f7dcd5;--tintB:#d2e8de;--head:Bahnschrift,"DIN Alternate","Segoe UI",system-ui,sans-serif;color-scheme:light}
+*{box-sizing:border-box}
+html{font-size:17px;scroll-padding-top:4.5rem}
+html.big{font-size:clamp(20px,1.75vw,32px)}
+body{margin:0;background:var(--paper);color:var(--ink);font:1rem/1.6 "Segoe UI",system-ui,sans-serif}
+h1,h2,h3{font-family:var(--head);line-height:1.2;margin:0;text-wrap:balance}
+p{margin:0}
+a{color:var(--board)}
+:focus-visible{outline:3px solid #2b7de0;outline-offset:2px}
+h1:focus,h2:focus{outline:none}
+[hidden]{display:none!important}
+.skip{position:absolute;left:-999px}.skip:focus{left:1rem;top:.5rem;background:var(--card);padding:.5rem;z-index:9}
+.top{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line)}
+.top>div{max-width:72rem;margin:auto;padding:.45rem 1rem;display:flex;gap:.4rem 1rem;align-items:center;flex-wrap:wrap}
+.top strong{font-family:var(--head);margin-right:auto}
+.top a{padding:.55rem .2rem;text-decoration:none;font-weight:600}
+.top a[aria-current]{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:6px}
+main{max-width:72rem;margin:auto;padding:1.75rem 1rem 4rem}
+.lead{max-width:44rem;font-size:1.1rem;color:var(--soft);margin-top:.7rem}
+h1{font-size:clamp(1.65rem,4.2vw,2.5rem)}
+.chapters{list-style:none;padding:0;margin:2rem 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,25rem),1fr));gap:0 2.5rem;align-items:start}
+.chapters>li{display:grid;grid-template-columns:3.2rem minmax(0,1fr);padding:1.3rem 0;border-top:2px solid var(--ink)}
+.no{font:600 2.1rem/1 var(--head);color:var(--board)}
+.chapters h2{font-size:1.25rem}.chapters p{color:var(--soft);margin:.3rem 0 .5rem}
+.chapters ol{list-style:none;margin:0;padding:0}
+.chapters ol a{display:flex;gap:.6rem;padding:.42rem 0;text-decoration:none;color:var(--ink);border-top:1px solid var(--line)}
+.chapters ol a:hover span:first-child{text-decoration:underline}
+.tag{margin-left:auto;font-size:.82rem;font-weight:600;color:var(--board);white-space:nowrap;align-self:center}
+.crumb{color:var(--soft);font-weight:600;margin-bottom:.4rem}
+.goal{margin-top:.6rem;max-width:52rem;color:var(--soft)}
+.steps{list-style:none;margin:1.4rem 0 0;padding:0;display:grid;grid-template-columns:repeat(5,1fr);gap:.35rem}
+.steps button{width:100%;min-height:3.2rem;border:0;border-top:5px solid var(--line);background:none;font:600 .95rem/1.25 var(--head);color:var(--soft);cursor:pointer;padding:.45rem .1rem;text-align:left}
+.steps button.seen{border-color:var(--board)}
+.steps button[aria-current]{border-color:var(--red);color:var(--ink)}
+.steps small{display:block;font:400 .82rem "Segoe UI",sans-serif}
+.step{margin-top:1.3rem}
+.step>h2{font-size:1.45rem;margin-bottom:.9rem}
+.boardbox{background:var(--board);color:var(--boardink);padding:clamp(1.4rem,5vw,3.4rem);border-radius:.4rem;border-bottom:.55rem solid #8a6a45}
+.boardbox p{font:600 clamp(1.35rem,3.2vw,2.2rem)/1.4 var(--head);max-width:26em;text-wrap:pretty}
+.boardbox p+p{font:400 1rem/1.5 "Segoe UI",sans-serif;color:var(--chalk);margin-top:1.4rem}
+.points{margin:0;padding:0;list-style:none;max-width:54rem}
+.points li{padding:.75rem 0;border-bottom:1px solid var(--line);font-size:1.13rem}
+code,pre,.editor,.fbar input{font-family:Consolas,"Cascadia Mono",monospace}
+code{background:#e6eeea;padding:.08em .35em;border-radius:.2em;font-size:.94em;overflow-wrap:anywhere}
+.task{max-width:54rem;font-size:1.13rem;margin-bottom:1.4rem}
+.lab{background:var(--card);border:1px solid var(--line);border-radius:.5rem;padding:clamp(.9rem,2.5vw,1.6rem);display:grid;gap:1rem}
+.lab>*{min-width:0}
+.lab h3{font-size:1.3rem}
+.todo{list-style:none;margin:0;padding:0;display:grid;gap:.3rem}
+.todo li{display:grid;grid-template-columns:1.7rem 1fr}
+.todo li::before{content:"";width:1rem;height:1rem;border:2px solid var(--soft);border-radius:.2rem;margin-top:.3rem}
+.todo li.ok{color:var(--good);font-weight:600}
+.todo li.ok::before{background:var(--good) linear-gradient(#0000,#0000);border-color:var(--good);content:"\2713";color:#fff;font:700 .85rem/.95rem sans-serif;text-align:center}
+.play{display:grid;gap:.9rem;border-top:1px solid var(--line);padding-top:1rem}
+.play>*{min-width:0}
+.say{min-height:1.6em;font-weight:600;color:var(--board)}
+.btn{font-family:inherit;font-size:1rem;font-weight:600;line-height:1.2;min-height:44px;padding:.5rem 1rem;border:2px solid var(--board);background:var(--card);color:var(--board);border-radius:.35rem;cursor:pointer}
+.btn:hover{background:#e9f1ed}.btn:active{transform:translateY(1px)}
+.btn.main{background:var(--board);color:#fff}.btn.main:hover{background:#0f3a2e}
+.btn.small{padding:.3rem .7rem;font-size:.92rem}
+.row{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}
+.field{display:grid;grid-template-columns:minmax(9rem,15rem) minmax(0,1fr) minmax(5.5rem,auto);gap:.2rem .9rem;align-items:center}
+.field output{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--board);height:2rem}
+select,input[type=text],textarea{font:inherit;color:inherit;background:var(--card);border:2px solid #7b8a84;border-radius:.3rem;padding:.4rem .6rem;min-height:44px;max-width:100%}
+.field input[type=text],.field select{justify-self:start}
+.checks{display:flex;flex-wrap:wrap;gap:.2rem 1.4rem}
+.check{display:inline-flex;gap:.5rem;align-items:center;min-height:44px;cursor:pointer}
+.check input{width:1.2rem;height:1.2rem;accent-color:var(--board)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(10rem,1fr));gap:.6rem}
+.stat{background:#eaf1ee;padding:.6rem .8rem;border-radius:.35rem}
+.stat span{display:block;font-size:.9rem;color:var(--soft)}
+.stat b{font:600 1.15rem/1.35 var(--head);font-variant-numeric:tabular-nums}
+.bad{color:var(--red)}.good{color:var(--good)}
+.note{color:var(--soft);font-size:.95rem}.big{font-size:1.2rem;font-weight:600}
+.formula{font:600 1.15rem Consolas,monospace;overflow-wrap:anywhere}
+hr{border:0;border-top:1px solid var(--line);width:100%;margin:.2rem 0}
+canvas{display:block;width:100%;background:#fff;border:1px solid var(--line);border-radius:.3rem}canvas.click{cursor:crosshair;touch-action:manipulation}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:.45rem .6rem;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:var(--head)}
+.screen{margin:0;background:#14231e;color:#e9f3ee;padding:.8rem 1rem;border-radius:.3rem;min-height:3rem;white-space:pre-wrap;overflow-wrap:anywhere}
+.msg{border-left:6px solid var(--board);background:#eef4f1;padding:1rem 1.2rem;font-size:1.2rem;margin:.5rem 0 1rem}
+mark{background:var(--chalk);color:inherit;padding:0 .15em}mark.off{background:none;padding:0}
+.dots{display:grid;grid-template-columns:repeat(25,1fr);gap:3px;max-width:40rem}.dots i{aspect-ratio:1;border-radius:50%;background:#cfd8d4}.dots i.on{background:var(--board)}
+.bar{height:1.1rem;background:#dbe4e0;border-radius:.3rem;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--board)}
+ol.code{margin:0;padding-left:2rem}ol.code li{padding:.1rem .4rem}ol.code li>*{margin-right:.7rem}ol.code li.cur{background:var(--chalk)}ol.code li.bad code{background:var(--tintA)}
+.rules{margin:0;padding-left:1.6rem;display:grid;gap:.3rem}.result{background:#eef4f1;padding:.8rem 1rem;border-radius:.3rem}.result ol,.result ul{margin:0;padding-left:1.4rem}
+.fbar{display:flex;gap:.6rem;align-items:center}.cellname{min-width:2.6rem;text-align:center}.fbar input{flex:1;min-width:0}
+.sheet{min-width:38rem;table-layout:fixed}.sheet th,.sheet td{border:1px solid var(--line);padding:0}.sheet th{text-align:center;vertical-align:middle;background:#eaf1ee}.sheet tr>:first-child{width:2.4rem}
+.sheet button{display:block;width:100%;min-height:2.2rem;border:0;background:none;font:inherit;color:inherit;text-align:left;padding:.1rem .45rem;cursor:cell;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.sheet button.n{text-align:right;font-variant-numeric:tabular-nums}.sheet button.bad{color:var(--red);font-weight:600}.sheet button.cur{outline:3px solid var(--board);outline-offset:-3px}
+.cond{display:grid;gap:.5rem;margin:0}
+svg.net,svg.gantt{width:100%;height:auto;display:block}
+.net text{text-anchor:middle;font:600 15px "Segoe UI",sans-serif;fill:var(--ink)}.net .node circle{fill:var(--board)}.net .node text{fill:#fff;font-size:14px}
+.link{cursor:pointer}.link .hit{stroke:transparent;stroke-width:30}.link .wire{stroke:#93a29c;stroke-width:4}.link rect{fill:#fff;stroke:#93a29c}.link.on .wire{stroke:var(--board);stroke-width:8}.link.cut .wire{stroke:var(--red);stroke-dasharray:4 10}.link.cut rect{stroke:var(--red)}.link:focus-visible{outline:none}.link:focus-visible rect{stroke:#2b7de0;stroke-width:4}.pkt{fill:var(--chalk);stroke:var(--ink);stroke-width:2}
+.gantt text{font:14px "Segoe UI",sans-serif;fill:var(--ink)}.gantt .day{text-anchor:middle;fill:var(--soft)}.gantt .tick{stroke:var(--line)}.gantt .job{fill:#5b8f7d}.gantt .crit{fill:var(--red)}.gantt .slack{stroke:var(--soft);stroke-width:2;stroke-dasharray:4 4}
+fieldset{border:1px solid var(--line);border-radius:.3rem;margin:0;min-width:0}legend{font-weight:600}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:.8rem}figure{margin:0;min-width:0}figcaption{text-align:center;font-weight:600}
+textarea{width:100%;resize:vertical}.editor{font-size:1rem;line-height:1.5;tab-size:2}
+.letter{white-space:pre-wrap;background:#fff;border:1px solid #93a29c;padding:1rem 1.2rem;min-height:7rem;overflow-wrap:anywhere}.letters{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:.7rem}
+iframe.page{width:100%;height:17rem;border:2px solid #93a29c;border-radius:.3rem;background:#fff}
+.quiz{border:0;border-top:2px solid var(--ink);border-radius:0;padding:1rem 0 1.3rem;max-width:54rem}
+.quiz legend{float:left;width:100%;font-size:1.15rem;padding:0;margin-bottom:.7rem}
+.opts{clear:both;display:grid;gap:.5rem}
+.opts button{font:inherit;text-align:left;min-height:48px;padding:.55rem .9rem;border:2px solid #7b8a84;border-radius:.35rem;background:var(--card);color:inherit;cursor:pointer}
+.opts button:hover:not([aria-disabled]){border-color:var(--board)}
+.opts .yes{border-color:var(--good);background:#dff0e8;font-weight:600}.opts .no1{border-color:var(--red);background:#fbe9e5}
+.why{margin-top:.7rem;font-weight:600;min-height:1.6em}
+.nav{display:flex;justify-content:space-between;gap:.6rem;margin-top:1.8rem;border-top:1px solid var(--line);padding-top:1rem}
+.plan th{position:sticky;top:0;background:var(--paper)}.plan h2{margin:0}.plan tr.ch td{border-bottom:2px solid var(--ink);padding-top:1.4rem;font:600 1.1rem var(--head)}
+.printonly{display:none}
+@media(max-width:640px){html{font-size:16px}.top strong{width:100%}.field{grid-template-columns:minmax(0,1fr) auto}.field label{grid-column:1}.field output{grid-column:2;grid-row:1}.field input,.field select{grid-column:1/-1}.steps button{font-size:.74rem;text-align:center}.steps small{font-size:.74rem}.nav .btn{flex:1}.chapters>li{grid-template-columns:2.6rem minmax(0,1fr)}.plan thead{display:none}.plan tr{display:block;padding:.5rem 0;border-bottom:1px solid var(--line)}.plan td{display:block;border:0;padding:.1rem 0}}
+@media print{html{font-size:12pt}body{background:#fff}.top,.steps,.nav,.lab,.noprint,.why{display:none!important}.step[hidden]{display:block!important}.step{break-inside:avoid-page;margin-top:1rem}.boardbox{background:none;color:#000;padding:0;border:0}.boardbox p{font-size:1.1rem}.boardbox p+p{display:none}.opts button{border:0;padding:0 0 0 1rem;min-height:0}.opts .yes,.opts .no1{background:none;font-weight:400}.printonly{display:block}main{padding:0;max-width:none}.plan th{position:static}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main" onclick="event.preventDefault();document.querySelector('h1').focus()">Asosiy qismga o‘tish</a>
+<header class="top"><div><strong>Informatika 10–11</strong><a href="#/">Mundarija</a><a href="#/reja">Darslar rejasi</a><button type="button" class="btn small" id="big" aria-pressed="false">Katta ekran</button></div></header>
+<main id="main"></main>
+<noscript>Sahifa ishlashi uchun brauzerda JavaScript yoqilgan bo‘lishi kerak.</noscript>
+<script>
+"use strict";
+// Shared helpers. Lesson data: CH(). Labs: LAB(). Pure logic lives on LOGIC so test.mjs can check it.
+const CHAPTERS = {}, LABS = {}, LOGIC = {};
+const CH = (n, c) => { CHAPTERS[n] = c; };
+const LAB = (n, l) => { LABS[n] = l; };
+// Sources use the plain ' key; screens show the proper Uzbek letters.
+const uz = s => String(s).replace(/([oOgG])'/g, "$1\u2018").replace(/'/g, "\u2019");
+const RAW = new Set(["code", "pre", "textarea"]);
+const cleanups = [];
+
+function h(tag, at, ...kids) {
+  const e = document.createElement(tag);
+  for (const k in at || {}) {
+    const v = at[k];
+    if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
+    else if (v === true) e.setAttribute(k, "");
+    else if (v !== false && v != null) e.setAttribute(k, /^(aria-label|placeholder|title)$/.test(k) ? uz(v) : v);
+  }
+  add(e, kids, RAW.has(tag));
+  return e;
+}
+function add(e, kids, raw) {
+  for (const c of kids.flat(3)) if (c != null && c !== false) e.append(c.nodeType ? c : raw ? String(c) : uz(c));
+  return e;
+}
+const fill = (e, ...kids) => { e.replaceChildren(); return add(e, kids, false); };
+function s(tag, at, ...kids) {
+  const e = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const k in at || {}) k.startsWith("on") ? e.addEventListener(k.slice(2), at[k]) : e.setAttribute(k, at[k]);
+  return add(e, kids, false);
+}
+// `code` in lesson text becomes <code>.
+const rich = t => t.split("`").map((x, i) => (i % 2 ? h("code", null, x) : x));
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const every = (ms, fn) => { const id = setInterval(fn, ms); const stop = () => clearInterval(id); cleanups.push(stop); return stop; };
+const num = (x, d = 0) => Number(x).toLocaleString("ru-RU", { maximumFractionDigits: d });
+
+let uid = 0;
+const btn = (t, fn, cls) => h("button", { type: "button", class: "btn " + (cls || ""), onclick: fn }, t);
+const row = (...k) => h("div", { class: "row" }, k);
+const grid = (...k) => h("div", { class: "cards" }, k);
+function slider(label, min, max, step, val, show, fn) {
+  const id = "f" + ++uid, out = h("output", { for: id }, show(val));
+  const el = h("input", { id, type: "range", min, max, step, value: val, oninput: () => { out.textContent = uz(show(+el.value)); fn(+el.value); } });
+  const box = h("div", { class: "field" }, h("label", { for: id }, label), el, out);
+  return { box, get v() { return +el.value; }, set(v) { el.value = v; out.textContent = uz(show(+el.value)); } };
+}
+function pick(label, opts, val, fn) {
+  const id = "f" + ++uid;
+  const el = h("select", { id, onchange: () => fn(el.value) }, opts.map(([v, t]) => h("option", { value: v, selected: String(v) === String(val) }, t)));
+  return { box: h("div", { class: "field" }, h("label", { for: id }, label), el), get v() { return el.value; }, set(v) { el.value = v; }, el };
+}
+function check(label, on, fn) {
+  const el = h("input", { type: "checkbox", checked: on, onchange: () => fn(el.checked) });
+  return { box: h("label", { class: "check" }, el, h("span", null, label)), get v() { return el.checked; }, set(v) { el.checked = v; } };
+}
+function text(label, val, fn, at) {
+  const id = "f" + ++uid;
+  const el = h("input", { id, type: "text", value: val, autocomplete: "off", ...at, oninput: () => fn && fn(el.value) });
+  return { box: h("div", { class: "field" }, h("label", { for: id }, label), el), get v() { return el.value.trim(); }, el };
+}
+function stat(label) {
+  const b = h("b", null, "\u2013");
+  return { box: h("div", { class: "stat" }, h("span", null, label), b), set(t, tone) { b.textContent = uz(t); b.className = tone || ""; } };
+}
+const table = (head, rows) => h("div", { class: "scroll", tabindex: 0, role: "region", "aria-label": "Jadval" },
+  h("table", null, h("thead", null, h("tr", null, head.map(x => h("th", { scope: "col" }, x)))),
+    h("tbody", null, rows.map(r => h("tr", { class: r.cls || null }, (r.cells || r).map(c => h("td", null, c)))))));
+function canvas(height, label, draw) {
+  const el = h("canvas", { role: "img", "aria-label": label, style: `height:${height}px` });
+  const paint = () => {
+    const w = el.clientWidth; if (!w) return;
+    const d = window.devicePixelRatio || 1; el.width = w * d; el.height = height * d;
+    const c = el.getContext("2d"); c.setTransform(d, 0, 0, d, 0, 0); c.clearRect(0, 0, w, height); draw(c, w, height);
+  };
+  const ro = new ResizeObserver(paint); ro.observe(el); cleanups.push(() => ro.disconnect());
+  return { el, paint, say(t) { el.setAttribute("aria-label", uz(t)); } };
+}
+// One card at a time, answer by button. item: {t, k: category index, w: why}
+function sorter({ root, say, done }, items, cats, need) {
+  let i = 0, right = 0; const box = h("div"); root.append(box);
+  const show = () => {
+    if (i === items.length) {
+      fill(box, h("p", { class: "big" }, `${items.length} tadan ${right} tasi to'g'ri.`), btn("Qaytadan", () => { i = right = 0; say(""); show(); }));
+      done(0); if (right >= need) done(1); return;
+    }
+    const it = items[i], card = h("div", { class: "msg" });
+    const parts = it.t.split(/\[\[|\]\]/);
+    fill(card, parts.map((p, n) => (n % 2 ? h("mark", { class: "off" }, p) : p)));
+    const acts = row(cats.map((c, n) => btn(c, () => {
+      const ok = n === it.k; if (ok) right++;
+      card.querySelectorAll("mark").forEach(m => m.classList.remove("off"));
+      say((ok ? "To'g'ri. " : `Yo'q, bu \u2014 ${cats[it.k].toLowerCase()}. `) + it.w);
+      const next = btn(i + 1 === items.length ? "Natija" : "Keyingisi", () => { i++; say(""); show(); }, "main");
+      fill(acts, next); next.focus();
+    })));
+    fill(box, h("p", { class: "note" }, `${i + 1} / ${items.length}`), card, acts);
+  };
+  show();
+}
+
+CH(1, {
+  t: "Ma'lumot, axborot, bilimlar bazasi va ma'lumotni qayta ishlash",
+  a: "Ma'lumotni axborotdan ajratasiz, xatoni kompyuterga tuttirasiz va xabarni shifrlaysiz.",
+  L: [
+    { t: "Ma'lumot, axborot va bilim",
+      g: "O'quvchi bitta misolda ma'lumot, axborot va bilimni farqlaydi.",
+      h: "Doskaga 39 sonini yozing. Bu nima: yoshmi, poyabzal o'lchamimi, haroratmi? Sinf taxmin qilsin.",
+      p: [
+        "Ma'lumot — hali ma'nosi noma'lum son, matn, rasm yoki tovush: 39.",
+        "Axborot — ma'lumotga izoh va o'rin berilgani: \"Anvarning harorati 39 °C\".",
+        "Bilim — axborotdan xulosa chiqara olish: \"39 °C — yuqori harorat, shifokorga murojaat qilish kerak\".",
+        "Bilimlar bazasi — mutaxassis bilgan dalil va qoidalar to'plami. Undan 7-bobdagi ekspert tizimlar foydalanadi.",
+        "Kod ishlatish yozishni tezlashtiradi va joy tejaydi: \"Toshkent\" o'rniga TSH. Lekin kodni hamma bir xil tushunishi kerak."
+      ],
+      a: "Juftlikda ishlang. 3 ta son yoki so'z yozing (masalan: 7, qizil, 14:30). Sherigingiz har biriga izoh qo'shib axborotga, keyin xulosa chiqarib bilimga aylantirsin.",
+      q: [
+        ["Qaysi biri axborot?", "Bugun Buxoroda 31 °C", "31", "TSH, 31, 7", "Son qayerga va nimaga tegishli ekani aytilgan, demak ma'nosi bor."],
+        ["Kod ishlatishning kamchiligi qaysi?", "Kodni bilmagan odam uni tushunmaydi", "Yozish sekinlashadi", "Ko'proq joy egallaydi", "Kod qisqa va tez yoziladi, lekin uning ma'nosini bilish kerak."]
+      ],
+      w: "Uydagi bitta chekni oling. Undan 3 ta ma'lumot, 2 ta axborot va 1 ta xulosa (bilim) yozing." },
+    { t: "Ma'lumot manbalari va axborot sifati",
+      g: "O'quvchi bevosita va bilvosita manbani farqlaydi, axborot sifatini 5 mezon bilan baholaydi.",
+      h: "\"Internetda yozilgan ekan\" degan gapga qachon ishonasiz? Sinf 3 ta shart aytsin.",
+      p: [
+        "Bevosita manba: ma'lumotni aynan shu maqsadda o'zingiz yig'asiz — so'rovnoma, kuzatish, o'lchash.",
+        "Bilvosita manba: boshqa odam boshqa maqsadda yig'gan ma'lumot — sayt, kitob, arxiv. Tez, lekin mos kelmasligi mumkin.",
+        "Statik ma'lumot chiqarilgach o'zgarmaydi (bosma kitob). Dinamik ma'lumot yangilanib turadi (ob-havo sayti).",
+        "Sifat mezonlari: aniqlik, mavzuga tegishlilik, yangilik, yetarli batafsillik, to'liqlik.",
+        "Ortiqcha axborot ham zarar: keraklisini topish qiyinlashadi."
+      ],
+      a: "Guruhda \"Sinfimiz qaysi sportni yoqtiradi?\" savoliga javob toping. Bir guruh so'rovnoma o'tkazsin, ikkinchisi internetdan qidirsin. Ikkala natijani 5 mezon bo'yicha solishtiring.",
+      q: [
+        ["Qaysi biri bevosita manba?", "O'zingiz o'tkazgan so'rovnoma", "Gazetadagi maqola", "O'tgan yilgi hisobot", "Bevosita manbada ma'lumotni aynan o'z maqsadingiz uchun yig'asiz."],
+        ["Avtobus jadvali 2 yil oldingi. Qaysi mezon buzilgan?", "Yangilik", "Batafsillik", "Tegishlilik", "Jadval mavzuga tegishli, lekin eskirgan."]
+      ],
+      w: "Bitta yangilikni ikki xil saytdan toping va 5 mezon bo'yicha jadvalda baholang." },
+    { t: "Tekshiruv: validatsiya va verifikatsiya", lab: 1,
+      g: "O'quvchi ma'lumotga mos validatsiya turini tanlaydi va uning nimani ushlay olmasligini tushuntiradi.",
+      h: "Saytda yoshingizga 250 yozsangiz, nima bo'ladi? 15 o'rniga 16 yozsangiz-chi?",
+      p: [
+        "Validatsiya: kompyuter ma'lumot qoidaga mosligini tekshiradi. U ma'lumot rostligini bilmaydi.",
+        "Turlari: oraliq (5–19), uzunlik (9 ta belgi), tur (faqat son), format (AA 1234567), mavjudlik (bo'sh qolmasin), nazorat raqami.",
+        "Verifikatsiya: kiritilgan ma'lumot asl manba bilan bir xilligini tekshirish.",
+        "Verifikatsiya usullari: ko'z bilan solishtirish va ikki marta kiritish (parolni qayta yozish kabi).",
+        "Ikkalasi birga ishlatiladi: validatsiya bema'ni qiymatni, verifikatsiya yozishdagi xatoni ushlaydi."
+      ],
+      a: "Pastdagi labda ishlang. Har bir maydon uchun tekshiruv tanlang va qaysi xatolar ushlanganini, qaysilari o'tib ketganini sanang.",
+      q: [
+        ["Bola yoshi 15, lekin 16 yozildi. Buni nima topadi?", "Verifikatsiya", "Oraliq tekshiruvi (5–19)", "Tur tekshiruvi", "16 ham oraliqda va son, shuning uchun validatsiya uni o'tkazib yuboradi."],
+        ["Majburiy maydon bo'sh qolmasligini qaysi tekshiruv ta'minlaydi?", "Mavjudlik", "Uzunlik", "Format", "Mavjudlik tekshiruvi maydonda biror qiymat borligini so'raydi."]
+      ],
+      w: "Maktab kutubxonasiga a'zolik blankasini chizing: 5 ta maydon va har biriga bitta tekshiruv." },
+    { t: "Shifrlash va ma'lumotni qayta ishlash usullari",
+      g: "O'quvchi simmetrik va asimmetrik shifrlashni farqlaydi, vazifaga mos qayta ishlash usulini tanlaydi.",
+      h: "Doskaga yozing: TBMPN. Har bir harf bittadan surilgan. Kim o'qiydi? (Javob: SALOM.)",
+      p: [
+        "Shifrlash ma'lumotni kalitsiz o'qib bo'lmaydigan qiladi. U o'g'irlashning oldini olmaydi, o'g'irlangan ma'lumotni foydasiz qiladi.",
+        "Simmetrik shifrlash: yopish va ochish uchun bitta kalit. Tez, lekin kalitni xavfsiz yetkazish kerak.",
+        "Asimmetrik shifrlash: ochiq kalit bilan yopiladi, faqat egasidagi maxfiy kalit bilan ochiladi.",
+        "HTTPS saytlarida brauzer va server orasidagi ma'lumot TLS protokoli bilan shifrlanadi.",
+        "Qayta ishlash: paketli (ma'lumot yig'ilib, birdan — oylik maosh), onlayn (har bir amal darhol — bilet band qilish), real vaqt (natija keyingi amalga zudlik bilan ta'sir qiladi — avtopilot)."
+      ],
+      a: "Juftlikda har kim 1 dan 5 gacha kalit tanlab, qisqa so'zni harflarni surish usuli bilan shifrlasin. Avval kalitni aytib, keyin aytmasdan ochishga urinib ko'ring.",
+      q: [
+        ["Simmetrik shifrlashning asosiy qiyinchiligi nima?", "Kalitni ikkinchi tomonga xavfsiz yetkazish", "Juda sekin ishlashi", "Ikkita kalit kerakligi", "Yopish va ochish kaliti bitta. Uni birov bilib olsa, hamma xabarni o'qiydi."],
+        ["Maktabda oylik maoshni hisoblash uchun qaysi usul mos?", "Paketli", "Real vaqt", "Onlayn", "Ma'lumot oy davomida yig'iladi va bir marta hisoblanadi."]
+      ],
+      w: "Kundalik hayotdan har bir qayta ishlash usuliga bittadan misol toping va nega aynan shu usul ekanini yozing." }
+  ]
+});
+
+CH(2, {
+  t: "Apparat va dasturiy ta'minot",
+  a: "Vazifaga mos kompyuter va dastur tanlaysiz, kod qanday bajarilishini ko'rasiz.",
+  L: [
+    { t: "Kompyuter turlari va apparat ta'minoti",
+      g: "O'quvchi superkompyuter, meynfreym va shaxsiy kompyuter vazifasini farqlaydi.",
+      h: "Bankda bir vaqtda millionlab odam to'lov qiladi. Uni sinfdagi kompyuter eplay oladimi?",
+      p: [
+        "Apparat — ushlab ko'rsa bo'ladigan qism: protsessor, xotira, disk, ekran.",
+        "Protsessor buyruqni bajaradi, tezkor xotira (RAM) hozir ishlatilayotgan ma'lumotni saqlaydi, disk esa tok o'chganda ham saqlaydi.",
+        "Meynfreym: bir vaqtda juda ko'p so'rovga xizmat qiladi va deyarli to'xtamaydi — bank, aviachipta.",
+        "Superkompyuter: bitta juda og'ir hisobni tez bajaradi — ob-havo modeli, dori izlash.",
+        "Demak, tanlov vazifaga bog'liq: ko'p kichik amalmi yoki bitta ulkan hisobmi."
+      ],
+      a: "To'rtta vazifani yozing: ertangi ob-havo hisobi, bank to'lovlari, referat yozish, uyali aloqa hisob-kitobi. Har biriga kompyuter turini tanlab, bir gap bilan asoslang.",
+      q: [
+        ["Tok o'chganda qaysi xotiradagi ma'lumot yo'qoladi?", "Tezkor xotira (RAM)", "Qattiq disk", "Fleshka", "RAM ma'lumotni faqat tok bor paytda saqlaydi."],
+        ["Ob-havoni modellashtirish uchun eng mos kompyuter?", "Superkompyuter", "Meynfreym", "Planshet", "Bu bitta juda katta hisob, uni superkompyuter tez bajaradi."]
+      ],
+      w: "Uydagi bitta qurilmaning protsessori, RAM va xotira hajmini toping va jadvalga yozing." },
+    { t: "Tizim dasturlari: operatsion tizim va utilitalar",
+      g: "O'quvchi operatsion tizim vazifalarini sanaydi va muammoga mos utilitani tanlaydi.",
+      h: "Musiqa eshitib, xabar yozib, fayl yuklab olasiz. Bularni bir vaqtda kim boshqaryapti?",
+      p: [
+        "Operatsion tizim xotira, protsessor vaqti, fayllar, qurilmalar va foydalanuvchilarni boshqaradi.",
+        "Drayver — operatsion tizim bilan qurilma (masalan, printer) orasidagi tarjimon dastur.",
+        "Utilita — bitta xizmat ishini bajaradigan dastur: antivirus, zaxira nusxa, arxivlash, diskni tozalash.",
+        "Defragmentatsiya bo'lak-bo'lak fayllarni yonma-yon qo'yadi. U aylanadigan qattiq diskda foyda beradi, SSD da kerak emas.",
+        "Tizim dasturi kompyuterni ishlatadi, amaliy dastur esa sizning vazifangizni bajaradi."
+      ],
+      a: "Kartochka o'yini: bir guruh muammo aytadi (\"printer ishlamayapti\", \"disk to'ldi\", \"fayl o'chib ketdi\"), ikkinchisi yordam beradigan dasturni aytadi va sababini tushuntiradi.",
+      q: [
+        ["Yangi printer ulandi, lekin kompyuter uni tanimayapti. Nima kerak?", "Drayver", "Antivirus", "Matn muharriri", "Drayver operatsion tizimga qurilma bilan \"gaplashishni\" o'rgatadi."],
+        ["Qaysi biri operatsion tizim vazifasi emas?", "Referat matnini yozib berish", "Xotirani taqsimlash", "Fayllarni boshqarish", "Matn yozish — amaliy dastur ishi."]
+      ],
+      w: "Kompyuter yoki telefoningizdagi 3 ta utilitani toping va har biri nima qilishini yozing." },
+    { t: "Kompilyator va interpretator", lab: 1,
+      g: "O'quvchi ikki tarjimon ishini solishtiradi va qachon qaysi biri qulayligini aytadi.",
+      h: "Chet tilidagi kitobni butunlay tarjima qilib berish bilan, suhbatni jonli tarjima qilish orasida qanday farq bor?",
+      p: [
+        "Protsessor faqat mashina kodini tushunadi. Dasturni unga tarjimon dastur o'giradi.",
+        "Kompilyator butun dasturni oldindan tarjima qiladi va tayyor faylni beradi. Xatolar ro'yxati oxirida chiqadi.",
+        "Interpretator har bir qatorni o'qib, darhol bajaradi. Birinchi xatoda to'xtaydi.",
+        "Kompilyatsiya qilingan dastur tez ishlaydi va asl kodni ko'rsatmaydi. Interpretator esa sinab ko'rish uchun qulay.",
+        "Bog'lovchi (linker) dasturning alohida bo'laklarini va kutubxonalarni bitta faylga yig'adi."
+      ],
+      a: "Pastdagi labda ishlang. Dasturga ataylab xato qo'ying va ikkala tarjimon nima qilishini oldindan taxmin qiling.",
+      q: [
+        ["Dasturning 8-qatorida xato bor. Interpretator nima qiladi?", "1–7-qatorlarni bajarib, 8-qatorda to'xtaydi", "Hech narsa bajarmaydi", "Xatoni tuzatib, davom etadi", "U qatorma-qator bajaradi, shuning uchun xatogacha bo'lgan qism ishlab bo'ladi."],
+        ["Tayyor dasturni mijozga asl kodni ko'rsatmay bermoqchisiz. Nima qulay?", "Kompilyator", "Interpretator", "Drayver", "Kompilyator mashina kodidagi tayyor faylni beradi."]
+      ],
+      w: "Python, JavaScript va C++ odatda qanday tarjima qilinishini toping va manbasini yozing." },
+    { t: "Dastur tanlash va foydalanuvchi interfeysi",
+      g: "O'quvchi tayyor va buyurtma dasturni solishtiradi, vazifaga mos interfeys tanlaydi.",
+      h: "Bankomatda klaviaturada buyruq yozish kerak bo'lsa, buvingiz undan foydalana olarmidi?",
+      p: [
+        "Tayyor dastur: darhol olinadi, arzonroq, ko'p sinovdan o'tgan, lekin ortiqcha yoki yetishmaydigan imkoniyati bo'ladi.",
+        "Buyurtma dastur: aynan sizga mos, lekin qimmat va uzoq yoziladi.",
+        "Ochiq kodli dasturning kodini ko'rish va litsenziyasi doirasida o'zgartirish mumkin. Yopiq kodlida bunday imkon yo'q.",
+        "Interfeys turlari: buyruq qatori (tez, lekin buyruqni bilish kerak), grafik (oson), menyuli (bankomat), ovozli va imo-ishorali.",
+        "Yaxshi interfeys foydalanuvchiga moslanadi: katta yozuv, aniq tugma, tushunarli xato xabari."
+      ],
+      a: "Maktab oshxonasi uchun buyurtma ekranini qog'ozda chizing. 1-sinf o'quvchisi ham, oshpaz ham ishlata olsin. Qo'shni guruh uni \"bosib\" sinab ko'rsin.",
+      q: [
+        ["Noyob ish tartibi bor zavodga qaysi dastur mos?", "Buyurtma dastur", "Tayyor o'yin", "Istalgan bepul dastur", "Tayyor dastur noyob tartibni qo'llamasligi mumkin."],
+        ["Buyruq qatorining afzalligi qaysi?", "Tajribali foydalanuvchi uchun tez", "Hech narsa eslab qolish shart emas", "Bolalar uchun eng oson", "Bir qator buyruq ko'p bosishni almashtiradi, lekin buyruqni bilish kerak."]
+      ],
+      w: "Bitta ilovaning interfeysidan 2 ta qulay va 1 ta noqulay joyini toping, qanday tuzatishni yozing." }
+  ]
+});
+
+CH(3, {
+  t: "Kuzatish va boshqarish",
+  a: "Datchik, mikroprotsessor va qurilma birga qanday ishlashini issiqxonada sinaysiz.",
+  L: [
+    { t: "Datchiklar va kuzatish tizimlari",
+      g: "O'quvchi vaziyatga mos datchik tanlaydi va kuzatish qanday ishlashini tushuntiradi.",
+      h: "Do'konning eshigi siz yaqinlashganda ochiladi. U sizni qanday \"ko'rdi\"?",
+      p: [
+        "Datchik atrofdagi kattalikni o'lchaydi: harorat, yorug'lik, namlik, bosim, harakat, tovush.",
+        "Datchik signali ko'pincha analog bo'ladi. Uni kompyuter tushunadigan songa analog-raqamli o'zgartirgich (ARO') aylantiradi.",
+        "Kuzatish: tizim o'lchaydi, yozib boradi va ogohlantiradi, lekin o'zi hech narsani o'zgartirmaydi.",
+        "Kalibrlash — datchikni aniq ma'lum qiymatga moslash. Usiz butun tizim noto'g'ri ma'lumot bilan ishlaydi.",
+        "Afzalligi: tinimsiz o'lchaydi, xavfli joyda ishlaydi, charchamaydi."
+      ],
+      a: "Guruhda bitta joyni tanlang: daryo, kasalxona, muzey yoki ferma. Qaysi 3 ta datchik kerakligini, qachon ogohlantirish berishini yozing va himoya qiling.",
+      q: [
+        ["Kuzatish tizimi nima qilmaydi?", "O'lchangan narsani o'zi o'zgartirmaydi", "O'lchamaydi", "Ogohlantirmaydi", "O'zgartirish — boshqarish tizimining ishi."],
+        ["Analog-raqamli o'zgartirgich nega kerak?", "Datchik signalini kompyuter o'qiydigan songa aylantirish uchun", "Haroratni oshirish uchun", "Internetga ulanish uchun", "Kompyuter raqam bilan ishlaydi, ko'p datchiklar esa uzluksiz signal beradi."],
+        ["Muzda datchik 0 °C o'rniga 3 °C ko'rsatyapti. Nima qilish kerak?", "Kalibrlash", "Yana bitta isitkich qo'yish", "Dasturni o'chirish", "Datchik ma'lum qiymatga (erib turgan muz — 0 °C) moslanadi."]
+      ],
+      w: "Telefoningizda qanday datchiklar borligini toping va har biri qaysi ilovada ishlatilishini yozing." },
+    { t: "Boshqarish va teskari aloqa", lab: 1,
+      g: "O'quvchi o'lchash, solishtirish va harakat aylanasini chizadi, datchik buzilsa nima bo'lishini bashorat qiladi.",
+      h: "Muzlatkich ichi 4 °C ekanini qayerdan biladi va qachon ishlashni to'xtatadi?",
+      p: [
+        "Boshqarish aylanasi: datchik o'lchaydi, mikroprotsessor saqlangan qiymat bilan solishtiradi, aktuator (qurilma) harakat qiladi.",
+        "Teskari aloqa: qurilma ishi natijani o'zgartiradi, datchik yangi qiymatni o'lchaydi va aylana takrorlanadi.",
+        "Aktuator — signalni harakatga aylantiradigan qurilma: motor, klapan, isitkich.",
+        "Tizim aynan 22 °C da yonib-o'chsa, tez-tez uziladi. Shuning uchun kichik oraliq qoldiriladi: 21–23 °C.",
+        "Kompyuter faqat datchikka ishonadi. Datchik buzilsa, u xato qarorni ham xotirjam bajaraveradi."
+      ],
+      a: "Pastdagi labda ishlang. Avval taxmin yozing: datchik qotib qolsa, harorat nima bo'ladi? Keyin sinang va grafikni tushuntiring.",
+      q: [
+        ["Harorat past chiqdi. Isitkichni yoqish haqida qarorni kim qabul qiladi?", "Mikroprotsessor", "Datchik", "Isitkich", "Datchik faqat o'lchaydi, solishtirib qaror qiladigani — mikroprotsessor."],
+        ["Teskari aloqa nima?", "Natija yana o'lchanib, keyingi qarorga ta'sir qilishi", "Foydalanuvchi yozgan sharh", "Datchikni o'chirish", "Aylana shu bilan yopiladi: harakat, yangi o'lchov, yangi qaror."],
+        ["Nega 22 °C o'rniga 21–23 °C oraliq olinadi?", "Qurilma tez-tez yonib-o'chmasligi uchun", "Datchik arzon bo'lishi uchun", "Harorat tezroq oshishi uchun", "Oraliq bo'lmasa, qurilma har soniyada yonib-o'chib, tez ishdan chiqadi."]
+      ],
+      w: "Kir yuvish mashinasi yoki muzlatkich uchun boshqarish aylanasini chizing: datchik, mikroprotsessor, aktuator." }
+  ]
+});
+
+CH(4, {
+  t: "Elektron xavfsizlik, salomatlik va xavfsizlik",
+  a: "Soxta xabarni belgilaridan tanib olasiz va kompyuterda sog'liqqa zarar yetkazmay ishlaysiz.",
+  L: [
+    { t: "Shaxsiy ma'lumot va maxfiylik",
+      g: "O'quvchi qaysi ma'lumot shaxsiy ekanini biladi va uni himoya qilish yo'llarini aytadi.",
+      h: "Notanish odam ko'chada manzilingizni so'rasa, aytasizmi? Ijtimoiy tarmoqda-chi?",
+      p: [
+        "Shaxsiy ma'lumot — sizni tanib olishga yordam beradigan ma'lumot: ism, manzil, telefon, pasport, rasm, joylashuv.",
+        "Bir nechta mayda ma'lumot birga katta rasm beradi: maktab formasi, ko'cha nomi va mashg'ulot vaqti.",
+        "Himoya: maxfiylik sozlamasi, rasmda joylashuvni o'chirish, har saytga alohida parol, ikki bosqichli kirish.",
+        "Parolni va SMS kodni hech kim so'ramaydi: na bank, na maktab, na do'stingiz.",
+        "Tashkilot ham javobgar: ma'lumotni faqat rozilik bilan, kerakli hajmda yig'ishi va himoyalashi kerak."
+      ],
+      a: "O'ylab topilgan profilni ko'rib chiqing: \"Dilnoza, 5-maktab, har dushanba 17:00 da suzishga boraman, uyimiz bozor yonida\". Qaysi gapni o'chirasiz va nega?",
+      q: [
+        ["Do'stingiz SMS kodni so'rab yozdi. Nima qilasiz?", "Bermayman va o'ziga qo'ng'iroq qilaman", "Do'stim-ku, yuboraman", "Yarmini yuboraman", "Uning hisobi o'g'irlangan bo'lishi mumkin. Kod faqat sizniki."],
+        ["Qaysi biri shaxsiy ma'lumot?", "Uy manzili", "O'zbekiston poytaxti", "Suvning qaynash harorati", "Manzil aniq bir odamni topishga yordam beradi."]
+      ],
+      w: "Bitta ilovaning ruxsatlarini ko'ring (kamera, joylashuv, kontaktlar). Qaysi biri unga kerak emas?" },
+    { t: "Fishing va zararli dasturlar", lab: 1,
+      g: "O'quvchi soxta xabarning kamida 3 ta belgisini topadi va zararli dastur turlarini farqlaydi.",
+      h: "\"Tabriklaymiz, telefon yutdingiz! 10 daqiqada havolaga kiring.\" Bu xabarda nima shubhali?",
+      p: [
+        "Fishing — soxta xat yoki sayt bilan parol, karta ma'lumotini aldab olish. SMS orqali bo'lsa smishing, qo'ng'iroq orqali bo'lsa vishing deyiladi.",
+        "Farming — to'g'ri manzil yozsangiz ham sizni soxta saytga yo'naltirish.",
+        "Belgilari: shoshirish, qo'rqitish yoki yutuq, g'alati manzil, kod yoki parol so'rash, kutilmagan fayl.",
+        "Virus faylga qo'shilib tarqaladi, qurt tarmoqda o'zi tarqaladi, troyan foydali dasturga o'xshab kiradi, shifrlovchi fayllarni qulflab pul so'raydi.",
+        "Himoya: yangilanish, antivirus, zaxira nusxa va eng muhimi — bosishdan oldin to'xtab o'ylash."
+      ],
+      a: "Pastdagi labda ishlang. 6 ta xabarni \"xavfsiz\" yoki \"soxta\" deb ajrating va qaysi belgi sizni ogohlantirganini ayting.",
+      q: [
+        ["Qaysi biri fishingning eng kuchli belgisi?", "Parol yoki SMS kod so'rash", "Xatda rasm borligi", "Xat uzunligi", "Haqiqiy tashkilot parol va kodni so'ramaydi."],
+        ["O'yin deb yuklangan dastur yashirincha parollarni yig'di. Bu nima?", "Troyan", "Drayver", "Utilita", "Troyan foydali dasturga o'xshab kiradi, lekin zarar yetkazadi."]
+      ],
+      w: "Oila a'zolaringizga fishingning 3 ta belgisini tushuntiring. Ular bergan savollarni yozib keling." },
+    { t: "Salomatlik va texnika xavfsizligi",
+      g: "O'quvchi ish joyini baholaydi: sog'liq xavfi va jismoniy xavfni ajratib, choralarini aytadi.",
+      h: "Hozir qanday o'tiribsiz? O'zgartirmasdan sherigingizga qarang va 2 ta kamchilikni ayting.",
+      p: [
+        "Sog'liq xavflari: ko'z charchashi, bel va bo'yin og'rig'i, bilak zo'riqishi (takroriy harakatdan).",
+        "Chora: ekran ko'z balandligida, bel tayanchi, tirsak taxminan 90°, har 20 daqiqada ko'zni uzoqqa qaratish.",
+        "Texnika xavfi: cho'zilib yotgan kabel, bitta rozetkaga ko'p qurilma, qurilma yonidagi suv, chang va qizib ketish.",
+        "Elektr yong'inini suv bilan o'chirmang: avval tokni uzing, karbonat angidridli o'chirgichdan foydalaning, kattalarga ayting.",
+        "Sog'liq xavfi sekin to'planadi, texnika xavfi esa birdan zarar yetkazadi. Ikkalasiga chora boshqa."
+      ],
+      a: "Kompyuter sinfini \"tekshiruvchi\" bo'lib aylanib chiqing. Topilgan 5 ta xavfni jadvalga yozing: xavf, kimga, qanday tuzatiladi.",
+      q: [
+        ["Kompyuter tutayapti. Birinchi navbatda nima qilinadi?", "Tok uziladi va kattalarga aytiladi", "Ustiga suv sepiladi", "Yopib, davom ettiriladi", "Suv tok o'tkazadi, shuning uchun juda xavfli."],
+        ["Bilak zo'riqishining sababi qaysi?", "Uzoq vaqt bir xil harakatni takrorlash", "Ekran yorug'ligi", "Internet sekinligi", "Takroriy harakat pay va mushaklarni zo'riqtiradi."]
+      ],
+      w: "Uydagi ish joyingizni chizing va 3 ta o'zgarish taklif qiling." }
+  ]
+});
+
+CH(5, {
+  t: "Raqamli tengsizlik",
+  a: "Nega hamma ham texnologiyadan bir xil foydalana olmasligini modelda ko'rasiz va yechim taklif qilasiz.",
+  L: [
+    { t: "Raqamli tengsizlik va uning sabablari",
+      g: "O'quvchi raqamli tengsizlikning kamida 4 ta sababini misol bilan aytadi.",
+      h: "Uy vazifasi faqat internetda berildi. Sinfda kim uni bajara olmasligi mumkin va nega?",
+      p: [
+        "Raqamli tengsizlik — odamlarning texnologiya va internetdan foydalanish imkoniyati bir xil emasligi.",
+        "Sabablari: qurilma va internet narxi, hudud (shahar yoki chekka qishloq), yosh, ta'lim, til, imkoniyati cheklanganlik.",
+        "Qurilma borligi yetarli emas: internet va foydalanish ko'nikmasi ham kerak.",
+        "Uchta shartdan bittasi bo'lmasa, odam xizmatdan baribir foydalana olmaydi.",
+        "Tengsizlik mamlakatlar orasida ham, bitta sinf ichida ham bo'lishi mumkin."
+      ],
+      a: "Uchta o'ylab topilgan odam kartasini tuzing: chekka qishloqdagi o'quvchi, 70 yoshli buvi, ko'zi ojiz talaba. Har biri onlayn navbatga yozilishda qanday to'siqqa uchraydi?",
+      q: [
+        ["Buvining telefoni va interneti bor, lekin xizmatdan foydalana olmaydi. Asosiy sabab?", "Ko'nikma yetishmasligi", "Qurilma yo'qligi", "Hudud", "Uchta shartdan biri — ko'nikma — yetishmayapti."],
+        ["Qaysi biri raqamli tengsizlikka misol?", "Qishloqda tez internet yo'qligi", "Telefon rangi yoqmasligi", "Ikki xil brauzer borligi", "Imkoniyat odam yashaydigan joyga qarab farq qilyapti."],
+        ["Sayt faqat ingliz tilida. Bu kimga to'siq?", "Ingliz tilini bilmaganlarga", "Tez internetga ega odamlarga", "Hech kimga", "Til ham raqamli tengsizlik sababi bo'la oladi."]
+      ],
+      w: "Oilangizdagi 3 avlod vakilidan qaysi raqamli xizmatdan foydalanishini so'rang va farqlarini yozing." },
+    { t: "Oqibatlari va kamaytirish yo'llari", lab: 1,
+      g: "O'quvchi cheklangan mablag'ni qayerga sarflash foydaliroq ekanini model yordamida asoslaydi.",
+      h: "Sizda bitta tanlov bor: maktabga 30 ta planshet yoki yuqori tezlikdagi internet. Qaysi biri?",
+      p: [
+        "Oqibatlari: ta'limda ortda qolish, ish topish qiyinlashishi, onlayn xizmat va chegirmalardan mahrum bo'lish.",
+        "Davlat va tashkilotlar yo'llari: chekka hududga aloqa, umumiy kompyuter markazlari, bepul kurslar, arzon tariflar.",
+        "Ishlab chiquvchilar yo'llari: katta yozuv, ekran o'quvchi dastur, ona tili, sekin internetda ham ochiladigan sayt.",
+        "Eng zaif bo'g'in natijani belgilaydi: ko'nikma past bo'lsa, qurilma olib berish kam foyda beradi.",
+        "Shuning uchun avval qaysi shart yetishmayotganini o'lchash kerak."
+      ],
+      a: "Pastdagi labda ishlang. 10 ball mablag'ni qurilma, internet va ko'nikma orasida taqsimlang. Eng ko'p o'quvchini darsga ulagan guruh yutadi.",
+      q: [
+        ["Hamma o'quvchida planshet bor, internet esa 40 foizida. Mablag' avval nimaga?", "Internetga", "Yana planshetga", "Planshet g'ilofiga", "Eng zaif shart — internet, u natijani cheklab turibdi."],
+        ["Sayt yaratuvchi tengsizlikni qanday kamaytiradi?", "Sahifani yengil va o'qishga qulay qiladi", "Faqat yangi telefonlarga moslaydi", "Matn o'rniga faqat video qo'yadi", "Yengil sahifa eski telefon va sekin internetda ham ochiladi."],
+        ["Raqamli tengsizlikning ta'limdagi oqibati?", "Ba'zi o'quvchilar ortda qoladi", "Hamma bir xil o'qiydi", "Darslar bekor bo'ladi", "Onlayn materialdan foydalana olmagan o'quvchi imkoniyatini yo'qotadi."]
+      ],
+      w: "Mahallangizdagi raqamli tengsizlikni kamaytirish uchun bir sahifalik taklif yozing: muammo, yechim, kim bajaradi." }
+  ]
+});
+
+CH(6, {
+  t: "Tarmoqlardan foydalanish",
+  a: "Tarmoq turlarini farqlaysiz va fayl necha soniyada yuklanishini o'zingiz hisoblaysiz.",
+  L: [
+    { t: "LAN, WAN, internet va veb",
+      g: "O'quvchi lokal va global tarmoqni, internet bilan vebni farqlaydi.",
+      h: "Internet o'chib qolsa, sinfdagi printerga hujjat yuborsa bo'ladimi?",
+      p: [
+        "LAN (lokal tarmoq): bitta bino yoki maktab ichida. Printer va fayllarni birga ishlatish uchun.",
+        "WAN (global tarmoq): shaharlar va mamlakatlarni bog'laydi. Eng kattasi — internet.",
+        "Internet — tarmoqlar tarmog'i, ya'ni yo'llar. Veb — shu yo'lda ochiladigan sahifalar, ya'ni xizmatlardan biri.",
+        "Elektron pochta va videoqo'ng'iroq ham internetdan foydalanadi, lekin ular veb sahifa emas.",
+        "Shuning uchun internet uzilsa ham, LAN ichidagi printer ishlayveradi."
+      ],
+      a: "Maktabning tarmoq xaritasini chizing: qaysi qurilmalar bor, qaysi biri LAN ichida, internetga qayerdan chiqiladi?",
+      q: [
+        ["Veb va internet farqi nimada?", "Veb — internet ustida ishlaydigan xizmatlardan biri", "Ular bir narsa", "Veb faqat telefonda ishlaydi", "Internet tarmoq, veb esa sahifalar tizimi."],
+        ["Bitta maktab binosidagi kompyuterlar tarmog'i?", "LAN", "WAN", "Veb", "Kichik hududdagi tarmoq lokal deyiladi."]
+      ],
+      w: "Bir kunda internetning qaysi xizmatlaridan foydalanganingizni sanang. Nechtasi veb, nechtasi boshqa?" },
+    { t: "Intranet, ekstranet va VPN",
+      g: "O'quvchi kimga qaysi tarmoq ochiq ekanini aytadi va VPN vazifasini tushuntiradi.",
+      h: "Maktabning elektron jurnalini kim ko'rishi kerak: hamma odammi, ota-onalarmi, faqat o'qituvchilarmi?",
+      p: [
+        "Intranet — faqat tashkilot xodimlari uchun ichki tarmoq: ichki hujjat, jadval, e'lon.",
+        "Ekstranet — intranetning bir qismi tashqaridagi tanlangan odamlarga ochilgani: ota-ona, hamkor korxona.",
+        "Internet hammaga ochiq, intranet va ekstranetga esa kirish huquqi kerak.",
+        "VPN internet ustida shifrlangan \"tunnel\" ochadi: xodim uydan ham ichki tarmoqqa xavfsiz ulanadi.",
+        "VPN aloqa yo'lini himoyalaydi, lekin virusdan yoki soxta saytdan saqlamaydi."
+      ],
+      a: "Maktab uchun jadval tuzing: baholar, dars jadvali, xodimlar maoshi, maktab yangiliklari. Har biri intranet, ekstranet yoki ochiq saytda bo'lsinmi?",
+      q: [
+        ["Ota-onaga faqat farzandi bahosini ko'rsatadigan kirish. Bu nima?", "Ekstranet", "Ochiq internet", "LAN kabeli", "Ichki tizimning bir qismi tashqaridagi tanlangan odamga ochilgan."],
+        ["VPN nimani himoyalaydi?", "Internet orqali o'tayotgan ma'lumotni", "Kompyuterni suvdan", "Har qanday virusdan", "U ma'lumot yo'lini shifrlaydi, xolos."]
+      ],
+      w: "Bitta tashkilotni tanlang va unga intranetda kerak bo'ladigan 4 ta narsani yozing." },
+    { t: "Tarmoq tezligi", lab: 1,
+      g: "O'quvchi bit va baytni farqlab, yuklash vaqtini hisoblaydi.",
+      h: "Provayder \"100 megabit\" deydi, fayl esa sekundiga 12 megabaytda yuklanadi. Kim aldayapti?",
+      p: [
+        "Fayl hajmi baytda, tarmoq tezligi bitda o'lchanadi. 1 bayt = 8 bit.",
+        "Yuklash vaqti = fayl hajmi (MB) × 8 ÷ tezlik (Mbit/s).",
+        "Misol: 100 MB fayl, 50 Mbit/s. 100 × 8 ÷ 50 = 16 soniya.",
+        "Tezlik foydalanuvchilar orasida bo'linadi: 10 kishi yuklasa, har biriga taxminan o'ndan biri tegadi.",
+        "O'tkazuvchanlik — bir soniyada o'tadigan ma'lumot. Kechikish — javobgacha ketgan vaqt. O'yin uchun kechikish, kino uchun o'tkazuvchanlik muhimroq."
+      ],
+      a: "Pastdagi labda ishlang. Avval daftarda hisoblang, keyin modelda tekshiring. Nega real hayotda natija sekinroq chiqadi?",
+      q: [
+        ["200 MB fayl, tezlik 100 Mbit/s. Necha soniya?", "16", "2", "20", "200 × 8 ÷ 100 = 16. Baytni bitga aylantirishni unutmang."],
+        ["Onlayn o'yinda harakat kech yetib boryapti. Qaysi ko'rsatkich yomon?", "Kechikish", "Fayl hajmi", "Ekran o'lchami", "Kechikish — signal borib kelguncha ketgan vaqt."]
+      ],
+      w: "Uydagi internet tezligini o'lchang (ruxsat so'rab) va 1 GB faylni necha daqiqada yuklashini hisoblang." }
+  ]
+});
+
+CH(7, {
+  t: "Ekspert tizimlar",
+  a: "Qoidalar yozib, mutaxassis kabi maslahat beradigan kichik tizim yaratasiz.",
+  L: [
+    { t: "Ekspert tizim qanday tuzilgan",
+      g: "O'quvchi ekspert tizimning 5 qismini va har birining vazifasini aytadi.",
+      h: "Shifokor sizga savol beradi, keyin tashxis qo'yadi. U savollarni tasodifan tanlaydimi?",
+      p: [
+        "Ekspert tizim mutaxassis bilimidan foydalanib maslahat beradi: tashxis, nosozlik topish, kredit bahosi.",
+        "Bilimlar bazasi — dalillar va \"AGAR … BO'LSA, U HOLDA …\" ko'rinishidagi qoidalar.",
+        "Xulosa mexanizmi — qoidalarni javoblarga solishtirib, xulosa chiqaradigan qism.",
+        "Foydalanuvchi interfeysi savol beradi, tushuntirish tizimi esa nega bunday xulosa chiqqanini aytadi.",
+        "Bilimlar bazasi muharriri orqali mutaxassis yangi qoida qo'shadi. Kamchiligi: tizim faqat yozilgan qoidalarni biladi va xato qoidadan xato xulosa chiqaradi."
+      ],
+      a: "\"Gul nega so'lidi?\" mavzusida 4 ta AGAR–U HOLDA qoida yozing. Sherigingiz savol berib, qoidalaringiz bilan javob topsin.",
+      q: [
+        ["Qoidalarni javoblarga solishtirib xulosa chiqaradigan qism?", "Xulosa mexanizmi", "Foydalanuvchi interfeysi", "Bilimlar bazasi muharriri", "Bilimlar bazasi qoidani saqlaydi, xulosa mexanizmi uni ishlatadi."],
+        ["Tizim: \"Batareya deb o'yladim, chunki ekran yonmayapti\". Bu qaysi qism?", "Tushuntirish tizimi", "Bilimlar bazasi", "Drayver", "U xulosaga qanday kelinganini ko'rsatadi."],
+        ["Ekspert tizim kamchiligi qaysi?", "Qoidasi yozilmagan holatni bilmaydi", "Tez charchaydi", "Bilimni unutib qo'yadi", "U faqat bazadagi dalil va qoidalarga tayanadi."]
+      ],
+      w: "Tanish mutaxassisdan (usta, shifokor, dehqon) 3 ta savol so'rab, ularning bilimini 3 ta qoidaga aylantiring." },
+    { t: "To'g'ri va teskari zanjir", lab: 1,
+      g: "O'quvchi dalildan xulosaga va xulosadan dalilga borishni farqlaydi, o'z qoidasini sinaydi.",
+      h: "Izquvar izlardan jinoyatchini topadimi yoki gumondordan boshlab dalil qidiradimi?",
+      p: [
+        "To'g'ri zanjir: dalillardan boshlanadi va qoidalar bo'yicha yangi xulosalar chiqariladi. \"Nima ma'lum? Demak, …\"",
+        "Teskari zanjir: taxmindan (maqsaddan) boshlanadi va uni tasdiqlaydigan dalil qidiriladi. \"Batareya deb o'ylaymiz. Buning uchun nima rost bo'lishi kerak?\"",
+        "To'g'ri zanjir kuzatish va rejalashda, teskari zanjir tashxisda qulay.",
+        "Bitta qoida xulosasi boshqa qoidaga dalil bo'lishi mumkin — shuning uchun \"zanjir\" deyiladi.",
+        "Qoidalar bir-biriga zid bo'lsa, natija ishonchsiz. Shuning uchun har bir qoida sinab ko'riladi."
+      ],
+      a: "Pastdagi labda ishlang. Tayyor qoidalar bilan sinab ko'ring, keyin o'zingiz bitta yangi qoida qo'shing va u ishlaydigan dalillarni toping.",
+      q: [
+        ["Tizim \"router buzilgan\" deb taxmin qilib, tasdiq qidiryapti. Bu nima?", "Teskari zanjir", "To'g'ri zanjir", "Paketli ishlov", "U maqsaddan (taxmindan) dalilga qarab yuryapti."],
+        ["To'g'ri zanjir nimadan boshlanadi?", "Ma'lum dalillardan", "Yakuniy xulosadan", "Interfeys rangidan", "Dalillar qoidalarni birin-ketin ishga tushiradi."],
+        ["Qoida: AGAR A VA B, U HOLDA C. Faqat A ma'lum. Natija?", "C haqida xulosa chiqmaydi", "C rost", "C yolg'on", "\"VA\" ikkala shartni ham talab qiladi. Bittasi noma'lum bo'lsa, qoida ishlamaydi."]
+      ],
+      w: "Labdagi kabi 5 ta qoidali o'z tizimingizni qog'ozda tuzing. Mavzu: \"Qaysi to'garakka yozilay?\"" }
+  ]
+});
+
+CH(8, {
+  t: "Elektron jadvallar",
+  a: "Formula yozasiz, uni nusxalaysiz va jadvalni o'zi hisoblaydigan qilasiz.",
+  L: [
+    { t: "Jadval tuzilishi va birinchi formula",
+      g: "O'quvchi katak manzilini aytadi va katak manzillari bilan formula yozadi.",
+      h: "Do'konda 30 xil mahsulot bor. Bittasining narxi o'zgardi. Kalkulyatorda hammasini qayta hisoblaysizmi?",
+      p: [
+        "Ustun harf bilan, qator raqam bilan belgilanadi. Katak manzili: `B3`. Katakchalar guruhi — diapazon: `B2:B6`.",
+        "Katakda matn, son yoki formula turadi. Formula doim `=` bilan boshlanadi.",
+        "`=12*3` ishlaydi, lekin `=B2*C2` yaxshiroq: katak o'zgarsa, natija ham o'zi yangilanadi.",
+        "Amallar tartibi matematikadagidek: avval qavs, keyin daraja `^`, keyin `*` va `/`, oxirida `+` va `-`.",
+        "Qator, ustun va varaqlarga aniq nom berish jadvalni boshqalar ham tushunishiga yordam beradi."
+      ],
+      a: "Sinfdagi kompyuterda yoki daftarda 5 ta mahsulotli chek tuzing: nomi, narxi, soni. Jami ustuniga formula yozing. Bitta narxni o'zgartirib, nima yangilanganini kuzating.",
+      q: [
+        ["Qaysi yozuv formula?", "=B2*C2", "B2*C2", "Jami", "Formula tenglik belgisi bilan boshlanadi, aks holda u oddiy matn."],
+        ["B2 = 2, C2 = 3. `=B2+C2*4` natijasi?", "14", "20", "24", "Avval ko'paytirish: 3 × 4 = 12, keyin 2 + 12 = 14."]
+      ],
+      w: "Oilangizning bir haftalik xaridini jadvalga kiriting va jami summani formula bilan hisoblang." },
+    { t: "Nisbiy va mutlaq manzil",
+      g: "O'quvchi formulani nusxalaganda nima o'zgarishini bashorat qiladi va `$` ni joyida ishlatadi.",
+      h: "\"Chapdagi qo'shningga ber\" va \"Alisherga ber\" degan topshiriq farqi nimada? Ikkalasini 3 kishi bajarsin.",
+      p: [
+        "Nisbiy manzil `A1` nusxalanganda siljiydi: pastga bitta katak — `A2`. Bu \"chapdagi qo'shni\" kabi.",
+        "Mutlaq manzil `$A$1` hech qachon siljimaydi. Bu \"Alisher\" kabi aniq joy.",
+        "Aralash manzil: `$A1` da ustun, `A$1` da qator qotadi.",
+        "Umumiy qiymat (dollar kursi, chegirma foizi) bitta katakda turadi va unga `$` bilan murojaat qilinadi.",
+        "Ko'p uchraydigan xato: `$` unutiladi va nusxalangan formulalar bo'sh katakka qarab 0 chiqaradi."
+      ],
+      a: "Ko'paytirish jadvalini bitta formula bilan tuzing: birinchi qator va birinchi ustunda 1–9, B2 ga `=$A2*B$1` yozib, hammasiga nusxalang. Nega `$` aynan shu joylarda?",
+      q: [
+        ["D2 dagi `=B2*$F$1` formulasi D3 ga nusxalandi. Nima bo'ladi?", "=B3*$F$1", "=B3*$F$2", "=B2*$F$1", "B2 nisbiy, shuning uchun siljidi. $F$1 qotib turadi."],
+        ["Faqat ustun qotishi uchun qanday yoziladi?", "$A1", "A$1", "$A$1", "Dollar belgisi o'zidan keyingi qismni qotiradi."]
+      ],
+      w: "Dollar kursi bitta katakda turgan jadval tuzing: 5 ta narsa narxi dollarda va so'mda." },
+    { t: "Funksiyalar: SUM, AVERAGE, IF",
+      g: "O'quvchi diapazon bilan ishlaydigan funksiyalarni va shartli `IF` ni qo'llaydi.",
+      h: "Sinf jurnalida 30 ta baho. O'rtachasini, eng yuqorisini va nechta \"5\" borligini 1 daqiqada topa olasizmi?",
+      p: [
+        "`SUM(B2:B6)` yig'indi, `AVERAGE` o'rtacha, `MIN` va `MAX` eng kichik va eng katta, `COUNT` sonlar soni.",
+        "`IF(shart; rost bo'lsa; yolg'on bo'lsa)`: `=IF(B2>=55;\"O'tdi\";\"Qoldi\")`.",
+        "Shartlarni `AND` va `OR` bilan birlashtirish mumkin: `=IF(AND(B2>=55;C2>=55);\"O'tdi\";\"Qoldi\")`.",
+        "`COUNTIF(B2:B6;\">=86\")` shartga mos kataklarni sanaydi, `SUMIF` esa mos qatorlarni qo'shadi.",
+        "Ajratuvchi belgi dastur sozlamasiga bog'liq: ayrim kompyuterda `;`, ayrimida `,` yoziladi."
+      ],
+      a: "Sinf 10 ta o'ylab topilgan ball yozsin. Guruhlar poyga qiladi: o'rtacha, eng yuqori, 55 dan past nechta. Har javob formula bilan bo'lsin.",
+      q: [
+        ["B2 = 60. `=IF(B2>=55;\"O'tdi\";\"Qoldi\")` nima chiqaradi?", "O'tdi", "Qoldi", "60", "60 ≥ 55 — shart rost, shuning uchun birinchi natija chiqadi."],
+        ["55 dan past baholar sonini qaysi formula topadi?", "=COUNTIF(B2:B11;\"<55\")", "=SUM(B2:B11)", "=MIN(B2:B11)", "COUNTIF shartga mos kataklarni sanaydi."]
+      ],
+      w: "Fanlaringizdan 6 ta baho kiriting: o'rtacha, eng yuqori va \"yaxshilash kerak\" izohini IF bilan chiqaring." },
+    { t: "VLOOKUP va jadvaldan qidirish", lab: 1,
+      g: "O'quvchi kod bo'yicha qiymatni `VLOOKUP` bilan topadi va aniq moslikni tanlaydi.",
+      h: "Kassir shtrix-kodni o'qitadi va narx o'zi chiqadi. Kompyuter narxni qayerdan topdi?",
+      p: [
+        "`VLOOKUP(nimani; qayerdan; nechanchi ustun; FALSE)` jadvalning birinchi ustunidan qidiradi.",
+        "Misol: `=VLOOKUP(A2;$F$2:$H$5;3;FALSE)` — A2 dagi kodni F ustunidan topib, 3-ustundagi qiymatni oladi.",
+        "`FALSE` — aynan bir xil kod kerak. `TRUE` esa oraliqlar uchun va jadval tartiblangan bo'lishi shart.",
+        "Qidiruv jadvali `$` bilan qotiriladi, aks holda nusxalaganda pastga siljib ketadi.",
+        "`#N/A` xatosi \"topilmadi\" degani. Ko'pincha sababi: ortiqcha bo'sh joy yoki kod yo'qligi."
+      ],
+      a: "Pastdagi labda topshiriqlarni tartib bilan bajaring. Avval formulani daftarga yozib ko'ring, keyin katakka kiriting.",
+      q: [
+        ["Kod bo'yicha narx topishda oxirgi qism nega `FALSE`?", "Aynan bir xil kod topilishi uchun", "Tezroq ishlashi uchun", "Natija matn bo'lishi uchun", "TRUE yaqin qiymatni qaytaradi, kod uchun bu xato narx degani."],
+        ["`#N/A` chiqdi. Birinchi nimani tekshirasiz?", "Kod jadvalda bormi", "Ekran yorug'ligini", "Katak rangini", "Bu xato qidirilgan qiymat topilmaganini bildiradi."]
+      ],
+      w: "Maktab oshxonasi menyusini tuzing: kod, taom, narx. Kod yozilganda narx o'zi chiqsin." },
+    { t: "Ma'lumotni tekshirish, saralash va diagramma",
+      g: "O'quvchi kataklarga cheklov qo'yadi, ma'lumotni saralaydi va savolga mos diagramma tanlaydi.",
+      h: "Bitta jadvaldan uch xil diagramma chizildi va uch xil xulosa chiqdi. Qaysi biri to'g'ri?",
+      p: [
+        "Data validation katakka faqat ruxsat etilgan qiymatni kiritadi: 1–5 oralig'i, ro'yxatdan tanlash, sana.",
+        "Shartli formatlash muhim katakni ajratadi: 55 dan past ball qizil bo'lsin.",
+        "Saralash qatorlarni tartiblaydi, filtr esa mos kelmaganini vaqtincha yashiradi (o'chirmaydi).",
+        "Diagramma savolga qarab tanlanadi: taqqoslash — ustunli, vaqt bo'yicha o'zgarish — chiziqli, butunning ulushi — doiraviy.",
+        "Diagrammada sarlavha, o'qlar nomi va birligi bo'lsin. O'q 0 dan boshlanmasa, farq katta bo'lib ko'rinadi."
+      ],
+      a: "Bitta ma'lumotdan (oylik harorat) ustunli va chiziqli diagramma chizing. Qaysi biri savolga yaxshi javob beradi? Endi o'qni 0 dan emas, 20 dan boshlab, nima o'zgarganini muhokama qiling.",
+      q: [
+        ["Yil davomidagi harorat o'zgarishini qaysi diagramma yaxshi ko'rsatadi?", "Chiziqli", "Doiraviy", "Jadvalning o'zi", "Chiziq vaqt bo'yicha o'zgarishni ko'rsatadi."],
+        ["Filtr qo'yildi va 20 qator ko'rinmay qoldi. Ular qayerda?", "Yashirilgan, o'chirilmagan", "Butunlay o'chgan", "Boshqa faylda", "Filtr olib tashlansa, hamma qator qaytadi."]
+      ],
+      w: "Bir haftalik uyqu soatingizni yozing, mos diagramma chizing va bitta xulosa yozing." },
+    { t: "Model tuzish: \"agar shunday bo'lsa-chi?\"",
+      g: "O'quvchi kirish qiymatini ajratib, jadval modelida turli holatlarni sinaydi va modelni tekshiradi.",
+      h: "Maktab yarmarkasida limonad sotmoqchisiz. Nechta stakan sotsangiz, zarar ko'rmaysiz?",
+      p: [
+        "Model — haqiqiy holatning hisoblanadigan soddalashtirilgan ko'rinishi: narx, xarajat, foyda.",
+        "Kirish qiymatlari alohida turadi (narx, son), formulalar ularga murojaat qiladi. Shunda holatni almashtirish oson.",
+        "What-if tahlil: \"narx 5000 bo'lsa-chi?\" Goal Seek esa teskari ishlaydi: kerakli natija uchun kirish qiymatini topadi.",
+        "Modelni sinash: oddiy, chegaraviy (0) va noto'g'ri (−5) qiymatlarni kiritib, natijani qo'lda hisob bilan solishtiring.",
+        "Modelning cheklovi: u faqat siz kiritgan omillarni hisobga oladi. Ob-havo yomg'irli bo'lishini bilmaydi."
+      ],
+      a: "Limonad modelini tuzing: doimiy xarajat 60 000 so'm, bitta stakan tannarxi 2 000 so'm, sotuv narxi 5 000 so'm. Zarar ko'rmaslik uchun nechta stakan kerak? (Javob: 20.)",
+      q: [
+        ["Kerakli foyda uchun sotuv sonini topadigan vosita?", "Goal Seek", "Filtr", "Shartli formatlash", "U natijadan kirish qiymatiga qarab hisoblaydi."],
+        ["Nega narx formulaning ichiga yozilmaydi?", "O'zgarganda bitta katakni almashtirish kifoya bo'lishi uchun", "Formula uzunroq bo'lishi uchun", "Fayl rangli bo'lishi uchun", "Kirish qiymati alohida katakda tursa, model oson o'zgaradi."]
+      ],
+      w: "Telefon uchun pul yig'ish modelini tuzing: narx, oylik jamg'arma, necha oy. Ikki holatni solishtiring." }
+  ]
+});
+
+CH(9, {
+  t: "Ma'lumotlar bazasi va fayl tushunchasi",
+  a: "Bitta chalkash jadvalni tartibli bazaga aylantirasiz va so'rov bilan javob topasiz.",
+  L: [
+    { t: "Jadval, yozuv, maydon va ma'lumot turi",
+      g: "O'quvchi jadval qismlarini nomlaydi va maydonga mos ma'lumot turini tanlaydi.",
+      h: "Telefon raqamini son deb saqlasak, 0 bilan boshlangan raqamga nima bo'ladi?",
+      p: [
+        "Jadval bitta narsa haqida (O'quvchi). Qator — yozuv: bitta o'quvchi. Ustun — maydon: uning ismi, sinfi.",
+        "Ma'lumot turlari: matn, butun son, o'nli son, sana/vaqt, mantiqiy (ha/yo'q).",
+        "Tur ishga qarab tanlanadi: hisoblanmaydigan raqam (telefon, pasport) — matn.",
+        "Birlamchi kalit har bir yozuvni yagona qiladi: o'quvchi ID si. Ism kalit bo'la olmaydi, chunki takrorlanadi.",
+        "To'g'ri tur xatoni kamaytiradi va saralashni to'g'ri qiladi: matnda \"10\" soni \"9\" dan oldin turadi."
+      ],
+      a: "Maktab kutubxonasi uchun \"Kitob\" jadvalini loyihalang: 6 ta maydon, har biriga tur va bitta namuna. Kalitni belgilang.",
+      q: [
+        ["Telefon raqami uchun eng mos tur?", "Matn", "Butun son", "Sana", "U bilan hisoblanmaydi va boshidagi 0 yo'qolmasligi kerak."],
+        ["Nega ism birlamchi kalit bo'la olmaydi?", "Ikki kishining ismi bir xil bo'lishi mumkin", "Ism uzun bo'ladi", "Ism matn turida", "Kalit har bir yozuvni yagona qilib ajratishi shart."]
+      ],
+      w: "Sevimli o'yiningiz yoki ilovangiz qanday jadval saqlashi mumkin? 5 maydon va turini yozing." },
+    { t: "Jadvallar bog'lanishi",
+      g: "O'quvchi birga-bir, birga-ko'p va ko'pga-ko'p bog'lanishni ajratadi, tashqi kalitni ko'rsatadi.",
+      h: "Bitta o'qituvchi 5 sinfga dars beradi. Uning telefon raqamini 5 joyga yozish kerakmi?",
+      p: [
+        "Tashqi kalit — boshqa jadvaldagi birlamchi kalitga ishora: O'quvchi jadvalidagi SinfID.",
+        "Birga-ko'p: bitta sinf — ko'p o'quvchi. Eng ko'p uchraydi. Tashqi kalit \"ko'p\" tomonda turadi.",
+        "Birga-bir: bitta davlat — bitta poytaxt.",
+        "Ko'pga-ko'p: o'quvchi va to'garak. Uni to'g'ridan-to'g'ri bog'lab bo'lmaydi, orada uchinchi jadval kerak (A'zolik).",
+        "Referensial yaxlitlik: mavjud bo'lmagan sinfga o'quvchi yozib bo'lmaydi, ichida o'quvchisi bor sinfni o'chirib bo'lmaydi."
+      ],
+      a: "Kartochkalarda O'quvchi, To'garak, O'qituvchi, Sinf jadvallarini yozing. Ip yoki chiziq bilan bog'lang va har chiziqqa 1:1, 1:N yoki N:N belgisini qo'ying.",
+      q: [
+        ["Sinf va o'quvchi orasidagi bog'lanish?", "Birga-ko'p", "Birga-bir", "Ko'pga-ko'p", "Bitta sinfda ko'p o'quvchi, har o'quvchi esa bitta sinfda."],
+        ["O'quvchi ko'p to'garakka, to'garak ko'p o'quvchiga ega. Nima kerak?", "Oradagi uchinchi jadval", "Bitta katta jadval", "Hech narsa", "Ko'pga-ko'p bog'lanish ikkita birga-ko'pga ajratiladi."]
+      ],
+      w: "Kinoteatr uchun Film, Zal, Seans jadvallarini chizing va bog'lanish turini yozing." },
+    { t: "Normallashtirish",
+      g: "O'quvchi takrorni topadi va jadvalni 1NF, 2NF, 3NF bosqichlari bilan ajratadi.",
+      h: "Jadvalda \"10-A, Karimova\" 28 marta yozilgan. Sinf rahbari almashdi. Nechta joyni tuzatasiz va bittasini unutsangiz-chi?",
+      p: [
+        "Takror ma'lumot xavfli: bir joyda tuzatilib, boshqa joyda eski qolsa, baza o'ziga zid bo'ladi.",
+        "1NF: har katakda bitta qiymat. \"Futbol, shaxmat\" bitta katakda turmaydi, har yozuvning kaliti bor.",
+        "2NF: 1NF va kalit bo'lmagan maydon butun kalitga bog'liq (murakkab kalitning yarmiga emas).",
+        "3NF: 2NF va maydon boshqa kalitsiz maydonga bog'liq emas. O'quvchi → Sinf → Sinf rahbari zanjiri ajratiladi.",
+        "Natija: har bir dalil faqat bir joyda. Kamchiligi: javob olish uchun jadvallarni birlashtirish kerak."
+      ],
+      a: "Doskada \"O'quvchi, Sinf, Sinf rahbari, To'garaklar\" jadvalini chizing. Bosqichma-bosqich 1NF, 2NF, 3NF ga keltiring. Oxirida nechta jadval chiqdi?",
+      q: [
+        ["Bitta katakda \"futbol, shaxmat\" turibdi. Qaysi qoida buzilgan?", "1NF", "2NF", "3NF", "1NF har katakda faqat bitta qiymat bo'lishini talab qiladi."],
+        ["O'quvchi jadvalida sinf rahbari ham yozilgan. Qaysi bosqich buni ajratadi?", "3NF", "1NF", "Hech biri", "Rahbar o'quvchiga emas, sinfga bog'liq — bu kalitsiz maydon orqali bog'lanish."]
+      ],
+      w: "Do'kon chekini jadvalga yozib, uni 3NF ga keltiring: Mijoz, Buyurtma, Mahsulot, Buyurtma qatori." },
+    { t: "So'rovlar", lab: 1,
+      g: "O'quvchi bir va bir necha shartli so'rov tuzadi, `AND` va `OR` farqini tushuntiradi.",
+      h: "Sinfda \"qiz bola VA futbolchi\"lar tursin. Endi \"qiz bola YOKI futbolchi\"lar tursin. Qaysi safar ko'p odam turdi?",
+      p: [
+        "So'rov jadvaldan faqat kerakli yozuv va maydonlarni chiqaradi. Asl ma'lumot o'zgarmaydi.",
+        "Solishtirish: `=`, `<>`, `<`, `>`, `<=`, `>=`. Matn qismi: `LIKE 'A%'` — A bilan boshlanadi.",
+        "`AND` — ikkala shart ham rost, natija kamayadi. `OR` — kamida bittasi rost, natija ko'payadi.",
+        "Hisoblanadigan so'rov: guruhlab sanash, o'rtacha topish (`COUNT`, `AVG`, `GROUP BY`).",
+        "Parametrli so'rov har safar qiymatni so'raydi: \"Qaysi sinf?\" Bitta so'rov hamma sinfga yetadi."
+      ],
+      a: "Pastdagi labda ishlang. Avval nechta yozuv chiqishini ko'z bilan sanab taxmin qiling, keyin so'rovni bajaring.",
+      q: [
+        ["\"10-A sinfdagi a'lochilar\" uchun qaysi bog'lovchi?", "AND", "OR", "NOT", "Yozuv ikkala shartga ham mos kelishi kerak."],
+        ["So'rov bajarilgach, jadvaldagi qolgan yozuvlar nima bo'ladi?", "O'zgarmaydi", "O'chadi", "Boshqa faylga ko'chadi", "Tanlash so'rovi faqat ko'rsatadi."]
+      ],
+      w: "\"Kitob\" jadvaliga 5 ta savol yozing va har birini shart ko'rinishiga keltiring." },
+    { t: "Forma, hisobot, fayl turlari va kirish usullari",
+      g: "O'quvchi forma va hisobot vazifasini ajratadi, fayl turi va faylga kirish usulini tanlaydi.",
+      h: "Kutubxonachi 40 ustunli jadvalga to'g'ridan-to'g'ri yozsa, nima xato ketishi mumkin?",
+      p: [
+        "Forma — ma'lumot kiritish oynasi: aniq yorliq, tanlov ro'yxati, tekshiruv. Hisobot — natijani o'qish va chop etish uchun.",
+        "Umumiy fayl formatlari (`csv`, `txt`, `rtf`) turli dasturda ochiladi. Maxsus formatlar esa ko'proq imkoniyat saqlaydi.",
+        "Ketma-ket kirish: yozuvlar boshidan birma-bir o'qiladi. Hammasini qayta ishlashga qulay (oylik).",
+        "Indeksli va to'g'ridan-to'g'ri kirish: kerakli yozuvga tez o'tadi. Bitta yozuvni izlashga qulay (bilet).",
+        "Baza boshqaruvi (MBBT) foydalanuvchi huquqi, zaxira nusxa va bir vaqtda ishlashni ta'minlaydi."
+      ],
+      a: "Kutubxona uchun kitob qo'shish formasini qog'ozda chizing. Qaysi maydon ro'yxatdan tanlanadi, qaysi biri o'zi to'ladi? Qo'shni guruh xato kiritishga urinib ko'rsin.",
+      q: [
+        ["10 000 xodimning hammasiga oylik hisoblash. Qaysi kirish usuli?", "Ketma-ket", "To'g'ridan-to'g'ri", "Tasodifiy", "Hamma yozuv baribir navbat bilan o'qiladi."],
+        ["Ma'lumotni boshqa dasturga o'tkazish uchun qulay format?", "csv", "exe", "jpg", "csv oddiy matn, uni deyarli har qanday jadval dasturi ochadi."]
+      ],
+      w: "Maktabdagi bitta qog'oz blankani toping va uni elektron formaga aylantirib chizing." }
+  ]
+});
+
+CH(10, {
+  t: "Audio va videofaylni tahrirlash",
+  a: "Tovush raqamga qanday aylanishini eshitasiz, fayl hajmini hisoblaysiz va qisqa rolik montaj qilasiz.",
+  L: [
+    { t: "Tovush qanday raqamga aylanadi", lab: 1,
+      g: "O'quvchi diskretlash chastotasi va razryad ta'sirini tushuntiradi, audio hajmini hisoblaydi.",
+      h: "Telefonda yozilgan ovozingiz nega boshqacharoq eshitiladi? Tovushni raqam bilan qanday yozib olish mumkin?",
+      p: [
+        "Tovush — havo tebranishi. Kompyuter uning balandligini soniyada ming marta o'lchab yozadi.",
+        "Diskretlash chastotasi — bir soniyadagi o'lchovlar soni: 44 100 Hz. Kam bo'lsa, tovush bo'g'iq chiqadi.",
+        "Razryad (bit chuqurligi) — har o'lchovning aniqligi: 16 bit. Kam bo'lsa, shovqin qo'shiladi.",
+        "Hajm (bit) = chastota × razryad × kanal × soniya. Baytga o'tish uchun 8 ga bo'linadi.",
+        "Siqish: yo'qotishli (MP3 — kichik, ozgina sifat yo'qoladi) va yo'qotishsiz (FLAC — asl holiga qaytadi)."
+      ],
+      a: "Pastdagi labda ishlang. Chastotani va razryadni kamaytirib, to'lqin ham, tovush ham qanday o'zgarishini solishtiring.",
+      q: [
+        ["Chastota 2 baravar oshsa, siqilmagan fayl hajmi?", "2 baravar oshadi", "O'zgarmaydi", "Yarmiga kamayadi", "Hajm o'lchovlar soniga to'g'ri proporsional."],
+        ["MP3 qanday siqish turi?", "Yo'qotishli", "Yo'qotishsiz", "Shifrlash", "U quloq kam sezadigan qismni butunlay olib tashlaydi."]
+      ],
+      w: "Telefoningizda 10 soniya ovoz yozing, fayl turi va hajmini toping. Siqilmagan holatda qancha bo'lishini hisoblang." },
+    { t: "Audio montaj",
+      g: "O'quvchi qirqish, fade, normallashtirish va shovqin tozalashni o'rniga qarab ishlatadi.",
+      h: "Radio lavhasida suhbatdosh 40 soniya o'ylab qoldi. Tinglovchi buni eshitishi kerakmi?",
+      p: [
+        "Qirqish (trim) keraksiz bosh va oxirni, kesish (cut) o'rtadagi qismni oladi.",
+        "Fade in va fade out tovushni asta kirgizadi va chiqaradi, crossfade ikki bo'lakni silliq ulaydi.",
+        "Normallashtirish umumiy balandlikni kerakli darajaga keltiradi. Juda baland bo'lsa, tovush buziladi (clipping).",
+        "Shovqin tozalash uchun yozuvda 1–2 soniya jimlik qoldiring: dastur shovqin namunasini shundan oladi.",
+        "Asl yozuvni saqlang va nusxada ishlang. Suhbatni ma'nosi o'zgaradigan qilib kesmang."
+      ],
+      a: "Guruhda 30 soniyalik maktab e'lonini yozing. Audacity kabi bepul dasturda qirqing, fade qo'shing va mp3 ga chiqaring. Bepul dastur bo'lmasa, montaj rejasini qog'ozda vaqt bo'yicha chizing.",
+      q: [
+        ["Ikki musiqa bo'lagini silliq ulash uchun nima kerak?", "Crossfade", "Normallashtirish", "Qirqish", "Biri pasayayotganda ikkinchisi ko'tariladi."],
+        ["Tovush juda baland yozilib, buzilib qoldi. Bu qanday ataladi?", "Clipping", "Fade", "Trim", "To'lqin tepasi kesilib qoladi va uni to'liq tiklab bo'lmaydi."]
+      ],
+      w: "Podkast yoki radio lavhasini 2 daqiqa tinglang va 3 ta montaj usulini vaqti bilan yozing." },
+    { t: "Video montaj va eksport",
+      g: "O'quvchi rolik rejasini tuzadi, o'tish, titr va subtitrni qo'llaydi, mos eksport sozlamasini tanlaydi.",
+      h: "1 daqiqalik rolik 3 GB chiqdi va Telegramga sig'madi. Nimani o'zgartirasiz?",
+      p: [
+        "Avval storyboard: kadr, matn, ovoz va davomiylik. Rejasiz montaj eng ko'p vaqt oladi.",
+        "Vaqt chizig'ida kliplar qirqiladi va tartiblanadi. O'tishlar kam bo'lsa, rolik professionalroq ko'rinadi.",
+        "Subtitr ovozsiz ko'radiganlar va eshitishi cheklanganlar uchun kerak. Yozuv fon bilan aniq ajralsin.",
+        "Hajmga ta'sir qiladi: o'lcham (1080p, 720p), kadr tezligi (25–60 fps), bitreyt va davomiylik.",
+        "Birovning musiqasi va videosi mualliflik huquqi bilan himoyalangan. Ruxsat, litsenziya va manbani tekshiring."
+      ],
+      a: "6 kadrli storyboard chizing: \"Maktabimizda bir kun\". Har kadrga soniya, matn va ovozni yozing. Vaqt bo'lsa, telefonda suratga oling.",
+      q: [
+        ["Rolik hajmini kamaytirish uchun nima qilinadi?", "Bitreyt yoki o'lcham kamaytiriladi", "Titr rangi o'zgartiriladi", "Fayl nomi qisqartiriladi", "Soniyasiga kamroq ma'lumot yozilsa, fayl kichrayadi."],
+        ["Subtitr kimga foydali?", "Eshitishi cheklangan va ovozsiz ko'radiganlarga", "Faqat chet elliklarga", "Hech kimga", "Ma'no faqat tovushda qolib ketmaydi."]
+      ],
+      w: "30 soniyalik foydali rolik suratga oling va montaj qiling. Ishlatgan musiqangiz manbasini yozing." }
+  ]
+});
+
+CH(11, {
+  t: "Yangi texnologiyalar",
+  a: "Mashinali o'qitishni o'z qo'lingiz bilan sinaysiz va yangi texnologiyaning foyda-zararini baholaysiz.",
+  L: [
+    { t: "Sun'iy intellekt va mashinali o'qitish", lab: 1,
+      g: "O'quvchi namuna va belgidan model qanday \"o'rganishini\" ko'rsatadi, xato sababini topadi.",
+      h: "Kichkina bolaga olma bilan nokni qanday o'rgatasiz: qoida aytibmi yoki misol ko'rsatibmi?",
+      p: [
+        "Oddiy dastur odam yozgan qoidaga amal qiladi. Mashinali o'qitishda model misollardan qonuniyat topadi.",
+        "O'qitish ma'lumoti: belgilar (og'irlik, shirinlik) va to'g'ri javob (olma, nok).",
+        "Eng yaqin qo'shnilar usuli: yangi nuqta yaqinidagi misollar ko'pchiligi qaysi sinfda bo'lsa, o'shani tanlaydi.",
+        "Misol kam yoki bir tomonlama bo'lsa, model ham xato va adolatsiz qaror qiladi.",
+        "Model \"tushunmaydi\", u ehtimolni hisoblaydi. Shuning uchun muhim qarorni odam tekshiradi."
+      ],
+      a: "Pastdagi labda ishlang. Modelni o'zingiz o'qiting, keyin ataylab noto'g'ri misollar berib, uni \"adashtiring\".",
+      q: [
+        ["Model faqat qizil olmalarda o'qitilgan. Yashil olmada nima bo'lishi mumkin?", "Xato qiladi, chunki bunday misol ko'rmagan", "Hammasini to'g'ri topadi", "O'zi yangi misol topadi", "Model faqat o'qitish ma'lumotidagi qonuniyatni biladi."],
+        ["Oddiy dasturdan mashinali o'qitishning farqi?", "Qonuniyatni misollardan topadi", "Internetsiz ishlamaydi", "Hech qachon xato qilmaydi", "Qoidani odam yozmaydi, model ma'lumotdan chiqaradi."]
+      ],
+      w: "SI ishlatadigan 3 ta xizmatni toping. U qanday ma'lumotda o'qitilgan bo'lishi mumkin va qachon adashadi?" },
+    { t: "3D bosma, IoT, AR/VR va blokcheyn",
+      g: "O'quvchi 4 ta texnologiyani tushuntiradi va jamiyatga ta'sirini ikki tomondan baholaydi.",
+      h: "Protez qo'lni 3D printerda bosib chiqarsa bo'ladi. Qurol qismini ham. Bu texnologiya yaxshimi yoki yomonmi?",
+      p: [
+        "3D bosma narsani qatlam-qatlam quradi: protez, ehtiyot qism, uy maketi. Kamchiligi: sekin, material cheklangan.",
+        "IoT (narsalar interneti): datchikli qurilmalar tarmoqqa ulanadi — aqlli chiroq, sug'orish. Xavfi: himoyasiz qurilma.",
+        "AR haqiqiy ko'rinishga raqamli qatlam qo'shadi, VR esa butunlay sun'iy muhitga olib kiradi.",
+        "Blokcheyn — ko'p kompyuterda saqlanadigan, o'zgartirish juda qiyin bo'lgan yozuvlar zanjiri.",
+        "Baholashda 4 savol: kimga foyda, kimga zarar, qancha turadi, kim javob beradi?"
+      ],
+      a: "Sudlov o'yini: bitta texnologiyani \"sudga\" torting. Bir guruh himoya qiladi, ikkinchisi ayblaydi, uchinchisi hakam. Har tomon 3 ta dalil keltirsin.",
+      q: [
+        ["Telefon kamerasida xonangizga virtual stol qo'yib ko'rdingiz. Bu nima?", "AR", "VR", "IoT", "Haqiqiy ko'rinish qoldi va unga raqamli narsa qo'shildi."],
+        ["Himoyasiz aqlli kameraning asosiy xavfi?", "Begona odam ko'rishi yoki boshqarishi", "Ko'p joy egallashi", "Rangi o'chishi", "IoT qurilma tarmoqqa ulangan, demak unga masofadan kirish mumkin."]
+      ],
+      w: "Mahallangizdagi bitta muammoni yangi texnologiya bilan yechish g'oyasini bir sahifada yozing: foyda, xavf, narx." }
+  ]
+});
+
+CH(12, {
+  t: "Axborot texnologiyalarining jamiyatdagi o'rni va ta'siri",
+  a: "Bitta o'zgarish kimga foyda, kimga zarar keltirishini har tomondan ko'rasiz.",
+  L: [
+    { t: "Onlayn savdo, bank va masofaviy ish", lab: 1,
+      g: "O'quvchi raqamli xizmat ta'sirini mijoz, xodim va biznes nuqtai nazaridan ajratadi.",
+      h: "Bank barcha bo'limini yopib, faqat ilovada ishlaydigan bo'ldi. Kim xursand, kim xafa?",
+      p: [
+        "Onlayn savdo: mijozga tanlov va vaqt tejash, sotuvchiga katta bozor. Kamchiligi: mahsulotni ushlab ko'rib bo'lmaydi, firibgarlik xavfi.",
+        "Onlayn bank: navbatsiz to'lov va nazorat. Kamchiligi: filiallar yopilishi, ko'nikmasi yo'qlar qiynalishi.",
+        "Masofaviy ish: yo'l vaqti yo'q, boshqa shaharda ishlash mumkin. Kamchiligi: yolg'izlik, ish va dam chegarasi yo'qolishi.",
+        "Ish o'rni ham yo'qoladi, ham paydo bo'ladi: kassir kamayadi, kuryer va dasturchi ko'payadi. Qayta o'qish zarur bo'ladi.",
+        "Yaxshi javobda har doim kim uchun ekani aytiladi: \"mijoz uchun foyda, chunki …\"."
+      ],
+      a: "Pastdagi labda ishlang. Har bir ta'sir kimga tegishli ekanini va u foyda yoki zarar ekanini hal qiling. Keyin o'zingiz yana ikkita ta'sir ayting.",
+      q: [
+        ["Onlayn bankning keksa mijoz uchun kamchiligi?", "Ilovadan foydalanish ko'nikmasi yetishmasligi", "Filial uyiga yaqinligi", "Pul turlari ko'payishi", "Filial yopilsa, ko'nikmasi yo'q odam xizmatdan uzilib qoladi."],
+        ["Masofaviy ishning xodimga foydasi?", "Yo'lga vaqt ketmaydi", "Kompyuter kerak bo'lmaydi", "Rahbar bo'lmaydi", "Tejalgan vaqtni ish yoki dam olishga sarflash mumkin."]
+      ],
+      w: "Oilangiz bilan suhbatlashing: 20 yil oldin to'lov, xarid va aloqa qanday edi? 3 ta farqni jadvalga yozing." },
+    { t: "Texnologiya bilan ta'lim va ijtimoiy tarmoq",
+      g: "O'quvchi onlayn ta'lim turlarini solishtiradi va ijtimoiy tarmoqdagi axborotni tekshiradi.",
+      h: "Bitta xabarni 1000 kishi ulashdi. Bu uning rost ekanini bildiradimi?",
+      p: [
+        "Onlayn ta'lim turlari: ochiq kurslar, jonli videodars, o'zi baholaydigan mashqlar, elektron jurnal.",
+        "Foydasi: istalgan joy va vaqt, o'z sur'ati. Kamchiligi: intizom, internet va muloqot kerak.",
+        "Aralash ta'lim ikkalasini birlashtiradi: uyda video, sinfda amaliyot va savol.",
+        "Ijtimoiy tarmoq algoritmi sizga yoqadigan narsani ko'rsatadi, shuning uchun bir tomonlama tasavvur hosil bo'lishi mumkin.",
+        "Tekshirish: kim yozgan, qachon, manbasi bormi, boshqa ishonchli saytda ham bormi, rasm eski emasmi?"
+      ],
+      a: "O'qituvchi 3 ta yangilik beradi (bittasi o'ylab topilgan). Guruhlar 5 daqiqada savollar bo'yicha tekshirib, qaysi biri yolg'on ekanini isbotlasin.",
+      q: [
+        ["Ko'p ulashilgan xabar haqida qaysi fikr to'g'ri?", "Uni ham manbadan tekshirish kerak", "U albatta rost", "Uni o'qib bo'lmaydi", "Ulashishlar soni rostlikni emas, qiziqishni ko'rsatadi."],
+        ["Aralash ta'lim nima?", "Onlayn va sinfdagi o'qishni birga qo'llash", "Ikki fanni birga o'qish", "Faqat video ko'rish", "U ikkala usulning kuchli tomonini birlashtiradi."]
+      ],
+      w: "Bitta shubhali postni 5 savol bilan tekshiring va xulosangizni dalil bilan yozing." }
+  ]
+});
+
+CH(13, {
+  t: "Tarmoqlar",
+  a: "Paket manzilga qanday yetishini kuzatasiz, aloqani uzasiz va tarmoqni himoyalaysiz.",
+  L: [
+    { t: "Tarmoq qurilmalari va topologiya",
+      g: "O'quvchi kommutator, router va kirish nuqtasi vazifasini ajratadi, topologiyalarni solishtiradi.",
+      h: "Sinfdagi bitta kabel uzildi. Bitta kompyuter ishlamay qoladimi yoki hammasimi?",
+      p: [
+        "Kommutator (switch) bitta tarmoq ichida ma'lumotni kerakli qurilmaga MAC manzil bo'yicha yuboradi.",
+        "Router turli tarmoqlarni bog'laydi va IP manzil bo'yicha yo'l tanlaydi.",
+        "Simsiz kirish nuqtasi (AP) qurilmalarni Wi-Fi orqali ulaydi. Uydagi \"router\" odatda uchalasini birga bajaradi.",
+        "Yulduz topologiya: hamma markazga ulangan. Bitta kabel uzilsa, bittasi o'chadi, markaz buzilsa — hammasi.",
+        "To'r (mesh) topologiya: bir nechta yo'l bor, ishonchli, lekin qimmat."
+      ],
+      a: "O'yin: o'quvchilar kompyuter, bitta kishi — kommutator. Konvertda \"MAC manzil\" bilan xat yuboring. Keyin kommutatorni \"o'chiring\". Endi to'r topologiyada takrorlang.",
+      q: [
+        ["Maktab tarmog'ini internetga qaysi qurilma ulaydi?", "Router", "Kommutator", "Printer", "Router turli tarmoqlar orasida yo'l topadi."],
+        ["Yulduz topologiyada bitta kompyuter kabeli uzildi. Nima bo'ladi?", "Faqat o'sha kompyuter uziladi", "Hamma tarmoq to'xtaydi", "Hech narsa", "Har qurilma markazga alohida ulangan."]
+      ],
+      w: "Uydagi yoki maktabdagi tarmoqni chizing: qurilmalar nomi, vazifasi va topologiya turi." },
+    { t: "Paketlar va marshrutlash", lab: 1,
+      g: "O'quvchi paket tarkibini aytadi va aloqa uzilganda yo'l qanday almashishini tushuntiradi.",
+      h: "Kitobni sahifalab, 10 ta konvertda har xil yo'ldan yubordingiz. Do'stingiz uni qanday yig'adi?",
+      p: [
+        "Ma'lumot paketlarga bo'linadi. Paketda: jo'natuvchi va qabul qiluvchi manzili, tartib raqami, ma'lumot va tekshiruv.",
+        "Router har paket uchun eng qulay yo'lni tanlaydi. Paketlar har xil yo'ldan kelishi mumkin.",
+        "Qabul qiluvchi ularni raqami bo'yicha yig'adi, yetishmaganini qayta so'raydi (TCP).",
+        "Statik marshrut qo'lda yoziladi, dinamik marshrutlashda esa routerlar o'zaro xabarlashib, yo'lni o'zi yangilaydi.",
+        "Shuning uchun bitta aloqa uzilsa ham, boshqa yo'l bo'lsa, internet ishlayveradi."
+      ],
+      a: "Pastdagi labda ishlang. Avval qaysi yo'l eng tez ekanini qo'lda hisoblang. Keyin aloqalarni birma-bir uzib, yo'l qanday almashishini ko'ring.",
+      q: [
+        ["Paketlar tartibsiz keldi. Kompyuter ularni nima bo'yicha yig'adi?", "Tartib raqami", "Rangi", "Kelgan vaqti", "Har bir paketda uning tartib raqami yozilgan."],
+        ["Asosiy aloqa uzildi, sayt esa ochilyapti. Nega?", "Router boshqa yo'lni tanladi", "Sayt kompyuterda saqlangan", "Paketlar kerak emas", "Dinamik marshrutlash muqobil yo'l topadi."]
+      ],
+      w: "Uydan maktabgacha 3 xil yo'lni vaqti bilan chizing. Bittasi yopilsa, qaysi birini tanlaysiz? Bu marshrutlashga qanday o'xshaydi?" },
+    { t: "Protokollar, serverlar va bulut",
+      g: "O'quvchi protokol vazifasini misol bilan aytadi, server turlari va bulut xizmatini solishtiradi.",
+      h: "Telefonda \"Allo\" deysiz, keyin gaplashasiz, oxirida \"Xayr\". Bu qoidani kim o'rgatgan? Kompyuterlarda-chi?",
+      p: [
+        "Protokol — aloqa qoidalari to'plami. HTTP va HTTPS — veb sahifa, FTP — fayl, SMTP — xat yuborish, POP3 va IMAP — xat olish.",
+        "DNS nomni IP manzilga aylantiradi, DHCP esa yangi qurilmaga IP manzilni o'zi beradi.",
+        "Server xizmat ko'rsatadi: fayl, pochta, veb, chop etish serveri. Mijoz so'raydi, server javob beradi.",
+        "Peer-to-peer tarmoqda markaziy server yo'q, har qurilma ham so'raydi, ham beradi.",
+        "Bulut: xotira va dastur internetdagi serverda. Foydasi: hamma joydan ochiladi. Xavfi: internet va provayderga bog'liqlik."
+      ],
+      a: "Protokol kartochkalari: bir tomonda vazifa (\"xat yuborish\"), ikkinchisida nomi. Juftlikda 2 daqiqada eng ko'p juft topgan yutadi.",
+      q: [
+        ["Sayt nomini IP manzilga nima aylantiradi?", "DNS", "FTP", "SMTP", "DNS internetning telefon kitobi kabi ishlaydi."],
+        ["Fayllarni bulutda saqlashning xavfi?", "Internet bo'lmasa, ochib bo'lmasligi mumkin", "Fayl og'irlashishi", "Rangini yo'qotishi", "Bulutdagi fayl uzoqdagi serverda turadi."]
+      ],
+      w: "Bitta saytni ochganda DNS, HTTPS va server qanday tartibda ishlashini 4 qadamda chizing." },
+    { t: "Tarmoq xavfsizligi",
+      g: "O'quvchi hujum turiga mos himoyani tanlaydi va bir necha qatlam nega kerakligini asoslaydi.",
+      h: "Uyingizda temir eshik bor, lekin deraza ochiq. Uy himoyalanganmi?",
+      p: [
+        "Brandmauer (firewall) kiruvchi va chiquvchi trafikni qoida bo'yicha o'tkazadi yoki to'xtatadi.",
+        "DDoS hujumi serverni minglab so'rov bilan band qiladi. Himoya: trafikni filtrlash va taqsimlash.",
+        "Autentifikatsiya kimligingizni, avtorizatsiya esa nimaga huquqingiz borligini tekshiradi.",
+        "Biometrika (barmoq izi, yuz) unutilmaydi, lekin o'g'irlansa, uni parol kabi almashtirib bo'lmaydi.",
+        "Himoya qatlamli bo'ladi: yangilanish, parol, shifrlash, zaxira nusxa, foydalanuvchi bilimi. Bittasi yetarli emas."
+      ],
+      a: "Maktab tarmog'i himoyachilari: guruhda 5 ta xavfni yozing (fleshka, parol qog'ozda, ochiq Wi-Fi …). Har biriga bitta texnik va bitta tashkiliy chora toping.",
+      q: [
+        ["Server minglab soxta so'rov bilan band qilindi. Bu nima?", "DDoS hujumi", "Fishing", "Zaxira nusxa", "Maqsad — haqiqiy foydalanuvchilarga xizmatni to'xtatish."],
+        ["O'quvchi tizimga kirdi, lekin baholarni o'zgartira olmaydi. Buni nima belgilaydi?", "Avtorizatsiya", "Autentifikatsiya", "DNS", "Kirish — autentifikatsiya, ruxsat etilgan amallar — avtorizatsiya."]
+      ],
+      w: "Uydagi Wi-Fi xavfsizligini tekshiring: parol kuchi, router paroli almashtirilganmi, mehmon tarmog'i bormi?" }
+  ]
+});
+
+CH(14, {
+  t: "Loyiha boshqaruvi",
+  a: "Ishni bo'laklarga ajratib, muddatni hisoblaysiz va qaysi ish kechiksa hamma narsa kechikishini topasiz.",
+  L: [
+    { t: "Loyiha va uning bosqichlari",
+      g: "O'quvchi loyihani oddiy ishdan ajratadi va bosqichlarini tartib bilan aytadi.",
+      h: "Har kuni maktabga borish — loyihami? Maktabda konsert tashkil qilish-chi?",
+      p: [
+        "Loyiha — boshlanishi, oxiri va aniq natijasi bor vaqtinchalik ish. Har kuni takrorlanadigan ish loyiha emas.",
+        "Bosqichlar: boshlash (maqsad, kimga kerak), rejalash, bajarish va kuzatish, yakunlash.",
+        "Uch cheklov bir-biriga bog'liq: ko'lam, vaqt, xarajat. Bittasi o'zgarsa, qolganiga yoki sifatga ta'sir qiladi.",
+        "Maqsad aniq bo'lsin: \"yaxshi sayt\" emas, \"1-maygacha 5 sahifali maktab sayti\".",
+        "Manfaatdor tomonlar — loyiha ta'sir qiladigan hamma: buyurtmachi, jamoa, foydalanuvchi."
+      ],
+      a: "Guruhda \"Maktab yarmarkasi\" loyihasini boshlang: bitta aniq maqsad, 3 ta manfaatdor tomon, 6 ta ish. Boshqa guruh \"yana 2 ta tanlov qo'shing, vaqt o'sha\" deb talab qilsin. Nima qurbon bo'ladi?",
+      q: [
+        ["Qaysi biri loyiha?", "Maktab saytini yaratish", "Har kuni sinfni tozalash", "Har oy oylik berish", "Uning boshi, oxiri va aniq natijasi bor."],
+        ["Vaqt qisqardi, ko'lam o'sha. Nima bo'lishi mumkin?", "Xarajat oshadi yoki sifat pasayadi", "Hech narsa o'zgarmaydi", "Loyiha arzonlashadi", "Uch cheklov bog'langan: bittasi qisilsa, boshqasi beradi."]
+      ],
+      w: "O'zingizning kichik loyihangizni (tug'ilgan kun, sayohat) bitta aniq maqsad va 6 ta ish bilan yozing." },
+    { t: "Gantt jadvali va kritik yo'l", lab: 1,
+      g: "O'quvchi ishlar bog'liqligidan loyiha muddatini hisoblaydi va kritik yo'lni topadi.",
+      h: "Osh damlashda qaysi ishlarni bir vaqtda qilsa bo'ladi, qaysilari kutishi shart?",
+      p: [
+        "Ishlar bo'laklarga ajratiladi (WBS): katta ish — kichik, o'lchanadigan vazifalar.",
+        "Bog'liqlik: B ishi A tugamasdan boshlanmaydi. Bog'liq bo'lmagan ishlar parallel bajariladi.",
+        "Gantt jadvalida har bir ish — vaqt o'qidagi chiziq. Kim, qachon band ekani ko'rinadi.",
+        "Kritik yo'l — boshidan oxirigacha eng uzun zanjir. Uning uzunligi loyihaning eng qisqa muddatiga teng.",
+        "Kritik ish bir kun kechiksa, loyiha ham kechikadi. Boshqa ishlarda zaxira vaqt bor."
+      ],
+      a: "Pastdagi labda ishlang. Avval daftarda hamma zanjirni yozib, uzunligini hisoblang. Keyin qaysi ishlar kritik ekanini belgilang.",
+      q: [
+        ["Kritik yo'l uzunligi 13 kun. Bu nimani bildiradi?", "Loyihani 13 kundan tez tugatib bo'lmaydi", "13 ta ish bor", "13 kishi kerak", "Eng uzun zanjir eng qisqa muddatni belgilaydi (ishlar qisqartirilmasa)."],
+        ["Zaxirasi 3 kun bo'lgan ish 2 kun kechikdi. Loyiha-chi?", "O'z vaqtida tugaydi", "2 kun kechikadi", "To'xtaydi", "Kechikish zaxiradan kichik."]
+      ],
+      w: "O'z loyihangizdagi 6 ishga muddat va bog'liqlik qo'yib, Gantt jadvalini chizing va kritik yo'lni bo'yang." },
+    { t: "Xavflar va loyihani kuzatish",
+      g: "O'quvchi xavfni ehtimol va ta'sir bo'yicha baholaydi va unga chora tanlaydi.",
+      h: "Konsertga 1 kun qoldi, xonandaning ovozi yo'qoldi. Buni oldindan rejalash mumkinmidi?",
+      p: [
+        "Xavf bahosi = ehtimol × ta'sir. Avval eng katta ballisi bilan shug'ullaning.",
+        "Choralar: oldini olish, kamaytirish, boshqaga o'tkazish (sug'urta), qabul qilish.",
+        "Muhim nuqta (milestone) — bosqich tugaganini ko'rsatadigan sana: \"dizayn tasdiqlandi\".",
+        "Kuzatish: reja va haqiqat har hafta solishtiriladi. Kechikish erta ko'rinsa, arzonroq tuzatiladi.",
+        "Dastur yordam beradi: umumiy taqvim, vazifalar doskasi, xabarlashish. Lekin qarorni odamlar qabul qiladi."
+      ],
+      a: "Yarmarka loyihasiga 5 ta xavf yozing. Har biriga 1–5 ehtimol va 1–5 ta'sir qo'yib, ko'paytiring. Eng katta 2 tasiga chora toping.",
+      q: [
+        ["Ehtimol 2, ta'sir 5. Boshqasi: ehtimol 4, ta'sir 2. Qaysi biri birinchi?", "Birinchisi (10 ball)", "Ikkinchisi (8 ball)", "Farqi yo'q", "Ball = ehtimol × ta'sir: 10 > 8."],
+        ["Muhim nuqta (milestone) nima?", "Bosqich tugaganini bildiradigan sana", "Eng uzun ish", "Eng qimmat xarajat", "U orqali loyiha rejadan orqada yoki oldinda ekani bilinadi."]
+      ],
+      w: "Loyihangizga xavflar jadvalini tuzing: xavf, ball, chora, javobgar." }
+  ]
+});
+
+CH(15, {
+  t: "Tizimdan foydalanish sikli",
+  a: "Tizim g'oyadan ishlaydigan dasturgacha qanday borishini ko'rasiz va xatoni testlar bilan tutasiz.",
+  L: [
+    { t: "Tahlil: haqiqiy muammoni topish",
+      g: "O'quvchi vaziyatga mos ma'lumot yig'ish usulini tanlaydi va talablarni yozadi.",
+      h: "Mijoz: \"Menga ilova kerak\". Birinchi savolingiz nima bo'ladi?",
+      p: [
+        "Sikl: tahlil, loyihalash, ishlab chiqish va sinash, joriy etish, hujjatlash, baholash, xizmat ko'rsatish. Keyin yana tahlil.",
+        "Suhbat: chuqur javob, lekin ko'p vaqt. So'rovnoma: ko'p odamdan tez, lekin sayoz.",
+        "Kuzatish: ish aslida qanday bo'lishini ko'rsatadi. Hujjatlarni o'rganish: qanday ma'lumot yurishini.",
+        "Talablar o'lchanadigan bo'lsin: \"tez ishlasin\" emas, \"natija 2 soniyada chiqsin\".",
+        "Foydalanuvchi talabi oddiy tilda, tizim talabi esa texnik shaklda yoziladi."
+      ],
+      a: "Rol o'yini: bir kishi oshxona mudiri, qolganlar tahlilchi. 5 ta savol berib, \"navbat uzun\" muammosining haqiqiy sababini toping va 4 ta talab yozing.",
+      q: [
+        ["500 o'quvchidan fikr olish kerak. Qaysi usul qulay?", "So'rovnoma", "Suhbat", "Kuzatish", "U bir vaqtda ko'p odamga yetib boradi."],
+        ["Qaysi talab yaxshi yozilgan?", "Qidiruv natijasi 2 soniyada chiqsin", "Tizim zo'r bo'lsin", "Dizayn chiroyli bo'lsin", "Uni o'lchab tekshirish mumkin."]
+      ],
+      w: "Maktabdagi bitta noqulay jarayonni kuzating va 5 ta o'lchanadigan talab yozing." },
+    { t: "Loyihalash: ma'lumot oqimi va ekranlar",
+      g: "O'quvchi oddiy ma'lumot oqimi diagrammasini chizadi va kiritish ekranini loyihalaydi.",
+      h: "Uy qurishda chizma nega g'ishtdan oldin turadi? Dasturda-chi?",
+      p: [
+        "Ma'lumot oqimi diagrammasi (DFD) ma'lumot qayerdan kelib, qayerda ishlanib, qayerda saqlanishini ko'rsatadi.",
+        "Unda 4 belgi bor: tashqi ishtirokchi, jarayon, ma'lumot ombori va ularni bog'lovchi oqim (strelka).",
+        "Kiritish ekrani: aniq yorliq, mantiqiy tartib, tanlov ro'yxati, tekshiruv va tushunarli xato xabari.",
+        "Chiqarish: ekran, hisobot, xabar. Kimga, qaysi ma'lumot, qanday ko'rinishda?",
+        "Prototip — tez yasalgan sinov nusxa. Foydalanuvchi uni ko'rib, xatoni arzon bosqichda topadi."
+      ],
+      a: "Kutubxonadan kitob olish jarayonini DFD qilib chizing: o'quvchi, kutubxonachi, kitoblar ombori. Keyin bitta ekranni qog'ozda chizib, qo'shnida sinang.",
+      q: [
+        ["DFD nimani ko'rsatadi?", "Ma'lumot tizim ichida qanday yurishini", "Ishlar muddatini", "Tarmoq kabellarini", "Muddatni Gantt jadvali ko'rsatadi, DFD esa oqimni."],
+        ["Prototipning foydasi nima?", "Xato erta va arzon topiladi", "Hujjat kerak bo'lmaydi", "Test kerak bo'lmaydi", "Tayyor tizimni o'zgartirish ancha qimmat."]
+      ],
+      w: "Onlayn taom buyurtmasi uchun DFD chizing: kamida 2 ishtirokchi, 3 jarayon, 1 ombor." },
+    { t: "Sinash", lab: 1,
+      g: "O'quvchi oddiy, chegaraviy va noto'g'ri test qiymatlarini tanlab, dasturdagi xatoni topadi.",
+      h: "Dastur 50 ni to'g'ri qabul qildi. Demak, u xatosizmi?",
+      p: [
+        "Test ma'lumoti uch xil: oddiy (50), chegaraviy (0 va 100), noto'g'ri (−1, 101, \"besh\").",
+        "Eng ko'p xato chegarada bo'ladi: dasturchi `>` o'rniga `>=` yozib qo'yadi yoki aksincha.",
+        "Test rejasi: qiymat, turi, kutilgan natija, haqiqiy natija, chora. Kutilgan natija oldindan yoziladi.",
+        "Qora quti: ichini ko'rmasdan, faqat kirish va chiqish tekshiriladi. Oq quti: kodning har bir yo'li tekshiriladi.",
+        "Alfa sinov tashkilot ichida, beta sinov esa haqiqiy foydalanuvchilar bilan o'tkaziladi."
+      ],
+      a: "Pastdagi labda ishlang. Uchta dasturning har birida bitta yashirin xato bor. Uni iloji boricha kam test bilan toping.",
+      q: [
+        ["Dastur 6–18 yoshni qabul qiladi. Qaysi qiymatlar chegaraviy?", "6 va 18", "10 va 12", "−5 va 200", "Chegaraviy qiymat — ruxsat etilgan oraliqning eng chetidagilari."],
+        ["Kutilgan natija qachon yoziladi?", "Testdan oldin", "Testdan keyin", "Yozilmaydi", "Aks holda chiqqan har qanday natija \"to'g'ri\" bo'lib ko'rinadi."]
+      ],
+      w: "Telefon raqami maydoni uchun 8 ta testli reja tuzing: qiymat, turi, kutilgan natija." },
+    { t: "Joriy etish, hujjat va xizmat ko'rsatish",
+      g: "O'quvchi joriy etish usulini vaziyatga qarab tanlaydi, hujjat va xizmat turlarini farqlaydi.",
+      h: "Kasalxona eski tizimni ertaga kechqurun o'chirib, yangisini yoqmoqchi. Rozimisiz?",
+      p: [
+        "To'g'ridan-to'g'ri: eski o'chadi, yangi yoqiladi. Arzon va tez, lekin eng xavfli.",
+        "Parallel: ikkalasi birga ishlaydi. Xavfsiz, lekin ish ikki baravar.",
+        "Bosqichma-bosqich: qismlar navbat bilan o'tadi. Pilot: avval bitta filialda sinaladi.",
+        "Hujjatlar: foydalanuvchi qo'llanmasi (qanday ishlatiladi) va texnik hujjat (qanday tuzilgan).",
+        "Xizmat ko'rsatish: tuzatuvchi (xato), moslashtiruvchi (yangi qonun, qurilma), takomillashtiruvchi (qulayroq), oldini oluvchi."
+      ],
+      a: "4 burchak: sinfning har burchagi — bitta usul. O'qituvchi vaziyat aytadi (bank, kichik do'kon, 20 filialli dorixona), o'quvchilar burchakka borib, tanlovini himoya qiladi.",
+      q: [
+        ["Kasalxona uchun eng xavfsiz usul?", "Parallel", "To'g'ridan-to'g'ri", "Hech biri", "Yangi tizim adashsa, eskisi ishlab turadi."],
+        ["Soliq qonuni o'zgardi va dastur yangilandi. Bu qanday xizmat?", "Moslashtiruvchi", "Tuzatuvchi", "Oldini oluvchi", "Xato yo'q edi, tashqi muhit o'zgardi."]
+      ],
+      w: "Tanish ilova uchun 1 sahifali foydalanuvchi qo'llanmasini yozing: 4 qadam, 2 ta ko'p uchraydigan muammo." }
+  ]
+});
+
+CH(16, {
+  t: "Grafika yaratish",
+  a: "Rastr va vektor rasm farqini kattalashtirib ko'rasiz va ishga mos turini tanlaysiz.",
+  L: [
+    { t: "Rastr va vektor", lab: 1,
+      g: "O'quvchi rastr va vektorni solishtiradi, rasm hajmini hisoblaydi va vazifaga mosini tanlaydi.",
+      h: "Bitta logotip vizitkaga ham, 5 metrli bannerga ham kerak. Telefonda olingan surat yaraydimi?",
+      p: [
+        "Rastr rasm — piksellar to'ri. Har pikselning o'z rangi bor. Fotosurat uchun mos. Kattalashtirilsa, kataklari ko'rinadi.",
+        "Vektor rasm — shakllar formulasi: chiziq, egri, rang. Istalgan o'lchamda tiniq. Logotip va belgi uchun mos.",
+        "Hajm (bayt) = eni × bo'yi × rang chuqurligi ÷ 8. O'lcham 2 baravar oshsa, piksellar 4 baravar oshadi.",
+        "Rang chuqurligi: 1 bit — 2 rang, 8 bit — 256, 24 bit — 16,7 million rang.",
+        "Formatlar: JPG (foto, yo'qotishli), PNG (shaffoflik, yo'qotishsiz), SVG (vektor), GIF (256 rang, animatsiya)."
+      ],
+      a: "Pastdagi labda ishlang. Ikkala rasmni bir xil kattalashtiring. Rastr qachon buzila boshlaydi va buni nima yaxshilaydi?",
+      q: [
+        ["Logotip uchun qaysi tur mos?", "Vektor", "Rastr", "Farqi yo'q", "Logotip turli o'lchamda chiqadi, vektor esa har safar tiniq."],
+        ["100 × 100 piksel, 24 bit. Siqilmagan hajm?", "30 000 bayt", "240 000 bayt", "10 000 bayt", "100 × 100 × 24 ÷ 8 = 30 000."]
+      ],
+      w: "Uydagi 5 ta tasvirni toping (reklama, foto, belgi …) va har biri rastrmi yoki vektormi, asoslang." },
+    { t: "Qatlam, rang va kompozitsiya",
+      g: "O'quvchi qatlamlar bilan ishlaydi, RGB va CMYK ni farqlaydi, oddiy kompozitsiya qoidalarini qo'llaydi.",
+      h: "Ikki afisha: bittasini 3 soniyada tushundingiz, ikkinchisini yo'q. Farqi nimada?",
+      p: [
+        "Qatlam — ustma-ust qo'yilgan shaffof varaq. Bittasini o'zgartirish boshqasiga tegmaydi.",
+        "RGB — ekran ranglari (nur qo'shiladi), CMYK — bosma ranglari (bo'yoq nurni yutadi). Chop etishdan oldin tekshiring.",
+        "Tanlash, qirqish, shaffoflik va egri chiziq (Bezier) — asosiy vositalar.",
+        "Kompozitsiya: bitta asosiy narsa, yetarli bo'sh joy, 2–3 rang, 1–2 shrift, matn va fon orasida aniq farq.",
+        "Asl faylni qatlamlari bilan saqlang (masalan, `xcf`, `svg`), tarqatish uchun esa PNG yoki JPG chiqaring."
+      ],
+      a: "Maktab tadbiri uchun afisha yarating (GIMP, Inkscape, boshqa bepul dastur yoki qog'oz). Kamida 4 qatlam: fon, rasm, sarlavha, ma'lumot. Sinfda \"3 soniya sinovi\" o'tkazing.",
+      q: [
+        ["Matnni rasmga tegmasdan o'zgartirish uchun nima kerak?", "Alohida qatlam", "Kattaroq ekran", "Boshqa printer", "Har element o'z qatlamida bo'lsa, alohida o'zgaradi."],
+        ["Bosmaxona qaysi rang tizimidan foydalanadi?", "CMYK", "RGB", "HTML", "Bosmada bo'yoqlar aralashadi, ekranda esa nur."]
+      ],
+      w: "Afishangizning ikkinchi variantini faqat 2 rangda tayyorlang va qaysi biri aniqroq ekanini yozing." }
+  ]
+});
+
+CH(17, {
+  t: "Animatsiya",
+  a: "Bir necha kalit kadrdan jonli harakat yasaysiz.",
+  L: [
+    { t: "Kalit kadr va oraliq kadrlar", lab: 1,
+      g: "O'quvchi kalit kadrlar qo'yib, oraliq harakatni yaratadi va kadr tezligini tushuntiradi.",
+      h: "Daftar chetiga chizilgan odamcha varaqlaganda nega \"yuradi\"?",
+      p: [
+        "Animatsiya — tez almashadigan rasmlar. Miya ularni uzluksiz harakat deb qabul qiladi.",
+        "Kadr tezligi (fps) — soniyadagi kadrlar soni: kino 24, o'yinlar ko'pincha 60. Kam bo'lsa, harakat uziladi.",
+        "Kalit kadrda rassom muhim holatni belgilaydi: boshlanish, eng baland nuqta, oxiri.",
+        "Oraliq kadrlarni (tweening) kompyuter o'zi hisoblaydi.",
+        "Tezlanish (easing): haqiqiy narsa asta boshlanadi va asta to'xtaydi. Bir tekis harakat robotga o'xshaydi."
+      ],
+      a: "Pastdagi labda ishlang. To'pni chapdan o'ngga yuboring, keyin o'rtaga kalit kadr qo'yib sakrating. Tezlanishni yoqib, farqini aytib bering.",
+      q: [
+        ["24 fps da 3 soniyalik animatsiyada necha kadr bor?", "72", "24", "8", "24 × 3 = 72."],
+        ["Oraliq kadrlarni kim yaratadi?", "Kompyuter, kalit kadrlar orasini hisoblab", "Rassom, hammasini qo'lda", "Tomoshabin", "Tweening shu ish uchun kerak."]
+      ],
+      w: "Daftar chetida 16 kadrli sakrayotgan to'p chizing. Qayerda kadrlar zich, qayerda siyrak bo'lishi kerak?" },
+    { t: "Harakatni jonli qilish va eksport",
+      g: "O'quvchi animatsiya qoidalaridan 3 tasini qo'llaydi va mos fayl turida saqlaydi.",
+      h: "Rezina to'p va temir shar bir xil yo'l bosib tushdi. Tomoshabin farqini qanday biladi?",
+      p: [
+        "Cho'zilish va siqilish: yumshoq narsa yerga tekkanda yassilanadi, lekin hajmi o'zgarmaydi.",
+        "Tayyorgarlik: sakrashdan oldin cho'nqayish. Tomoshabin nima bo'lishini oldindan sezadi.",
+        "Harakat yo'li egri bo'lsa, tabiiyroq ko'rinadi. Niqob (mask) esa narsaning faqat bir qismini ko'rsatadi.",
+        "2D animatsiyada shakl suriladi, 3D da model, yorug'lik va kamera bor — hisoblash ancha uzoq.",
+        "Eksport: GIF (qisqa, tovushsiz, 256 rang), MP4 (video), SVG/CSS (veb-sahifa uchun yengil)."
+      ],
+      a: "Guruhda 5 soniyalik animatsiya rejasini chizing: \"Suv tomchisi\". Kalit kadrlarni raqamlang va qaysi qoidani qayerda ishlatganingizni yozing. Plastilin va telefon bilan stop-motion qilsa ham bo'ladi.",
+      q: [
+        ["Qahramon sakrashdan oldin cho'nqaydi. Bu qaysi qoida?", "Tayyorgarlik", "Cho'zilish", "Niqob", "Asosiy harakatdan oldingi kichik teskari harakat."],
+        ["Tovushli 20 soniyalik rolik uchun mos format?", "MP4", "GIF", "PNG", "GIF tovush saqlamaydi, PNG esa harakatsiz rasm."]
+      ],
+      w: "10–20 suratdan stop-motion yasang yoki bitta multfilm lavhasida 3 ta qoidani toping." }
+  ]
+});
+
+CH(18, {
+  t: "Elektron xatlarni birlashtirish",
+  a: "Bitta xat va bitta jadvaldan har kimga alohida, ismi yozilgan xat chiqarasiz.",
+  L: [
+    { t: "Asosiy hujjat va ma'lumot manbai", lab: 1,
+      g: "O'quvchi birlashtirish maydonlarini qo'yib, har bir yozuvga alohida xat yaratadi.",
+      h: "Direktor 300 ota-onaga taklifnoma yubormoqchi, har birida ism bo'lsin. Buni qancha vaqtda yozasiz?",
+      p: [
+        "Ikki qism kerak: asosiy hujjat (hamma uchun bir xil matn) va ma'lumot manbai (jadval: ism, sinf, ball).",
+        "Birlashtirish maydoni — o'rniga jadvaldagi qiymat tushadigan joy: `«Ism»`.",
+        "Har bir qator (yozuv) bitta xat beradi. 300 qator — 300 xat.",
+        "Jadvalning birinchi qatorida ustun nomlari turishi kerak, maydonlar shu nomlar bilan bog'lanadi.",
+        "Birlashtirishdan oldin natijani ko'rib chiqing (preview): bo'sh ism yoki noto'g'ri ustun shu yerda bilinadi."
+      ],
+      a: "Pastdagi labda ishlang. Xatga maydonlarni qo'ying, bir necha o'quvchining xatini ko'rib chiqing va faqat kerakli odamlarga yuboriladigan qiling.",
+      q: [
+        ["Jadvalda 45 yozuv bor, filtr yo'q. Nechta xat chiqadi?", "45", "1", "46", "Har bir yozuvga bitta xat, sarlavha qatori hisobga kirmaydi."],
+        ["Hamma xatda \"Hurmatli «Ism»\" bo'lib chiqdi. Sababi?", "Maydon qo'yilmagan, oddiy matn yozilgan", "Printer buzilgan", "Jadval juda katta", "Belgilarni qo'lda yozish yetarli emas, maydonni dastur orqali qo'yish kerak."]
+      ],
+      w: "Oilaviy bayram uchun 6 mehmonli jadval va taklifnoma matnini tuzing, maydonlarni belgilang." },
+    { t: "Shartli maydon, filtr va tekshirish",
+      g: "O'quvchi shartga qarab o'zgaradigan matn va filtr ishlatadi, yuborishdan oldin xatoni tekshiradi.",
+      h: "A'lochiga ham, qoniqarsiz olganga ham bir xil \"Tabriklaymiz!\" xati borsa-chi?",
+      p: [
+        "Shartli maydon (IF): ball 86 dan yuqori bo'lsa bir matn, aks holda boshqa matn.",
+        "Filtr faqat shartga mos yozuvlarni oladi: \"Sinf = 10-A\". Qolganlarga xat chiqmaydi.",
+        "To'ldirish maydonlari (`ASK`, `FILLIN`) birlashtirish paytida qiymat so'raydi: masalan, yig'ilish sanasi.",
+        "Sana va sonlar jadvaldagidan boshqacha chiqishi mumkin, maydon formatini tekshiring.",
+        "Elektron pochta bilan yuborishda manzillar bir-biriga ko'rinmasligi va qabul qiluvchi rozi bo'lishi kerak."
+      ],
+      a: "Word yoki LibreOffice Writer da haqiqiy birlashtirish qiling: 10 qatorli o'ylab topilgan jadval, 3 maydon, 1 shart, 1 filtr. Kompyuter yetmasa, juftlikda bajaring.",
+      q: [
+        ["Faqat 11-sinflarga xat chiqarish uchun nima ishlatiladi?", "Filtr", "Shartli formatlash", "Yangi shrift", "Filtr shartga mos yozuvlarnigina qoldiradi."],
+        ["Bir xatda ballga qarab har xil gap chiqishi uchun nima kerak?", "Shartli maydon (IF)", "Ikkita printer", "Saralash", "IF har yozuvda shartni tekshirib, matnni tanlaydi."]
+      ],
+      w: "Uch xil natija uchun (a'lo, yaxshi, qayta topshiradi) xat matnini va shartlarini yozing." }
+  ]
+});
+
+CH(19, {
+  t: "Veb uchun dasturlash",
+  a: "JavaScript yozasiz va natijani shu sahifaning o'zida darhol ko'rasiz.",
+  L: [
+    { t: "Sahifaga jon kiritish: skript va hodisa", lab: 1,
+      g: "O'quvchi tugma bosilganda sahifadagi matn va rangni o'zgartiradigan skript yozadi.",
+      h: "Tugmani bossangiz, yurakcha qizil bo'ladi. HTML buni o'zi qila oladimi?",
+      p: [
+        "HTML — sahifa tuzilishi, CSS — ko'rinishi, JavaScript — harakati.",
+        "Skript `<script>` ichida yoziladi va brauzerda bajariladi.",
+        "`document.getElementById(\"sarlavha\")` sahifadan kerakli elementni topadi.",
+        "Hodisa (event) — foydalanuvchi harakati: `onclick` — bosilganda, `onchange` — o'zgarganda.",
+        "`textContent` element matnini, `style.color` esa rangini o'zgartiradi. JavaScript katta-kichik harfni farqlaydi."
+      ],
+      a: "Labdagi kodni ishga tushiring va topshiriqlarni bajaring. Har bir qator nima qilishini sherigingizga ovoz chiqarib tushuntiring.",
+      q: [
+        ["Elementni id bo'yicha topadigan buyruq?", "document.getElementById()", "document.style()", "onclick()", "U id si mos kelgan bitta elementni qaytaradi."],
+        ["`onclick` nima?", "Bosish hodisasi", "Rang nomi", "HTML tegi", "Hodisa yuz berganda unga biriktirilgan funksiya ishlaydi."]
+      ],
+      w: "3 ta tugmali sahifa yozing: har biri fon rangini boshqasiga o'zgartirsin." },
+    { t: "O'zgaruvchi, tur va hisoblash", lab: 1,
+      g: "O'quvchi maydondagi matnni songa aylantirib, hisoblash natijasini sahifaga chiqaradi.",
+      h: "\"5\" va \"3\" ni qo'shsak, 8 mi yoki 53 mi?",
+      p: [
+        "`const` — qiymati o'zgarmaydigan, `let` — o'zgaradigan o'zgaruvchi.",
+        "Asosiy turlar: son `7`, matn `\"7\"`, mantiqiy `true` / `false`.",
+        "Maydondan olingan `value` doim matn. `Number(x)` uni songa aylantiradi.",
+        "`+` sonlarni qo'shadi, lekin bittasi matn bo'lsa, ularni ulab qo'yadi: `\"5\" + 3` — `\"53\"`.",
+        "Amallar: `+ - * /`, `%` — qoldiq: `7 % 2` — 1."
+      ],
+      a: "Labdagi kalkulyatorda ataylab xato bor. Avval natijani bashorat qiling, ishga tushiring, sababini toping va tuzating.",
+      q: [
+        ["`\"5\" + 3` natijasi?", "\"53\"", "8", "Xato chiqadi", "Bittasi matn bo'lgani uchun ular ulanadi."],
+        ["`Number(\"12\") + 1` natijasi?", "13", "\"121\"", "12", "Avval matn songa aylandi, keyin qo'shildi."]
+      ],
+      w: "So'mni dollarga aylantiradigan sahifa yozing. Kurs alohida `const` da tursin." },
+    { t: "Shart va sikl", lab: 1,
+      g: "O'quvchi `if … else` bilan qaror qabul qiladi va `for` bilan takrorlaydi.",
+      h: "Svetofor qanday \"qaror\" qiladi? Uni AGAR so'zi bilan ayting.",
+      p: [
+        "`if (ball >= 86) { … } else if (ball >= 55) { … } else { … }` — faqat bitta tarmoq bajariladi.",
+        "Solishtirish: `===` teng, `!==` teng emas, `<`, `>`, `<=`, `>=`. Bitta `=` esa qiymat beradi.",
+        "Bog'lovchilar: `&&` — va, `||` — yoki, `!` — emas.",
+        "`for (let i = 1; i <= 10; i++) { … }` — 10 marta takrorlaydi. Boshlanish, shart, qadam.",
+        "`while` shart rost ekan, davom etadi. Shart hech qachon yolg'on bo'lmasa, sikl to'xtamaydi."
+      ],
+      a: "Labda baho chiqaradigan dasturni to'ldiring va ko'paytirish jadvalini sikl bilan chizing. Chegaraviy qiymatlarni (55, 86) sinashni unutmang.",
+      q: [
+        ["`for (let i = 0; i < 5; i++)` necha marta bajariladi?", "5", "4", "6", "i qiymatlari: 0, 1, 2, 3, 4."],
+        ["\"Yosh 6 dan 18 gacha\" sharti qanday yoziladi?", "yosh >= 6 && yosh <= 18", "yosh >= 6 || yosh <= 18", "yosh > 6 && yosh < 18", "Ikkala shart ham rost bo'lishi kerak, shuning uchun &&. 6 va 18 ham kirsin deb >= va <= yoziladi."]
+      ],
+      w: "1 dan 100 gacha 3 ga ham, 5 ga ham bo'linadigan sonlarni chiqaring." },
+    { t: "Funksiya va massiv", lab: 1,
+      g: "O'quvchi massivni sikl bilan aylanib chiqadigan va natija qaytaradigan funksiya yozadi.",
+      h: "Choy damlashni har safar boshidan tushuntirasizmi yoki \"choy damla\" deysizmi?",
+      p: [
+        "Funksiya — nom berilgan buyruqlar to'plami. Bir marta yoziladi, ko'p marta chaqiriladi.",
+        "`function kvadrat(x) { return x * x; }` — `x` parametr, `return` natijani qaytaradi.",
+        "Massiv — tartibli ro'yxat: `const ballar = [80, 65, 92]`. Sanash 0 dan: `ballar[0]` — 80.",
+        "`ballar.length` — elementlar soni, `ballar.push(70)` oxiriga qo'shadi.",
+        "`for (const b of ballar) { … }` har bir elementni navbat bilan oladi."
+      ],
+      a: "Labda o'rtacha ballni va eng yuqori ballni topadigan funksiyalarni yozing. Avval qadamlarni o'zbekcha yozib oling.",
+      q: [
+        ["`const a = [4, 7, 9]`. `a[1]` nechaga teng?", "7", "4", "9", "Sanash 0 dan boshlanadi: a[0] = 4, a[1] = 7."],
+        ["`return` nima qiladi?", "Funksiya natijasini qaytaradi", "Sahifani yangilaydi", "Siklni boshidan boshlaydi", "Chaqirilgan joyga qiymat keladi va funksiya tugaydi."]
+      ],
+      w: "Massivdagi juft sonlarni sanaydigan funksiya yozing va 3 xil massivda sinang." },
+    { t: "Loyiha: ro'yxatdan o'tish formasi", lab: 1,
+      g: "O'quvchi formadagi ma'lumotni tekshiradi va foydalanuvchiga tushunarli xato xabarini chiqaradi.",
+      h: "Sayt faqat \"Xato!\" deb yozdi. Nimani tuzatishni bildingizmi?",
+      p: [
+        "1-bobdagi validatsiya endi kodda: mavjudlik, oraliq, uzunlik.",
+        "`ism.trim() === \"\"` — faqat bo'sh joy yozilgan bo'lsa ham, bo'sh deb topadi.",
+        "`/^\\d{9}$/.test(tel)` — aynan 9 ta raqam ekanini tekshiradi.",
+        "Xabar nima xato va qanday tuzatishni aytsin: \"Yosh 6 dan 18 gacha bo'lsin\".",
+        "Brauzerdagi tekshiruvni chetlab o'tish mumkin. Haqiqiy saytda server ham albatta tekshiradi."
+      ],
+      a: "Labda formani bosqichma-bosqich yakunlang. Keyin kompyuterlarni almashib, qo'shni guruh formasini \"buzishga\" urinib ko'ring.",
+      q: [
+        ["Nega server ham tekshirishi kerak?", "Brauzer tekshiruvini chetlab o'tsa bo'ladi", "Brauzer sekin", "Server chiroyliroq", "Brauzerdagi kod foydalanuvchi qo'lida, unga to'liq ishonib bo'lmaydi."],
+        ["Qaysi xato xabari yaxshiroq?", "Telefon 9 ta raqamdan iborat bo'lsin", "Xato!", "Noto'g'ri ma'lumot", "U nima xato va qanday tuzatishni aytadi."]
+      ],
+      w: "Formaga elektron pochta maydonini va tekshiruvini qo'shing. 6 ta test qiymati bilan sinang." }
+  ]
+});
+
+// ---- 1. Validation ----
+const CHECKS = {
+  bor: ["Mavjudlik", () => v => v !== ""],
+  tur: ["Tur: faqat raqam", () => v => /^\d+$/.test(v)],
+  oraliq: ["Oraliq: 6\u201318", () => v => +v >= 6 && +v <= 18],
+  uzun: ["Uzunlik: 9 ta belgi", () => v => v.length === 9],
+  format: ["Format: 2 harf va 7 raqam", () => v => /^[A-Z]{2}\d{7}$/.test(v)]
+};
+// Every check except "bor" skips an empty value, as real forms do.
+LOGIC.validate = (v, on) => on.find(k => (k === "bor" || v !== "") && !CHECKS[k][1]()(v)) || null;
+const VFIELDS = {
+  yosh: { t: "O'quvchi yoshi", c: ["bor", "tur", "oraliq", "uzun"], d: [["15", 1], ["250", 0], ["o'n besh", 0], ["", 0], ["3", 0], ["16", 0, "aslida 15"]] },
+  tel: { t: "Telefon (kodi bilan 9 raqam)", c: ["bor", "tur", "uzun", "oraliq"], d: [["901234567", 1], ["90123456", 0], ["90l234567", 0], ["", 0], ["9012345678", 0], ["901234576", 0, "aslida 901234567"]] },
+  pas: { t: "Pasport seriyasi va raqami", c: ["bor", "tur", "uzun", "format"], d: [["AA1234567", 1], ["A1234567", 0], ["AAA123456", 0], ["", 0], ["1234567AA", 0], ["AA1234576", 0, "aslida AA1234567"]] }
+};
+LAB(1, {
+  t: "Xatoni kompyuterga tuttiring",
+  i: "Maydonni tanlang va tekshiruvlarni yoqing. Jadvalda qaysi qiymat ushlangani darhol ko'rinadi.",
+  tasks: ["\"O'quvchi yoshi\" maydonida 4 ta yaroqsiz qiymatning hammasini ushlang.",
+    "Pasport maydonida xuddi shuni faqat 2 ta tekshiruv bilan bajaring.",
+    "Hech bir tekshiruv ushlay olmaydigan xatoni toping va yonidagi tugmani bosing."],
+  run({ root, done, say }) {
+    let f = "yosh", on = []; const opts = h("div", { class: "checks" }), out = h("div");
+    const show = () => {
+      const F = VFIELDS[f];
+      fill(out, table(["Kiritilgan qiymat", "Tekshiruv natijasi", "Aslida", ""], F.d.map(([v, ok, real]) => {
+        const e = LOGIC.validate(v, on);
+        const caught = e ? h("span", { class: "good" }, "Ushlandi: " + CHECKS[e][0].split(":")[0].toLowerCase()) : "O'tkazib yuborildi";
+        return [h("code", null, v || "(bo'sh)"), caught, ok ? "To'g'ri qiymat" : real ? "Yozishda xato, " + real : "Yaroqsiz",
+          e ? "" : btn("Buni ushlab bo'lmaydi", () => {
+            if (real) { done(2); say("Topdingiz. Qiymat qoidaga mos, lekin rost emas. Uni faqat verifikatsiya \u2014 asl manba bilan solishtirish topadi."); }
+            else say(ok ? "Bu to'g'ri qiymat, uni ushlash kerak emas." : "Buni validatsiya ushlay oladi. Yana bitta tekshiruvni yoqib ko'ring.");
+          }, "small")];
+      })));
+      const bad = F.d.filter(d => !d[1] && !d[2]), all = bad.every(d => LOGIC.validate(d[0], on)), harm = F.d.some(d => d[1] && LOGIC.validate(d[0], on));
+      if (harm) say("Diqqat: bu tekshiruv to'g'ri qiymatni ham rad etyapti.");
+      else if (all) { say("Hamma yaroqsiz qiymat ushlandi."); if (f === "yosh") done(0); if (f === "pas" && on.length === 2) done(1); }
+      else say("");
+    };
+    const setup = () => { on = []; fill(opts, VFIELDS[f].c.map(k => check(CHECKS[k][0], false, v => { on = v ? [...on, k] : on.filter(x => x !== k); show(); }).box)); show(); };
+    root.append(pick("Maydon", Object.entries(VFIELDS).map(([k, x]) => [k, x.t]), f, v => { f = v; setup(); }).box, opts, out);
+    setup();
+  }
+});
+
+// ---- 2. Compiler and interpreter ----
+const PROG = [["a = 6"], ["b = 4"], ["chiqar a + b", "10"], ["chiqar a * b", "24"], ["chiqar \"Tayyor\"", "Tayyor"]];
+LOGIC.translate = (mode, errs, ready) => {
+  const ev = [];
+  if (mode === "k") {
+    if (!ready) PROG.forEach((_, i) => ev.push({ i, k: errs.includes(i) ? "err" : "tr" }));
+    if (errs.length) return ev;
+    PROG.forEach((p, i) => ev.push({ i, k: "run", out: p[1] }));
+  } else for (let i = 0; i < PROG.length; i++) {
+    if (errs.includes(i)) { ev.push({ i, k: "err" }); break; }
+    ev.push({ i, k: "tr" }, { i, k: "run", out: PROG[i][1] });
+  }
+  return ev;
+};
+LAB(2, {
+  t: "Ikki tarjimon poygasi",
+  i: "Qatorga xato qo'ying, tarjimonni tanlang va bajaring. Kompilyator avval hammasini tarjima qiladi, interpretator qatorma-qator yuradi.",
+  tasks: ["Xatosiz dasturni ikkala tarjimonda ham oxirigacha bajaring.",
+    "Faqat 4-qatorga xato qo'yib, interpretator nimalarni chiqarib ulgurganini ko'ring.",
+    "Ikkita xato qo'yib, kompilyatordan xatolar ro'yxatini oling."],
+  run({ root, done, say }) {
+    let errs = [], stop = null, ready = false; const ok = new Set();
+    const lines = PROG.map((p, i) => {
+      const code = h("code", null, p[0]), st = h("span", { class: "note" });
+      const c = check("xato", false, v => { errs = v ? [...errs, i].sort() : errs.filter(x => x !== i); ready = false; code.textContent = v ? p[0].replace(/[=+*"]/, "?") : p[0]; clear(); });
+      return { el: h("li", null, code, st, c.box), st };
+    });
+    const out = h("pre", { class: "screen" }), a = stat("Tarjima qadami"), b = stat("Bajarish qadami");
+    const clear = () => { if (stop) stop(); lines.forEach(l => { l.el.className = ""; l.st.textContent = ""; }); out.textContent = ""; a.set("0"); b.set("0"); };
+    const mode = pick("Tarjimon", [["i", "Interpretator"], ["k", "Kompilyator"]], "i", () => { ready = false; clear(); say(""); });
+    const go = btn("Bajarish", () => {
+      clear(); say(""); const m = mode.v, ev = LOGIC.translate(m, errs, ready && m === "k"); let n = 0, tr = 0, rn = 0; const now = errs.slice();
+      stop = every(330, () => {
+        const e = ev[n++];
+        if (!e) {
+          stop(); const bad = now.length;
+          if (m === "k") {
+            if (bad) { say(`Kompilyator ${bad} ta xato topdi (${now.map(x => x + 1).join(", ")}-qator). Dastur umuman ishga tushmadi.`); if (bad >= 2) done(2); }
+            else { say(ready ? "Tayyor fayl bor edi, shuning uchun tarjima takrorlanmadi." : "Tarjima bir marta qilindi va tayyor fayl saqlandi. Yana bir marta bajarib, tarjima qadamini solishtiring."); ready = true; ok.add("k"); }
+          } else if (bad) { say(`Interpretator ${now[0] + 1}-qatorda to'xtadi. Undan oldingi qatorlar bajarilib bo'lgan.`); if (bad === 1 && now[0] === 3) done(1); }
+          else { say("Bajarildi. Interpretator har safar qaytadan tarjima qiladi."); ok.add("i"); }
+          if (ok.size === 2) done(0);
+          return;
+        }
+        const L = lines[e.i]; lines.forEach(l => l.el.classList.remove("cur")); L.el.classList.add("cur");
+        if (e.k === "err") { L.el.classList.add("bad"); L.st.textContent = " xato"; tr++; }
+        else if (e.k === "tr") { L.st.textContent = " tarjima qilindi"; tr++; }
+        else { L.st.textContent = " bajarildi"; rn++; if (e.out) out.textContent += e.out + "\n"; }
+        a.set(tr); b.set(rn);
+      });
+    }, "main");
+    root.append(mode.box, h("ol", { class: "code" }, lines.map(l => l.el)), row(go), grid(a.box, b.box), h("p", { class: "note" }, "Ekranga chiqqan natija:"), out);
+    clear();
+  }
+});
+
+// ---- 3. Greenhouse ----
+LOGIC.control = (t, goal, act) => (t < goal - 1 ? 1 : t > goal + 1 ? -1 : (act === 1 && t >= goal) || (act === -1 && t <= goal) ? 0 : act);
+LOGIC.heat = (t, out, act) => t + 0.04 * (out - t) + act * 1.3;
+LAB(3, {
+  t: "Issiqxonani kompyuter boshqaradi",
+  i: "\"Boshlash\" ni bosing va grafikni kuzating. Qizil chiziq \u2014 haqiqiy harorat, uzuq chiziq \u2014 kerakli harorat.",
+  tasks: ["Tashqarida 0 \u00b0C yoki sovuqroq qiling va tizim haroratni me'yorda ushlashini kuting.",
+    "Datchikni buzib, haqiqiy haroratni kerakligidan kamida 8 \u00b0C uzoqlashtiring.",
+    "Datchikni tuzatib, harorat o'zi me'yorga qaytishini ko'ring."],
+  run({ root, done, say }) {
+    let T, act, stuck, hist, stop = null, good = 0, broke = false;
+    const o = slider("Tashqaridagi harorat", -5, 45, 1, 8, v => v + " \u00b0C", () => { good = 0; upd(); }), g = slider("Kerakli harorat", 16, 30, 1, 22, v => v + " \u00b0C", () => { good = 0; upd(); });
+    const A = stat("1. Datchik o'lchaydi"), B = stat("2. Mikroprotsessor solishtiradi"), C = stat("3. Qurilma ishlaydi");
+    const cv = canvas(200, "Harorat grafigi", (c, w, H) => {
+      const y = v => H - 8 - ((v + 15) / 95) * (H - 16), x = i => 38 + (i / 139) * (w - 44);
+      c.font = "13px sans-serif"; c.lineWidth = 1;
+      for (const v of [0, 20, 40, 60]) { c.strokeStyle = css("--line"); c.beginPath(); c.moveTo(38, y(v)); c.lineTo(w - 6, y(v)); c.stroke(); c.fillStyle = css("--soft"); c.fillText(v + "\u00b0", 4, y(v) + 4); }
+      const line = (k, col, dash) => { c.strokeStyle = col; c.lineWidth = 2.5; c.setLineDash(dash); c.beginPath(); hist.forEach((p, i) => (i ? c.lineTo(x(i), y(p[k])) : c.moveTo(x(i), y(p[k])))); c.stroke(); c.setLineDash([]); };
+      line(1, css("--board"), [7, 5]); line(0, css("--red"), []);
+    });
+    const upd = () => {
+      const q = stuck ?? T; act = LOGIC.control(q, g.v, act); const r = Math.round(q);
+      A.set(r + " \u00b0C" + (stuck != null ? " (qotgan)" : ""), stuck != null ? "bad" : "");
+      B.set(q < g.v - 1 ? `Sovuq: ${r} < ${g.v}` : q > g.v + 1 ? `Issiq: ${r} > ${g.v}` : "Me'yorda");
+      C.set(act === 1 ? "Isitkich yoniq" : act === -1 ? "Sovitkich yoniq" : "Hammasi o'chiq");
+    };
+    const tick = () => {
+      upd(); T = LOGIC.heat(T, o.v, act); hist.push([T, g.v]); if (hist.length > 140) hist.shift(); cv.paint();
+      cv.say(`Harorat grafigi: ichkarida ${Math.round(T)} \u00b0C, kerakli ${g.v} \u00b0C`);
+      const near = Math.abs(T - g.v) < 2; good = near && stuck == null ? good + 1 : 0;
+      if (good === 30 && o.v <= 0) { done(0); say("Tashqarida sovuq, ichkarida me'yor. Isitkich yonib-o'chib, haroratni ushlab turibdi."); }
+      if (stuck != null && Math.abs(T - g.v) >= 8) { if (!broke) say(`Ichkarida ${Math.round(T)} \u00b0C, lekin kompyuter hamon ${Math.round(stuck)} \u00b0C deb o'ylayapti.`); broke = true; done(1); }
+      if (broke && good === 20) { done(2); say("Datchik tuzalgach, teskari aloqa tiklandi va harorat me'yorga qaytdi."); }
+    };
+    const run = btn("Boshlash", () => { if (stop) { stop(); stop = null; run.textContent = "Davom ettirish"; } else { stop = every(120, tick); run.textContent = uz("To'xtatish"); } }, "main");
+    const fault = btn("Datchikni buzish", () => { stuck = stuck == null ? T : null; good = 0; fault.textContent = stuck == null ? "Datchikni buzish" : "Datchikni tuzatish"; say(stuck == null ? "Datchik tuzatildi." : `Datchik ${Math.round(T)} \u00b0C da qotdi. Endi tashqi haroratni keskin o'zgartiring.`); upd(); });
+    const init = () => { T = 15; act = 0; stuck = null; hist = [[T, g.v]]; good = 0; broke = false; fault.textContent = "Datchikni buzish"; upd(); cv.paint(); };
+    root.append(o.box, g.box, grid(A.box, B.box, C.box), cv.el, row(run, fault, btn("Qaytadan", () => { init(); say(""); })));
+    init();
+  }
+});
+
+// ---- 4. Phishing ----
+const MAIL = [
+  { t: "[[Tabriklaymiz, telefon yutdingiz!]] [[10 daqiqa ichida]] sovga-yutuq.example saytiga kirib, [[karta raqamingizni yozing]].", k: 1, w: "Kutilmagan yutuq, shoshirish va karta raqamini so'rash \u2014 uchta belgi birdan." },
+  { t: "Ertaga 10-A sinfda 3-dars o'rniga informatika bo'ladi. Savol bo'lsa, sinf rahbaringizdan so'rang.", k: 0, w: "Hech narsa so'ramayapti, shoshirmayapti va tekshirish yo'lini aytyapti." },
+  { t: "Bank xavfsizlik xizmati: [[hisobingiz bloklandi!]] Ochish uchun hozir kelgan [[SMS kodni shu raqamga yuboring]].", k: 1, w: "Bank SMS kodni hech qachon so'ramaydi. Qo'rqitish esa o'ylashga vaqt qoldirmaslik uchun." },
+  { t: "Siz olgan kitobning muddati 3-mart kuni tugaydi. Kutubxonaga kelib uzaytirishingiz mumkin.", k: 0, w: "Havola ham, maxfiy ma'lumot so'rovi ham yo'q." },
+  { t: "Salom, bu men, [[yangi raqamim]]. [[Zudlik bilan pul kerak]], keyin tushuntiraman. [[Hech kimga aytma]].", k: 1, w: "Do'stingizning eski raqamiga qo'ng'iroq qilib tekshiring. Sir saqlashni so'rash ham belgi." },
+  { t: "Parolingiz 2 daqiqa oldin o'zgartirildi. Buni siz qilmagan bo'lsangiz, ilovani o'zingiz ochib, parolni yangilang.", k: 0, w: "Xabar havolaga undamayapti, ilovani o'zingiz ochishni aytyapti. Baribir ilovada tekshirib ko'rish to'g'ri." }
+];
+LAB(4, {
+  t: "Soxta xabarni toping",
+  i: "Har bir xabarni o'qing va qaror qiling. Javobdan keyin shubhali joylar bo'yaladi. Xabarlar o'quv uchun o'ylab topilgan.",
+  tasks: ["6 ta xabarning hammasini ajrating.", "Kamida 5 tasini to'g'ri toping."],
+  run(ctx) { sorter(ctx, MAIL, ["Xavfsiz", "Soxta"], 5); }
+});
+
+// ---- 5. Digital divide ----
+const SCHOOLS = { a: ["1-maktab", 70, 40, 60], b: ["2-maktab", 30, 80, 50], c: ["3-maktab", 90, 85, 35] };
+LOGIC.reach = (sch, add) => Math.min(...sch.slice(1).map((v, i) => Math.min(100, v + add[i] * 6)));
+LOGIC.best = sch => { let m = 0; for (let a = 0; a <= 10; a++) for (let b = 0; a + b <= 10; b++) m = Math.max(m, LOGIC.reach(sch, [a, b, 10 - a - b])); return m; };
+LAB(5, {
+  t: "10 ball mablag'ni taqsimlang",
+  i: "Onlayn darsga ulanish uchun qurilma, internet va ko'nikma birga kerak. Har ball bitta shartni 6 % ga oshiradi. Sonlar o'ylab topilgan (DEMO).",
+  tasks: ["Hamma 10 ballni qurilmaga berib, natija o'zgargan-o'zgarmaganini ko'ring.", "Bitta maktabda eng yaxshi natijaga yeting.", "Boshqa maktabda ham eng yaxshi natijaga yeting."],
+  run({ root, done, say }) {
+    let k = "a"; const won = new Set(), names = ["Qurilma", "Internet", "Ko'nikma"], left = stat("Qolgan ball"), res = stat("Darsga ulandi");
+    const dots = h("div", { class: "dots", role: "img" }), S = names.map((n, i) => slider(n, 0, 10, 1, 0, v => v + " ball", v => { const over = S.reduce((q, x) => q + x.v, 0) - 10; if (over > 0) S[i].set(v - over); show(); }));
+    const bars = names.map(stat);
+    const show = () => {
+      const sch = SCHOOLS[k], a = S.map(x => x.v), rest = 10 - a[0] - a[1] - a[2], r = LOGIC.reach(sch, a), v = sch.slice(1).map((x, i) => Math.min(100, x + a[i] * 6)), low = v.indexOf(Math.min(...v));
+      left.set(rest); res.set(r + " / 100"); bars.forEach((b, i) => b.set(v[i] + " %", i === low ? "bad" : ""));
+      dots.setAttribute("aria-label", uz(`100 o'quvchidan ${r} nafari ulandi`)); dots.replaceChildren(...Array.from({ length: 100 }, (_, i) => h("i", { class: i < r ? "on" : null })));
+      if (rest) { say(`Eng zaif shart: ${names[low].toLowerCase()}. Yana ${rest} ball bor.`); return; }
+      if (k === "a" && a[0] === 10) done(0);
+      if (r === LOGIC.best(sch)) { won.add(k); done(1); if (won.size > 1) done(2); say("Bu 10 ball bilan eng yaxshi natija. Uchala shart deyarli tenglashdi."); }
+      else say(`Yanada yaxshiroq bo'lishi mumkin. Natijani ${names[low].toLowerCase()} cheklab turibdi.`);
+    };
+    root.append(pick("Maktab", Object.entries(SCHOOLS).map(([q, x]) => [q, x[0]]), k, v => { k = v; S.forEach(x => x.set(0)); show(); }).box, ...S.map(x => x.box), grid(left.box, ...bars.map(b => b.box), res.box), dots);
+    show();
+  }
+});
+
+// ---- 6. Transfer time ----
+LOGIC.seconds = (mb, mbit, users) => (mb * 8 * users) / mbit;
+LAB(6, {
+  t: "Fayl necha soniyada keladi?",
+  i: "Fayl, tezlik va foydalanuvchilar sonini o'zgartiring. Pastdagi masalani avval daftarda yeching, keyin javobni kiriting.",
+  tasks: ["Modelda yuklash vaqtini aynan 40 soniya qilib sozlang.", "Bitta masalani to'g'ri yeching.", "Jami 3 ta masalani to'g'ri yeching."],
+  run({ root, done, say }) {
+    const time = stat("Yuklash vaqti"), real = stat("Bir kishiga tezlik"), f = h("p", { class: "formula" }), bar = h("div", { class: "bar" }, h("i")); let stop = null;
+    const show = () => { const t = LOGIC.seconds(m.v, +sp.v, u.v); time.set(num(t, 1) + " s"); real.set(num(+sp.v / u.v, 1) + " Mbit/s"); fill(f, `${m.v} MB \u00d7 8 \u00f7 ${sp.v} Mbit/s` + (u.v > 1 ? ` \u00d7 ${u.v} kishi` : "") + ` = ${num(t, 1)} soniya`); if (stop) stop(); bar.firstChild.style.width = 0; if (t === 40) done(0); };
+    const m = slider("Fayl hajmi", 25, 1000, 25, 100, v => v + " MB", () => show()), sp = pick("Tezlik", [[10, "10 Mbit/s"], [50, "50 Mbit/s"], [100, "100 Mbit/s"], [500, "500 Mbit/s"]], 50, () => show()), u = slider("Bir vaqtda yuklayotganlar", 1, 20, 1, 1, v => v + " kishi", () => show());
+    const go = btn("Yuklashni ko'rish (10 baravar tez)", () => { if (stop) stop(); const t = LOGIC.seconds(m.v, +sp.v, u.v); let p = 0; stop = every(50, () => { p += 0.5 / t; bar.firstChild.style.width = Math.min(100, p * 100) + "%"; if (p >= 1) stop(); }); });
+    let Q, solved = 0; const task = h("p", { class: "big" }), ans = text("Javob, soniyada", "", null, { inputmode: "numeric", size: 8 });
+    const ask = () => { const a = [50, 100, 200, 250, 500][Math.floor(Math.random() * 5)], b = [10, 20, 40, 50, 100][Math.floor(Math.random() * 5)]; Q = [a, b]; fill(task, `Fayl ${a} MB, tezlik ${b} Mbit/s, bitta foydalanuvchi. Necha soniya?`); ans.el.value = ""; };
+    const chk = () => {
+      if (!/^\d+([.,]\d+)?$/.test(ans.v)) { say("Avval javobni son bilan yozing."); return; }
+      const r = LOGIC.seconds(Q[0], Q[1], 1), v = +ans.v.replace(",", ".");
+      if (Math.abs(v - r) < 0.05) { solved++; done(1); if (solved >= 3) done(2); say(`To'g'ri: ${Q[0]} \u00d7 8 \u00f7 ${Q[1]} = ${num(r, 1)}. Yechilgan masalalar: ${solved}.`); ask(); }
+      else say(Math.abs(v - r / 8) < 0.05 ? "8 ga ko'paytirish esdan chiqdi: fayl baytda, tezlik bitda." : "Hali emas. Formula: MB \u00d7 8 \u00f7 Mbit/s.");
+    };
+    ans.el.addEventListener("keydown", e => { if (e.key === "Enter") chk(); });
+    root.append(m.box, sp.box, u.box, f, grid(time.box, real.box), bar, row(go), h("hr"), task, ans.box, row(btn("Tekshirish", chk, "main"), btn("Boshqa masala", () => { ask(); say(""); })));
+    show(); ask();
+  }
+});
+
+// ---- 7. Expert system ----
+const FACTS = ["ekran yonmayapti", "tebranish seziladi", "zaryadga qo'ysa, belgi chiqadi", "zaryadga qo'ysa, belgi chiqmaydi", "rozetka va kabel ishlaydi", "telefon suvga tushgan"];
+const RULES = [[["ekran yonmayapti", "tebranish seziladi"], "ekran nosoz"], [["ekran yonmayapti", "zaryadga qo'ysa, belgi chiqadi"], "batareya zaryadi tugagan"],
+  [["zaryadga qo'ysa, belgi chiqmaydi", "rozetka va kabel ishlaydi"], "batareya yoki zaryad uyasi nosoz"], [["telefon suvga tushgan", "ekran yonmayapti"], "ichiga suv kirgan"], [["ichiga suv kirgan"], "yoqmasdan ustaga olib borish kerak"]];
+LOGIC.forward = (facts, rules) => { const known = [...facts], log = []; for (let more = true; more;) { more = false; rules.forEach((r, i) => { if (!known.includes(r[1]) && r[0].every(c => known.includes(c))) { known.push(r[1]); log.push(i); more = true; } }); } return { known, log }; };
+LOGIC.backward = (goal, facts, rules, seen = []) => {
+  if (facts.includes(goal)) return { goal, ok: true, by: null, need: [] };
+  let first = null;
+  for (let i = 0; i < rules.length; i++) if (rules[i][1] === goal && !seen.includes(i)) { const need = rules[i][0].map(c => LOGIC.backward(c, facts, rules, [...seen, i])), t = { goal, ok: need.every(n => n.ok), by: i, need }; if (t.ok) return t; first = first || t; }
+  return first || { goal, ok: false, by: null, need: [] };
+};
+LAB(7, {
+  t: "\"Telefon nega yonmayapti?\" ekspert tizimi",
+  i: "Dalillarni belgilang. To'g'ri zanjir dalildan xulosaga boradi, teskari zanjir taxmindan dalilga qaytadi.",
+  tasks: ["Shunday dalillarni belgilangki, tizim \"yoqmasdan ustaga olib borish kerak\" desin.", "Teskari zanjirda \"ekran nosoz\" taxminini tasdiqlang.", "O'z qoidangizni qo'shing va u ishga tushsin."],
+  run({ root, done, say }) {
+    const rules = RULES.map(r => [r[0].slice(), r[1]]); let facts = [], mode = "f";
+    const list = h("ol", { class: "rules" }), out = h("div", { class: "result" }), goal = pick("Taxmin", [], "", () => show()); goal.box.hidden = true;
+    const goals = () => { const v = goal.v; fill(goal.el, [...new Set(rules.map(r => r[1]))].map(g => h("option", { value: g }, g))); if (v) goal.set(v); };
+    const tree = t => h("li", { class: t.ok ? "good" : "bad" }, `${t.goal}: ${t.ok ? "tasdiqlandi" : "tasdiq yo'q"}` + (t.by != null ? ` (${t.by + 1}-qoida)` : ""), t.need.length ? h("ul", null, t.need.map(tree)) : null);
+    const show = () => {
+      const F = LOGIC.forward(facts, rules), T = mode === "b" ? LOGIC.backward(goal.v, facts, rules) : null;
+      fill(list, rules.map((r, i) => h("li", { class: mode === "f" && F.log.includes(i) ? "good" : null }, h("b", null, "AGAR "), r[0].join(" VA "), h("b", null, " BO'LSA, U HOLDA "), r[1])));
+      if (T) { fill(out, h("ul", { class: "tree" }, tree(T))); if (goal.v === "ekran nosoz" && T.ok) done(1); }
+      else fill(out, F.log.length ? h("ol", null, F.log.map(i => h("li", null, `${i + 1}-qoida ishladi: ${rules[i][1]}`))) : "Hozircha hech bir qoida ishlamadi: shartlarning hammasi bajarilishi kerak.");
+      if (mode === "f") { if (F.known.includes(RULES[4][1])) done(0); if (F.log.some(i => i >= RULES.length)) done(2); }
+    };
+    const m = pick("Usul", [["f", "To'g'ri zanjir: dalildan xulosaga"], ["b", "Teskari zanjir: taxmindan dalilga"]], "f", v => { mode = v; goal.box.hidden = v === "f"; show(); });
+    const opts = [["", "(yo'q)"], ...FACTS.map(f => [f, f])], c1 = pick("AGAR", opts.slice(1), FACTS[0], () => {}), c2 = pick("VA", opts, "", () => {}), th = text("U HOLDA", "", null, { maxlength: 60, placeholder: "masalan: zaryadlab ko'ring" });
+    root.append(h("p", { class: "note" }, "Dalillar"), h("div", { class: "checks" }, FACTS.map(f => check(f, false, v => { facts = v ? [...facts, f] : facts.filter(x => x !== f); show(); }).box)), m.box, goal.box, out,
+      h("p", { class: "note" }, "Bilimlar bazasi"), list, h("p", { class: "note" }, "Yangi qoida"), c1.box, c2.box, th.box,
+      row(btn("Qoidani qo'shish", () => { if (!th.v) { say("Avval xulosani yozing."); th.el.focus(); return; } rules.push([[...new Set([c1.v, c2.v].filter(Boolean))], th.v]); th.el.value = ""; goals(); show(); say(`${rules.length}-qoida qo'shildi. Endi uning shartlarini belgilang.`); }, "main")));
+    goals(); show();
+  }
+});
+
+// ---- 8. Spreadsheet ----
+LOGIC.sheet = cells => {
+  const cache = {}, busy = new Set();
+  const colN = c => c.charCodeAt(0) - 65;
+  const val = a => {
+    if (a in cache) return cache[a];
+    if (busy.has(a)) throw Error("#AYLANMA");
+    const raw = String(cells[a] ?? "").trim(); busy.add(a); let v;
+    try { v = raw[0] === "=" ? parse(raw.slice(1)) : raw === "" ? "" : isNaN(raw.replace(",", ".")) ? raw : +raw.replace(",", "."); } finally { busy.delete(a); }
+    return (cache[a] = v);
+  };
+  const range = (a, b) => { const [c1, c2] = [colN(a), colN(b)].sort((x, y) => x - y), [r1, r2] = [+a.slice(1), +b.slice(1)].sort((x, y) => x - y), rows = []; for (let r = r1; r <= r2; r++) { const q = []; for (let c = c1; c <= c2; c++) q.push(val(String.fromCharCode(65 + c) + r)); rows.push(q); } return rows; };
+  const N = v => { if (v === "") return 0; if (typeof v !== "number") throw Error("#VALUE!"); return v; };
+  const flat = xs => xs.flatMap(x => (Array.isArray(x) ? x.flat() : [x]));
+  const nums = xs => flat(xs).filter(v => typeof v === "number");
+  const same = (a, b) => (typeof a === "string" && typeof b === "string" ? a.toLowerCase() === b.toLowerCase() : a === b);
+  const cmp = (a, o, b) => (o === "=" ? same(a, b) : o === "<>" ? !same(a, b) : typeof a !== typeof b ? false : o === "<" ? a < b : o === ">" ? a > b : o === "<=" ? a <= b : a >= b);
+  const crit = c => { const m = /^(<=|>=|<>|<|>|=)?(.*)$/.exec(String(c)), x = m[2] !== "" && !isNaN(m[2]) ? +m[2] : m[2]; return v => cmp(v, m[1] || "=", x); };
+  const FN = {
+    SUM: a => nums(a).reduce((x, y) => x + y, 0), MIN: a => Math.min(...nums(a)), MAX: a => Math.max(...nums(a)), COUNT: a => nums(a).length,
+    AVERAGE: a => { const n = nums(a); if (!n.length) throw Error("#DIV/0!"); return n.reduce((x, y) => x + y, 0) / n.length; },
+    ROUND: a => { const p = 10 ** (a[1] === undefined ? 0 : N(a[1])); return Math.round(N(a[0]) * p) / p; }, AND: a => flat(a).every(Boolean), OR: a => flat(a).some(Boolean),
+    COUNTIF: a => flat([a[0]]).filter(crit(a[1])).length,
+    SUMIF: a => { const k = crit(a[1]), s = flat([a[2] ?? a[0]]); return flat([a[0]]).reduce((t, v, i) => t + (k(v) && typeof s[i] === "number" ? s[i] : 0), 0); },
+    VLOOKUP: a => { if (!Array.isArray(a[1])) throw Error("#VALUE!"); const n = N(a[2]), near = a[3] === undefined || (a[3] !== false && a[3] !== 0); let hit = null; for (const r of a[1]) { if (same(r[0], a[0])) { hit = r; if (!near) break; } else if (near && typeof r[0] === typeof a[0] && r[0] < a[0]) hit = r; } if (!hit) throw Error("#N/A"); if (n < 1 || n > hit.length) throw Error("#REF!"); return hit[n - 1]; }
+  };
+  const parse = src => {
+    const tok = src.match(/\s*("[^"]*"|\$?[A-Za-z]\$?\d+|[A-Za-z]+|\d+(?:\.\d+)?|<=|>=|<>|[-+*/^()=<>;,:&%])/g) || [];
+    if (tok.join("").replace(/\s/g, "") !== src.replace(/\s/g, "")) throw Error("#XATO");
+    const t = tok.map(x => x.trim()); let i = 0;
+    const eat = x => { if (t[i] !== x) throw Error("#XATO"); i++; };
+    const prim = () => {
+      const x = t[i++]; if (x === undefined) throw Error("#XATO");
+      if (x === "(") { const v = comp(); eat(")"); return v; }
+      if (x === "-") return -N(pct()); if (x === "+") return N(pct()); // as in Excel: -2^2 is 4
+      if (x[0] === '"') return x.slice(1, -1); if (/^\d/.test(x)) return +x;
+      if (/^\$?[A-Za-z]\$?\d+$/.test(x)) { const a = x.replace(/\$/g, "").toUpperCase(); if (t[i] === ":") { i++; const b = (t[i++] || "").replace(/\$/g, "").toUpperCase(); if (!/^[A-Z]\d+$/.test(b)) throw Error("#XATO"); return range(a, b); } return val(a); }
+      const f = x.toUpperCase(); if (f === "TRUE") return true; if (f === "FALSE") return false;
+      if (f === "IF") { eat("("); const args = split(); if (args.length < 2) throw Error("#XATO"); const on = sub(args[0]); return on ? sub(args[1]) : args[2] ? sub(args[2]) : false; }
+      if (!FN[f]) throw Error("#NAME?"); eat("("); const args = []; if (t[i] !== ")") { args.push(comp()); while (t[i] === ";" || t[i] === ",") { i++; args.push(comp()); } } eat(")"); return FN[f](args);
+    };
+    // IF evaluates only the chosen branch, so its arguments are kept as token ranges.
+    const split = () => { const out = [[]]; for (let d = 0; ; i++) { const x = t[i]; if (x === undefined) throw Error("#XATO"); if (x === ")" && d === 0) { i++; return out; } if (x === "(") d++; if (x === ")") d--; if ((x === ";" || x === ",") && d === 0) out.push([]); else out[out.length - 1].push(x); } };
+    const sub = q => parse(q.join(" "));
+    const pct = () => { let v = prim(); while (t[i] === "%") { i++; v = N(v) / 100; } return v; };
+    const pow = () => { let v = pct(); while (t[i] === "^") { i++; v = N(v) ** N(pct()); } return v; };
+    const mul = () => { let v = pow(); while (t[i] === "*" || t[i] === "/") { const o = t[i++], b = N(pow()); if (o === "/" && b === 0) throw Error("#DIV/0!"); v = o === "*" ? N(v) * b : N(v) / b; } return v; };
+    const sum = () => { let v = mul(); while (t[i] === "+" || t[i] === "-") { const o = t[i++], b = N(mul()); v = o === "+" ? N(v) + b : N(v) - b; } return v; };
+    const cat = () => { let v = sum(); while (t[i] === "&") { i++; v = String(v) + String(sum()); } return v; };
+    const comp = () => { let v = cat(); while (/^(=|<>|<|>|<=|>=)$/.test(t[i] || "")) { const o = t[i++]; v = cmp(v, o, cat()); } return v; };
+    const v = comp(); if (i < t.length) throw Error("#XATO"); return Array.isArray(v) ? v[0][0] : v;
+  };
+  return a => { try { const v = val(a.toUpperCase()); return typeof v === "number" && !isFinite(v) ? "#NUM!" : v; } catch (e) { return e instanceof RangeError ? "#AYLANMA" : e.message; } };
+};
+// Moves relative references, keeps the $ ones, skips quoted text.
+LOGIC.shift = (f, dc, dr) => (f[0] !== "=" ? f : f.split(/("[^"]*")/).map((p, i) => (i % 2 ? p : p.replace(/(\$?)([A-Za-z])(\$?)(\d+)/g, (m, a, c, b, r) => { const nc = a ? c.toUpperCase() : String.fromCharCode(c.toUpperCase().charCodeAt(0) + dc), nr = b ? r : +r + dr; return nc < "A" || nc > "Z" || nr < 1 ? "#REF!" : a + nc + b + nr; }))).join(""));
+const SHEET = {
+  A1: "Kod", B1: "Soni", C1: "Nomi", D1: "Narxi", E1: "Jami", F1: "Izoh", A2: "D1", B2: "10", A3: "R2", B3: "4", A4: "Q3", B4: "2", A5: "D1", B5: "6",
+  A7: "Kod", B7: "Nomi", C7: "Narx", A8: "D1", B8: "Daftar", C8: "4000", A9: "R2", B9: "Ruchka", C9: "3000", A10: "Q3", B10: "Qalam", C10: "2500"
+};
+LAB(8, {
+  t: "Maktab do'koni jadvali",
+  i: "Katakni bosing, formula yozing va Enter bosing. \"Pastga nusxalash\" tanlangan formulani 5-qatorgacha ko'chiradi. Ajratuvchi: `;` yoki `,`.",
+  tasks: ["C2 ga VLOOKUP yozing: A2 dagi kod bo'yicha nomi A8:C10 jadvalidan chiqsin.", "C2 ni C5 gacha nusxalang. Hammasi to'g'ri chiqsin (`$` esdan chiqmasin).", "D2:D5 ga narxni, E2:E5 ga soni × narxini chiqaring.",
+    "E6 ga jami summani SUM bilan hisoblang.", "F2:F5 da IF ishlating: jami 10000 dan katta bo'lsa \"Chegirma\", aks holda \"-\"."],
+  run({ root, done, say }) {
+    let cells = { ...SHEET }, cur = "C2"; const cols = ["A", "B", "C", "D", "E", "F"], R = 10, tds = {};
+    const name = h("b", { class: "cellname" }), bar = h("input", { type: "text", "aria-label": "Tanlangan katak formulasi", spellcheck: "false", autocomplete: "off" });
+    const grid = h("table", { class: "sheet" }, h("thead", null, h("tr", null, h("td"), cols.map(c => h("th", { scope: "col" }, c)))), h("tbody", null, Array.from({ length: R }, (_, i) => h("tr", null, h("th", { scope: "row" }, i + 1), cols.map(c => { const a = c + (i + 1); return h("td", null, tds[a] = h("button", { type: "button", onclick: () => pickCell(a, true) })); })))));
+    const show = () => {
+      const get = LOGIC.sheet(cells);
+      for (const a in tds) { const v = get(a), b = tds[a]; b.textContent = typeof v === "number" ? num(v, 2) : v === true ? "TRUE" : v === false ? "FALSE" : uz(v); b.className = (typeof v === "number" ? "n " : "") + (String(v)[0] === "#" ? "bad " : "") + (a === cur ? "cur" : ""); b.setAttribute("aria-label", a + ": " + (b.textContent || uz("bo'sh"))); }
+      test(get);
+    };
+    const pickCell = (a, focus) => { cur = a; name.textContent = a; bar.value = cells[a] ?? ""; show(); if (focus) bar.focus(); };
+    const has = (a, w) => new RegExp(w, "i").test(cells[a] || "");
+    const test = get => {
+      const goods = { D1: ["Daftar", 4000], R2: ["Ruchka", 3000], Q3: ["Qalam", 2500] }, rs = [2, 3, 4, 5], info = r => goods[get("A" + r)];
+      const nm = r => has("C" + r, "^=.*vlookup") && info(r) && get("C" + r) === info(r)[0], tot = r => info(r) && get("E" + r) === info(r)[1] * get("B" + r) && (cells["E" + r] || "")[0] === "=";
+      if (nm(2)) done(0); if (rs.every(nm)) done(1);
+      if (rs.every(r => info(r) && has("D" + r, "^=") && get("D" + r) === info(r)[1] && tot(r))) done(2);
+      if (rs.every(tot) && has("E6", "^=.*sum") && get("E6") === rs.reduce((q, r) => q + get("E" + r), 0)) done(3);
+      if (rs.every(r => tot(r) && has("F" + r, "^=.*if") && get("F" + r) === (get("E" + r) > 10000 ? "Chegirma" : "-"))) done(4);
+    };
+    const hint = { "#N/A": "Topilmadi: kod birinchi ustunda bormi va qidiruv jadvali siljib ketmadimi?", "#NAME?": "Bunday funksiya yo'q. Nomini tekshiring.", "#XATO": "Formula to'liq emas: qavs, qo'shtirnoq va ajratuvchini tekshiring.", "#VALUE!": "Matn bilan arifmetik amal qilib bo'lmaydi.", "#DIV/0!": "Nolga bo'lib bo'lmaydi.", "#REF!": "Bunday ustun yoki katak yo'q.", "#AYLANMA": "Formula o'ziga o'zi murojaat qilyapti." };
+    const save = () => { cells[cur] = bar.value; show(); const v = LOGIC.sheet(cells)(cur); say(hint[v] || (/^=/.test(bar.value) ? `${cur} = ${v === "" ? "bo'sh" : typeof v === "number" ? num(v, 2) : v}` : "")); };
+    bar.addEventListener("keydown", e => { if (e.key === "Enter") { save(); const n = +cur.slice(1); if (n < R && !/^#/.test(LOGIC.sheet(cells)(cur))) pickCell(cur[0] + (n + 1), true); } });
+    bar.addEventListener("change", save);
+    root.append(h("div", { class: "fbar" }, name, bar), h("div", { class: "scroll" }, grid), row(btn("Pastga nusxalash", () => {
+      const r = +cur.slice(1); cells[cur] = bar.value; if (!/^=/.test(cells[cur])) { say("Avval formula yozilgan katakni tanlang."); return; } if (r >= 5) { say("2\u20134-qatordagi katakni tanlang, nusxa 5-qatorgacha ketadi."); return; }
+      for (let i = r + 1; i <= 5; i++) cells[cur[0] + i] = LOGIC.shift(cells[cur], 0, i - r); show(); say(`${cur} formulasi ${cur[0]}5 gacha nusxalandi. ${cur[0]}${r + 1} da endi: ${cells[cur[0] + (r + 1)]}`);
+    }, "main"), btn("Jadvalni tozalash", () => { cells = { ...SHEET }; pickCell("C2"); say(""); })));
+    pickCell("C2");
+  }
+});
+
+// ---- 9. Queries ----
+const PUPILS = [["Aziza", "10-A", 92, "Shaxmat"], ["Bekzod", "10-A", 67, "Futbol"], ["Charos", "10-B", 88, "Robototexnika"], ["Dilshod", "11-A", 54, "Futbol"], ["Elyor", "10-B", 73, "Futbol"], ["Feruza", "11-A", 95, "Robototexnika"], ["Gulnoza", "10-A", 81, "Robototexnika"], ["Husan", "11-B", 49, "Shaxmat"], ["Iroda", "11-B", 90, "Futbol"], ["Jasur", "10-B", 58, "Shaxmat"]];
+const COLS = { ism: ["Ism", 0], sinf: ["Sinf", 1], ball: ["Ball", 2], togarak: ["To'garak", 3] };
+LOGIC.where = (r, [f, op, v]) => { const x = r[COLS[f][1]]; if (op === "LIKE") return String(x).toLowerCase().startsWith(String(v).toLowerCase()); const a = typeof x === "number" ? x : x.toLowerCase(), b = typeof x === "number" ? +v : String(v).trim().toLowerCase(); return op === "=" ? a === b : op === "<>" ? a !== b : op === "<" ? a < b : op === ">" ? a > b : op === "<=" ? a <= b : a >= b; };
+LOGIC.query = (conds, join) => PUPILS.filter(r => !conds.length || (join === "OR" ? conds.some(c => LOGIC.where(r, c)) : conds.every(c => LOGIC.where(r, c))));
+LAB(9, {
+  t: "Bazadan javob toping",
+  i: "Shartni tanlang va so'rovni bajaring. Pastda xuddi shu so'rovning SQL ko'rinishi yoziladi. Ismlar o'ylab topilgan (DEMO).",
+  tasks: ["Bali 80 dan yuqori o'quvchilarni toping.", "10-A sinfdagi, bali 80 dan yuqori o'quvchilarni toping (AND).", "Futbol yoki shaxmatga boradiganlarni toping (OR).", "Ismi A harfi bilan boshlanganlarni toping (LIKE)."],
+  run({ root, done, say }) {
+    const goals = [r => r[2] > 80, r => r[1] === "10-A" && r[2] > 80, r => r[3] === "Futbol" || r[3] === "Shaxmat", r => r[0][0] === "A"], out = h("div"), sql = h("pre", { class: "screen" });
+    const vals = f => (f === "ism" ? [] : f === "ball" ? [] : [...new Set(PUPILS.map(r => r[COLS[f][1]]))].sort());
+    const cond = (n, f0, v0) => {
+      const f = pick(`${n}-shart: maydon`, Object.entries(COLS).map(([k, c]) => [k, c[0]]), f0, () => { box.replaceChildren(field()); }), op = pick("Taqqoslash", [["=", "= teng"], ["<>", "<> teng emas"], [">", "> katta"], ["<", "< kichik"], [">=", ">= katta yoki teng"], ["<=", "<= kichik yoki teng"], ["LIKE", "LIKE: shunday boshlanadi"]], "=", () => {});
+      let v; const box = h("div"), field = () => { const o = vals(f.v); v = o.length ? pick("Qiymat", o.map(x => [x, x]), o[0], () => {}) : text("Qiymat", f.v === "ball" ? "80" : "", null, { size: 10 }); return v.box; };
+      box.append(field()); return { box: h("div", { class: "cond" }, f.box, op.box, box), get: () => [f.v, op.v, v.v] };
+    };
+    const a = cond(1, "ball"), b = cond(2, "sinf"), join = pick("Ikkinchi shart", [["", "yo'q"], ["AND", "AND \u2014 ikkalasi ham"], ["OR", "OR \u2014 kamida bittasi"]], "", v => { b.box.hidden = !v; }); b.box.hidden = true;
+    const run = () => {
+      const cs = [a.get(), ...(join.v ? [b.get()] : [])];
+      for (const c of cs) { if (c[2] === "") { say("Qiymatni yozing."); return; } if (c[0] === "ball" && (isNaN(c[2]) || c[1] === "LIKE")) { say("Ball \u2014 son. Uni =, <, > kabi belgilar va son bilan solishtiring."); return; } }
+      const res = LOGIC.query(cs, join.v), q = c => `${c[0]} ${c[1]} ${c[0] === "ball" ? c[2] : `'${c[2]}${c[1] === "LIKE" ? "%" : ""}'`}`;
+      sql.textContent = `SELECT * FROM oquvchi\nWHERE ${cs.map(q).join(`\n  ${join.v} `)};`;
+      fill(out, table(Object.values(COLS).map(c => c[0]), res)); say(`${res.length} ta yozuv topildi.`);
+      goals.forEach((g, i) => { const want = PUPILS.filter(g); if (want.length === res.length && want.every(r => res.includes(r)) && (i !== 3 || cs.some(c => c[1] === "LIKE"))) done(i); });
+    };
+    root.append(a.box, join.box, b.box, row(btn("So'rovni bajarish", run, "main"), btn("Hamma yozuv", () => { sql.textContent = "SELECT * FROM oquvchi;"; fill(out, table(Object.values(COLS).map(c => c[0]), PUPILS)); say("10 ta yozuv."); })), sql, out);
+    sql.textContent = "SELECT * FROM oquvchi;"; fill(out, table(Object.values(COLS).map(c => c[0]), PUPILS));
+  }
+});
+
+// ---- 10. Sampling ----
+LOGIC.audioBytes = (hz, bit, ch, sec) => (hz * bit * ch * sec) / 8;
+LOGIC.quant = (v, bit) => { const n = 2 ** bit - 1; return (Math.round(((v + 1) / 2) * n) / n) * 2 - 1; };
+LAB(10, {
+  t: "To'lqinni raqamga aylantiring",
+  i: "Kulrang chiziq \u2014 asl tovush, yashil pog'ona \u2014 kompyuter yozib olgani. Chastota va razryadni o'zgartirib, tovushni eshiting (avval balandlikni pasaytiring).",
+  tasks: ["Eng past va eng yuqori chastotada tovushni eshitib solishtiring.", "Razryadni 2 bit qilib eshiting: shovqinni sezdingizmi?", "3 daqiqalik stereo yozuv hajmini 40 MB dan kam, 20 MB dan ko'p qilib sozlang."],
+  run({ root, done, say }) {
+    const rates = [4000, 8000, 11025, 22050, 44100], heard = new Set(); let ac = null, node = null;
+    const r = slider("Diskretlash chastotasi", 0, 4, 1, 1, i => num(rates[i]) + " Hz", () => show()), b = slider("Razryad", 1, 16, 1, 4, v => `${v} bit (${num(2 ** v)} daraja)`, () => show()), ch = pick("Kanal", [[1, "Mono"], [2, "Stereo"]], 1, () => show()), sec = slider("Davomiyligi", 10, 300, 10, 180, v => (v >= 60 ? Math.floor(v / 60) + " daq " : "") + (v % 60 ? (v % 60) + " s" : ""), () => show());
+    const wave = t => 0.62 * Math.sin(2 * Math.PI * 440 * t) + 0.3 * Math.sin(2 * Math.PI * 1320 * t), size = stat("Siqilmagan fayl hajmi"), form = h("p", { class: "formula" });
+    const cv = canvas(210, "Tovush to'lqini", (c, w, H) => {
+      const span = 0.0046, y = v => H / 2 - v * (H / 2 - 12), hz = rates[r.v], n = Math.max(1, Math.round(span * hz));
+      c.lineWidth = 1.5; c.strokeStyle = css("--soft"); c.beginPath(); for (let i = 0; i <= w; i++) { const v = y(wave((i / w) * span)); i ? c.lineTo(i, v) : c.moveTo(i, v); } c.stroke();
+      c.strokeStyle = css("--board"); c.lineWidth = 2.5; c.beginPath(); for (let i = 0; i < n; i++) { const v = y(LOGIC.quant(wave(i / hz), b.v)); i ? c.lineTo((i / n) * w, v) : c.moveTo(0, v); c.lineTo(((i + 1) / n) * w, v); } c.stroke();
+    });
+    const show = () => { const hz = rates[r.v], B = LOGIC.audioBytes(hz, b.v, +ch.v, sec.v); size.set(num(B / 1e6, 1) + " MB"); fill(form, `${num(hz)} \u00d7 ${b.v} bit \u00d7 ${ch.v} kanal \u00d7 ${sec.v} s \u00f7 8 = ${num(B)} bayt`); cv.paint(); cv.say(`Tovush to'lqini: ${num(hz)} Hz, ${b.v} bit`); if (sec.v === 180 && ch.v === "2" && B < 40e6 && B > 20e6) done(2); };
+    const off = () => { if (node) { try { node.stop(); } catch { /* already stopped */ } node = null; } };
+    const play = orig => {
+      const AC = window.AudioContext || window.webkitAudioContext; if (!AC) { say("Bu brauzer tovush chiqara olmaydi. Grafikdan foydalaning."); return; }
+      ac = ac || new AC(); ac.resume(); off(); const hz = rates[r.v], len = Math.floor(ac.sampleRate * 1.2), buf = ac.createBuffer(1, len, ac.sampleRate), d = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) { const t = i / ac.sampleRate, e = Math.min(1, t * 30, (1.2 - t) * 30); d[i] = 0.25 * e * (orig ? wave(t) : LOGIC.quant(wave(Math.floor(t * hz) / hz), b.v)); }
+      node = ac.createBufferSource(); node.buffer = buf; node.connect(ac.destination); node.start();
+      if (!orig) { heard.add(r.v); if (heard.has(0) && heard.has(4)) done(0); if (b.v === 2) done(1); }
+      say(orig ? "Asl tovush." : `${num(hz)} Hz, ${b.v} bit yozuv.`);
+    };
+    cleanups.push(() => { off(); if (ac) ac.close(); });
+    root.append(r.box, b.box, cv.el, row(btn("Yozuvni eshitish", () => play(false), "main"), btn("Aslini eshitish", () => play(true))), ch.box, sec.box, form, grid(size.box)); show();
+  }
+});
+
+// ---- 11. Nearest neighbours ----
+LOGIC.knn = (pts, p, k) => { const near = pts.map(q => [Math.hypot(q[0] - p[0], q[1] - p[1]), q[2]]).sort((a, b) => a[0] - b[0]).slice(0, k), n = near.filter(x => x[1] === 0).length; return near.length ? (n * 2 === near.length ? near[0][1] : n * 2 > near.length ? 0 : 1) : null; };
+const FRUIT_TEST = [[0.2, 0.75, 0], [0.32, 0.85, 0], [0.28, 0.6, 0], [0.4, 0.7, 0], [0.7, 0.35, 1], [0.82, 0.25, 1], [0.62, 0.2, 1], [0.75, 0.48, 1]];
+LAB(11, {
+  t: "Modelni o'zingiz o'qiting",
+  i: "Meva turini tanlang va maydonni bosib misol qo'shing. Fon rangi model qarorini ko'rsatadi. \"Sinash\" 8 ta yangi mevada tekshiradi. Mevalar o'ylab topilgan (DEMO).",
+  tasks: ["Kamida 6 ta misol qo'shib, sinovda 8 tadan 8 ta to'g'ri natija oling.", "Ataylab noto'g'ri misollar qo'shib, natijani 5 ta yoki undan pastga tushiring."],
+  run({ root, done, say }) {
+    const names = ["Olma", "Nok"]; let pts = [], tested = false, kx = 0.5, ky = 0.5, keys = false;
+    const cls = pick("Qo'shiladigan misol", [[0, "Olma (doira)"], [1, "Nok (uchburchak)"]], 0, () => {}), k = pick("Nechta qo'shniga qaraydi", [[1, "1"], [3, "3"], [5, "5"]], 3, () => cv.paint()), n = stat("Misollar"), acc = stat("Sinov natijasi");
+    const mark = (c, x, y, t, r) => { c.beginPath(); if (t === 0) c.arc(x, y, r, 0, 7); else { c.moveTo(x, y - r); c.lineTo(x + r, y + r); c.lineTo(x - r, y + r); c.closePath(); } };
+    const cv = canvas(320, "Mevalar xaritasi", (c, w, H) => {
+      const g = 16; if (pts.length) for (let x = 0; x < w; x += g) for (let y = 0; y < H; y += g) { const t = LOGIC.knn(pts, [(x + g / 2) / w, 1 - (y + g / 2) / H], +k.v); c.fillStyle = t === 0 ? css("--tintA") : css("--tintB"); c.fillRect(x, y, g, g); }
+      c.fillStyle = css("--ink"); c.font = "14px sans-serif"; c.fillText(uz("og'irroq \u2192"), w - 78, H - 10); c.fillText("\u2191 shirinroq", 8, 18);
+      for (const [x, y, t] of pts) { mark(c, x * w, (1 - y) * H, t, 8); c.fillStyle = t === 0 ? css("--red") : css("--board"); c.fill(); c.strokeStyle = "#fff"; c.lineWidth = 2; c.stroke(); }
+      if (tested) for (const [x, y, t] of FRUIT_TEST) { const ok = LOGIC.knn(pts, [x, y], +k.v) === t; mark(c, x * w, (1 - y) * H, t, 11); c.strokeStyle = css("--ink"); c.lineWidth = 2; c.stroke(); c.fillStyle = css("--ink"); c.font = "bold 16px sans-serif"; c.fillText(ok ? "\u2713" : "\u2717", x * w + 13, (1 - y) * H + 6); }
+      if (keys) { c.strokeStyle = css("--ink"); c.lineWidth = 2; c.beginPath(); c.moveTo(kx * w - 12, (1 - ky) * H); c.lineTo(kx * w + 12, (1 - ky) * H); c.moveTo(kx * w, (1 - ky) * H - 12); c.lineTo(kx * w, (1 - ky) * H + 12); c.stroke(); }
+    });
+    cv.el.classList.add("click"); cv.el.tabIndex = 0; cv.el.setAttribute("role", "application");
+    const put = (x, y) => { pts.push([x, y, +cls.v]); tested = false; upd(); say(`${names[+cls.v]} qo'shildi: og'irlik ${Math.round(x * 100)}, shirinlik ${Math.round(y * 100)}.`); };
+    const upd = () => { n.set(`${pts.filter(p => !p[2]).length} olma, ${pts.filter(p => p[2]).length} nok`); if (!tested) acc.set("\u2013"); cv.paint(); cv.say(`Mevalar xaritasi, ${pts.length} ta misol. Strelkalar bilan nuqtani suring, Enter bilan qo'shing.`); };
+    cv.el.addEventListener("click", e => { const r = cv.el.getBoundingClientRect(); if (e.detail === 0) return; put((e.clientX - r.left) / r.width, 1 - (e.clientY - r.top) / r.height); });
+    cv.el.addEventListener("keydown", e => { const d = { ArrowLeft: [-0.05, 0], ArrowRight: [0.05, 0], ArrowUp: [0, 0.05], ArrowDown: [0, -0.05] }[e.key]; if (d) { kx = Math.min(1, Math.max(0, kx + d[0])); ky = Math.min(1, Math.max(0, ky + d[1])); keys = true; e.preventDefault(); e.stopPropagation(); cv.paint(); } else if (e.key === "Enter" || e.key === " ") { e.preventDefault(); keys = true; put(kx, ky); } });
+    root.append(cls.box, k.box, cv.el, row(btn("Sinash", () => { if (!pts.some(p => p[2] === 0) || !pts.some(p => p[2] === 1)) { say("Avval ikkala mevadan ham misol qo'shing."); return; } tested = true; const ok = FRUIT_TEST.filter(q => LOGIC.knn(pts, q, +k.v) === q[2]).length; acc.set(`${ok} / 8`, ok < 6 ? "bad" : "good"); upd(); if (ok === 8 && pts.length >= 6) done(0); if (ok <= 5 && pts.length >= 2) done(1); say(ok === 8 ? "Model hamma yangi mevani topdi. Endi uni noto'g'ri misollar bilan adashtirib ko'ring." : `Model ${8 - ok} ta mevada adashdi. O'sha joyga to'g'ri misol qo'shib ko'ring.`); }, "main"), btn("Oxirgisini olish", () => { pts.pop(); tested = false; upd(); }), btn("Tozalash", () => { pts = []; tested = false; upd(); say(""); })), grid(n.box, acc.box)); upd();
+  }
+});
+
+// ---- 12. Impact ----
+const IMPACT = [
+  { t: "Shahar banki filiallarini yopib, ilovaga o'tdi. Navbatda turish kerak emas, to'lov tunda ham ishlaydi.", k: 0, w: "Mijoz vaqtini tejaydi va xizmatdan istalgan payt foydalanadi." },
+  { t: "Filialda ishlagan 12 kassirning ish o'rni qisqardi.", k: 3, w: "Bu xodimga zarar. Yechimi: yangi kasbga qayta o'qitish." },
+  { t: "Telefonidan foydalana olmaydigan nafaqaxo'r endi to'lovni o'zi qila olmayapti.", k: 1, w: "Mijozlar bir xil emas: bittasiga qulaylik, boshqasiga to'siq." },
+  { t: "Dasturchi uyidan turib ishlayapti va yo'lga ketadigan 2 soatini tejayapti.", k: 2, w: "Masofaviy ishning xodimga foydasi." },
+  { t: "Onlayn do'kondan olingan poyabzal kichik chiqdi, qaytarish esa bir hafta oldi.", k: 1, w: "Xaridor mahsulotni kiyib ko'ra olmaydi. Shuning uchun qaytarish sharti oldindan o'qiladi." },
+  { t: "Uydan ishlaydigan xodimga kechqurun ham xabar kelaveradi, u dam ola olmayapti.", k: 3, w: "Ish va shaxsiy vaqt chegarasi yo'qoldi." },
+  { t: "Qishloqdagi hunarmand internetda sahifa ochib, buyumlarini butun mamlakatga sota boshladi.", k: 2, w: "Ishlab daromad qilayotgan odam uchun bozor kengaydi." },
+  { t: "Xaridor uch do'kon narxini bir daqiqada solishtirib, arzonini tanladi.", k: 0, w: "Tanlov va narx shaffofligi mijozga foyda." }
+];
+LAB(12, {
+  t: "Kimga foyda, kimga zarar?",
+  i: "Vaziyatni o'qing. U kimga ta'sir qilyapti va foydami yoki zararmi? Vaziyatlar o'ylab topilgan (DEMO).",
+  tasks: ["8 ta vaziyatning hammasini ajrating.", "Kamida 7 tasini to'g'ri toping."],
+  run(ctx) { sorter(ctx, IMPACT, ["Mijozga foyda", "Mijozga zarar", "Ishlovchiga foyda", "Ishlovchiga zarar"], 7); }
+});
+
+// ---- 13. Routing ----
+const NODES = { A: [60, 130, "Maktab"], B: [200, 50, "R1"], C: [200, 210, "R2"], D: [360, 50, "R3"], E: [360, 210, "R4"], F: [520, 130, "Server"] };
+const LINKS = [["A", "B", 2], ["A", "C", 4], ["B", "C", 1], ["B", "D", 7], ["C", "E", 3], ["D", "E", 2], ["D", "F", 1], ["E", "F", 5]];
+LOGIC.route = (links, from, to) => {
+  const dist = { [from]: 0 }, prev = {}, open = new Set([from]), shut = new Set();
+  while (open.size) { const u = [...open].sort((a, b) => dist[a] - dist[b])[0]; open.delete(u); shut.add(u); for (const [a, b, w] of links) { const v = a === u ? b : b === u ? a : null; if (!v || shut.has(v)) continue; if (dist[u] + w < (dist[v] ?? Infinity)) { dist[v] = dist[u] + w; prev[v] = u; open.add(v); } } }
+  if (!(to in dist)) return null; const path = [to]; while (path[0] !== from) path.unshift(prev[path[0]]); return { path, cost: dist[to] };
+};
+LAB(13, {
+  t: "Paketni manzilga yetkazing",
+  i: "Chiziqni bosib aloqani uzing yoki tiklang. Raqam \u2014 kechikish, millisekundda. Router eng tez yo'lni tanlaydi.",
+  tasks: ["Paketni yuboring va eng tez yo'l vaqtini ko'ring.", "Tanlangan yo'ldagi bitta aloqani uzib, paketni boshqa yo'ldan yetkazing.", "Eng kam sondagi aloqani uzib, serverni butunlay ajrating."],
+  run({ root, done, say }) {
+    const cut = new Set(), svg = s("svg", { viewBox: "0 0 580 260", class: "net", role: "group", "aria-label": "Tarmoq xaritasi" }), dot = s("circle", { r: 9, class: "pkt", cx: 60, cy: 130, visibility: "hidden" }), t = stat("Eng tez yo'l"), ms = stat("Kechikish"); let stop = null;
+    const live = () => LINKS.filter((_, i) => !cut.has(i)), els = LINKS.map(([a, b, w], i) => {
+      const [x1, y1] = NODES[a], [x2, y2] = NODES[b], mx = (x1 + x2) / 2, my = (y1 + y2) / 2, flip = () => { cut.has(i) ? cut.delete(i) : cut.add(i); show(); const r = LOGIC.route(live(), "A", "F"); say(r ? `Aloqa ${cut.has(i) ? "uzildi" : "tiklandi"}. Eng tez yo'l: ${r.cost} ms.` : "Serverga yo'l qolmadi."); if (!r && cut.size === 2) done(2); };
+      return s("g", { class: "link", tabindex: 0, role: "button", onclick: flip, onkeydown: e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); flip(); } } }, s("line", { x1, y1, x2, y2, class: "hit" }), s("line", { x1, y1, x2, y2, class: "wire" }), s("rect", { x: mx - 14, y: my - 12, width: 28, height: 24, rx: 6 }), s("text", { x: mx, y: my + 5 }, w));
+    });
+    svg.append(...els, ...Object.values(NODES).map(([x, y, n], i) => s("g", { class: "node" }, s("circle", { cx: x, cy: y, r: i === 0 || i === 5 ? 34 : 24 }), s("text", { x, y: y + 5 }, n))), dot);
+    const show = () => { const r = LOGIC.route(live(), "A", "F"), on = new Set(); if (r) r.path.slice(1).forEach((v, i) => { const u = r.path[i]; on.add(LINKS.findIndex(l => (l[0] === u && l[1] === v) || (l[0] === v && l[1] === u))); }); els.forEach((e, i) => { e.setAttribute("class", "link" + (cut.has(i) ? " cut" : on.has(i) ? " on" : "")); e.setAttribute("aria-label", `${NODES[LINKS[i][0]][2]} \u2013 ${NODES[LINKS[i][1]][2]}, ${LINKS[i][2]} ms, ${cut.has(i) ? "uzilgan" : "ishlayapti"}`); }); t.set(r ? r.path.map(p => NODES[p][2]).join(" \u2192 ") : "Yo'l yo'q", r ? "" : "bad"); ms.set(r ? r.cost + " ms" : "\u2013"); return r; };
+    const send = () => { const r = show(); if (stop) stop(); if (!r) { say("Paket yetib bormadi: hamma yo'l uzilgan."); return; } let i = 0, p = 0; dot.setAttribute("visibility", "visible"); stop = every(30, () => { const a = NODES[r.path[i]], b = NODES[r.path[i + 1]]; p += 0.06; if (p > 1) p = 1; dot.setAttribute("cx", a[0] + (b[0] - a[0]) * p); dot.setAttribute("cy", a[1] + (b[1] - a[1]) * p); if (p === 1) { i++; p = 0; if (i === r.path.length - 1) { stop(); say(`Paket ${r.cost} ms da yetib keldi: ${r.path.map(q => NODES[q][2]).join(", ")}.`); done(0); if (cut.size) done(1); } } }); };
+    root.append(svg, grid(t.box, ms.box), row(btn("Paketni yuborish", send, "main"), btn("Hamma aloqani tiklash", () => { cut.clear(); show(); say(""); }))); show();
+  }
+});
+
+// ---- 14. Critical path ----
+const JOBS = [["A", "Reja tuzish", 2, []], ["B", "Intervyu olish", 3, ["A"]], ["C", "Rasmga olish", 2, ["A"]], ["D", "Matn yozish", 4, ["B"]], ["E", "Sahifalash", 3, ["C", "D"]], ["F", "Chop etish", 1, ["E"]]];
+LOGIC.plan = days => {
+  const at = {}; JOBS.forEach(([k, , , pre], i) => { const s0 = Math.max(0, ...pre.map(p => at[p].end)); at[k] = { start: s0, end: s0 + days[i] }; });
+  const total = Math.max(...Object.values(at).map(x => x.end));
+  [...JOBS].reverse().forEach(([k], i) => { const d = days[JOBS.length - 1 - i], next = JOBS.filter(j => j[3].includes(k)).map(j => at[j[0]].late), le = next.length ? Math.min(...next) : total; at[k].late = le - d; at[k].slack = at[k].late - at[k].start; });
+  return { at, total };
+};
+LAB(14, {
+  t: "Maktab gazetasi necha kunda chiqadi?",
+  i: "Ishlar muddatini o'zgartiring va jadvalni kuzating. Uzuq chiziq \u2014 zaxira vaqt.",
+  tasks: ["Boshlang'ich holatda kritik yo'ldagi ishlarni belgilab, tekshiring.", "\"Rasmga olish\" ishini ham kritik qilib qo'ying.", "Jami ko'pi bilan 3 kun tejab, loyihani 10 kunga sig'diring."],
+  run({ root, done, say }) {
+    const base = JOBS.map(j => j[2]), tot = stat("Loyiha muddati"), cutS = stat("Tejaldi"), svg = s("svg", { class: "gantt", role: "img" }); let shown = false, mine = [];
+    const S = JOBS.map(j => slider(`${j[0]}. ${j[1]}` + (j[3].length ? ` (${j[3].join(", ")} dan keyin)` : ""), 1, 9, 1, j[2], v => v + " kun", () => show()));
+    const boxes = JOBS.map(j => check(j[0], false, v => { mine = v ? [...mine, j[0]] : mine.filter(x => x !== j[0]); }));
+    const show = () => {
+      const days = S.map(x => x.v), P = LOGIC.plan(days), W = 640, L = 150, u = (W - L - 10) / Math.max(14, P.total), H = JOBS.length * 34 + 26; svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.replaceChildren();
+      const step = P.total > 20 ? 5 : 2; for (let d = 0; d <= Math.max(14, P.total); d += step) svg.append(s("line", { x1: L + d * u, x2: L + d * u, y1: 0, y2: H - 22, class: "tick" }), s("text", { x: L + d * u, y: H - 6, class: "day" }, d));
+      JOBS.forEach(([k, n], i) => { const j = P.at[k], y = i * 34 + 6, crit = shown && j.slack === 0; svg.append(s("text", { x: 0, y: y + 16 }, `${k}. ${n}`), s("rect", { x: L + j.start * u, y, width: Math.max(2, days[i] * u - 2), height: 22, rx: 4, class: crit ? "crit" : "job" })); if (j.slack) svg.append(s("line", { x1: L + j.end * u, x2: L + (j.end + j.slack) * u, y1: y + 11, y2: y + 11, class: "slack" })); });
+      svg.setAttribute("aria-label", uz(`Gantt jadvali, jami ${P.total} kun. ` + JOBS.map(([k, n]) => `${n}: ${P.at[k].start}\u2013${P.at[k].end}-kun, zaxira ${P.at[k].slack}`).join("; ")));
+      const saved = days.reduce((q, d, i) => q + Math.max(0, base[i] - d), 0); tot.set(P.total + " kun"); cutS.set(saved + " kun", saved > 3 ? "bad" : "");
+      if (P.at.C.slack === 0) { done(1); say("Endi ikkita kritik yo'l bor: C kechiksa ham, loyiha kechikadi."); }
+      if (P.total <= 10 && saved <= 3) { done(2); say("Sig'di. Kritik bo'lmagan ishni qisqartirish yordam bermasdi."); }
+      return P;
+    };
+    root.append(svg, grid(tot.box, cutS.box), h("fieldset", null, h("legend", null, "Qaysi ishlar kritik yo'lda?"), h("div", { class: "checks" }, boxes.map(b => b.box)), row(btn("Tekshirish", () => {
+      if (!mine.length) { say("Avval ishlarni belgilang."); return; }
+      const P = LOGIC.plan(S.map(x => x.v)), right = JOBS.map(j => j[0]).filter(k => P.at[k].slack === 0), ok = right.length === mine.length && right.every(k => mine.includes(k)), first = S.every((x, i) => x.v === base[i]);
+      if (ok) { shown = true; show(); if (first) done(0); say(`To'g'ri: ${right.join(" \u2192 ")}. Ular qizil bilan ajratildi.`); } else say("Hali emas. Har bir zanjirni boshidan oxirigacha qo'shib chiqing va eng uzunini oling.");
+    }, "main"))), ...S.map(x => x.box), row(btn("Boshlang'ich holat", () => { S.forEach((x, i) => x.set(base[i])); shown = false; show(); say(""); })));
+    show();
+  }
+});
+
+// ---- 15. Testing ----
+const PROGRAMS = [
+  { t: "1-dastur: ball", rule: "0 dan 100 gacha butun ballni qabul qiladi, qolganini rad etadi.", run: x => (/^-?\d+$/.test(x) && +x >= 0 && +x < 100 ? "Qabul qilindi" : "Rad etildi"), ok: x => (/^-?\d+$/.test(x) && +x >= 0 && +x <= 100 ? "Qabul qilindi" : "Rad etildi"), edge: [0, 100], why: "Dasturchi `<= 100` o'rniga `< 100` yozgan." },
+  { t: "2-dastur: yosh", rule: "6 yoshdan 18 yoshgacha qabul qiladi, qolganini rad etadi.", run: x => (/^-?\d+$/.test(x) && +x >= 5 && +x <= 18 ? "Qabul qilindi" : "Rad etildi"), ok: x => (/^-?\d+$/.test(x) && +x >= 6 && +x <= 18 ? "Qabul qilindi" : "Rad etildi"), edge: [6, 18], why: "Dastur 5 yoshni ham qabul qilyapti: chegara bittaga adashgan." },
+  { t: "3-dastur: juft yoki toq", rule: "Har qanday butun sonning juft yoki toqligini aytadi. Butun son bo'lmasa, rad etadi.", run: x => (!/^-?\d+$/.test(x) ? "Rad etildi" : +x % 2 === 1 ? "Toq" : "Juft"), ok: x => (!/^-?\d+$/.test(x) ? "Rad etildi" : +x % 2 ? "Toq" : "Juft"), edge: [0], why: "Manfiy toq sonda qoldiq 1 emas, \u22121 chiqadi. Dasturchi manfiy sonni sinamagan." }
+];
+LOGIC.programs = PROGRAMS;
+LAB(15, {
+  t: "Yashirin xatoni toping",
+  i: "Dastur qoidasini o'qing, qiymat kiriting va javobini qoidaga solishtiring. Noto'g'ri javobni ko'rsangiz, \"Bu xato!\" tugmasini bosing.",
+  tasks: ["1-dasturdagi xatoni toping.", "2-dasturdagi xatoni toping.", "3-dasturdagi xatoni toping."],
+  run({ root, done, say }) {
+    let n = 0, log = []; const rule = h("p", { class: "big" }), out = h("div"), val = text("Test qiymati", "", null, { size: 10, maxlength: 12 });
+    const kind = x => { const P = PROGRAMS[n]; return !/^-?\d+$/.test(x) ? "noto'g'ri tur" : P.edge.includes(+x) ? "chegaraviy" : n === 2 ? (+x < 0 ? "manfiy" : "oddiy") : +x < P.edge[0] || +x > P.edge[1] ? "oraliqdan tashqari" : "oddiy"; };
+    const show = () => fill(out, log.length ? table(["Qiymat", "Turi", "Dastur javobi", ""], log.map(x => [h("code", null, x), kind(x), PROGRAMS[n].run(x), btn("Bu xato!", () => {
+      const P = PROGRAMS[n]; if (P.run(x) !== P.ok(x)) { done(n); fill(out, h("div", { class: "result good" }, `Topdingiz, ${log.length} ta test bilan. `, rich(P.why)), n < 2 ? row(btn("Keyingi dastur", () => { prog.set(n + 1); load(n + 1); }, "main")) : null); say("Xato topildi."); } else say("Bu javob qoidaga mos. Yana qidiring.");
+    }, "small")])) : h("p", { class: "note" }, "Hali test yo'q."));
+    const load = i => { n = i; log = []; fill(rule, PROGRAMS[n].rule); val.el.value = ""; say(""); show(); };
+    const go = () => { if (val.v === "") { say("Avval qiymat yozing."); return; } if (!log.includes(val.v)) log.push(val.v); val.el.value = ""; val.el.focus(); say(log.length === 6 ? "Maslahat: oraliqning eng chetidagi va undan bitta narigi qiymatlarni sinang." : ""); show(); };
+    val.el.addEventListener("keydown", e => { if (e.key === "Enter") go(); });
+    const prog = pick("Dastur", PROGRAMS.map((p, i) => [i, p.t]), 0, v => load(+v)); root.append(prog.box, rule, val.box, row(btn("Sinash", go, "main")), out); load(0);
+  }
+});
+
+// ---- 16. Bitmap and vector ----
+LOGIC.imageBytes = (px, bit) => (px * px * bit) / 8;
+LAB(16, {
+  t: "Rastr va vektorni kattalashtiring",
+  i: "Ikkala rasmda bitta barg chizilgan. Kattalashtirib, chetlariga qarang.",
+  tasks: ["Rasmni kamida 8 marta kattalashtirib, piksellarni ko'ring.", "O'lcham 2 baravar oshsa, fayl necha baravar oshadi? Topib, javobni kiriting.", "4 ta ishga mos rasm turini to'g'ri tanlang."],
+  run({ root, done, say }) {
+    const shape = (c, k) => { c.save(); c.scale(k, k); c.fillStyle = "#1f7a55"; c.beginPath(); c.moveTo(12, 88); c.bezierCurveTo(8, 40, 40, 8, 90, 10); c.bezierCurveTo(94, 60, 62, 94, 12, 88); c.fill(); c.strokeStyle = "#f2c94c"; c.lineWidth = 3; c.beginPath(); c.moveTo(12, 88); c.quadraticCurveTo(40, 50, 78, 24); c.stroke(); c.fillStyle = "#c43d2e"; c.beginPath(); c.arc(56, 62, 7, 0, 7); c.fill(); c.restore(); };
+    const sizes = [16, 32, 64, 128, 256], px = slider("Rastr o'lchami", 0, 4, 1, 2, i => `${sizes[i]} \u00d7 ${sizes[i]} piksel`, () => show()), bit = pick("Rang chuqurligi", [[1, "1 bit: 2 rang"], [3, "3 bit: 8 rang"], [8, "8 bit: 256 rang"], [24, "24 bit: 16,7 mln rang"]], 24, () => show()), z = slider("Kattalashtirish", 1, 16, 1, 1, v => v + "\u00d7", () => show());
+    const size = stat("Rastr hajmi (siqilmagan)"), S = 260, view = (c, w, H, draw) => { const k = Math.min(w, H), f = z.v; c.save(); c.beginPath(); c.rect(0, 0, w, H); c.clip(); c.translate(w / 2 - k * f * (0.5 + 0.0 * f), H / 2 - k * f * 0.5); if (f > 1) { const o = 0.28 * k * f * (1 - 1 / f); c.translate(-o * 0.6, o * 0.2); } draw(c, k * f); c.restore(); };
+    const R = canvas(S, "Rastr rasm", (c, w, H) => { const n = sizes[px.v], t = document.createElement("canvas"); t.width = t.height = n; const g = t.getContext("2d", { willReadFrequently: true }); g.fillStyle = "#fff"; g.fillRect(0, 0, n, n); shape(g, n / 100); const im = g.getImageData(0, 0, n, n), d = im.data, b = +bit.v, q = (v, l) => Math.round((v / 255) * l) * (255 / l); for (let i = 0; i < d.length; i += 4) { if (b === 1) { const v = d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11 > 150 ? 255 : 0; d[i] = d[i + 1] = d[i + 2] = v; } else if (b === 3) for (const j of [0, 1, 2]) d[i + j] = q(d[i + j], 1); else if (b === 8) { d[i] = q(d[i], 7); d[i + 1] = q(d[i + 1], 7); d[i + 2] = q(d[i + 2], 3); } } g.putImageData(im, 0, 0); view(c, w, H, (x, k) => { x.imageSmoothingEnabled = false; x.drawImage(t, 0, 0, k, k); }); });
+    const V = canvas(S, "Vektor rasm", (c, w, H) => view(c, w, H, (x, k) => { x.fillStyle = "#fff"; x.fillRect(0, 0, k, k); shape(x, k / 100); }));
+    const show = () => { const B = LOGIC.imageBytes(sizes[px.v], +bit.v); size.set(B < 1000 ? num(B) + " bayt" : num(B / 1000, 1) + " KB"); R.paint(); V.paint(); R.say(`Rastr rasm, ${sizes[px.v]} piksel, ${z.v} marta kattalashgan`); V.say(`Vektor rasm, ${z.v} marta kattalashgan, chetlari tiniq`); if (z.v >= 8) { done(0); say("Rastrda kataklar ko'rindi, vektor esa har safar qaytadan chiziladi va tiniq qoladi."); } };
+    const ans = text("O'lcham 2 baravar oshsa, hajm necha baravar oshadi?", "", null, { inputmode: "numeric", size: 6 }), J = [["Sayohat fotosurati", "r"], ["Do'kon peshtaxtasi uchun logotip", "v"], ["Yo'l belgisi chizmasi", "v"], ["Kameradan olingan portret", "r"]], P = J.map(([n]) => pick(n, [["", "tanlang"], ["r", "Rastr"], ["v", "Vektor"]], "", () => {}));
+    root.append(px.box, bit.box, z.box, h("div", { class: "two" }, h("figure", null, R.el, h("figcaption", null, "Rastr")), h("figure", null, V.el, h("figcaption", null, "Vektor"))), grid(size.box), ans.box,
+      row(btn("Javobni tekshirish", () => { if (ans.v === "") { say("Avval son yozing."); return; } if (ans.v === "4") { done(1); say("To'g'ri: eni ham, bo'yi ham 2 baravar, demak 2 \u00d7 2 = 4 baravar."); } else say("Hajm raqamini 64 va 128 pikselda solishtiring."); })), h("hr"), ...P.map(p => p.box),
+      row(btn("Tanlovni tekshirish", () => { const bad = J.filter((j, i) => P[i].v !== j[1]); if (P.some(p => !p.v)) say("Hammasini tanlang."); else if (bad.length) say(`Qayta o'ylang: ${bad.map(b => b[0].toLowerCase()).join(", ")}.`); else { done(2); say("Hammasi to'g'ri. Foto \u2014 rastr, turli o'lchamda chiqadigan chizma \u2014 vektor."); } }, "main"))); show();
+  }
+});
+
+// ---- 17. Keyframes ----
+LOGIC.tween = (keys, f, ease) => {
+  const K = [...keys].sort((a, b) => a.f - b.f); if (f <= K[0].f) return K[0]; const last = K[K.length - 1]; if (f >= last.f) return last;
+  const i = K.findIndex(k => k.f > f), a = K[i - 1], b = K[i]; let t = (f - a.f) / (b.f - a.f); if (ease) t = t * t * (3 - 2 * t);
+  return { f, x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t, r: a.r + (b.r - a.r) * t };
+};
+LAB(17, {
+  t: "To'pni jonlantiring",
+  i: "Kadrni tanlang, to'pni joylashtiring va \"Kalit kadr qo'yish\" ni bosing. Oradagi kadrlarni kompyuter o'zi chizadi. Animatsiya 48 kadr, 24 fps \u2014 2 soniya.",
+  tasks: ["48-kadrga ikkinchi kalit kadr qo'yib, to'pni chapdan o'ngga yuboring va o'ynating.", "O'rtaga kalit kadr qo'shib, to'pni sakrating.", "Tezlanishni yoqib, qayta o'ynating va izlar orasidagi farqni ko'ring."],
+  run({ root, done, say }) {
+    let keys = [{ f: 0, x: 10, y: 0, r: 9 }], stop = null;
+    const F = slider("Kadr", 0, 48, 1, 0, v => v + "-kadr", v => { const p = LOGIC.tween(keys, v, ease.v); X.set(p.x); Y.set(p.y); Z.set(p.r); draw(); }), X = slider("Gorizontal o'rni", 5, 95, 1, 10, v => Math.round(v) + " %", () => draw(true)), Y = slider("Balandligi", 0, 80, 1, 0, v => Math.round(v) + " %", () => draw(true)), Z = slider("To'p kattaligi", 4, 16, 1, 9, v => Math.round(v), () => draw(true)), ease = check("Tezlanish: asta boshlanib, asta to'xtaydi", false, () => draw()), skin = check("Oraliq kadrlar izini ko'rsatish", true, () => draw());
+    let live = false; const draw = own => { live = !!own; cv.paint(); }, list = h("div", { class: "row keys" });
+    const cv = canvas(260, "Animatsiya sahnasi", (c, w, H) => {
+      const g = H - 22, ball = (p, fillc, a) => { const r = p.r * 2.1; c.globalAlpha = a; c.beginPath(); c.arc((p.x / 100) * w, g - r - (p.y / 100) * (g - 40), r, 0, 7); if (fillc) { c.fillStyle = fillc; c.fill(); } else { c.strokeStyle = css("--board"); c.lineWidth = 1.5; c.stroke(); } c.globalAlpha = 1; };
+      c.fillStyle = css("--line"); c.fillRect(0, g, w, 3); if (skin.v && keys.length > 1) for (let f = 0; f <= 48; f += 3) ball(LOGIC.tween(keys, f, ease.v), null, 0.5); ball(live ? { x: X.v, y: Y.v, r: Z.v } : LOGIC.tween(keys, F.v, ease.v), css("--red"), 1);
+    });
+    const show = () => { fill(list, h("span", { class: "note" }, "Kalit kadrlar:"), keys.map(k => btn(`${k.f}`, () => { F.set(k.f); X.set(k.x); Y.set(k.y); Z.set(k.r); draw(); }, "small"))); draw(); };
+    const play = btn("O'ynatish", () => { if (stop) stop(); if (keys.length < 2) { say("Harakat uchun kamida ikkita kalit kadr kerak. Kadrni 48 ga suring, to'pni ko'chiring va kalit kadr qo'ying."); return; } let f = 0; stop = every(1000 / 24, () => { F.set(f); draw(); if (f++ >= 48) { stop(); const K = [...keys].sort((a, b) => a.f - b.f), a = K[0], z = K[K.length - 1]; if (z.x - a.x >= 30) done(0); if (K.slice(1, -1).some(k => k.y >= a.y + 20 && k.y >= z.y + 20)) done(1); if (ease.v && z.x - a.x >= 30) done(2); say(ease.v ? "Izlar chetlarda zich, o'rtada siyrak: to'p asta boshlab, tezlashib, yana sekinlashdi." : "Izlar bir xil oraliqda: tezlik o'zgarmadi."); } }); }, "main");
+    root.append(cv.el, F.box, X.box, Y.box, Z.box, row(btn("Kalit kadr qo'yish", () => { keys = keys.filter(k => k.f !== F.v); keys.push({ f: F.v, x: X.v, y: Y.v, r: Z.v }); keys.sort((a, b) => a.f - b.f); show(); say(`${F.v}-kadrga kalit kadr qo'yildi.`); }), play, btn("Qaytadan", () => { if (stop) stop(); keys = [{ f: 0, x: 10, y: 0, r: 9 }]; F.set(0); X.set(10); Y.set(0); Z.set(9); show(); say(""); })), list, h("div", { class: "checks" }, ease.box, skin.box)); show();
+  }
+});
+
+// ---- 18. Mail merge ----
+const PEOPLE = [["Aziza", "10-A", 92], ["Bekzod", "10-A", 47], ["Charos", "11-B", 78], ["Dilshod", "11-B", 51], ["Elyor", "10-A", 88], ["Feruza", "11-B", 64]].map(([Ism, Sinf, Ball]) => ({ Ism, Sinf, Ball }));
+LOGIC.merge = (tpl, r) => tpl.replace(/\{AGAR\s+Ball\s*(>=|<=|>|<)\s*(\d+)\s*:([^|{}]*)\|([^{}]*)\}/g, (m, o, n, a, b) => ((o === ">=" ? r.Ball >= +n : o === "<=" ? r.Ball <= +n : o === ">" ? r.Ball > +n : r.Ball < +n) ? a : b).trim()).replace(/\u00ab(Ism|Sinf|Ball)\u00bb/g, (m, k) => r[k]);
+LAB(18, {
+  t: "Bitta matndan ko'p xat",
+  i: "Matnga maydon qo'ying va xatlarni varaqlab ko'ring. Shartli gap: {AGAR Ball>=86: matn | boshqa matn}. Bu soddalashtirilgan ko'rinish, Word da xuddi shu ish IF maydoni bilan qilinadi. Ismlar o'ylab topilgan (DEMO).",
+  tasks: ["Xatga \u00abIsm\u00bb va \u00abBall\u00bb maydonlarini qo'yib, kamida 2 ta xatni ko'ring.", "Filtr bilan faqat 55 dan past ball olganlarni qoldiring va birlashtiring.", "Shartli gap qo'shing: u ikki o'quvchida har xil chiqsin."],
+  run({ root, done, say }) {
+    let i = 0; const seen = new Set(), id = "f" + ++uid, ta = h("textarea", { id, rows: 6, spellcheck: "false", oninput: () => { seen.clear(); show(); } }, uz("Hurmatli o'quvchi!\nTest natijangiz tayyor.\n\nHurmat bilan, informatika o'qituvchisi"));
+    const put = t => { const a = ta.selectionStart, b = ta.selectionEnd; ta.setRangeText(t, a, b, "end"); ta.focus(); seen.clear(); show(); }, letter = h("div", { class: "letter" }), pos = h("p", { class: "note" }), all = h("div"), flt = pick("Filtr", [["", "Hammasi"], ["<55", "Ball 55 dan past"], [">=86", "Ball 86 va undan yuqori"], ["10-A", "Faqat 10-A"], ["11-B", "Faqat 11-B"]], "", () => { i = 0; seen.clear(); show(); });
+    const people = () => PEOPLE.filter(p => !flt.v || (flt.v === "<55" ? p.Ball < 55 : flt.v === ">=86" ? p.Ball >= 86 : p.Sinf === flt.v)), left = t => /[\u00ab\u00bb{}]/.test(t);
+    const show = () => { const P = people(); i = Math.min(i, P.length - 1); const t = LOGIC.merge(ta.value, P[i]); letter.textContent = t; fill(pos, `${i + 1} / ${P.length} xat \u2014 ${P[i].Ism}`); all.replaceChildren(); seen.add(P[i].Ism); if (/\u00abIsm\u00bb/.test(ta.value) && /\u00abBall\u00bb/.test(ta.value) && seen.size >= 2) done(0); if (/\{AGAR/.test(ta.value) && !left(t)) { const cond = (ta.value.match(/\{AGAR[^{}]*\}/g) || []).join(""); if (new Set(PEOPLE.map(p => LOGIC.merge(cond.replace(/\u00ab\w+\u00bb/g, ""), p))).size > 1) done(2); } if (left(t)) say("Diqqat: xatda ochilmagan maydon qoldi. Yozilishini tekshiring."); else say(""); };
+    root.append(table(["Ism", "Sinf", "Ball"], PEOPLE.map(p => [p.Ism, p.Sinf, p.Ball])), h("label", { for: id, class: "note" }, "Asosiy hujjat"), ta, row(btn("\u00abIsm\u00bb", () => put("\u00abIsm\u00bb"), "small"), btn("\u00abSinf\u00bb", () => put("\u00abSinf\u00bb"), "small"), btn("\u00abBall\u00bb", () => put("\u00abBall\u00bb"), "small"), btn("Shartli gap", () => put(uz("{AGAR Ball>=86: Tabriklaymiz! | Ko'proq mashq qiling.}")), "small")), flt.box, pos, letter,
+      row(btn("\u2190 Oldingi", () => { i = (i - 1 + people().length) % people().length; show(); }), btn("Keyingi \u2192", () => { i = (i + 1) % people().length; show(); }), btn("Birlashtirish", () => { const P = people(), L = P.map(p => LOGIC.merge(ta.value, p)); fill(all, h("div", { class: "letters" }, L.map(t => { const e = h("div", { class: "letter" }); e.textContent = t; return e; }))); if (flt.v === "<55") done(1); say(L.some(left) ? "Xatlarda ochilmagan maydon bor, yuborishdan oldin tuzating." : `${L.length} ta xat tayyor bo'ldi.`); }, "main")), all); show();
+  }
+});
+
+// ---- 19. JavaScript playground ----
+// check: source of a function that runs inside the sandboxed page and returns true when the task is solved.
+const WEB = [
+  { tasks: ["Sarlavhadagi \"Salom!\" matnini o'zingizniki bilan almashtiring.", "Tugma bosilganda sarlavha rangi ham o'zgarsin (`style.color`)."],
+    code: `<h1 id="sarlavha">Salom!</h1>\n<button id="tugma">Bos</button>\n\n<script>\nconst tugma = document.getElementById("tugma");\nconst sarlavha = document.getElementById("sarlavha");\n\ntugma.onclick = function () {\n  sarlavha.textContent = "Bosildi";\n};\n<\/script>`,
+    check: ["()=>{const t=$('sarlavha').textContent.trim();return t!==''&&t!=='Salom!'}", "()=>{$('tugma').click();return $('sarlavha').style.color!==''}"] },
+  { tasks: ["5000 va 3 uchun natija 15000 chiqsin.", "Natija oldida \"Jami: \" so'zi tursin."],
+    code: `<p>Narx: <input id="narx" value="5000"></p>\n<p>Soni: <input id="soni" value="3"></p>\n<button id="hisob">Hisoblash</button>\n<p id="natija"></p>\n\n<script>\ndocument.getElementById("hisob").onclick = function () {\n  const narx = document.getElementById("narx").value;\n  const soni = document.getElementById("soni").value;\n  document.getElementById("natija").textContent = narx + soni;\n};\n<\/script>`,
+    check: ["()=>{$('narx').value='5000';$('soni').value='3';$('hisob').click();const a=/(^|\\D)15000$/.test($('natija').textContent.trim());$('narx').value='200';$('soni').value='4';$('hisob').click();return a&&/(^|\\D)800$/.test($('natija').textContent.trim())}", "()=>{$('narx').value='5000';$('soni').value='3';$('hisob').click();return /^Jami:\\s*15000$/.test($('natija').textContent.trim())}"] },
+  { tasks: ["86 va undan yuqori ball uchun \"A'lo\", 55\u201385 uchun \"Yaxshi\", qolganiga \"Qayta topshiring\" chiqsin.", "7 ning ko'paytirish jadvali 10 qatorgacha chiqsin."],
+    code: `<p>Ball: <input id="ball" value="90"></p>\n<button id="tekshir">Tekshirish</button>\n<p id="natija"></p>\n<ul id="jadval"></ul>\n\n<script>\ndocument.getElementById("tekshir").onclick = function () {\n  const ball = Number(document.getElementById("ball").value);\n  let javob = "Qayta topshiring";\n  if (ball >= 55) {\n    javob = "Yaxshi";\n  }\n  document.getElementById("natija").textContent = javob;\n};\n\nconst jadval = document.getElementById("jadval");\nfor (let i = 1; i <= 3; i++) {\n  const qator = document.createElement("li");\n  qator.textContent = "7 x " + i + " = " + 7 * i;\n  jadval.append(qator);\n}\n<\/script>`,
+    check: ["()=>[[86,/^a.?lo$/i],[100,/^a.?lo$/i],[85,/^yaxshi$/i],[55,/^yaxshi$/i],[54,/^qayta topshiring$/i]].every(([b,r])=>{$('ball').value=b;$('tekshir').click();return r.test($('natija').textContent.trim())})", "()=>{const l=[...document.querySelectorAll('#jadval li')];return l.length===10&&/(^|\\D)70$/.test(l[9].textContent.trim())}"] },
+  { tasks: ["`ortacha` funksiyasi massivning o'rtacha qiymatini qaytarsin.", "`engYuqori` nomli funksiya yozing: eng katta ballni qaytarsin."],
+    code: `<p id="natija"></p>\n\n<script>\nconst ballar = [80, 65, 92, 47, 73];\n\nfunction ortacha(royxat) {\n  let yigindi = 0;\n  for (const b of royxat) {\n    yigindi = yigindi + b;\n  }\n  return yigindi;\n}\n\n// Bu yerga engYuqori funksiyasini yozing\n\ndocument.getElementById("natija").textContent =\n  "O'rtacha: " + ortacha(ballar);\n<\/script>`,
+    check: ["()=>ortacha([2,4,6])===4&&ortacha([80,65,92,47,73])===71.4", "()=>engYuqori([3,9,4])===9&&engYuqori([-5,-2,-8])===-2"] },
+  { tasks: ["Ism bo'sh bo'lsa, `xabar` da xato chiqsin va \"Qabul qilindi\" yozilmasin.", "Yosh 6 dan 18 gacha bo'lmasa, xato chiqsin.", "Telefon aynan 9 ta raqam bo'lmasa, xato chiqsin. To'g'ri ma'lumotda \"Qabul qilindi\" tursin."],
+    code: `<p>Ism: <input id="ism"></p>\n<p>Yosh: <input id="yosh"></p>\n<p>Telefon: <input id="tel" placeholder="901234567"></p>\n<button id="yubor">Yuborish</button>\n<p id="xabar"></p>\n\n<script>\ndocument.getElementById("yubor").onclick = function () {\n  const ism = document.getElementById("ism").value;\n  const yosh = Number(document.getElementById("yosh").value);\n  const tel = document.getElementById("tel").value;\n  const xabar = document.getElementById("xabar");\n\n  // Bu yerga tekshiruvlarni yozing. Namuna:\n  // if (shart) { xabar.textContent = "Xato matni"; return; }\n\n  xabar.textContent = "Qabul qilindi";\n};\n<\/script>`,
+    check: ["()=>T('Ali','15','901234567')&&F('','15','901234567')&&F('   ','15','901234567')", "()=>T('Ali','6','901234567')&&T('Ali','18','901234567')&&F('Ali','5','901234567')&&F('Ali','19','901234567')", "()=>T('Ali','15','901234567')&&F('Ali','15','90123456')&&F('Ali','15','9012345678')&&F('Ali','15','90123456a')"] }
+];
+// shortcut: guards only loops that use { }, enough for these exercises; use a worker if longer programs are needed.
+LOGIC.guard = src => src.replace(/<script>([\s\S]*?)<\/script>/gi, (m, js) => "<script>" + js.replace(/\b(for|while)(\s*\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\)\s*)\{|\bdo\s*\{/g, x => x + "if(++window.__n>200000)throw Error(\"Sikl to'xtamayapti. Shartni tekshiring.\");") + "<\/script>");
+LOGIC.page = (src, checks, token) => `<!DOCTYPE html><meta charset="utf-8"><style>body{font:18px "Segoe UI",sans-serif;margin:14px;color:#14231e;background:#fff}input,button{font:inherit;padding:4px 10px}</style><script>window.__n=0;(()=>{const P=m=>parent.postMessage({lab:${token},...m},"*");window.onerror=(e,u,l)=>{P({err:String(e).replace("Uncaught ","")});return true};const L=console.log;console.log=(...a)=>{P({log:a.map(String).join(" ")});L(...a)}})()<\/script>${LOGIC.guard(src)}` + (checks ? `<script>(()=>{const $=i=>document.getElementById(i),S=(a,b,c)=>{$('ism').value=a;$('yosh').value=b;$('tel').value=c;$('xabar').textContent='';$('yubor').click();return $('xabar').textContent.trim()},T=(a,b,c)=>/^Qabul qilindi/.test(S(a,b,c)),F=(a,b,c)=>{const t=S(a,b,c);return t!==''&&!/^Qabul qilindi/.test(t)};const r=[${checks.map(c => `(()=>{window.__n=0;try{return !!(${c})()}catch(e){return false}})()`).join(",")}];parent.postMessage({lab:${token},res:r},"*")})()<\/script>` : "");
+LAB(19, {
+  t: "JavaScript ustaxonasi",
+  i: "Kodni o'zgartiring va \"Ishga tushirish\" ni bosing. Natija va xatolar shu yerda chiqadi, topshiriqlar o'zi tekshiriladi.",
+  tasks: n => WEB[n].tasks,
+  run({ root, done, say, n }) {
+    const W = WEB[n], id = "f" + ++uid, ta = h("textarea", { id, class: "editor", rows: 18, spellcheck: "false", autocapitalize: "off", wrap: "off" }, W.code), log = h("pre", { class: "screen", hidden: true }), view = h("iframe", { sandbox: "allow-scripts", title: "Natija", class: "page" }), hid = h("iframe", { sandbox: "allow-scripts", title: "Tekshiruv", hidden: true });
+    let token = 0, failed = false;
+    const run = () => { token = Date.now(); failed = false; log.hidden = true; log.textContent = ""; say("Tekshirilmoqda\u2026"); view.srcdoc = LOGIC.page(ta.value, null, token); hid.srcdoc = LOGIC.page(ta.value, W.check, token); };
+    const hear = e => {
+      const d = e.data; if (!d || d.lab !== token) return;
+      if (e.source === view.contentWindow) { const line = d.err ? "Xato: " + d.err : d.log; if (line !== undefined) { log.hidden = false; log.textContent += line + "\n"; } if (d.err) { failed = true; say("Kodda xato bor, matni pastda. Qavs, qo'shtirnoq va nomlarni tekshiring."); } }
+      else if (e.source === hid.contentWindow && d.res) { d.res.forEach((ok, i) => ok && done(i)); const k = d.res.filter(Boolean).length; if (!failed) say(k === d.res.length ? "Hamma topshiriq bajarildi!" : `${d.res.length} ta topshiriqdan ${k} tasi bajarildi.`); }
+    };
+    window.addEventListener("message", hear); cleanups.push(() => window.removeEventListener("message", hear));
+    // Tab inserts spaces; Escape then Tab leaves the editor, so keyboard users are not trapped.
+    let free = false; ta.addEventListener("keydown", e => { if (e.key === "Escape") { free = true; return; } if (e.key === "Tab" && !free && !e.shiftKey) { e.preventDefault(); ta.setRangeText("  ", ta.selectionStart, ta.selectionEnd, "end"); } else if (e.key === "Enter" && e.ctrlKey) { e.preventDefault(); run(); } free = false; });
+    root.append(h("label", { for: id, class: "note" }, "Kod (Ctrl+Enter \u2014 ishga tushirish, Esc keyin Tab \u2014 maydondan chiqish)"), ta, row(btn("Ishga tushirish", run, "main"), btn("Boshlang'ich kod", () => { ta.value = W.code; run(); })), h("p", { class: "note" }, "Natija"), view, log, hid); view.srcdoc = LOGIC.page(W.code, null, -1);
+  }
+});
+
+const STEPS = [["Boshlash", 5], ["Tushuntirish", 12], ["Amaliyot", 15], ["Tekshirish", 8], ["Yakun", 5]];
+const ALL = Object.keys(CHAPTERS).map(Number).sort((a, b) => a - b).flatMap(c => CHAPTERS[c].L.map((l, i) => ({ c, i, l })));
+const KEY = "informatika-10-11";
+// Some school browsers block storage for local files; the page must still work.
+const store = { get() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } }, set(v) { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch { /* progress is not kept */ } } };
+const finished = (c, i) => !!store.get()[`${c}.${i + 1}`];
+const href = (c, i) => `#/${c}/${i + 1}`;
+const main = document.getElementById("main");
+const labName = (c, l) => (l.lab ? LABS[c].t : null);
+
+// The same question always shows its options in the same order, not always with the right one first.
+function shuffled(q) { let x = [...q[0]].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7); const o = [1, 2, 3]; for (let i = 2; i > 0; i--) { x = (x * 1103515245 + 12345) >>> 0; const j = (x >>> 8) % (i + 1); [o[i], o[j]] = [o[j], o[i]]; } return o; }
+
+function home() {
+  const n = ALL.filter(x => finished(x.c, x.i)).length;
+  const next = ALL.find(x => !finished(x.c, x.i)) || ALL[0];
+  fill(main, h("h1", { tabindex: -1 }, "Informatika, 10\u201311-sinf"),
+    h("p", { class: "lead" }, `19 bob, ${ALL.length} ta 45 daqiqalik dars. Har darsda doska savoli, tushuntirish, amaliyot, test va uy vazifasi bor. Har bobda bitta laboratoriya bor. Internet kerak emas.`),
+    h("div", { class: "row", style: "margin-top:1.2rem" }, h("a", { class: "btn main", href: href(next.c, next.i), style: "text-decoration:none;display:inline-flex;align-items:center" }, n ? `Davom etish: ${next.c}-bob, ${next.i + 1}-dars` : "Birinchi darsni boshlash"), n ? h("span", { class: "note" }, `${n} / ${ALL.length} dars yakunlangan`) : null),
+    h("ol", { class: "chapters" }, Object.entries(CHAPTERS).map(([c, x]) => h("li", null, h("span", { class: "no", "aria-hidden": "true" }, c), h("div", null, h("h2", null, x.t), h("p", null, x.a),
+      h("ol", null, x.L.map((l, i) => h("li", null, h("a", { href: href(c, i) }, h("span", null, `${i + 1}. ${l.t}`), l.lab || finished(c, i) ? h("span", { class: "tag" }, [l.lab ? "laboratoriya" : "", finished(c, i) ? "\u2713 yakunlandi" : ""].filter(Boolean).join(" \u00b7 ")) : null)))))))));
+}
+
+function plan() {
+  fill(main, h("h1", { tabindex: -1 }, "Darslar rejasi"),
+    h("p", { class: "lead noprint" }, `Birinchi bobdan oxirgisigacha ${ALL.length} ta dars, har biri 45 daqiqa: 5 boshlash, 12 tushuntirish, 15 amaliyot, 8 tekshirish, 5 yakun. Jadvalni chop etib, taqvim rejangizga moslang.`),
+    h("div", { class: "row noprint", style: "margin:1rem 0" }, btn("Rejani chop etish", () => window.print(), "main")),
+    h("table", { class: "plan" }, h("thead", null, h("tr", null, ["\u2116", "Mavzu", "Dars maqsadi", "Amaliyot", "Uy vazifasi"].map(x => h("th", { scope: "col" }, x)))),
+      h("tbody", null, ALL.map((x, n) => [x.i === 0 ? h("tr", { class: "ch" }, h("td", { colspan: 5 }, `${x.c}-bob. ${CHAPTERS[x.c].t}`)) : null,
+        h("tr", null, h("td", null, n + 1), h("td", null, h("a", { href: href(x.c, x.i) }, x.l.t)), h("td", null, rich(x.l.g)), h("td", null, x.l.lab ? `Laboratoriya: ${labName(x.c, x.l)}` : "Guruh ishi"), h("td", null, rich(x.l.w)))]))));
+}
+
+function labView(c, i) {
+  const L = LABS[c], tasks = typeof L.tasks === "function" ? L.tasks(i) : L.tasks, live = h("p", { class: "say", "aria-live": "polite", "aria-atomic": "true" });
+  const items = tasks.map(t => h("li", null, h("span", null, rich(t)))), root = h("div", { class: "play" });
+  const ctx = { root, n: i, say: t => { live.textContent = uz(t); }, done: k => { const e = items[k]; if (e && !e.classList.contains("ok")) { e.classList.add("ok"); e.firstChild.append(h("span", null, " \u2014 bajarildi")); } } };
+  const box = h("section", { class: "lab", "aria-label": "Laboratoriya" }, h("h3", null, "Laboratoriya: " + L.t), h("p", null, rich(L.i)), h("ul", { class: "todo" }, items), root, live);
+  L.run(ctx); return box;
+}
+
+function quiz(l) {
+  return l.q.map((q, n) => {
+    const why = h("p", { class: "why", "aria-live": "polite" });
+    const bs = shuffled(q).map(k => h("button", { type: "button", onclick: e => {
+      if (bs[0].hasAttribute("aria-disabled")) return; const ok = k === 1;
+      bs.forEach(b => b.setAttribute("aria-disabled", "true")); e.currentTarget.classList.add(ok ? "yes" : "no1"); bs.find(b => b.dataset.k === "1").classList.add("yes");
+      fill(why, ok ? "To'g'ri. " : "Noto'g'ri, to'g'ri javob yashil rangda. ", rich(q[4])); why.classList.add(ok ? "good" : "bad");
+    }, "data-k": k }, rich(q[k])));
+    return h("fieldset", { class: "quiz" }, h("legend", null, `${n + 1}. `, rich(q[0])), h("div", { class: "opts" }, bs), why);
+  });
+}
+
+let goStep = null;
+function lesson(c, i) {
+  const l = CHAPTERS[c].L[i], pos = ALL.findIndex(x => x.c === c && x.i === i), next = ALL[pos + 1], prev = ALL[pos - 1]; let at = 0; const seen = new Set();
+  const bodies = [
+    [h("div", { class: "boardbox" }, h("p", null, rich(l.h)), h("p", null, "Javobni darrov aytmang. Avval o'quvchilar taxmin qilsin."))],
+    [h("ul", { class: "points" }, l.p.map(p => h("li", null, rich(p))))],
+    [h("p", { class: "task" }, rich(l.a)), l.lab ? labView(c, i) : null],
+    quiz(l),
+    [h("h3", { style: "margin-bottom:.4rem" }, "Uy vazifasi"), h("p", { class: "task" }, rich(l.w)), h("div", { class: "row noprint" }, btn(finished(c, i) ? "Dars yakunlangan" : "Darsni yakunlash", e => { store.set({ ...store.get(), [`${c}.${i + 1}`]: 1 }); e.currentTarget.textContent = "Dars yakunlangan"; if (next) location.hash = href(next.c, next.i); else location.hash = "#/"; }, "main"), btn("Tarqatma chop etish", () => window.print()))]
+  ];
+  const panels = STEPS.map(([n], k) => h("section", { class: "step", hidden: k > 0 }, h("h2", { tabindex: -1 }, n), bodies[k]));
+  const tabs = STEPS.map(([n, m], k) => h("button", { type: "button", onclick: () => go(k) }, n, h("small", null, `${m} daqiqa`)));
+  const back = btn("\u2190 Orqaga", () => (at ? go(at - 1) : prev ? (location.hash = href(prev.c, prev.i)) : (location.hash = "#/"))), fwd = btn("Davom etish \u2192", () => go(at + 1), "main");
+  const go = (k, quiet) => {
+    if (k < 0 || k >= STEPS.length) return; at = k; seen.add(k); panels.forEach((p, n) => { p.hidden = n !== k; });
+    tabs.forEach((t, n) => { t.classList.toggle("seen", seen.has(n)); n === k ? t.setAttribute("aria-current", "step") : t.removeAttribute("aria-current"); });
+    back.textContent = uz(k ? "\u2190 " + STEPS[k - 1][0] : prev ? "\u2190 Oldingi dars" : "\u2190 Mundarija"); fwd.hidden = k === STEPS.length - 1; if (!fwd.hidden) fwd.textContent = uz(STEPS[k + 1][0] + " \u2192");
+    if (!quiet) { panels[k].querySelector("h2").focus({ preventScroll: true }); const y = tabs[0].getBoundingClientRect().top + scrollY - 70; if (scrollY > y) scrollTo(0, y); }
+  };
+  fill(main, h("p", { class: "crumb" }, `${c}-bob. ${CHAPTERS[c].t} \u00b7 ${i + 1}-dars`), h("h1", { tabindex: -1 }, l.t), h("p", { class: "goal" }, "Maqsad: ", rich(l.g)), h("p", { class: "printonly" }, "Ism: ____________________   Sinf: ________"), h("ol", { class: "steps", "aria-label": "Dars bosqichlari" }, tabs.map(t => h("li", null, t))), panels, h("div", { class: "nav" }, back, fwd));
+  goStep = d => go(at + d); go(0, true);
+}
+
+function route(first) {
+  cleanups.splice(0).forEach(f => f()); goStep = null;
+  const m = /^#\/(\d+)\/(\d+)$/.exec(location.hash), c = m && +m[1], i = m && +m[2] - 1, isPlan = location.hash === "#/reja";
+  if (m && CHAPTERS[c] && CHAPTERS[c].L[i]) lesson(c, i); else if (isPlan) plan(); else home();
+  document.querySelectorAll(".top a").forEach(a => (a.getAttribute("href") === (isPlan ? "#/reja" : m ? "" : "#/") ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current")));
+  const t = main.querySelector("h1"); document.title = t.textContent + " \u2014 Informatika 10\u201311";
+  if (first !== true) { scrollTo(0, 0); t.focus({ preventScroll: true }); }
+}
+const big = document.getElementById("big");
+big.addEventListener("click", () => { const on = document.documentElement.classList.toggle("big"); big.setAttribute("aria-pressed", on); if (on && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {}); else if (document.fullscreenElement) document.exitFullscreen(); });
+document.addEventListener("keydown", e => { if (!goStep || e.altKey || e.ctrlKey || e.metaKey || e.target.closest("input,select,textarea,canvas,.scroll")) return; if (e.key === "ArrowRight" || e.key === "PageDown") { goStep(1); e.preventDefault(); } if (e.key === "ArrowLeft" || e.key === "PageUp") { goStep(-1); e.preventDefault(); } });
+window.addEventListener("hashchange", route); route(true);
+
+</script>
+</body>
+</html>
